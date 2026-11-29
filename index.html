@@ -1566,7 +1566,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--g1)}
             <input id="sp_tp" type="hidden"><input id="sp_step" type="hidden"><input id="sp_sl" type="hidden">
           </div>
           <p class="qsplow" id="sp_low" hidden></p>
-          <div class="qbt" style="margin:8px 0 0"><button class="btn primary qspbtn" id="sp_save">儲存</button><button class="btn qspbtn" id="sp_wdAll">💸 收回全部資金</button><span class="qltmsg" id="sp_msg" role="status"></span></div>
+          <div class="qbt" style="margin:8px 0 0"><button class="btn primary qspbtn" id="sp_save">儲存</button><button class="btn qspbtn" id="sp_wdAll">💸 收回全部資金</button><button class="btn qspbtn" id="sp_audit" title="用 Bitunix 的歷史持倉重新核對每一筆已平倉的特級單">🔎 跟 Bitunix 對帳</button><span class="qltmsg" id="sp_msg" role="status"></span></div>
           <div class="qcfgnote">・<b>投入資金</b>：改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），之前的盈虧照算。<br>・<b>收回全部資金</b>：特級交易的錢全部拿回來並暫停；之後重新填投入資金，就從那個金額重新開始。<br>・<b>每筆保證金</b>建議是投入資金的 1/100。<b>單日虧損上限</b>：今天虧到這個數字就暫停（0＝不限）。<b>持有天數</b>：開倉超過這麼久還沒出場就平倉。<br>・止損放 FVG／OB 外緣、止盈 1:1、每 +1% 價格套保一次，同幣反向訊號會反手。</div>
         </div>
         <div class="qtg" id="qAnnBox" hidden>
@@ -8363,6 +8363,14 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-11-30b', title: '2026/11/30 更新（套保、平倉不會動到手動單）', items: [
+    { ic: '🛡', t: '修正：機器人套保（移動止損）時，會把同幣種、同方向「你手動開的單」在開倉時一起設的止盈止損，誤認成機器人自己的 → 你的止損被改成套保價、止盈被拿掉，結果兩單一起出場。現在只會改機器人自己那一筆的止損，你的止盈止損完全不動。' },
+    { ic: '🛡', t: '修正：機器人平倉時如果「指定倉位平倉」失敗，以前會改用「整個幣種全平」，在 Bitunix 分倉模式下會連同一個幣的手動單一起平掉。現在一律只平機器人自己那一筆。' }
+  ] },
+  { id: '2026-11-28b', title: '2026/11/28 更新（特級交易對帳）', items: [
+    { ic: '🔎', t: '修正：特級單平倉的當下，如果 Bitunix 的歷史紀錄還查不到，系統會把那筆的平倉虧損和平倉手續費漏記，特級交易的資金就會比帳戶多。現在會先用最後的浮動盈虧估計，之後每 3 分鐘用交易所的真實數字補正。' },
+    { ic: '🔎', t: '新增「🔎 跟 Bitunix 對帳」（設定 → 💰 資金與交易設定）：用交易所的歷史持倉重新核對每一筆已平倉的特級單，修正錯的、刪掉重複記的。更新後第一次會自動對一次帳，結果發到 Discord。' }
+  ] },
   { id: '2026-11-28a', title: '2026/11/28 更新（資金設定整合、刪除帳號）', items: [
     { ic: '💰', t: '設定頁的「合約總資金」和「特級交易設定」合併成「💰 資金與交易設定」：上面直接顯示合約帳戶資金，下面是投入資金、每筆保證金、槓桿、單日虧損上限、持有天數。' },
     { ic: '💸', t: '投入資金改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），存之前會再跟你確認一次。原本的「收回資金」改成一顆「收回全部資金」：特級交易暫停，之後重新填投入資金就從那個金額重新開始。' },
@@ -10881,7 +10889,7 @@ function renderLt() {
       $('sp_acct').textContent = api ? AE.toFixed(2) + 'U' : '—';
       $('sp_acctNote').textContent = !api ? '先設定上面的 Bitunix API 才讀得到' : out ? '特級資金已全部收回，填投入資金後按儲存就重新開始' : C.spBudget > 0 && SB ? (AE - SB.eq >= 0.01 ? `其中 ${SB.eq.toFixed(2)}U 給特級交易，另外 ${(AE - SB.eq).toFixed(2)}U 沒動用` : SB.eq - AE >= 0.01 ? `比特級交易的資金 ${SB.eq.toFixed(2)}U 少` : '全部給特級交易') : '還沒填投入資金';
       const LW = SRVLT.spLow; $('sp_low').hidden = !LW;
-      if (LW) $('sp_low').textContent = `⚠️ 特級交易的資金 ${LW.eq}U 比合約帳戶 ${LW.acct}U 多了 ${LW.diff}U（可能是手動單虧損，或從合約帳戶轉出了錢）。交易照常，但建議把投入資金調低 ${Math.ceil(LW.diff)}U，資金和報酬率才會準。`;
+      if (LW) $('sp_low').textContent = `⚠️ 特級交易的資金 ${LW.eq}U 比合約帳戶 ${LW.acct}U 多了 ${LW.diff}U（可能是手動單虧損，或從合約帳戶轉出了錢）。交易照常。可以先按「🔎 跟 Bitunix 對帳」，用交易所的真實紀錄重新核對每一筆特級單；對完還是有差，再把投入資金調低剩下的差額。`;
       $('sp_wdAll').disabled = out || !(C.spBudget > 0);
     }
   }
@@ -10933,6 +10941,12 @@ async function wdGo(kind) {                           // 💸 收回資金
   catch (e) { msg.textContent = '❌ ' + e.message; msg.style.color = '#ff9aa2'; }
 }
 $('wd_nGo').onclick = () => wdGo('n');
+$('sp_audit').onclick = async () => {                 // 🔎 跟 Bitunix 對帳
+  const m = $('sp_msg'), b = $('sp_audit'); b.disabled = true; m.textContent = '對帳中…（每筆都要跟 Bitunix 查一次，可能要幾十秒）'; m.style.color = '';
+  try { const r = await srvFetch('/api/lt/audit', {}); m.textContent = r.fix || r.dup ? `✅ 對帳完成，修正 ${r.fix + r.dup} 筆` : '✅ 對帳完成，數字都對'; alert(r.msg); SV.lv = 0; srvPull(); }
+  catch (e) { m.textContent = '❌ ' + e.message; m.style.color = '#ff9aa2'; }
+  b.disabled = false;
+};
 $('sp_wdAll').onclick = async () => {                 // 💸 特級交易：收回全部資金（部分收回＝把投入資金改小）
   const C = SRVLT.cfg || {}, SB = SRVLT.spBot || {}, m = $('sp_msg'), nOpen = SRVBX ? SRVBX.pos.filter(p => p.bot).length : 0;
   if (!confirm(`要收回特級交易的全部資金（目前約 ${Math.max(0, SB.eq || 0).toFixed(2)}U）嗎？\n\n・特級交易會暫停，不再開新單\n・錢本來就在你的合約帳戶，這裡只是不再讓機器人使用\n${nOpen ? `・還有 ${nOpen} 筆持倉會照原本的止損、止盈管理到出場\n` : ''}・之後想再交易：重新填投入資金並儲存，就從那個金額重新開始`)) return;
