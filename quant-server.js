@@ -952,7 +952,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-11-30b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-11-30c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1316,7 +1316,7 @@ async function ltOpen(X, c) {
     const T = sp ? TS(X) : TT(X), pSL = sp && c.sl > 0, qp = +pr.quotePrecision || 4;   // 🗡 FVG／OB 策略：止損＝4H／1H FVG／OB 的低點（做空＝高點），止盈 1:1
     if (pSL && c.dir * (px - c.sl) <= 0) return skip(`${c.sym} 現價 ${fpx(px)} 已經超過止損 ${fpx(c.sl)}，不下單`);
     const slPx = pSL ? c.sl : px * (1 - c.dir * T.sl / 100 / LV);
-    const base = { symbol: c.sym, qty: String(qty), side: c.dir > 0 ? 'BUY' : 'SELL', tradeSide: 'OPEN', orderType: 'MARKET', clientId: 'q' + Date.now().toString(36) };
+    const base = { symbol: c.sym, qty: String(qty), side: c.dir > 0 ? 'BUY' : 'SELL', tradeSide: 'OPEN', orderType: 'MARKET', clientId: 'q' + Date.now().toString(36) }, t0 = Date.now();
     let o, exSL = true;
     try { o = await bxPost('/api/v1/futures/trade/place_order', { ...base, slPrice: pxStr(slPx, qp), slStopType: 'MARK_PRICE', slOrderType: 'MARKET' }, K); }
     catch (e) {                                       // 帶止損失敗就改成不帶，止損改由伺服器監控
@@ -1324,7 +1324,12 @@ async function ltOpen(X, c) {
       exSL = false; o = await bxPost('/api/v1/futures/trade/place_order', base, K);
     }
     let p = null;                                      // 交易所處理需要時間：最多重試 6 次（約 9 秒）拿到這筆倉位的編號，沒有編號伺服器就管不到它
-    for (let k = 0; k < 6 && !p; k++) { await sleep(1500); const ps = await bxGet('/api/v1/futures/position/get_pending_positions', { symbol: c.sym }, K).catch(() => []); p = (ps || []).find(x => sideDir(x.side) === c.dir) || null; }
+    const tk = X.A.ltTrades.filter(x => x.status === 'open' && x.positionId).map(x => x.positionId);   // 🔒 分倉模式：同幣同方向可能有你剛手動開的倉位 → 只認「沒被管理、在這張單之後才開、數量最接近」的那一筆
+    for (let k = 0; k < 6 && !p; k++) {
+      await sleep(1500); const ps = await bxGet('/api/v1/futures/position/get_pending_positions', { symbol: c.sym }, K).catch(() => []);
+      const cand = (ps || []).filter(x => sideDir(x.side) === c.dir && !tk.includes(String(x.positionId)) && !(msT(num(x.ctime)) > 0 && msT(num(x.ctime)) < t0 - 5000));
+      cand.sort((a, b) => Math.abs(num(a.qty) - qty) - Math.abs(num(b.qty) - qty)); p = cand[0] || null;
+    }
     if (!p) log('開倉後查不到倉位編號，之後對帳時再認領', X.uid, c.sym);
     const t = {
       id: 'lt-' + Date.now(), sym: c.sym, dir: c.dir, card: c.id, abN: c.abN, et: Date.now(), lev,
@@ -1333,6 +1338,7 @@ async function ltOpen(X, c) {
     };
     if (t.positionId) X.A.ltTrades = X.A.ltTrades.filter(o => !(o.status === 'open' && o.found && o.positionId === t.positionId));   // 同一筆倉位如果已經被「自動接回」，以這筆開倉紀錄為準，不要變成兩筆
     X.A.ltTrades.unshift(t); X.A.ltTrades = X.A.ltTrades.slice(0, 2000); touchLT(X);
+    if (exSL && t.positionId) ltOwnSl(X, t, t0).catch(() => {});   // 🔒 趁現在（你還來不及手動加單）把機器人自己的止損單編號記下來，之後套保只認這幾張
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
     if (pSL) { dcX(X, `${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}${exSL ? '' : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
@@ -1350,6 +1356,13 @@ async function ltOpen(X, c) {
    而且不管成功失敗都照樣發「止損移到…保本」，實際上交易所可能根本沒有新的止損（HYPE 就是這樣）。
    現在：① 先找這筆倉位現有的止損單，直接改它 ② 改不了再依序試「持倉止損」「分批止損」新掛 ③ 再查一次交易所，確定新價格真的在上面
    ④ 確定之後才取消舊的止損單 ⑤ 結果寫進通知；失敗的話每分鐘自動重試，伺服器也會照新價格幫你平倉 */
+async function ltOwnSl(X, t, t0) {                    // 開倉後記下機器人自己的止損單：有倉位編號＝同一筆；沒有編號＝數量一樣、在這張單送出之後建立
+  await sleep(1500);
+  const L = await bxGet('/api/v1/futures/tpsl/get_pending_orders', { symbol: t.sym, positionId: t.positionId, limit: 50 }, X.A.bx);
+  const A = Array.isArray(L) ? L : (L && (L.orderList || L.list)) || [], q0 = t.qty0 || t.qty;
+  const ids = A.filter(o => +o.slPrice > 0 && (() => { const pid = String(o.positionId || ''); if (pid && pid !== '0') return pid === String(t.positionId); const q = +o.slQty || 0, ct = msT(num(o.ctime)); return Math.abs(q - q0) <= Math.max(1e-9, q0 * 1e-6) && ct >= t0 - 5000 && ct <= t0 + 60000; })()).map(o => String(o.id));
+  if (ids.length) { t.slOids = ids; touchLT(X); }
+}
 async function ltSlPx(X, t, slPx) {
   const K = X.A.bx, pr = await ltPair(t.sym).catch(() => null), sp = pxStr(slPx, pr ? +pr.quotePrecision || 4 : 6), errs = [];
   const tick = Math.pow(10, -(pr ? +pr.quotePrecision || 4 : 6)), near = v => v > 0 && Math.abs(v - +sp) <= tick / 2 + 1e-12;   // 跟「送到交易所、照價格精度四捨五入之後」的價格比（以前跟沒四捨五入的比，永遠對不上 → 一直重掛）
@@ -1358,6 +1371,7 @@ async function ltSlPx(X, t, slPx) {
   const q0 = t.qty0 || t.qty, mine = o => {
     const pid = String(o.positionId || ''); if (pid && pid !== '0') return pid === String(t.positionId);
     if ((t.slOids || []).includes(String(o.id))) return true;
+    if ((t.slOids || []).length) return false;          // 已經知道自己是哪幾張：其他沒編號的一律不碰
     const q = +o.slQty || +o.tpQty || 0, ct = msT(num(o.ctime));
     return q > 0 && Math.abs(q - q0) <= Math.max(1e-9, q0 * 1e-6) && ct > 0 && Math.abs(ct - t.et) <= 120000;
   };
@@ -1456,7 +1470,7 @@ function closeBody(p, q) {
 async function fullClose(X, p, onlyThis) {             // 三種方法依序試，前一種失敗才用下一種；onlyThis＝只能動這一筆（不用整個幣種全平，免得平到同幣種的手動單）
   const K = X.A.bx, errs = [];
   try { await bxPost('/api/v1/futures/trade/flash_close_position', { positionId: p.id }, K); return; } catch (e) { errs.push('閃電平倉：' + e.message); }
-  if (!onlyThis) try { await bxPost('/api/v1/futures/trade/close_all_position', { symbol: p.sym }, K); return; } catch (e) { errs.push('單幣全平：' + e.message); }
+  // 「單幣全平」（close_all_position）已拿掉：會連同幣種的手動單一起平
   try { await bxPost('/api/v1/futures/trade/place_order', closeBody(p, p.qty), K); return; } catch (e) { errs.push('市價平倉：' + e.message); }
   throw new Error(errs.join('；'));
 }
@@ -1648,7 +1662,7 @@ async function ltReconcile(X, pos) {
     dcX(X, `🔧 **找回自動單** ${mdEsc(t.sym)} ${t.dir > 0 ? '做多' : '做空'}：這筆單之前被誤記成已平倉，其實還開著，伺服器已經重新接管（鎖利、停損、到期照常）`);
   }
   for (const t of ltOpenTrades(X)) {
-    let p = t.positionId ? byId.get(t.positionId) : pos.find(x => x.sym === t.sym && x.dir === t.dir && Math.abs((x.ctime || 0) - t.et) < 5 * 60000);   // 只認自動下單那一刻開的倉，手動開的不算
+    let p = t.positionId ? byId.get(t.positionId) : pos.find(x => x.sym === t.sym && x.dir === t.dir && Math.abs((x.ctime || 0) - t.et) < 2 * 60000 && Math.abs(x.qty - (t.qty0 || t.qty)) <= Math.max(1e-9, (t.qty0 || t.qty) * 1e-6) && !X.A.ltTrades.some(o => o !== t && o.status === 'open' && o.positionId === x.id));   // 只認自動下單那一刻開的倉，手動開的不算
     if (p && !t.positionId) { t.positionId = p.id; t.entry = p.entry; t.qty = t.qty0 = p.qty; t.m0 = p.margin || t.m0; ch = true; }
     if (p) t.miss = 0;
     if (p) {
@@ -1686,18 +1700,19 @@ async function ltReconcile(X, pos) {
     OC[p.id] = Date.now();
     let why = '';
     const card = ST.cards.find(c => c.sym === p.sym && c.dir === p.dir && c.et && (Math.abs(p.ctime - c.et) <= 20000 || (c.btcLate && Math.abs(p.ctime - c.btcLate) <= 30000)));
-    if (card) why = `跟訊號卡片同時進場（${tw(card.et)}）`;
+    if (card && !SP_ONLY) why = `跟訊號卡片同時進場（${tw(card.et)}）`;   // 🔒 特級專用版：只靠時間太容易誤接你手動跟單的倉位，一定要有伺服器下單的標記才接
     if (!why) {
       try {
         const r = await bxGet('/api/v1/futures/trade/get_history_orders', { symbol: p.sym, limit: 20 }, K);
         const L0 = Array.isArray(r) ? r : (r && (r.orderList || r.list)) || [];
-        if (L0.find(o => /^q[0-9a-z]{6,}$/.test(String(o.clientId || o.clientOrderId || '')) && sideDir(o.side) === p.dir && Math.abs(msT(num(o.ctime)) - p.ctime) <= 60000)) why = '開倉訂單有伺服器下單的標記';
+        if (L0.find(o => /^q[0-9a-z]{6,}$/.test(String(o.clientId || o.clientOrderId || '')) && sideDir(o.side) === p.dir && Math.abs(msT(num(o.ctime)) - p.ctime) <= 60000
+          && Math.abs(num(o.qty || o.tradeQty) - p.qty) <= Math.max(1e-9, p.qty * 1e-6) && !X.A.ltTrades.some(t => t.orderId && String(t.orderId) === String(o.orderId) && t.positionId && t.positionId !== p.id))) why = '開倉訂單有伺服器下單的標記';   // 🔒 數量也要一樣、那張訂單還沒被別筆認走：分倉模式下你手動開的同幣同方向倉位不會被誤接
       } catch (e) {}
     }
     if (!why) continue;
     const C = X.A.lt, px = PX.map[p.sym] || p.entry, roe = p.dir * (px / p.entry - 1) * C.lev * 100;
     const t = {
-      id: 'lt-found-' + Date.now(), sym: p.sym, dir: p.dir, card: card ? card.id : '', abN: card ? card.abN : 0, et: p.ctime, lev: p.lev,
+      id: 'lt-found-' + Date.now(), sym: p.sym, dir: p.dir, card: card ? card.id : '', abN: card ? card.abN : 0, et: p.ctime, lev: p.lev, ...(SP_ONLY ? { src: 'tool' } : {}),   // 特級專用版接回的一定是特級單
       entry: p.entry, qty: p.qty, qty0: p.qty, margin: p.margin, m0: p.margin || C.margin, positionId: p.id, orderId: '', status: 'open', ruleLev: C.lev,
       realized: p.rpnl || 0, fee: p.fee || 0, funding: p.funding || 0, closes: [], locked: false, fav: Math.max(0, roe), adv: Math.min(0, roe), exSL: false, found: Date.now(), prec: 0, minQty: 0
     };
@@ -1705,7 +1720,7 @@ async function ltReconcile(X, pos) {
     TR.unshift(t); ch = true; log('偵測到伺服器開的單，自動接回', X.uid, p.sym, why);
     const T = TT(X), k = rk(t, C.lev);
     dcX(X, `🔧 **偵測到伺服器開的單** ${p.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(p.sym)}**（${p.lev}x）\n${why}，但之前沒被記到，已經自動接回管理\n浮盈 **+${pctK(T.tp, k)}%** 開始鎖利、浮虧 **−${pctK(T.sl, k)}%** 停損、持有 ${T.hold} 小時到期`);
-    setTimeout(() => ltSyncSL(X).catch(e => log('補掛止損失敗', X.uid, e.message)), 500);
+    if (!SP_ONLY) setTimeout(() => ltSyncSL(X).catch(e => log('補掛止損失敗', X.uid, e.message)), 500);
   }
   // 單日虧損上限（台北時間每天 00:00 重算）
   const L = X.A.lt, LT = X.LT, day = new Date(Date.now() + TZ).toISOString().slice(0, 10), d0 = Date.parse(day + 'T00:00:00Z') - TZ;
@@ -2601,7 +2616,7 @@ function trialActivate(r, by) {                       // 🧪 開通試用：建
 async function trialCloseAll(X) {                      // 跟「一鍵平倉（自動單）」一樣：只平系統開的單
   let pos = X.BX.pos; try { pos = bxMapPos(await bxGet('/api/v1/futures/position/get_pending_positions', {}, X.A.bx)); } catch (e) {}
   const open = ltOpenTrades(X), ids = new Set(open.map(t => t.positionId).filter(Boolean));
-  const mine = pos.filter(p => ids.has(p.id) || open.some(t => !t.positionId && t.sym === p.sym && t.dir === p.dir && Math.abs((p.ctime || 0) - t.et) < 5 * 60000));
+  const mine = pos.filter(p => ids.has(p.id) || open.some(t => !t.positionId && t.sym === p.sym && t.dir === p.dir && Math.abs((p.ctime || 0) - t.et) < 2 * 60000 && Math.abs(p.qty - (t.qty0 || t.qty)) <= Math.max(1e-9, (t.qty0 || t.qty) * 1e-6)));
   for (const t of open) { t.pendReason = 'all'; t.pendAt = Date.now(); }
   let ok = 0; for (const p of mine) { try { await fullClose(X, p, true); ok++; } catch (e) {} await sleep(300); }
   setTimeout(() => bxPollOne(X), 1500); return ok;
@@ -4550,7 +4565,7 @@ http.createServer(async (req, res) => {
         let pos = X.BX.pos;
         try { pos = bxMapPos(await bxGet('/api/v1/futures/position/get_pending_positions', {}, X.A.bx)); } catch (e) {}   // 先重新讀一次，剛開的自動單也平得到
         const open = ltOpenTrades(X), ids = new Set(open.map(t => t.positionId).filter(Boolean));
-        const mine = pos.filter(p => ids.has(p.id) || open.some(t => !t.positionId && t.sym === p.sym && t.dir === p.dir && Math.abs((p.ctime || 0) - t.et) < 5 * 60000));
+        const mine = pos.filter(p => ids.has(p.id) || open.some(t => !t.positionId && t.sym === p.sym && t.dir === p.dir && Math.abs((p.ctime || 0) - t.et) < 2 * 60000 && Math.abs(p.qty - (t.qty0 || t.qty)) <= Math.max(1e-9, (t.qty0 || t.qty) * 1e-6)));
         for (const t of open) { t.pendReason = 'all'; t.pendAt = Date.now(); }
         let ok = 0; const fails = [];
         for (const p of mine) {
