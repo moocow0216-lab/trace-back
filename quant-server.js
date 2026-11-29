@@ -952,7 +952,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-11-28a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-11-30b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1353,14 +1353,23 @@ async function ltOpen(X, c) {
 async function ltSlPx(X, t, slPx) {
   const K = X.A.bx, pr = await ltPair(t.sym).catch(() => null), sp = pxStr(slPx, pr ? +pr.quotePrecision || 4 : 6), errs = [];
   const tick = Math.pow(10, -(pr ? +pr.quotePrecision || 4 : 6)), near = v => v > 0 && Math.abs(v - +sp) <= tick / 2 + 1e-12;   // 跟「送到交易所、照價格精度四捨五入之後」的價格比（以前跟沒四捨五入的比，永遠對不上 → 一直重掛）
-  const list = async () => { const L = await bxGet('/api/v1/futures/tpsl/get_pending_orders', { symbol: t.sym, positionId: t.positionId, limit: 50 }, K); return (Array.isArray(L) ? L : []).filter(o => +o.slPrice > 0 && (!o.positionId || String(o.positionId) === String(t.positionId))); };
+  /* 🔒 只認機器人自己的止損單（2026-11-30 修正）：以前「沒有倉位編號」的止盈止損單也當成自己的 → 分倉模式下，同幣同方向你手動開的單（開倉時一起設的止盈止損）
+        會被機器人改成套保價、或被取消，結果兩單一起出場。現在：有倉位編號＝只認自己這筆；沒有編號＝要「數量跟機器人這筆一樣、在機器人開倉前後 2 分鐘內建立」或之前已經認過的，才算機器人的 */
+  const q0 = t.qty0 || t.qty, mine = o => {
+    const pid = String(o.positionId || ''); if (pid && pid !== '0') return pid === String(t.positionId);
+    if ((t.slOids || []).includes(String(o.id))) return true;
+    const q = +o.slQty || +o.tpQty || 0, ct = msT(num(o.ctime));
+    return q > 0 && Math.abs(q - q0) <= Math.max(1e-9, q0 * 1e-6) && ct > 0 && Math.abs(ct - t.et) <= 120000;
+  };
+  const list = async () => { const L = await bxGet('/api/v1/futures/tpsl/get_pending_orders', { symbol: t.sym, positionId: t.positionId, limit: 50 }, K); const A = Array.isArray(L) ? L : (L && (L.orderList || L.list)) || []; return A.filter(o => +o.slPrice > 0 && mine(o)); };
   t.slTry = Date.now(); t.slChk = true;
   let L = await list().catch(e => { errs.push('查止損單：' + e.message); return []; });
   const hadIt = L.some(o => near(+o.slPrice));
   if (!hadIt) {
     const cur = L[0], qty = String((cur && +cur.slQty) || t.qty);
     const tries = [
-      ...(cur ? [['改現有止損單', '/api/v1/futures/tpsl/modify_order', { orderId: String(cur.id), slPrice: sp, slStopType: 'MARK_PRICE', slOrderType: 'MARKET', slQty: qty }]] : []),
+      ...(cur ? [['改現有止損單', '/api/v1/futures/tpsl/modify_order', { orderId: String(cur.id), slPrice: sp, slStopType: 'MARK_PRICE', slOrderType: 'MARKET', slQty: qty,
+        ...(+cur.tpPrice > 0 ? { tpPrice: String(cur.tpPrice), tpStopType: cur.tpStopType || 'MARK_PRICE', tpOrderType: cur.tpOrderType || 'MARKET', tpQty: String(cur.tpQty || qty) } : {}) }]] : []),   // 同一張單上如果也有止盈，原樣帶回去，不會被改掉
       ['改持倉止損', '/api/v1/futures/tpsl/position/modify_order', { symbol: t.sym, positionId: t.positionId, slPrice: sp, slStopType: 'MARK_PRICE' }],
       ['新掛持倉止損', '/api/v1/futures/tpsl/position/place_order', { symbol: t.sym, positionId: t.positionId, slPrice: sp, slStopType: 'MARK_PRICE' }],
       ['新掛分批止損', '/api/v1/futures/tpsl/place_order', { symbol: t.sym, positionId: t.positionId, slPrice: sp, slStopType: 'MARK_PRICE', slOrderType: 'MARKET', slQty: String(t.qty) }],
@@ -1372,7 +1381,7 @@ async function ltSlPx(X, t, slPx) {
   }
   const ok = L.some(o => near(+o.slPrice));
   const keep = L.find(o => near(+o.slPrice));
-  if (ok) for (const o of L) if (o !== keep) await bxPost('/api/v1/futures/tpsl/cancel_order', { symbol: t.sym, orderId: String(o.id) }, K).catch(() => {});   // 確定新的在了，才取消其他的止損單（舊價格的、重複掛的都取消，只留一張）
+  if (ok) { t.slOids = [String(keep.id)]; for (const o of L) if (o !== keep && !(+o.tpPrice > 0)) await bxPost('/api/v1/futures/tpsl/cancel_order', { symbol: t.sym, orderId: String(o.id) }, K).catch(() => {}); }   // 確定新的在了，才取消「機器人自己」其他的止損單（帶著止盈的不取消）
   const api = !ok && errs.some(e => API_NO_RE.test(e));   // 🚫 Bitunix 不開放這個幣用 API 改止損：再試也沒用
   t.slPx = ok ? slPx : t.slPx; t.exSL = ok; t.slFail = ok ? 0 : api ? 99 : (t.slFail || 0) + 1; t.slErr = ok ? '' : errs.slice(-2).join('；'); touchLT(X);
   if (api) { t.apiNo = true; t.srvSL = true; }   // 🤖 交易所不給改止損：不封鎖這個幣，新的止損由機器人記住、到價送單平倉（開倉時的原始止損還在交易所上當保險）
@@ -1397,7 +1406,7 @@ async function ltSyncSL(X, kind) {                     // kind：'n'＝只同步
     }
     try {                                              // 其他價格不一樣的止損單取消，免得舊的比較近先觸發
       const L = await bxGet('/api/v1/futures/tpsl/get_pending_orders', { symbol: t.sym, positionId: t.positionId, limit: 20 }, K);
-      for (const o of Array.isArray(L) ? L : []) if (o.slPrice && String(o.id) !== String(oid) && Math.abs(+o.slPrice / slPx - 1) > 1e-6) await bxPost('/api/v1/futures/tpsl/cancel_order', { symbol: t.sym, orderId: String(o.id) }, K).catch(() => {});
+      for (const o of Array.isArray(L) ? L : []) if (o.slPrice && String(o.positionId || '') === String(t.positionId) && !(+o.tpPrice > 0) && String(o.id) !== String(oid) && Math.abs(+o.slPrice / slPx - 1) > 1e-6) await bxPost('/api/v1/futures/tpsl/cancel_order', { symbol: t.sym, orderId: String(o.id) }, K).catch(() => {});
     } catch (e) {}
     t.slPx = slPx; t.exSL = true; ok.push(t.sym);
     await sleep(250);
@@ -1469,11 +1478,11 @@ async function ltClosePos(X, positionId, pct, reason) {
   if (!p) throw new Error('找不到這筆持倉，可能已經平倉了');
   const t = X.A.ltTrades.find(x => x.status === 'open' && x.positionId === positionId);
   if (t) { t.pendReason = reason; t.pendAt = Date.now(); }
-  if (pct >= 0.999) { await fullClose(X, p); return 'full'; }
+  if (pct >= 0.999) { await fullClose(X, p, true); return 'full'; }   // 只平這一筆：分倉模式下同幣種可能還有你的手動單，不能用「單幣全平」
   const pr = await ltPair(p.sym), prec = pr ? +pr.basePrecision || 0 : (t ? t.prec : 0), minQ = pr ? +pr.minTradeVolume || 0 : 0;
   let q = fl(p.qty * pct, prec);
   if (!(q > 0) || q < minQ) throw new Error(`這個比例平倉數量太小（最少 ${minQ}）`);
-  if (p.qty - q < minQ) { await fullClose(X, p); return 'full'; }
+  if (p.qty - q < minQ) { await fullClose(X, p, true); return 'full'; }
   await bxPost('/api/v1/futures/trade/place_order', closeBody(p, q), K);
   await sleep(1500);                                  // 安全檢查：倉位如果反而變大，代表方向錯了，立刻全平並暫停
   const ps = await bxGet('/api/v1/futures/position/get_pending_positions', { symbol: p.sym }, K).catch(() => null);
@@ -1567,6 +1576,62 @@ async function ltManageX(X) {
     t.closing = false;
   }
 }
+// 🔎 特級交易對帳：用 Bitunix「歷史持倉」的真實數字（已實現、手續費、資金費）重新核對已平倉的單
+//    all＝全部重查（特級投入資金設定之後的）；否則只補「平倉時還查不到歷史」的
+async function ltAudit(X, all) {
+  if (X.auditing || !hasKey(X)) return null; X.auditing = true;
+  const K = X.A.bx, C = X.A.lt, since = C.spBudAt || C.spStartAt || 0, now = Date.now();
+  const R = { n: 0, fix: 0, diff: 0, miss: 0, dup: 0, items: [] };
+  try {
+    const seen = new Map();                            // 同一個倉位被記了兩筆 → 只留一筆
+    for (const t of X.A.ltTrades.slice().reverse()) {
+      if (t.src !== 'tool' || !t.positionId) continue;
+      if (seen.has(t.positionId) && t.status === 'closed') { R.dup++; R.diff -= ltNet(t); R.items.push(`${t.sym} 重複記了一筆（${ltNet(t) >= 0 ? '+' : ''}${ltNet(t).toFixed(2)}U）`); X.A.ltTrades = X.A.ltTrades.filter(x => x !== t); continue; }
+      seen.set(t.positionId, t);
+    }
+    const L = X.A.ltTrades.filter(t => t.src === 'tool' && t.status === 'closed' && (all ? inStat(t, since) : t.noH) && now - (t.exitAt || t.et) < 90 * 86400000);
+    for (const t of L) {
+      R.n++;
+      let h = null;
+      try {
+        if (t.positionId) { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: t.positionId }, K); h = (r && r.positionList || []).find(x => String(x.positionId) === String(t.positionId)) || null; }
+        else {
+          const r = await bxGet('/api/v1/futures/position/get_history_positions', { symbol: t.sym, startTime: t.et - 10 * 60000, endTime: t.et + 10 * 60000, limit: 20 }, K);
+          h = (r && r.positionList || []).find(x => sideDir(x.side) === t.dir && Math.abs(num(x.ctime) - t.et) < 5 * 60000 && !X.A.ltTrades.some(o => o !== t && o.positionId === String(x.positionId))) || null;
+        }
+      } catch (e) { R.miss++; await sleep(300); continue; }
+      await sleep(150);                                // Bitunix 限制每秒 10 次
+      if (!h) { R.miss++; continue; }
+      const old = ltNet(t), oldR = t.realized || 0;
+      Object.assign(t, { realized: num(h.realizedPNL), fee: num(h.fee), funding: num(h.funding), closePx: num(h.closePrice) || t.closePx, positionId: t.positionId || String(h.positionId) });
+      delete t.noH;
+      const d = ltNet(t) - old;
+      if (Math.abs(d) >= 0.01) {
+        if (t.closes && t.closes.length) t.closes[t.closes.length - 1].pnl += (t.realized || 0) - oldR;
+        R.fix++; R.diff += d; R.items.push(`${t.sym} ${t.dir > 0 ? '多' : '空'} ${tw(t.et).slice(5, 16)}：${old >= 0 ? '+' : ''}${old.toFixed(2)} → ${ltNet(t) >= 0 ? '+' : ''}${ltNet(t).toFixed(2)}U`);
+      }
+    }
+    if (R.fix || R.dup) touchLT(X);
+    C.spAudAt = now; dirty = true;
+    log('特級對帳', X.uid, all ? '全部' : '補正', `查 ${R.n} 筆、修正 ${R.fix} 筆、重複 ${R.dup} 筆、差 ${R.diff.toFixed(2)}U、查不到 ${R.miss} 筆`);
+    return R;
+  } finally { X.auditing = false; }
+}
+function ltAuditMsg(X, R) {
+  const a = bxEquity(X), e = ltSpEq(X).eq, gap = e - a;
+  return `🔎 **特級交易對帳完成**：跟 Bitunix 的歷史持倉核對了 ${R.n} 筆${R.fix ? `，修正 **${R.fix} 筆**` : '，數字都對'}${R.dup ? `、刪掉重複的 ${R.dup} 筆` : ''}${R.fix || R.dup ? `，合計 **${R.diff >= 0 ? '+' : '−'}${Math.abs(R.diff).toFixed(2)}U**` : ''}${R.miss ? `（${R.miss} 筆交易所查不到，維持原本的數字）` : ''}`
+    + (R.items.length ? '\n' + R.items.slice(0, 15).map(x => '・' + x).join('\n') + (R.items.length > 15 ? `\n・…還有 ${R.items.length - 15} 筆` : '') : '')
+    + (a > 0 ? `\n現在：特級交易資金 ${e.toFixed(2)}U、合約帳戶 ${a.toFixed(2)}U${Math.abs(gap) >= 1 ? `，${gap > 0 ? `特級多了 ${gap.toFixed(2)}U（剩下的差額不是特級單造成的：可能是手動單、轉出，或設定投入資金時帳戶本來就沒那麼多）` : `帳戶多了 ${(-gap).toFixed(2)}U（沒動用的錢）`}` : '，兩邊對得上 ✅'}` : '');
+}
+setInterval(async () => {                              // 每 3 分鐘：補正「平倉時還查不到歷史」的特級單；每個帳號升級後第一次會全部重查一遍
+  for (const X of allX()) {
+    if (X.sim || !hasKey(X) || X.auditing) continue;
+    const C = X.A.lt, first = !C.spAud1 && C.spBudget > 0, pend = X.A.ltTrades.some(t => t.noH && t.status === 'closed');
+    if (!first && !pend) continue;
+    try { const R = await ltAudit(X, first); if (!R) continue; if (first) { C.spAud1 = Date.now(); dirty = true; dcX(X, ltAuditMsg(X, R)); } else if (R.fix) dcX(X, `🔎 **特級交易補正**：${R.items.join('、')}（平倉當下交易所還查不到，現在換成真實數字）`); }
+    catch (e) { log('特級對帳失敗', X.uid, e.message); }
+  }
+}, 3 * 60000);
 // 每 10 秒：跟交易所的持倉對帳
 async function ltReconcile(X, pos) {
   const K = X.A.bx, TR = X.A.ltTrades, byId = new Map(pos.map(p => [p.id, p])); let ch = false;
@@ -1604,6 +1669,7 @@ async function ltReconcile(X, pos) {
     if (!t.pendReason && !(t.positionId && h) && t.miss < 3) { ch = true; continue; }
     const reason = t.pendReason || (h && num(h.liqQty) > 0 ? 'liq' : 'exchange');
     if (h) Object.assign(t, { realized: num(h.realizedPNL), fee: num(h.fee), funding: num(h.funding), closePx: num(h.closePrice) });
+    else { Object.assign(t, { realized: (t.realized || 0) + (t.upnl || 0), fee: Math.abs(t.fee || 0) * 2, noH: 1 }); }   // 🔎 交易所還查不到這筆的歷史：先用最後的浮動盈虧＋估計的平倉手續費記帳，之後 ltAudit 會用交易所的真實數字補正
     const prevPart = t.closes.reduce((a, c) => a + c.pnl, 0);
     t.closes.push({ t: Date.now(), qty: t.qty, pnl: (t.realized || 0) - prevPart, by: reason });
     Object.assign(t, { status: 'closed', exitAt: Date.now(), reason, qty: 0, upnl: 0 }); ch = true;
@@ -3833,7 +3899,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -4360,6 +4426,13 @@ http.createServer(async (req, res) => {
           dirty = true; return send(res, 200, { ok: true, set: T.set });
         }
         return send(res, 400, { error: '不認得的操作' });
+      }
+      if (u.pathname === '/api/lt/audit') {            // 🔎 手動對帳（設定頁的按鈕）
+        if (X.auditing) return send(res, 400, { error: '正在對帳中，請等一下' });
+        if (!hasKey(X)) return send(res, 400, { error: '要先設定 Bitunix API' });
+        if (Date.now() - (X.A.lt.spAudAt || 0) < 60000) return send(res, 400, { error: '剛剛才對過帳，請 1 分鐘後再試' });
+        const R = await ltAudit(X, true); if (!R) return send(res, 400, { error: '對帳沒有完成，請稍後再試' });
+        const msg = ltAuditMsg(X, R); dcX(X, msg); return send(res, 200, { ok: true, ...R, msg: msg.replace(/\*\*/g, '') });
       }
       if (u.pathname === '/api/lt/withdraw') {         // 💸 收回資金：一般、特級分開；只改「目前」的金額，盈虧率、資金曲線不變
         const sp = b.kind === 'sp', C = X.A.lt;
