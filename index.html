@@ -754,6 +754,10 @@ body.quant-on #mnSheet #newsPanel{display:block!important}
 #csPanel .fqh button{font:inherit;width:30px;height:28px;border-radius:8px;border:1px solid #3a352b;background:none;color:#cfc6b4;cursor:pointer}
 #csPanel .fqh label{display:flex;align-items:center;gap:4px;margin-left:auto}#csPanel .fqh label input{width:auto}
 #csPanel .csfaq .csbar{padding:4px 0 0}
+#csPanel .csbtop{display:flex;justify-content:flex-end;padding:8px 14px 0;flex:none}
+#csPanel .csbtop button,#csPanel .cshclr{font:inherit;font-size:12.5px;color:#cfc6b4;border:1px solid #3a352b;background:#17150f;padding:5px 11px;border-radius:999px;cursor:pointer}
+#csPanel .cshclr{margin-left:auto;color:#ff9aa2;border-color:rgba(255,120,120,.4)}
+#csPanel .csro button{pointer-events:none;opacity:.55}#csPanel .csro .csfb{display:none}
 @media (prefers-reduced-motion:reduce){#csBub{transition:none}}
 .qacct{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
 .qacct span{font-size:12.5px;color:var(--muted)}.qacct b{font-size:20px;color:#f0d77e;font-variant-numeric:tabular-nums}.qacct small{font-size:12px;color:var(--muted)}
@@ -8442,6 +8446,7 @@ $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，
 const CHANGELOG = [
   { id: '2026-12-01a', title: '2026/12/01 更新（小Q 客服）', items: [
     { ic: '💬', t: '新增「小Q」客服：畫面上的小頭像可以拖到任何地方，點開就能問問題。小Q 會用關鍵字找常見問題的答案，找不到可以一鍵轉給客服。' },
+    { ic: '🕘', t: '小Q 每次打開都是新的對話；之前問過的問題會自動存在「🕘 歷史紀錄」（只存在這台裝置），可以點進去看、刪除單筆或全部清除。跟小Q 打招呼、道謝，它也會好好回你。' },
     { ic: '📮', t: '新增「問題與反饋」：直接跟我們對話、可以附截圖；我們回覆後小頭像會出現紅點，也可以選擇用信箱或 Discord 通知你。沒登入也能用（顯示為訪客）。' }
   ] },
   { id: '2026-11-30c', title: '2026/11/30 更新（機器人跟手動單完全分開）', items: [
@@ -10536,7 +10541,7 @@ $('pkList').onclick = async e => {
   try { pkDraw((await srvFetch('/api/pk', { op: 'del', id: b.dataset.pkdel })).list); $('pkMsg').className = 'mnmsg ok'; $('pkMsg').textContent = '已移除'; } catch (err) { $('pkMsg').className = 'mnmsg bad'; $('pkMsg').textContent = err.message; }
 };
 /* ---------- 💬 小Q 客服：可以拖曳的小頭像 → 點開聊天室（小Q 問答＝用關鍵字找常見問題；問題與反饋＝跟擁有者直接對話；擁有者多了收件匣、常見問題編輯） ---------- */
-const CS = { open: false, tab: 'bot', faq: null, bot: [], fb: { view: 'list', list: [], cur: null, msgs: [], imgs: [], from: '', info: {} }, ad: { view: 'list', list: [], cur: null, msgs: [], f: 'open', imgs: [] }, unread: 0, blob: {}, poll: 0, faqEdit: null };
+const CS = { open: false, tab: 'bot', faq: null, bot: [], conv: null, bview: 'chat', hv: null, fb: { view: 'list', list: [], cur: null, msgs: [], imgs: [], from: '', info: {} }, ad: { view: 'list', list: [], cur: null, msgs: [], f: 'open', imgs: [] }, unread: 0, blob: {}, poll: 0, faqEdit: null };
 const csUrl = () => (SRV.url || DEFAULT_SRV).replace(/\/+$/, '');
 const csOwner = () => !!(SRV.token && SRV.owner);
 function csGuestKey(make) { let k = ''; try { k = localStorage.getItem('csGuest') || ''; } catch (e) {} if (!/^[0-9a-f]{40}$/.test(k) && make) { k = [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('csGuest', k); } catch (e) {} } return /^[0-9a-f]{40}$/.test(k) ? k : ''; }
@@ -10590,6 +10595,7 @@ function csPos() {                                       // 手機：下方彈�
 function csToggle(force) {
   CS.open = force !== undefined ? force : !CS.open; csP.hidden = !CS.open; csTip.hidden = true; csB.classList.toggle('act', CS.open);
   if (!CS.open) return;
+  CS.bot = []; CS.conv = null; CS.bview = 'chat'; if (CS.faq) csBotHello();   // 每次打開都是新的對話；之前問過的在「🕘 歷史紀錄」
   csPos(); if (csOwner() && CS.tab === 'fb') CS.tab = 'in'; if (!csOwner() && (CS.tab === 'in' || CS.tab === 'faq')) CS.tab = 'bot';
   if (CS.unread && CS.tab === 'bot') { CS.tab = csOwner() ? 'in' : 'fb'; if (!csOwner()) CS.fb.view = 'list'; else CS.ad.view = 'list'; }   // 有新回覆：直接打開那一頁
   csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList();
@@ -10629,18 +10635,40 @@ function csAnswer(f, q) {
   const act = f.act && CS_ACT[f.act] && (SRV.token || f.act === 'fb') ? `<button class="cslk" data-cs="act" data-k="${f.act}">${CS_ACT[f.act]}</button>` : '';
   return `<b class="csq">${esc(f.q)}</b><br>${csTx(f.a)}${act ? '<br>' + act : ''}<div class="csfb"><button data-cs="good">👍 有幫到我</button><button data-cs="tofb" data-q="${esc(q || f.q)}">👎 還是不懂，轉給客服</button></div>`;
 }
+const csHK = () => 'csHist:' + (SRV.token && SRV.uid ? SRV.uid : 'guest');
+function csHist() { try { const L = JSON.parse(localStorage.getItem(csHK()) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+function csHistSave() {                                   // 每問一題就存一次：這次對話（不含開場白）寫進這台裝置的歷史紀錄，最多 30 次對話
+  if (!CS.conv) CS.conv = { id: Date.now().toString(36), at: Date.now() };
+  const msgs = CS.bot.slice(1).slice(-60); if (!msgs.some(m => m.by === 'u')) return;
+  const L = csHist().filter(c => c.id !== CS.conv.id); L.unshift({ id: CS.conv.id, at: CS.conv.at, upd: Date.now(), msgs });
+  try { localStorage.setItem(csHK(), JSON.stringify(L.slice(0, 30))); } catch (e) {}
+}
 function csAsk(q, f) {
   CS.bot.push({ by: 'u', html: esc(q) });
   if (f) CS.bot.push({ by: 'b', html: csAnswer(f, q) });
   else {
-    const M = csMatch(q);
-    if (M.length) CS.bot.push({ by: 'b', html: csAnswer(M[0].f, q) + (M.length > 1 ? `<div class="csmore">你可能也想問：${csChips(M.slice(1, 3).map(x => x.f))}</div>` : '') });
+    const M = csMatch(q), nq = csNorm(q), hi = /^(嗨|哈囉|哈喽|你好|您好|妳好|hi|hello|hey|早安|早|午安|晚安|安安|在嗎|在吗|有人嗎|有人在嗎|喂)+(小q|q)?(早安|午安|晚安|你好|您好)?$/.test(nq), thx = /^(謝謝|謝啦|感謝|多謝|thanks|thankyou|thx|3q|好的|好|ok|okay|了解|知道了|懂了)+(小q)?$/.test(nq);
+    if (!M.length && (hi || thx)) {                    // 打招呼、道謝：像真人一樣回，不要說「找不到答案」
+      const h = new Date().getHours(), g = /早/.test(q) ? '早安' : /午安/.test(q) ? '午安' : /晚安/.test(q) ? '晚安' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安';
+      CS.bot.push({ by: 'b', html: hi ? `嗨，${g} 👋 有什麼想問的嗎？直接打字，或點下面的問題：${csChips((CS.faq || []).filter(f => f.chip).slice(0, 8))}` : '不客氣 🙌 還有其他問題隨時問我～' });
+    } else if (M.length) CS.bot.push({ by: 'b', html: csAnswer(M[0].f, q) + (M.length > 1 ? `<div class="csmore">你可能也想問：${csChips(M.slice(1, 3).map(x => x.f))}</div>` : '') });
     else CS.bot.push({ by: 'b', html: `抱歉，我找不到相關的答案 😅<br>可以換個說法，或直接交給客服處理：<div class="cschips"><button data-cs="tofb" data-q="${esc(q)}">📮 轉給客服</button><button data-cs="menu">📋 看常見問題</button></div>` });
   }
-  csBody();
+  csHistSave(); csBody();
 }
-const csBotHtml = () => !CS.faq ? '<p class="csempty">載入中…</p>' : `<div class="ms">${CS.bot.map(m => `<div class="m ${m.by}">${m.html}</div>`).join('')}</div>
+const csWhen = t => { const d = new Date(t), p = x => String(x).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const csTxt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+function csBotHtml() {
+  if (!CS.faq) return '<p class="csempty">載入中…</p>';
+  const H = csHist();
+  if (CS.bview === 'hist') return `<div class="csth"><button class="csback" data-cs="hback">← 返回</button><b>🕘 歷史紀錄</b>${H.length ? '<button class="cshclr" data-cs="hclr">清除全部</button>' : ''}</div>
+    <div class="cslist">${H.length ? H.map(c => { const qs = c.msgs.filter(m => m.by === 'u'); return `<button class="it" data-cs="hopen" data-id="${esc(c.id)}"><span class="c"><span class="t">${esc(csTxt(qs[0].html)).slice(0, 40)}</span><span class="p">${qs.length > 1 ? `還問了：${esc(qs.slice(1).map(m => csTxt(m.html)).join('、')).slice(0, 60)}` : '問了 1 題'}</span></span><span class="r"><small>${csWhen(c.upd || c.at)}</small></span></button>`; }).join('') : '<p class="csempty">還沒有歷史紀錄。<br>之前問過小Q 的問題，都會自動存在這裡（只存在這台裝置）。</p>'}</div>`;
+  if (CS.bview === 'hv' && CS.hv) return `<div class="csth"><button class="csback" data-cs="hlist">← 歷史紀錄</button><b>${csWhen(CS.hv.at)} 的對話</b></div>
+    <div class="ms csro">${CS.hv.msgs.map(m => `<div class="m ${m.by}">${m.html}</div>`).join('')}</div>
+    <div class="csbar" style="padding-bottom:12px"><button data-cs="hdel">🗑 刪除這筆</button><button data-cs="hback">開始新對話</button></div>`;
+  return `<div class="csbtop"><button data-cs="hlist">🕘 歷史紀錄${H.length ? `（${H.length}）` : ''}</button></div><div class="ms">${CS.bot.map(m => `<div class="m ${m.by}">${m.html}</div>`).join('')}</div>
   <form class="in" data-form="botf"><input id="csQ" placeholder="輸入問題，例如「怎麼收回資金」" maxlength="200" autocomplete="off"><button class="s" aria-label="送出">➤</button></form>`;
+}
 
 /* 📮 問題與反饋（用戶） */
 async function csFbList() { try { const j = await csApi('/api/cs', { op: 'list' }); CS.fb.list = j.list; CS.fb.info = j; csSetUnread(j.unread); } catch (e) { CS.fb.err = e.message; } if (CS.open && CS.tab === 'fb') csBody(); }
@@ -10737,6 +10765,11 @@ csP.addEventListener('click', async e => {
   if (k === 'close') return csToggle(false);
   if (k === 'tab') { CS.tab = b.dataset.k; csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList(); if (CS.tab === 'faq') { CS.faqEdit = null; csBody(); } return; }
   if (k === 'ask') { const f = (CS.faq || []).find(x => x.id === b.dataset.id); if (f) csAsk(f.q, f); return; }
+  if (k === 'hlist') { CS.bview = 'hist'; CS.hv = null; return csBody(); }
+  if (k === 'hback') { CS.bview = 'chat'; CS.hv = null; return csBody(); }
+  if (k === 'hopen') { CS.hv = csHist().find(c => c.id === b.dataset.id) || null; CS.bview = CS.hv ? 'hv' : 'hist'; return csBody(); }
+  if (k === 'hdel') { const L = csHist().filter(c => !CS.hv || c.id !== CS.hv.id); try { localStorage.setItem(csHK(), JSON.stringify(L)); } catch (e) {} CS.hv = null; CS.bview = 'hist'; return csBody(); }
+  if (k === 'hclr') { if (!confirm('清除這台裝置上所有小Q 的歷史紀錄？')) return; try { localStorage.removeItem(csHK()); } catch (e) {} return csBody(); }
   if (k === 'menu') { CS.bot.push({ by: 'b', html: `常見問題：${csChips(CS.faq || [])}` }); return csBody(); }
   if (k === 'good') { b.parentElement.innerHTML = '<span class="csok">太好了 🙌 還有其他問題可以直接打字問我</span>'; return; }
   if (k === 'act') { const a = b.dataset.k; if (a === 'fb') { CS.tab = 'fb'; CS.fb.view = 'new'; CS.fb.from = ''; csDraw(); return csFbList(); } csToggle(false); if (a === 'guide') gdOpen(0); else mnOpen(a === 'pay' ? 'bill' : 'set'); return; }
