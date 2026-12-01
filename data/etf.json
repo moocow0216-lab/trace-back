@@ -2,10 +2,6 @@
  "source": "Farside Investors",
  "daily": [
   {
-   "date": "2026-11-11",
-   "net": -299800000.0
-  },
-  {
    "date": "2026-11-12",
    "net": -284100000.0
   },
@@ -51,10 +47,62 @@
   },
   {
    "date": "2026-11-30",
-   "net": 0.0,
-   "cum": 51268000000.0
+   "net": -423500000.0,
+   "cum": 50844000000.0
   }
  ],
- "funds": null,
- "updated": "2026-11-30T13:48:51+00:00"
+ "funds": {
+  "date": "2026-11-30",
+  "rows": [
+   {
+    "ticker": "IBIT",
+    "net": -410000000.0
+   },
+   {
+    "ticker": "FBTC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BITB",
+    "net": 0.0
+   },
+   {
+    "ticker": "ARKB",
+    "net": -13500000.0
+   },
+   {
+    "ticker": "BTCO",
+    "net": 0.0
+   },
+   {
+    "ticker": "EZBC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BRRR",
+    "net": 0.0
+   },
+   {
+    "ticker": "HODL",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTCW",
+    "net": 0.0
+   },
+   {
+    "ticker": "MSBT",
+    "net": 0.0
+   },
+   {
+    "ticker": "GBTC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTC",
+    "net": 0.0
+   }
+  ]
+ },
+ "updated": "2026-12-01T05:49:24+00:00"
 }
