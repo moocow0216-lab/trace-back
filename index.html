@@ -678,6 +678,83 @@ body.quant-on #mnSheet #newsPanel{display:block!important}
 .mnpw label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mnpw input{min-height:40px;border-radius:8px;border:1px solid var(--line);background:#161616;color:var(--ink);padding:0 10px;font:inherit}
 .mnpw .btn{align-self:flex-start}.mnpw small{color:var(--muted)}
+/* 💬 小Q 客服 */
+#csBub{position:fixed;z-index:100002;width:62px;height:62px;border-radius:50%;padding:3px;border:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:conic-gradient(from 200deg,#8a6a1f,#f0d77e,#b8922f,#8a6a1f);box-shadow:0 0 0 6px rgba(212,175,55,.12),0 10px 26px rgba(0,0,0,.7),0 0 26px rgba(240,215,126,.3);transition:left .25s ease,top .25s ease,transform .15s}
+#csBub.drag{transition:none;cursor:grabbing;transform:scale(1.08)}#csBub.act{box-shadow:0 0 0 6px rgba(212,175,55,.3),0 10px 26px rgba(0,0,0,.7),0 0 30px rgba(240,215,126,.5)}
+#csBub img{width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
+#csBub .on{position:absolute;right:2px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#3fbf86;border:2.5px solid #0e0d0b}
+#csBub .bd{position:absolute;right:-4px;top:-4px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #0e0d0b}
+#csBub .bd[hidden]{display:none}
+#csTip{position:fixed;z-index:100002;background:#17150f;border:1px solid rgba(212,175,55,.45);color:#f2ebdd;font-size:13.5px;padding:9px 12px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.6);pointer-events:none}
+#csPanel{position:fixed;z-index:100003;background:#12110d;color:#ece5d6;display:flex;flex-direction:column;box-shadow:0 14px 50px rgba(0,0,0,.7);font-size:14px}
+#csPanel[hidden]{display:none}
+#csPanel.sheet{left:0;right:0;bottom:0;height:min(82vh,700px);border-top:1px solid rgba(212,175,55,.45);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+#csPanel.card{width:380px;height:600px;border:1px solid rgba(212,175,55,.45);border-radius:18px}
+#csPanel.card .grab{display:none}
+#csPanel .grab{width:40px;height:4px;border-radius:2px;background:#3a352b;margin:8px auto 0;flex:none}
+#csPanel .hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;flex:none}
+#csPanel .hd img{width:40px;height:40px;border-radius:50%;border:1.5px solid #c9a647}
+#csPanel .hd b{color:#f0d77e;font-size:16.5px;display:block}#csPanel .hd small{color:#8d8576;font-size:12px}
+#csPanel .x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#1d1b16;color:#9a917f;border:0;font-size:19px;cursor:pointer;flex:none}
+#csPanel .tabs{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid #26231c;flex:none}
+#csPanel .tabs button{flex:1;padding:8px 0;border-radius:10px;font-size:13px;color:#9a917f;background:#191712;border:0;cursor:pointer;font-family:inherit}
+#csPanel .tabs button.on{color:#14110a;background:linear-gradient(180deg,#f0d77e,#c9a647);font-weight:700}
+#csPanel .tabs i{font-style:normal;background:#e5484d;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+#csPanel .csbd{flex:1;min-height:0;display:flex;flex-direction:column}
+#csPanel .ms{flex:1;overflow:auto;padding:12px 14px 6px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+#csPanel .m{max-width:86%;line-height:1.6;padding:10px 12px;border-radius:14px;word-break:break-word}
+#csPanel .m.b{background:#1c1a15;border:1px solid #2c281f;border-top-left-radius:4px}
+#csPanel .m.u{align-self:flex-end;background:#2b2412;border:1px solid rgba(212,175,55,.35);border-top-right-radius:4px}
+#csPanel .m.o{background:linear-gradient(180deg,#2a2210,#1f1a0d);border:1px solid rgba(240,215,126,.55);border-top-left-radius:4px}
+#csPanel .who{font-size:11.5px;color:#8d8576;margin:2px 4px -5px}#csPanel .who.r{align-self:flex-end}#csPanel .who b{color:#f0d77e;font-weight:600}
+#csPanel .sys{align-self:center;font-size:11.5px;color:#8d8576;background:#17150f;padding:3px 10px;border-radius:999px;text-align:center}
+#csPanel .csq{color:#f0d77e}
+#csPanel .cschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#csPanel .cschips button,#csPanel .csfb button,#csPanel .csbar button{font:inherit;font-size:12.5px;color:#f0d77e;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.06);padding:5px 10px;border-radius:999px;cursor:pointer}
+#csPanel .csfb{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}#csPanel .csfb button{color:#cfc6b4;border-color:#3a352b;background:none;border-radius:8px}
+#csPanel .csok{font-size:12.5px;color:#3fbf86}
+#csPanel .csmore{margin-top:10px;font-size:12.5px;color:#9a917f}
+#csPanel .cslk{display:inline-block;margin-top:8px;color:#14110a;background:#e8c468;font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:8px;border:0;cursor:pointer;font-family:inherit}
+#csPanel .in{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid #26231c;flex:none}
+#csPanel .in input,#csPanel .in textarea{flex:1;min-width:0;background:#1a1813;border:1px solid #2f2b22;border-radius:12px;padding:11px 12px;color:#ece5d6;font:inherit;font-size:16px;resize:none;max-height:120px}
+#csPanel .in .s{width:44px;height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#f0d77e,#c9a647);color:#14110a;font-weight:800;cursor:pointer;flex:none}
+#csPanel .in .a{width:34px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex:none}
+#csPanel .cslist{flex:1;overflow:auto;padding:12px 14px;overscroll-behavior:contain}
+#csPanel .csnew{width:100%;margin-bottom:10px}
+#csPanel .it{display:flex;gap:10px;width:100%;text-align:left;padding:11px 4px;border:0;border-bottom:1px solid #1f1c16;background:none;color:inherit;font:inherit;cursor:pointer}
+#csPanel .it .dot{width:8px;height:8px;border-radius:50%;background:#e5484d;margin-top:7px;flex:none}#csPanel .it .dot.n{background:transparent}
+#csPanel .it .c{flex:1;min-width:0;display:flex;flex-direction:column}#csPanel .it .t{font-size:14px}#csPanel .it .t b{color:#f0d77e;font-weight:600}
+#csPanel .it .p{color:#8d8576;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#csPanel .it .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#csPanel .it small{color:#6f685b;font-size:11px}
+#csPanel .st{font-size:11px;padding:1px 8px;border-radius:999px;white-space:nowrap}
+#csPanel .st.g{color:#3fbf86;border:1px solid rgba(63,191,134,.5)}#csPanel .st.y{color:#f1d77a;border:1px solid rgba(241,215,122,.5)}#csPanel .st.m{color:#9a917f;border:1px solid #3a352b}
+#csPanel .csempty{color:#8d8576;font-size:13px;text-align:center;padding:24px 10px;line-height:1.7}
+#csPanel .csnote{color:#9a917f;font-size:12.5px;line-height:1.6;margin:0 0 10px}
+#csPanel .csform{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+#csPanel .csfld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#9a917f}
+#csPanel .csfld input,#csPanel .csfld textarea,#csPanel .csfld select,#csPanel .fq input,#csPanel .fq textarea,#csPanel .fq select{background:#1a1813;border:1px solid #2f2b22;border-radius:10px;padding:10px 11px;color:#ece5d6;font:inherit;font-size:16px}
+#csPanel .csatt{align-self:flex-start;font-size:13px;color:#f0d77e;border:1px dashed rgba(212,175,55,.5);border-radius:10px;padding:7px 12px;cursor:pointer}
+#csPanel .csimgs{display:flex;gap:8px;padding:6px 12px 0}#csPanel .csform .csimgs{padding:0}
+#csPanel .csimgs span{position:relative}#csPanel .csimgs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #3a352b}
+#csPanel .csimgs button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#e5484d;color:#fff;font-size:12px;cursor:pointer}
+#csPanel .csshot{display:block;max-width:100%;max-height:220px;border-radius:8px;margin-top:6px;border:1px solid #3a352b;cursor:zoom-in}
+#csPanel .csgone{display:block;font-size:12px;color:#8d8576;margin-top:4px}
+#csPanel .csth{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #26231c;flex:none;font-size:13.5px}
+#csPanel .csth b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#csPanel .csth span{color:#8d8576}
+#csPanel .csback{background:none;border:0;color:#f0d77e;font:inherit;font-size:15px;cursor:pointer;padding:2px 4px;align-self:flex-start}
+#csPanel .csmeta{font-size:12px;color:#8d8576;padding:6px 14px 0}
+#csPanel .csbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px 0;font-size:12px;color:#8d8576}
+#csPanel .csbar .danger,#csPanel .fq .danger{color:#ff9aa2;border-color:rgba(255,120,120,.45)}
+#csPanel .csflt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#csPanel .csflt button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid #3a352b;color:#cfc6b4;background:none;cursor:pointer}
+#csPanel .csflt button.on{border-color:#e8c468;color:#f0d77e}
+#csPanel .fq{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #2c281f;border-radius:12px;margin-bottom:10px;background:#15130f}
+#csPanel .fqh{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#9a917f}#csPanel .fqh b{color:#f0d77e;margin-right:2px}
+#csPanel .fqh button{font:inherit;width:30px;height:28px;border-radius:8px;border:1px solid #3a352b;background:none;color:#cfc6b4;cursor:pointer}
+#csPanel .fqh label{display:flex;align-items:center;gap:4px;margin-left:auto}#csPanel .fqh label input{width:auto}
+#csPanel .csfaq .csbar{padding:4px 0 0}
+@media (prefers-reduced-motion:reduce){#csBub{transition:none}}
 .qacct{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
 .qacct span{font-size:12.5px;color:var(--muted)}.qacct b{font-size:20px;color:#f0d77e;font-variant-numeric:tabular-nums}.qacct small{font-size:12px;color:var(--muted)}
 .qsplow{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5;color:#f1d77a;background:rgba(241,215,122,.08);border:1px solid rgba(241,215,122,.3)}
@@ -8363,6 +8440,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-01a', title: '2026/12/01 更新（小Q 客服）', items: [
+    { ic: '💬', t: '新增「小Q」客服：畫面上的小頭像可以拖到任何地方，點開就能問問題。小Q 會用關鍵字找常見問題的答案，找不到可以一鍵轉給客服。' },
+    { ic: '📮', t: '新增「問題與反饋」：直接跟我們對話、可以附截圖；我們回覆後小頭像會出現紅點，也可以選擇用信箱或 Discord 通知你。沒登入也能用（顯示為訪客）。' }
+  ] },
   { id: '2026-11-30c', title: '2026/11/30 更新（機器人跟手動單完全分開）', items: [
     { ic: '🔒', t: '開倉後馬上記下機器人自己的止損單，之後套保只改這幾張；分倉模式下同幣同方向的手動單，就算數量一樣、幾秒內開的，也不會被動到。' },
     { ic: '🔒', t: '開倉後認倉位、對帳、接回漏記的單，都只認「在機器人下單之後才開、數量一樣、有伺服器下單標記」的倉位，不會把你手動開的倉位當成機器人的。' },
@@ -10454,6 +10535,254 @@ $('pkList').onclick = async e => {
   if (!confirm('移除這台裝置的 Face ID 登入？移除後那台要用密碼登入，想用的話再重新啟用。')) return;
   try { pkDraw((await srvFetch('/api/pk', { op: 'del', id: b.dataset.pkdel })).list); $('pkMsg').className = 'mnmsg ok'; $('pkMsg').textContent = '已移除'; } catch (err) { $('pkMsg').className = 'mnmsg bad'; $('pkMsg').textContent = err.message; }
 };
+/* ---------- 💬 小Q 客服：可以拖曳的小頭像 → 點開聊天室（小Q 問答＝用關鍵字找常見問題；問題與反饋＝跟擁有者直接對話；擁有者多了收件匣、常見問題編輯） ---------- */
+const CS = { open: false, tab: 'bot', faq: null, bot: [], fb: { view: 'list', list: [], cur: null, msgs: [], imgs: [], from: '', info: {} }, ad: { view: 'list', list: [], cur: null, msgs: [], f: 'open', imgs: [] }, unread: 0, blob: {}, poll: 0, faqEdit: null };
+const csUrl = () => (SRV.url || DEFAULT_SRV).replace(/\/+$/, '');
+const csOwner = () => !!(SRV.token && SRV.owner);
+function csGuestKey(make) { let k = ''; try { k = localStorage.getItem('csGuest') || ''; } catch (e) {} if (!/^[0-9a-f]{40}$/.test(k) && make) { k = [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('csGuest', k); } catch (e) {} } return /^[0-9a-f]{40}$/.test(k) ? k : ''; }
+function csHdr() { const h = { 'Content-Type': 'application/json' }; if (SRV.token) h.Authorization = 'Bearer ' + SRV.token; const g = csGuestKey(!SRV.token); if (g) h['X-Guest'] = g; return h; }
+async function csApi(path, body) {
+  const r = await fetch(csUrl() + path, body ? { method: 'POST', headers: csHdr(), body: JSON.stringify(body) } : { headers: csHdr() });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || '連不到伺服器（' + r.status + '）'); return j;
+}
+const csT = t => { const d = new Date(t), n = new Date(), p = x => String(x).padStart(2, '0'); return (d.toDateString() === n.toDateString() ? '' : `${d.getMonth() + 1}/${d.getDate()} `) + `${p(d.getHours())}:${p(d.getMinutes())}`; };
+const csTx = s => esc(String(s || '')).replace(/\n/g, '<br>');
+const CS_ST = { open: ['待回覆', 'y'], replied: ['已回覆', 'g'], closed: ['已解決', 'm'] };
+const CS_ACT = { set: '打開設定 →', guide: '打開使用說明 →', pay: '打開方案與繳費 →', fb: '寫給客服 →' };
+const CS_AV = 'data:image/jpeg;base64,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';
+
+/* 小頭像：拖曳、貼邊、記住位置 */
+const csB = document.createElement('button'); csB.id = 'csBub'; csB.type = 'button'; csB.setAttribute('aria-label', '小Q 客服');
+csB.innerHTML = `<img src="${CS_AV}" alt=""><span class="on"></span><span class="bd" hidden></span>`;
+const csP = document.createElement('div'); csP.id = 'csPanel'; csP.hidden = true; csP.setAttribute('role', 'dialog'); csP.setAttribute('aria-label', '小Q 客服');
+const csTip = document.createElement('div'); csTip.id = 'csTip'; csTip.hidden = true; csTip.textContent = '有問題可以問我 👋';
+document.body.append(csB, csP, csTip);
+function csPlace() {
+  let P = { side: 'r', y: 0.78 }; try { P = Object.assign(P, JSON.parse(localStorage.getItem('csPos') || '{}')); } catch (e) {}
+  const S = 62, H = innerHeight, y = Math.min(H - S - 12, Math.max(12, P.y * H - S / 2));
+  csB.style.top = y + 'px'; csB.style.left = P.side === 'l' ? '12px' : (innerWidth - S - 12) + 'px'; csB.dataset.side = P.side;
+  csTip.style.top = (y + 12) + 'px'; csTip.style.left = P.side === 'l' ? '84px' : ''; csTip.style.right = P.side === 'l' ? '' : '84px';
+}
+{
+  let d = null;
+  csB.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, ox: csB.offsetLeft, oy: csB.offsetTop, mv: false }; csB.setPointerCapture(e.pointerId); });
+  csB.addEventListener('pointermove', e => {
+    if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.mv && Math.hypot(dx, dy) < 6) return; d.mv = true; csB.classList.add('drag'); csTip.hidden = true;
+    csB.style.left = Math.min(innerWidth - 62, Math.max(0, d.ox + dx)) + 'px'; csB.style.top = Math.min(innerHeight - 62, Math.max(0, d.oy + dy)) + 'px';
+  });
+  const up = () => {
+    if (!d) return; const mv = d.mv; d = null; csB.classList.remove('drag');
+    if (mv) { try { localStorage.setItem('csPos', JSON.stringify({ side: csB.offsetLeft + 31 < innerWidth / 2 ? 'l' : 'r', y: (csB.offsetTop + 31) / innerHeight })); } catch (e) {} csPlace(); if (CS.open) csPos(); return; }
+    csToggle();
+  };
+  csB.addEventListener('pointerup', up); csB.addEventListener('pointercancel', () => { d = null; csB.classList.remove('drag'); csPlace(); });
+  addEventListener('resize', () => { csPlace(); if (CS.open) csPos(); });
+  csPlace();
+  try { if (!localStorage.getItem('csTip')) setTimeout(() => { if (CS.open) return; csTip.hidden = false; localStorage.setItem('csTip', '1'); setTimeout(() => { csTip.hidden = true; }, 6000); }, 2500); } catch (e) {}
+}
+function csPos() {                                       // 手機：下方彈出；電腦：在小頭像旁邊
+  if (innerWidth < 640) { csP.className = 'sheet'; csP.style.cssText = ''; return; }
+  csP.className = 'card'; const r = csB.dataset.side === 'l';
+  csP.style.left = r ? '84px' : ''; csP.style.right = r ? '' : '84px';
+  csP.style.top = Math.max(12, Math.min(innerHeight - 612, csB.offsetTop + 62 - 600)) + 'px';
+}
+function csToggle(force) {
+  CS.open = force !== undefined ? force : !CS.open; csP.hidden = !CS.open; csTip.hidden = true; csB.classList.toggle('act', CS.open);
+  if (!CS.open) return;
+  csPos(); if (csOwner() && CS.tab === 'fb') CS.tab = 'in'; if (!csOwner() && (CS.tab === 'in' || CS.tab === 'faq')) CS.tab = 'bot';
+  if (CS.unread && CS.tab === 'bot') { CS.tab = csOwner() ? 'in' : 'fb'; if (!csOwner()) CS.fb.view = 'list'; else CS.ad.view = 'list'; }   // 有新回覆：直接打開那一頁
+  csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList();
+}
+
+/* 外框：標題、分頁 */
+function csDraw() {
+  const tabs = csOwner() ? [['bot', '💬 小Q 問答'], ['in', '📥 收件匣'], ['faq', '📝 常見問題']] : [['bot', '💬 小Q 問答'], ['fb', '📮 問題與反饋']];
+  const sub = CS.tab === 'bot' ? '自動回答，找不到就幫你轉給客服' : CS.tab === 'fb' ? '問題與反饋・擁有者會親自回覆' : CS.tab === 'in' ? '用戶的問題與反饋' : '小Q 用的常見問題（關鍵字用逗號隔開）';
+  csP.innerHTML = `<div class="grab"></div><div class="hd"><img src="${CS_AV}" alt=""><div><b>小Q</b><small>${sub}</small></div><button class="x" data-cs="close" aria-label="關閉">×</button></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button data-cs="tab" data-k="${k}" class="${CS.tab === k ? 'on' : ''}">${n}${(k === 'fb' || k === 'in') && CS.unread ? `<i>${CS.unread}</i>` : ''}</button>`).join('')}</div>
+    <div class="csbd" id="csBody"></div>`;
+  csBody();
+}
+function csBody() {
+  const B = $('csBody'); if (!B) return;
+  if (CS.tab === 'bot') B.innerHTML = csBotHtml(); else if (CS.tab === 'fb') B.innerHTML = csFbHtml(); else if (CS.tab === 'in') B.innerHTML = csAdHtml(); else B.innerHTML = csFaqHtml();
+  const ms = B.querySelector('.ms'); if (ms) ms.scrollTop = ms.scrollHeight;
+  B.querySelectorAll('img[data-img]').forEach(csImgLoad);
+}
+
+/* 💬 小Q 問答：關鍵字比對 */
+async function csLoadFaq() { try { CS.faq = (await csApi('/api/cs/faq')).faq; } catch (e) { CS.faq = []; } if (!CS.bot.length) csBotHello(); if (CS.open && CS.tab === 'bot') csBody(); }
+function csBotHello() { CS.bot = [{ by: 'b', html: `嗨，我是小Q 👋<br>請問需要什麼幫助？${csChips((CS.faq || []).filter(f => f.chip).slice(0, 8))}<div class="cschips"><button data-cs="tofb">📮 我要反映問題</button></div>` }]; }
+const csChips = L => L.length ? `<div class="cschips">${L.map(f => `<button data-cs="ask" data-id="${esc(f.id)}">${esc(f.q)}</button>`).join('')}</div>` : '';
+const csNorm = s => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]+/gu, '');
+function csMatch(q) {
+  const nq = csNorm(q); if (!nq) return [];
+  return (CS.faq || []).map(f => {
+    let sc = 0;
+    for (const k of String(f.kw || '').split(/[,，、\n]/)) { const nk = csNorm(k); if (nk && nq.includes(nk)) sc += 2 + Math.min(nk.length, 6) * 0.2; }
+    const nt = csNorm(f.q.replace(/^[^\p{L}\p{N}]+/u, '')); for (let i = 0; i < nt.length - 1; i++) if (nq.includes(nt.slice(i, i + 2))) sc += 0.6;
+    return { f, sc };
+  }).filter(x => x.sc >= 1).sort((a, b) => b.sc - a.sc);
+}
+function csAnswer(f, q) {
+  const act = f.act && CS_ACT[f.act] && (SRV.token || f.act === 'fb') ? `<button class="cslk" data-cs="act" data-k="${f.act}">${CS_ACT[f.act]}</button>` : '';
+  return `<b class="csq">${esc(f.q)}</b><br>${csTx(f.a)}${act ? '<br>' + act : ''}<div class="csfb"><button data-cs="good">👍 有幫到我</button><button data-cs="tofb" data-q="${esc(q || f.q)}">👎 還是不懂，轉給客服</button></div>`;
+}
+function csAsk(q, f) {
+  CS.bot.push({ by: 'u', html: esc(q) });
+  if (f) CS.bot.push({ by: 'b', html: csAnswer(f, q) });
+  else {
+    const M = csMatch(q);
+    if (M.length) CS.bot.push({ by: 'b', html: csAnswer(M[0].f, q) + (M.length > 1 ? `<div class="csmore">你可能也想問：${csChips(M.slice(1, 3).map(x => x.f))}</div>` : '') });
+    else CS.bot.push({ by: 'b', html: `抱歉，我找不到相關的答案 😅<br>可以換個說法，或直接交給客服處理：<div class="cschips"><button data-cs="tofb" data-q="${esc(q)}">📮 轉給客服</button><button data-cs="menu">📋 看常見問題</button></div>` });
+  }
+  csBody();
+}
+const csBotHtml = () => !CS.faq ? '<p class="csempty">載入中…</p>' : `<div class="ms">${CS.bot.map(m => `<div class="m ${m.by}">${m.html}</div>`).join('')}</div>
+  <form class="in" data-form="botf"><input id="csQ" placeholder="輸入問題，例如「怎麼收回資金」" maxlength="200" autocomplete="off"><button class="s" aria-label="送出">➤</button></form>`;
+
+/* 📮 問題與反饋（用戶） */
+async function csFbList() { try { const j = await csApi('/api/cs', { op: 'list' }); CS.fb.list = j.list; CS.fb.info = j; csSetUnread(j.unread); } catch (e) { CS.fb.err = e.message; } if (CS.open && CS.tab === 'fb') csBody(); }
+async function csFbOpen(id) { try { const j = await csApi('/api/cs', { op: 'get', id }); CS.fb.cur = j.t; CS.fb.msgs = j.msgs; CS.fb.view = 'th'; csFbList(); } catch (e) { alert(e.message); } csBody(); }
+const csPill = st => `<span class="st ${CS_ST[st][1]}">${CS_ST[st][0]}</span>`;
+const csImgs = (L, k) => L.length ? `<div class="csimgs">${L.map((d, i) => `<span><img src="${d}" alt=""><button data-cs="imgdel" data-k="${k}" data-i="${i}" aria-label="移除">×</button></span>`).join('')}</div>` : '';
+function csMsgs(L, side) {
+  return L.map(m => m.by === 'sys' ? `<div class="sys">${csTx(m.text)}</div>` : `<div class="who ${m.by === side ? 'r' : ''}">${m.by === 'o' ? '<b>QEVRAX 客服</b>' : side === 'o' ? '用戶' : '你'}・${csT(m.t)}</div>
+    <div class="m ${m.by === side ? 'u' : m.by === 'o' ? 'o' : 'b'}">${csTx(m.text)}${(m.img || []).map(id => `<img class="csshot" data-img="${esc(id)}" alt="截圖">`).join('')}</div>`).join('');
+}
+function csNotifyOpts(info, cur, guest) {
+  const o = [['none', '只看網站紅點']]; if (guest ? info.mailOn : info.mail && info.mailOn) o.push(['mail', guest ? '📧 寄到我的信箱' : '📧 寄到綁定的信箱']); if (!guest && info.dc) o.push(['dc', '💬 發到我的 Discord']);
+  return `<label class="csfld">有回覆時通知我<select id="csNt">${o.map(([k, n]) => `<option value="${k}"${cur === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${guest && info.mailOn ? `<label class="csfld" id="csEmW"${cur === 'mail' ? '' : ' hidden'}>信箱<input id="csEm" type="email" placeholder="you@example.com" maxlength="120"></label>` : ''}`;
+}
+function csFbHtml() {
+  const F = CS.fb, guest = !SRV.token;
+  if (F.view === 'new') return `<div class="csform"><button class="csback" data-cs="fbback">← 返回</button>
+    ${guest ? '<p class="csnote">你現在是「訪客」：用同一個瀏覽器回來就看得到回覆；想收通知可以留信箱。</p>' : ''}
+    <label class="csfld">標題（可不填）<input id="csTi" maxlength="60" placeholder="例如：付款後沒有開通"></label>
+    <label class="csfld">內容<textarea id="csTx" rows="5" maxlength="2000" placeholder="發生什麼事、哪個幣、大概幾點，越清楚越快幫你處理">${esc(F.from ? F.from + '\n\n' : '')}</textarea></label>
+    ${csImgs(F.imgs, 'fb')}<label class="csatt">📎 附截圖（最多 3 張）<input type="file" accept="image/*" multiple data-cs="file" data-k="fb" hidden></label>
+    ${csNotifyOpts(F.info || {}, 'none', guest)}
+    <button class="btn primary" data-cs="fbsend">送出問題</button><p class="mnmsg" id="csMsg" role="status"></p></div>`;
+  if (F.view === 'th' && F.cur) { const t = F.cur; return `<div class="csth"><button class="csback" data-cs="fbback">←</button><span>#${t.id}</span><b>${esc(t.title)}</b>${csPill(t.st)}</div>
+    <div class="ms">${csMsgs(F.msgs, 'u')}${t.st === 'closed' ? '<div class="sys">這個問題已解決；有新狀況直接回覆就會重新開啟</div>' : ''}</div>
+    <div class="csbar">${t.st === 'closed' ? '<button data-cs="fbst" data-k="reopen">↺ 重新開啟</button>' : '<button data-cs="fbst" data-k="close">✅ 已解決</button>'}<span>通知：${{ none: '網站紅點', mail: '信箱', dc: 'Discord' }[t.notify] || '網站紅點'}</span></div>
+    ${csImgs(F.imgs, 'fb')}<form class="in" data-form="fbf"><label class="a" aria-label="附截圖">📎<input type="file" accept="image/*" multiple data-cs="file" data-k="fb" hidden></label><input id="csR" placeholder="回覆…" maxlength="2000" autocomplete="off"><button class="s" aria-label="送出">➤</button></form>`; }
+  return `<div class="cslist"><button class="btn primary csnew" data-cs="fbnew">＋ 新問題</button>${F.err ? `<p class="mnmsg bad">${esc(F.err)}</p>` : ''}
+    ${F.list.length ? F.list.map(t => `<button class="it" data-cs="fbopen" data-id="${t.id}"><span class="dot${t.unread ? '' : ' n'}"></span><span class="c"><span class="t"><b>#${t.id}</b> ${esc(t.title)}</span><span class="p">${esc(t.last)}</span></span><span class="r">${csPill(t.st)}<small>${csT(t.upd)}</small></span></button>`).join('') : '<p class="csempty">還沒有問題紀錄。遇到狀況、想提建議，都可以按「＋ 新問題」直接跟我們說 🙏</p>'}</div>`;
+}
+
+/* 📥 收件匣（擁有者） */
+async function csAdList() { try { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; csSetUnread(j.unread); } catch (e) { CS.ad.err = e.message; } if (CS.open && CS.tab === 'in') csBody(); }
+async function csAdOpen(id) { try { const j = await csApi('/api/cs/admin', { op: 'get', id }); CS.ad.cur = j.t; CS.ad.msgs = j.msgs; CS.ad.view = 'th'; csAdList(); } catch (e) { alert(e.message); } csBody(); }
+function csAdHtml() {
+  const A = CS.ad;
+  if (A.view === 'th' && A.cur) { const t = A.cur; return `<div class="csth"><button class="csback" data-cs="adback">←</button><span>#${t.id}</span><b>${esc(t.title)}</b>${csPill(t.st)}</div>
+    <div class="csmeta">${t.uid ? 'UID ' + esc(t.uid) : '訪客'}${t.email ? '・' + esc(t.email) : ''}・通知：${{ none: '網站紅點', mail: '信箱', dc: 'Discord' }[t.notify] || '網站紅點'}</div>
+    <div class="ms">${csMsgs(A.msgs, 'o')}</div>
+    <div class="csbar">${t.st !== 'closed' ? '<button data-cs="adst" data-k="closed">✅ 標為已解決</button>' : '<button data-cs="adst" data-k="open">↺ 重新開啟</button>'}<button data-cs="addel" class="danger">🗑 刪除</button></div>
+    ${csImgs(A.imgs, 'ad')}<form class="in" data-form="adf"><label class="a" aria-label="附圖">📎<input type="file" accept="image/*" multiple data-cs="file" data-k="ad" hidden></label><textarea id="csAR" rows="1" placeholder="回覆用戶…" maxlength="4000"></textarea><button class="s" aria-label="送出">➤</button></form>`; }
+  const F = { open: t => t.st === 'open', replied: t => t.st === 'replied', closed: t => t.st === 'closed', all: () => true }, L = A.list.filter(F[A.f]);
+  return `<div class="cslist"><div class="csflt">${[['open', '待回覆'], ['replied', '已回覆'], ['closed', '已解決'], ['all', '全部']].map(([k, n]) => `<button data-cs="adf" data-k="${k}" class="${A.f === k ? 'on' : ''}">${n}${k === 'open' ? ' ' + A.list.filter(F.open).length : ''}</button>`).join('')}</div>${A.err ? `<p class="mnmsg bad">${esc(A.err)}</p>` : ''}
+    ${L.length ? L.map(t => `<button class="it" data-cs="adopen" data-id="${t.id}"><span class="dot${t.unread ? '' : ' n'}"></span><span class="c"><span class="t"><b>#${t.id}</b> ${t.uid ? 'UID ' + esc(t.uid) : '訪客'}</span><span class="p">${esc(t.title)}${t.last && t.last !== t.title ? '：' + esc(t.last) : ''}</span></span><span class="r">${csPill(t.st)}<small>${csT(t.upd)}</small></span></button>`).join('') : '<p class="csempty">這裡沒有問題 🎉</p>'}</div>`;
+}
+
+/* 📝 常見問題編輯（擁有者） */
+function csFaqHtml() {
+  if (!CS.faqEdit) { CS.faqEdit = JSON.parse(JSON.stringify(CS.faq || [])); if (!CS.faq) { csLoadFaq().then(() => { CS.faqEdit = null; csBody(); }); return '<p class="csempty">載入中…</p>'; } }
+  return `<div class="cslist csfaq"><p class="csnote">小Q 會比對用戶打的字裡有沒有「關鍵字」；勾「開場按鈕」的會出現在一打開的問題按鈕裡（最多 8 個）。</p>
+    ${CS.faqEdit.map((f, i) => `<div class="fq" data-i="${i}"><div class="fqh"><b>${i + 1}</b><button data-cs="fqup" data-i="${i}" aria-label="上移">↑</button><button data-cs="fqdn" data-i="${i}" aria-label="下移">↓</button><label><input type="checkbox" data-fq="chip"${f.chip ? ' checked' : ''}> 開場按鈕</label><button data-cs="fqdel" data-i="${i}" class="danger" aria-label="刪除">🗑</button></div>
+      <input data-fq="q" value="${esc(f.q)}" placeholder="問題（例如 🔑 API 設定）" maxlength="60">
+      <input data-fq="kw" value="${esc(f.kw)}" placeholder="關鍵字，用逗號隔開：api,金鑰,白名單" maxlength="400">
+      <textarea data-fq="a" rows="4" placeholder="小Q 的回答" maxlength="3000">${esc(f.a)}</textarea>
+      <select data-fq="act">${[['', '回答下面不放按鈕'], ['set', '按鈕：打開設定'], ['guide', '按鈕：打開使用說明'], ['pay', '按鈕：打開方案與繳費'], ['fb', '按鈕：寫給客服']].map(([k, n]) => `<option value="${k}"${(f.act || '') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}
+    <div class="csbar"><button data-cs="fqadd">＋ 新增一題</button><button class="btn primary" data-cs="fqsave">儲存常見問題</button></div><p class="mnmsg" id="csFqMsg" role="status"></p></div>`;
+}
+csP.addEventListener('input', e => { const el = e.target.closest('[data-fq]'), box = e.target.closest('.fq'); if (!el || !box || !CS.faqEdit) return; const f = CS.faqEdit[+box.dataset.i]; f[el.dataset.fq] = el.type === 'checkbox' ? el.checked : el.value; });
+csP.addEventListener('change', e => { if (e.target.id === 'csNt' && $('csEmW')) $('csEmW').hidden = e.target.value !== 'mail'; const el = e.target.closest('[data-fq]'), box = e.target.closest('.fq'); if (el && box && CS.faqEdit) CS.faqEdit[+box.dataset.i][el.dataset.fq] = el.type === 'checkbox' ? el.checked : el.value;
+  if (e.target.dataset.cs === 'file') csAddFiles(e.target); });
+
+/* 截圖：壓縮成 JPEG（最長邊 1600px），每則最多 3 張 */
+function csShrink(file) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onerror = () => no(new Error('讀不到圖片')); r.onload = () => { const im = new Image(); im.onerror = () => no(new Error('不是圖片')); im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    let q = 0.82, d = c.toDataURL('image/jpeg', q); while (d.length > 1.9e6 && q > 0.4) { q -= 0.12; d = c.toDataURL('image/jpeg', q); } ok(d); }; im.src = r.result; }; r.readAsDataURL(file); });
+}
+async function csAddFiles(inp) {
+  const T = inp.dataset.k === 'ad' ? CS.ad : CS.fb, keep = { ti: $('csTi') && $('csTi').value, tx: $('csTx') && $('csTx').value, r: $('csR') && $('csR').value, ar: $('csAR') && $('csAR').value };
+  for (const f of [...inp.files].slice(0, 3 - T.imgs.length)) { try { T.imgs.push(await csShrink(f)); } catch (e) { alert(e.message); } }
+  csBody(); if (keep.ti != null && $('csTi')) $('csTi').value = keep.ti; if (keep.tx != null && $('csTx')) $('csTx').value = keep.tx; if (keep.r != null && $('csR')) $('csR').value = keep.r; if (keep.ar != null && $('csAR')) $('csAR').value = keep.ar;
+}
+async function csImgLoad(img) {                          // 截圖要帶登入／訪客金鑰才拿得到 → 先抓下來再顯示
+  const id = img.dataset.img; if (CS.blob[id]) { img.src = CS.blob[id]; return; }
+  try { const r = await fetch(csUrl() + '/api/cs/img?id=' + encodeURIComponent(id), { headers: csHdr() }); if (!r.ok) throw 0; CS.blob[id] = URL.createObjectURL(await r.blob()); img.src = CS.blob[id]; }
+  catch (e) { img.replaceWith(Object.assign(document.createElement('span'), { className: 'csgone', textContent: '（圖片已刪除）' })); }
+}
+
+/* 點擊、送出 */
+csP.addEventListener('submit', async e => {
+  e.preventDefault(); const k = e.target.dataset.form;
+  if (k === 'botf') { const q = $('csQ').value.trim(); if (q) csAsk(q); setTimeout(() => $('csQ') && $('csQ').focus(), 0); return; }
+  if (k === 'fbf' || k === 'adf') {
+    const ad = k === 'adf', T = ad ? CS.ad : CS.fb, inp = $(ad ? 'csAR' : 'csR'), text = inp.value.trim(); if (!text && !T.imgs.length) return;
+    const btn = e.target.querySelector('.s'); btn.disabled = true;
+    try { const j = await csApi(ad ? '/api/cs/admin' : '/api/cs', { op: ad ? 'reply' : 'send', id: T.cur.id, text, imgs: T.imgs }); T.cur = j.t; T.msgs = j.msgs; T.imgs = []; csBody(); ad ? csAdList() : csFbList(); }
+    catch (err) { alert(err.message); btn.disabled = false; }
+  }
+});
+csP.addEventListener('keydown', e => { if (e.target.id === 'csAR' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.target.form.requestSubmit(); } });
+csP.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cs]'); if (!b || b.dataset.cs === 'file') return; const k = b.dataset.cs;
+  if (k === 'close') return csToggle(false);
+  if (k === 'tab') { CS.tab = b.dataset.k; csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList(); if (CS.tab === 'faq') { CS.faqEdit = null; csBody(); } return; }
+  if (k === 'ask') { const f = (CS.faq || []).find(x => x.id === b.dataset.id); if (f) csAsk(f.q, f); return; }
+  if (k === 'menu') { CS.bot.push({ by: 'b', html: `常見問題：${csChips(CS.faq || [])}` }); return csBody(); }
+  if (k === 'good') { b.parentElement.innerHTML = '<span class="csok">太好了 🙌 還有其他問題可以直接打字問我</span>'; return; }
+  if (k === 'act') { const a = b.dataset.k; if (a === 'fb') { CS.tab = 'fb'; CS.fb.view = 'new'; CS.fb.from = ''; csDraw(); return csFbList(); } csToggle(false); if (a === 'guide') gdOpen(0); else mnOpen(a === 'pay' ? 'bill' : 'set'); return; }
+  if (k === 'tofb') { if (csOwner()) { alert('你是擁有者：用戶轉給客服的問題會出現在「📥 收件匣」'); return; } CS.tab = 'fb'; CS.fb.view = 'new'; CS.fb.from = b.dataset.q || ''; CS.fb.imgs = []; csDraw(); return csFbList(); }
+  if (k === 'fbnew') { CS.fb.view = 'new'; CS.fb.from = ''; CS.fb.imgs = []; return csBody(); }
+  if (k === 'fbback') { CS.fb.view = 'list'; CS.fb.imgs = []; csBody(); return csFbList(); }
+  if (k === 'fbopen') return csFbOpen(+b.dataset.id);
+  if (k === 'imgdel') { (b.dataset.k === 'ad' ? CS.ad : CS.fb).imgs.splice(+b.dataset.i, 1); return csBody(); }
+  if (k === 'fbsend') {
+    const text = $('csTx').value.trim(), m = $('csMsg'); if (!text && !CS.fb.imgs.length) { m.className = 'mnmsg bad'; m.textContent = '請輸入內容'; return; }
+    b.disabled = true; m.className = 'mnmsg'; m.textContent = '送出中…';
+    try { const j = await csApi('/api/cs', { op: 'new', title: $('csTi').value.trim(), text, imgs: CS.fb.imgs, notify: $('csNt').value, email: $('csEm') ? $('csEm').value.trim() : '', from: CS.fb.from || '' });
+      CS.fb.cur = j.t; CS.fb.msgs = j.msgs; CS.fb.view = 'th'; CS.fb.imgs = []; CS.fb.from = ''; csBody(); csFbList(); }
+    catch (err) { m.className = 'mnmsg bad'; m.textContent = err.message; b.disabled = false; }
+    return;
+  }
+  if (k === 'fbst') { try { const j = await csApi('/api/cs', { op: b.dataset.k, id: CS.fb.cur.id }); CS.fb.cur = j.t; CS.fb.msgs = j.msgs; csBody(); csFbList(); } catch (err) { alert(err.message); } return; }
+  if (k === 'adf') { CS.ad.f = b.dataset.k; return csBody(); }
+  if (k === 'adopen') return csAdOpen(+b.dataset.id);
+  if (k === 'adback') { CS.ad.view = 'list'; CS.ad.imgs = []; csBody(); return csAdList(); }
+  if (k === 'adst') { try { const j = await csApi('/api/cs/admin', { op: 'status', id: CS.ad.cur.id, st: b.dataset.k }); CS.ad.cur = j.t; CS.ad.msgs = j.msgs; csBody(); csAdList(); } catch (err) { alert(err.message); } return; }
+  if (k === 'addel') { if (!confirm(`刪除問題 #${CS.ad.cur.id}？對話和截圖都會刪掉，用戶那邊也看不到了。`)) return; try { await csApi('/api/cs/admin', { op: 'del', id: CS.ad.cur.id }); CS.ad.view = 'list'; csAdList(); } catch (err) { alert(err.message); } return; }
+  if (k === 'fqup' || k === 'fqdn') { const i = +b.dataset.i, j = k === 'fqup' ? i - 1 : i + 1, L = CS.faqEdit; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; return csBody(); }
+  if (k === 'fqdel') { const f = CS.faqEdit[+b.dataset.i]; if (!confirm(`刪除「${f.q || '這一題'}」？（按「儲存」後才會生效）`)) return; CS.faqEdit.splice(+b.dataset.i, 1); return csBody(); }
+  if (k === 'fqadd') { CS.faqEdit.push({ id: '', q: '', kw: '', a: '', act: '', chip: false }); csBody(); const L = csP.querySelectorAll('.fq'); L[L.length - 1].scrollIntoView({ block: 'center' }); L[L.length - 1].querySelector('[data-fq="q"]').focus(); return; }
+  if (k === 'fqsave') {
+    const m = $('csFqMsg'), bad = CS.faqEdit.findIndex(f => !String(f.q).trim() || !String(f.a).trim());
+    if (bad >= 0) { m.className = 'mnmsg bad'; m.textContent = `第 ${bad + 1} 題的問題或回答是空的`; return; }
+    if (CS.faqEdit.filter(f => f.chip).length > 8) { m.className = 'mnmsg bad'; m.textContent = '開場按鈕最多 8 個'; return; }
+    try { const j = await csApi('/api/cs/admin', { op: 'faq', faq: CS.faqEdit }); CS.faq = j.faq; CS.faqEdit = JSON.parse(JSON.stringify(j.faq)); CS.bot = []; csBotHello(); csBody(); const m2 = $('csFqMsg'); m2.className = 'mnmsg ok'; m2.textContent = `✅ 已儲存 ${j.faq.length} 題，小Q 馬上就會用新的`; }
+    catch (err) { m.className = 'mnmsg bad'; m.textContent = err.message; }
+  }
+});
+
+/* 紅點：有新回覆（用戶）／有新訊息（擁有者）；開著聊天室時更常更新 */
+function csSetUnread(n) { CS.unread = n || 0; const bd = csB.querySelector('.bd'); bd.hidden = !CS.unread; bd.textContent = CS.unread > 99 ? '99+' : CS.unread; const t = csP.querySelector('.tabs i'); if (t) { t.textContent = CS.unread; t.hidden = !CS.unread; } else if (CS.unread && CS.open) { const tb = csP.querySelector(`.tabs [data-k="${csOwner() ? 'in' : 'fb'}"]`); if (tb) tb.insertAdjacentHTML('beforeend', `<i>${CS.unread}</i>`); } }
+async function csPoll() {
+  try {
+    if (csOwner()) { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; csSetUnread(j.unread); if (CS.open && CS.tab === 'in' && CS.ad.view === 'list') csBody(); if (CS.open && CS.tab === 'in' && CS.ad.view === 'th' && CS.ad.cur) { const t = j.list.find(x => x.id === CS.ad.cur.id); if (t && t.unread && !document.activeElement.closest('#csPanel form')) csAdOpen(t.id); } }
+    else if (SRV.token || csGuestKey(false)) { const j = await csApi('/api/cs', { op: 'list' }); CS.fb.list = j.list; CS.fb.info = j; csSetUnread(j.unread); if (CS.open && CS.tab === 'fb' && CS.fb.view === 'list') csBody(); if (CS.open && CS.tab === 'fb' && CS.fb.view === 'th' && CS.fb.cur) { const t = j.list.find(x => x.id === CS.fb.cur.id); if (t && t.unread) csFbOpen(t.id); } }
+  } catch (e) {}
+  clearTimeout(CS.poll); CS.poll = setTimeout(csPoll, CS.open ? 8000 : 30000);
+}
+setTimeout(csPoll, 3000);
+{ const m = location.search.match(/[?&]cs=(\d+)/); if (m) setTimeout(() => { CS.tab = csOwner() ? 'in' : 'fb'; csToggle(true); csOwner() ? csAdOpen(+m[1]) : csFbOpen(+m[1]); }, 2500); }   // 通知信裡的連結：直接打開那個問題
+
 /* ---------- 🗑 刪除自己的帳號：密碼＋打「刪除帳號」＋勾選＋最後再確認一次 ---------- */
 function delReset() { $('delForm').hidden = true; $('delOpen').hidden = false; $('delPw').value = $('delTxt').value = ''; $('delAck').checked = false; $('delGo').disabled = true; }
 const delCheck = () => { $('delGo').disabled = !($('delPw').value && $('delTxt').value.trim() === '刪除帳號' && $('delAck').checked); };
