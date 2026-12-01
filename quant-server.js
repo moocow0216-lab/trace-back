@@ -42,7 +42,7 @@ const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // �
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
   const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null };
+  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
   if (j.ref) ST.ref = j.ref; if (j.notice) ST.notice = j.notice;   // 🎟 邀請碼制、📢 更新通知：重開也要讀回來
   // 舊版（只有一個帳號）：原本的 Bitunix 金鑰、自動交易、實盤紀錄、Discord 搬到擁有者（第一個管理員）的帳號底下
   if (!j.accts && (j.bx || j.lt || j.ltTrades || j.notify)) {
@@ -952,7 +952,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-11-30c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-01a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2625,6 +2625,7 @@ function trialRemove(uid) {                            // 刪帳號：登入、A
   ST.users = ST.users.filter(x => x.uid !== uid); ST.sessions = ST.sessions.filter(x => x.uid !== uid);
   for (const k of [uid, uid + '~sim']) { delete ST.accts[k]; RT.delete(k); }
   ST.tool.grants = ST.tool.grants.filter(x => x !== uid); delete ST.tool.hooks[uid]; if (ST.xent && ST.xent.cfg) delete ST.xent.cfg[uid]; dirty = true;
+  try { csDelUser(uid); } catch (e) {}                 // 💬 他的問題與反饋、截圖一起刪
 }
 setInterval(async () => {                              // 每分鐘：到期的試用帳號 → 停止交易＋一鍵平倉 → 平完（或 15 分鐘後）刪帳號
   const now = Date.now();
@@ -3436,7 +3437,7 @@ function send(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, {
     'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+    'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Key, Authorization, X-Guest', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
   });
   res.end(body);
 }
@@ -3506,6 +3507,65 @@ function pkDev(ua) {                                     // 裝置名稱（給�
   return b ? `${d}・${b}` : d;
 }
 const pkOut = u => (u.pk || []).map(k => ({ id: k.id, nm: k.nm, at: k.at, last: k.last || 0 }));
+/* ---------------- 💬 小Q 客服：常見問題（擁有者可以改）＋ 問題與反饋（用戶 ↔ 擁有者對話）----------------
+   沒登入的人＝「訪客」：瀏覽器存一把訪客金鑰（伺服器只存它的雜湊），回到同一個瀏覽器就看得到回覆；想收通知就留信箱
+   截圖：瀏覽器先壓縮成 JPEG，存在 DATA_DIR/cs/；問題結案 90 天後連圖一起刪 */
+const CS_DIR = path.join(DATA_DIR, 'cs'); try { fs.mkdirSync(CS_DIR, { recursive: true }); } catch (e) {}
+const CS_FAQ0 = [
+  ['🔑 API 設定', 'api,金鑰,key,secret,ip,白名單,權限,api設定,綁定交易所,bitunix', '到「☰ 選單 → 設定 → Bitunix API」貼上 API Key 和 Secret，按「儲存並測試」。\n・權限只要勾「交易」，不要開提現\n・IP 白名單填設定頁上顯示的伺服器 IP\n・換金鑰時特級交易會自動暫停，確認沒問題再按開始', 'set'],
+  ['💰 投入資金／收回', '投入資金,收回,加碼,減碼,資金,本金,提領,拿回,出金', '「☰ 選單 → 設定 → 💰 資金與交易設定」：\n・投入資金改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），之前的盈虧照算\n・要全部拿回：按「💸 收回全部資金」，特級交易會暫停；之後重新填投入資金就從那個金額重新開始', 'set'],
+  ['🛡 套保是什麼', '套保,保本,移動止損,鎖利,止損移動,breakeven', '價格往有利方向走 1%，止損移到進場價（保本）；之後每多走 1%，止損再往前 1%。\n・100 倍時價格 +1%＝報酬 +100%\n・保本出場會被手續費吃掉一點，通常是小虧\n・交易所不給改止損時，伺服器會自己盯價格出場', ''],
+  ['⏭ 為什麼沒下單', '沒下單,沒有下單,不下單,跳過,沒開單,沒進場,略過,沒有開', '最常見的原因：\n1. 美國重要數據前後 4 小時停單\n2. 同一個幣已經有同方向的單\n3. 可用餘額不足\n4. 每筆保證金比投入資金還大\n每一筆沒下單的原因都會發到你的 Discord，也記在網站的特級咒具紀錄。', ''],
+  ['💳 繳費／方案', '繳費,付款,方案,續費,到期,價格,多少錢,購買,開通,usdt,轉帳', '到「☰ 選單 → 💳 方案與繳費」選方案，照畫面上的地址和金額轉 USDT。系統收到款項會自動開通（通常幾分鐘內）。\n付款後超過 30 分鐘還沒開通，請到「📮 問題與反饋」附上轉帳截圖。', 'pay'],
+  ['🙂 Face ID 登入', 'face,faceid,face id,臉,人臉,指紋,touch id,通行密鑰,passkey', '先用密碼登入，到「☰ 選單 → 設定 → 🙂 Face ID 登入」按「在這台裝置啟用」。之後登入畫面按「用 Face ID 登入」就可以。\n・需要 iOS 16 以上\n・顯示「已取消」：可能這台還沒啟用，或在 iPhone 跳出 Face ID 時按了取消', 'set'],
+  ['📱 iPhone 小工具', '小工具,widget,scriptable,桌面,主畫面', '1. App Store 下載免費的 Scriptable\n2. 網站「設定 → 📱 iPhone 小工具」按「複製小工具程式」\n3. Scriptable 右上角＋ → 貼上 → 標題改 QEVRAX\n4. 主畫面長按 → ＋ → Scriptable → 選大小 → 編輯小工具選 QEVRAX', 'set'],
+  ['🔔 Discord 通知', 'discord,dc,通知,webhook,收不到,訊息', '到「☰ 選單 → 設定 → Discord 通知」貼上頻道的 Webhook 網址，按「儲存」後再按「測試」。\n收不到的話：確認 Webhook 沒被刪掉、頻道權限正常，再重新貼一次。', 'set'],
+  ['🔐 忘記密碼', '忘記密碼,密碼,登不進去,登入不了,重設密碼,改密碼', '登入畫面按「忘記密碼」，驗證碼會寄到你綁定的信箱。\n已經登入想改密碼：「☰ 選單 → 設定 → 更改密碼」。', ''],
+  ['🗡 特級交易怎麼開始', '開始,啟動,開啟,特級交易,怎麼用,新手,教學', '1. 設定 Bitunix API\n2. 「💰 資金與交易設定」填投入資金（每筆保證金建議是投入資金的 1/100）\n3. 按「開始特級交易」\n第一次使用可以先看「☰ 選單 → 使用說明」。', 'guide'],
+  ['📉 止損止盈怎麼設', '止損,止盈,停損,停利,tp,sl,1:1', '止損放在 4H／1H FVG／OB 的外緣，止盈是 1:1（止損距離多少，止盈就多遠），之後每 +1% 價格套保一次。這些由策略自動算，不用自己設。', ''],
+  ['🗑 刪除帳號', '刪除帳號,註銷,取消帳號,不用了,刪帳號', '「☰ 選單 → 設定」最下面「🗑 刪除帳號」：輸入密碼、打「刪除帳號」、勾選確認後才會刪。還有特級持倉時不能刪。刪除後所有資料都清除、沒辦法復原。', 'set'],
+];
+function csInit() {
+  if (!ST.cs) ST.cs = { seq: 0, tickets: [], faq: null };
+  if (!ST.cs.faq) { ST.cs.faq = CS_FAQ0.map(([q, kw, a, act], i) => ({ id: 'f' + (i + 1), q, kw, a, act, chip: i < 6 })); dirty = true; }
+  return ST.cs;
+}
+const csGid = k => /^[0-9a-f]{40}$/.test(String(k || '')) ? 'g' + crypto.createHash('sha256').update(String(k)).digest('hex').slice(0, 24) : '';
+const csMine = (t, me, gid) => me ? t.uid === me.uid : !!gid && t.gid === gid;
+const csOutT = (t, side) => ({ id: t.id, title: t.title, st: t.st, at: t.at, upd: t.upd, uid: t.uid || '', name: t.uid || '訪客', notify: t.notify, email: side === 'o' ? t.email || '' : t.email ? maskMail(t.email) : '',
+  unread: side === 'o' ? t.msgs.filter(m => m.by === 'u' && m.t > (t.oSeen || 0)).length : t.msgs.filter(m => m.by === 'o' && m.t > (t.uSeen || 0)).length,
+  last: (t.msgs[t.msgs.length - 1] || {}).text ? String(t.msgs[t.msgs.length - 1].text).slice(0, 80) : (t.msgs.length ? '📷 圖片' : '') });
+const csOutM = t => t.msgs.map(m => ({ by: m.by, t: m.t, text: m.text, img: m.img || [] }));
+const CSR = new Map();                                 // 防洗版：每個人每分鐘最多 5 則；同一個 IP（可能是同一個 Wi-Fi 的好幾個人）每分鐘最多 20 則
+function csRate(key, n = 5) { const now = Date.now(), a = (CSR.get(key) || []).filter(x => now - x < 60000); if (a.length >= n) return false; a.push(now); CSR.set(key, a); if (CSR.size > 20000) CSR.clear(); return true; }
+function csImgs(arr, tid) {                            // 存圖：每則最多 3 張、每張 1.5MB 以內、只收 JPEG／PNG／WebP
+  const out = [];
+  for (const d of (Array.isArray(arr) ? arr : []).slice(0, 3)) {
+    const m = String(d || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/); if (!m) continue;
+    const buf = Buffer.from(m[2], 'base64'); if (!buf.length || buf.length > 1.5e6) continue;
+    const id = tid + '-' + crypto.randomBytes(8).toString('hex') + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
+    fs.writeFileSync(path.join(CS_DIR, id), buf); out.push(id);
+  }
+  return out;
+}
+function csDelImgs(t) { for (const m of t.msgs) for (const id of m.img || []) try { fs.unlinkSync(path.join(CS_DIR, id)); } catch (e) {} }
+function csDelUser(uid) { const C = csInit(); for (const t of C.tickets.filter(x => x.uid === uid)) csDelImgs(t); C.tickets = C.tickets.filter(x => x.uid !== uid); dirty = true; }
+async function csNotifyUser(t, text) {                 // 擁有者回覆了：照用戶選的方式通知（網站紅點本來就有）
+  const link = SITE + '?cs=' + t.id;
+  try {
+    if (t.notify === 'mail') { const to = t.email || (t.uid && (ST.users.find(x => x.uid === t.uid) || {}).bind || {}).email; if (to && mailOn()) await sendMail(to, `QEVRAX 客服回覆了你的問題 #${t.id}`, `你好，\n\nQEVRAX 客服回覆了你的問題「${t.title}」：\n\n${text}\n\n到網站點右下角的小Q 就能看到並繼續回覆：${link}\n\n（這封信是系統自動寄出，請不要直接回信）`); }
+    else if (t.notify === 'dc' && t.uid && ST.accts[t.uid]) dcX(ctx(t.uid), `📮 **QEVRAX 客服回覆了你的問題 #${t.id}**「${mdEsc(t.title)}」\n${mdEsc(String(text).slice(0, 300))}\n到網站點小Q 就能繼續回覆`);
+  } catch (e) { log('客服通知失敗', t.id, e.message); }
+}
+function csNotifyOwner(t, text, isNew) {               // 有新問題／新訊息：發 Discord 給擁有者
+  const O = ownerUid(); if (!O || !ST.accts[O]) return;
+  dcX(ctx(O), `📮 **${isNew ? '新的問題' : '問題有新訊息'} #${t.id}**・${t.uid ? 'UID ' + t.uid : '訪客'}「${mdEsc(t.title)}」\n${mdEsc(String(text || '📷 圖片').slice(0, 300))}\n到網站點小Q →「📥 收件匣」回覆`);
+}
+setInterval(() => {                                    // 每小時：結案 90 天的問題連圖一起刪；總數最多 5000 筆
+  const C = csInit(), now = Date.now(), old = C.tickets.filter(t => t.st === 'closed' && now - (t.closedAt || t.upd) > 90 * 86400000);
+  if (old.length) { old.forEach(csDelImgs); C.tickets = C.tickets.filter(t => !old.includes(t)); dirty = true; }
+  if (C.tickets.length > 5000) { const x = C.tickets.slice(5000); x.forEach(csDelImgs); C.tickets = C.tickets.slice(0, 5000); dirty = true; }
+}, 3600000);
 function locked(ip) { const f = FAILS.get(ip); return f && f.n >= 5 && Date.now() - f.t < 15 * 60000; }
 function failed(ip) { const f = FAILS.get(ip); FAILS.set(ip, { n: f && Date.now() - f.t < 15 * 60000 ? f.n + 1 : 1, t: Date.now() }); }
 function newSession(u) {
@@ -3639,6 +3699,66 @@ http.createServer(async (req, res) => {
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
+    if (u.pathname === '/api/cs/faq' && req.method === 'GET') return send(res, 200, { faq: csInit().faq.map(f => ({ id: f.id, q: f.q, kw: f.kw, a: f.a, act: f.act || '', chip: !!f.chip })) });
+    if (u.pathname === '/api/cs/img' && req.method === 'GET') {   // 截圖：本人（登入或訪客金鑰）或擁有者才看得到
+      const id = String(u.searchParams.get('id') || ''); if (!/^\d+-[0-9a-f]{16}\.(jpg|png|webp)$/.test(id)) return send(res, 404, { error: '找不到' });
+      const me = who(req), gid = csGid(req.headers['x-guest']), t = csInit().tickets.find(x => x.id === +id.split('-')[0]);
+      if (!t || !(csMine(t, me, gid) || (me && me.uid === ownerUid()))) return send(res, 403, { error: '沒有權限' });
+      try { const buf = fs.readFileSync(path.join(CS_DIR, id)); res.writeHead(200, { 'Content-Type': id.endsWith('.png') ? 'image/png' : id.endsWith('.webp') ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'Access-Control-Allow-Origin': '*' }); return res.end(buf); }
+      catch (e) { return send(res, 404, { error: '圖片已刪除' }); }
+    }
+    if (req.method === 'POST' && u.pathname === '/api/cs') {   // 💬 問題與反饋（用戶端：登入的人用帳號，訪客用訪客金鑰）
+      const ip = ipOf(req), b = await readBody(req, 7e6), me = who(req), gid = me ? '' : csGid(req.headers['x-guest']), C = csInit(), op = String(b.op || 'list');
+      if (!me && !gid) return send(res, 400, { error: '缺少訪客金鑰，請重新整理網頁' });
+      if (me && needBind(me) && op !== 'list') return send(res, 400, { error: '請先完成綁定信箱和手機' });
+      const mine = C.tickets.filter(t => csMine(t, me, gid));
+      if (op === 'list') return send(res, 200, { list: mine.map(t => csOutT(t, 'u')), unread: mine.reduce((n, t) => n + csOutT(t, 'u').unread, 0), mail: !!(me && me.bind && me.bind.email), dc: !!(me && ST.accts[me.uid] && ST.accts[me.uid].notify && ST.accts[me.uid].notify.webhook), mailOn: mailOn() });
+      const T = mine.find(t => t.id === +b.id);
+      if (op === 'get') { if (!T) return send(res, 404, { error: '找不到這個問題' }); T.uSeen = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'u'), msgs: csOutM(T) }); }
+      const text = String(b.text || '').trim().slice(0, 2000), notify = ['mail', 'dc', 'none'].includes(b.notify) ? b.notify : null;
+      if (op === 'new' || op === 'send') {
+        if (!text && !(b.imgs || []).length) return send(res, 400, { error: '請輸入內容' });
+        if (!csRate(me ? 'u' + me.uid : gid) || !csRate('ip' + ip, 20)) return send(res, 429, { error: '訊息太頻繁，請 1 分鐘後再試' });
+      }
+      if (op === 'new') {
+        if (mine.filter(t => t.st !== 'closed').length >= 3) return send(res, 400, { error: '你已經有 3 個還沒結束的問題，請先在原本的問題繼續回覆，或把解決的按「已解決」' });
+        const email = String(b.email || '').trim().slice(0, 120);
+        if (!me && notify === 'mail' && !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email)) return send(res, 400, { error: '選「信箱通知」要填正確的信箱' });
+        const t = { id: ++C.seq, uid: me ? me.uid : '', gid, email: me ? '' : email, notify: notify || 'none', st: 'open', at: Date.now(), upd: Date.now(), title: String(b.title || text.split('\n')[0] || '問題').trim().slice(0, 60), msgs: [], uSeen: Date.now(), oSeen: 0, ip };
+        t.msgs.push({ by: 'u', t: Date.now(), text, img: csImgs(b.imgs, t.id) });
+        if (b.from) t.msgs.unshift({ by: 'sys', t: Date.now() - 1, text: `小Q 轉過來的問題：「${String(b.from).slice(0, 200)}」` });
+        C.tickets.unshift(t); dirty = true; log('新問題', t.id, t.uid || '訪客'); csNotifyOwner(t, text, true);
+        return send(res, 200, { t: csOutT(t, 'u'), msgs: csOutM(t) });
+      }
+      if (!T) return send(res, 404, { error: '找不到這個問題' });
+      if (op === 'send') {
+        T.msgs.push({ by: 'u', t: Date.now(), text, img: csImgs(b.imgs, T.id) }); T.upd = T.uSeen = Date.now(); if (T.st !== 'open') { T.st = 'open'; delete T.closedAt; } dirty = true;
+        csNotifyOwner(T, text, false); return send(res, 200, { t: csOutT(T, 'u'), msgs: csOutM(T) });
+      }
+      if (op === 'close' || op === 'reopen') { T.st = op === 'close' ? 'closed' : 'open'; if (op === 'close') T.closedAt = Date.now(); else delete T.closedAt; T.msgs.push({ by: 'sys', t: Date.now(), text: op === 'close' ? '已標記為「已解決」' : '重新開啟' }); T.upd = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'u'), msgs: csOutM(T) }); }
+      if (op === 'notify') { if (notify) { if (notify === 'mail' && !me && !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(String(b.email || T.email || ''))) return send(res, 400, { error: '要填正確的信箱' }); T.notify = notify; if (!me && b.email) T.email = String(b.email).trim().slice(0, 120); dirty = true; } return send(res, 200, { t: csOutT(T, 'u') }); }
+      return send(res, 400, { error: '不支援的操作' });
+    }
+    if (req.method === 'POST' && u.pathname === '/api/cs/admin') {   // 📥 擁有者：收件匣、回覆、改狀態、常見問題編輯
+      const me = who(req), b = await readBody(req, 7e6), C = csInit(), op = String(b.op || 'list');
+      if (!me || me.uid !== ownerUid()) return send(res, 403, { error: '只有擁有者可以使用' });
+      const T = C.tickets.find(t => t.id === +b.id);
+      if (op === 'list') return send(res, 200, { list: C.tickets.slice(0, 500).map(t => csOutT(t, 'o')), unread: C.tickets.reduce((n, t) => n + csOutT(t, 'o').unread, 0), wait: C.tickets.filter(t => t.st === 'open').length });
+      if (op === 'get') { if (!T) return send(res, 404, { error: '找不到' }); T.oSeen = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'o'), msgs: csOutM(T) }); }
+      if (op === 'reply') {
+        if (!T) return send(res, 404, { error: '找不到' }); const text = String(b.text || '').trim().slice(0, 4000);
+        if (!text && !(b.imgs || []).length) return send(res, 400, { error: '請輸入內容' });
+        T.msgs.push({ by: 'o', t: Date.now(), text, img: csImgs(b.imgs, T.id) }); T.upd = T.oSeen = Date.now(); if (T.st === 'open') T.st = 'replied'; dirty = true;
+        csNotifyUser(T, text || '（圖片）'); return send(res, 200, { t: csOutT(T, 'o'), msgs: csOutM(T) });
+      }
+      if (op === 'status') { if (!T || !['open', 'replied', 'closed'].includes(b.st)) return send(res, 400, { error: '參數不對' }); T.st = b.st; if (b.st === 'closed') T.closedAt = Date.now(); else delete T.closedAt; T.upd = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'o'), msgs: csOutM(T) }); }
+      if (op === 'del') { if (!T) return send(res, 404, { error: '找不到' }); csDelImgs(T); C.tickets = C.tickets.filter(x => x !== T); dirty = true; return send(res, 200, { ok: true }); }
+      if (op === 'faq') {                              // 常見問題：整份存回來（新增、修改、刪除、排序都在網頁上做）
+        const L = (Array.isArray(b.faq) ? b.faq : []).slice(0, 200).map((f, i) => ({ id: String(f.id || 'f' + Date.now().toString(36) + i).slice(0, 20), q: String(f.q || '').trim().slice(0, 60), kw: String(f.kw || '').trim().slice(0, 400), a: String(f.a || '').trim().slice(0, 3000), act: ['', 'set', 'guide', 'pay', 'fb'].includes(f.act) ? f.act : '', chip: !!f.chip })).filter(f => f.q && f.a);
+        C.faq = L; dirty = true; log('更新常見問題', L.length); return send(res, 200, { faq: C.faq });
+      }
+      return send(res, 400, { error: '不支援的操作' });
+    }
     if (req.method === 'POST' && (u.pathname === '/api/pk/opt' || u.pathname === '/api/pk/login')) {   // 🙂 Face ID 登入（不用先登入）
       const ip = ipOf(req), b = await readBody(req, 2e4), O = pkOrigin(req);
       if (locked(ip)) return send(res, 429, { error: '錯太多次，請 15 分鐘後再試' });
