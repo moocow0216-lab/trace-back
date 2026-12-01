@@ -3516,7 +3516,8 @@ const CS_FAQ0 = [
   ['💰 投入資金／收回', '投入資金,收回,加碼,減碼,資金,本金,提領,拿回,出金', '「☰ 選單 → 設定 → 💰 資金與交易設定」：\n・投入資金改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），之前的盈虧照算\n・要全部拿回：按「💸 收回全部資金」，特級交易會暫停；之後重新填投入資金就從那個金額重新開始', 'set'],
   ['🛡 套保是什麼', '套保,保本,移動止損,鎖利,止損移動,breakeven', '價格往有利方向走 1%，止損移到進場價（保本）；之後每多走 1%，止損再往前 1%。\n・100 倍時價格 +1%＝報酬 +100%\n・保本出場會被手續費吃掉一點，通常是小虧\n・交易所不給改止損時，伺服器會自己盯價格出場', ''],
   ['⏭ 為什麼沒下單', '沒下單,沒有下單,不下單,跳過,沒開單,沒進場,略過,沒有開', '最常見的原因：\n1. 美國重要數據前後 4 小時停單\n2. 同一個幣已經有同方向的單\n3. 可用餘額不足\n4. 每筆保證金比投入資金還大\n每一筆沒下單的原因都會發到你的 Discord，也記在網站的特級咒具紀錄。', ''],
-  ['💳 繳費／方案', '繳費,付款,方案,續費,到期,價格,多少錢,購買,開通,usdt,轉帳', '到「☰ 選單 → 💳 方案與繳費」選方案，照畫面上的地址和金額轉 USDT。系統收到款項會自動開通（通常幾分鐘內）。\n付款後超過 30 分鐘還沒開通，請到「📮 問題與反饋」附上轉帳截圖。', 'pay'],
+  ...(SP_ONLY ? [['🎟 註冊／邀請碼', '註冊,邀請碼,開帳號,申請帳號,怎麼加入,加入,免費,繳費,付款,方案,開通,審核', '登入畫面按「🎟 免費註冊（用邀請碼）」，填 UID、密碼、信箱和手機，再填邀請碼送出。\n送出後等審核通過就能登入；超過一天還沒通過，可以到「📮 問題與反饋」問我們。', 'pay']]
+    : [['💳 繳費／方案', '繳費,付款,方案,續費,到期,價格,多少錢,購買,開通,usdt,轉帳', '到「☰ 選單 → 💳 方案與繳費」選方案，照畫面上的地址和金額轉 USDT。系統收到款項會自動開通（通常幾分鐘內）。\n付款後超過 30 分鐘還沒開通，請到「📮 問題與反饋」附上轉帳截圖。', 'pay']]),
   ['🙂 Face ID 登入', 'face,faceid,face id,臉,人臉,指紋,touch id,通行密鑰,passkey', '先用密碼登入，到「☰ 選單 → 設定 → 🙂 Face ID 登入」按「在這台裝置啟用」。之後登入畫面按「用 Face ID 登入」就可以。\n・需要 iOS 16 以上\n・顯示「已取消」：可能這台還沒啟用，或在 iPhone 跳出 Face ID 時按了取消', 'set'],
   ['📱 iPhone 小工具', '小工具,widget,scriptable,桌面,主畫面', '1. App Store 下載免費的 Scriptable\n2. 網站「設定 → 📱 iPhone 小工具」按「複製小工具程式」\n3. Scriptable 右上角＋ → 貼上 → 標題改 QEVRAX\n4. 主畫面長按 → ＋ → Scriptable → 選大小 → 編輯小工具選 QEVRAX', 'set'],
   ['🔔 Discord 通知', 'discord,dc,通知,webhook,收不到,訊息', '到「☰ 選單 → 設定 → Discord 通知」貼上頻道的 Webhook 網址，按「儲存」後再按「測試」。\n收不到的話：確認 Webhook 沒被刪掉、頻道權限正常，再重新貼一次。', 'set'],
@@ -3699,7 +3700,7 @@ http.createServer(async (req, res) => {
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
-    if (u.pathname === '/api/cs/faq' && req.method === 'GET') return send(res, 200, { faq: csInit().faq.map(f => ({ id: f.id, q: f.q, kw: f.kw, a: f.a, act: f.act || '', chip: !!f.chip })) });
+    if (u.pathname === '/api/cs/faq' && req.method === 'GET') return send(res, 200, { faq: csInit().faq.map(f => ({ id: f.id, q: f.q, kw: f.kw, a: f.a, act: f.act || '', btn: f.btn || '', chip: !!f.chip })) });
     if (u.pathname === '/api/cs/img' && req.method === 'GET') {   // 截圖：本人（登入或訪客金鑰）或擁有者才看得到
       const id = String(u.searchParams.get('id') || ''); if (!/^\d+-[0-9a-f]{16}\.(jpg|png|webp)$/.test(id)) return send(res, 404, { error: '找不到' });
       const me = who(req), gid = csGid(req.headers['x-guest']), t = csInit().tickets.find(x => x.id === +id.split('-')[0]);
@@ -3754,7 +3755,7 @@ http.createServer(async (req, res) => {
       if (op === 'status') { if (!T || !['open', 'replied', 'closed'].includes(b.st)) return send(res, 400, { error: '參數不對' }); T.st = b.st; if (b.st === 'closed') T.closedAt = Date.now(); else delete T.closedAt; T.upd = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'o'), msgs: csOutM(T) }); }
       if (op === 'del') { if (!T) return send(res, 404, { error: '找不到' }); csDelImgs(T); C.tickets = C.tickets.filter(x => x !== T); dirty = true; return send(res, 200, { ok: true }); }
       if (op === 'faq') {                              // 常見問題：整份存回來（新增、修改、刪除、排序都在網頁上做）
-        const L = (Array.isArray(b.faq) ? b.faq : []).slice(0, 200).map((f, i) => ({ id: String(f.id || 'f' + Date.now().toString(36) + i).slice(0, 20), q: String(f.q || '').trim().slice(0, 60), kw: String(f.kw || '').trim().slice(0, 400), a: String(f.a || '').trim().slice(0, 3000), act: ['', 'set', 'guide', 'pay', 'fb'].includes(f.act) ? f.act : '', chip: !!f.chip })).filter(f => f.q && f.a);
+        const L = (Array.isArray(b.faq) ? b.faq : []).slice(0, 200).map((f, i) => ({ id: String(f.id || 'f' + Date.now().toString(36) + i).slice(0, 20), q: String(f.q || '').trim().slice(0, 60), kw: String(f.kw || '').trim().slice(0, 400), a: String(f.a || '').trim().slice(0, 3000), act: /^(|set|guide|pay|fb|reg|p:[a-z]{2,12})$/.test(String(f.act || '')) ? String(f.act || '') : '', btn: String(f.btn || '').trim().slice(0, 20), chip: !!f.chip })).filter(f => f.q && f.a);
         C.faq = L; dirty = true; log('更新常見問題', L.length); return send(res, 200, { faq: C.faq });
       }
       return send(res, 400, { error: '不支援的操作' });
