@@ -952,7 +952,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-01a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-02a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2740,7 +2740,7 @@ if (ST.xent.v !== 2) {                                 // 重寫後：舊的訊�
   dirty = true;
 }
 const xCfg = uid => ST.xent.cfg[uid] || (ST.xent.cfg[uid] = { syms: [], crt: true, h4: true, h1: true, syms8: [], o8: true, symsAv: [], av: true, av15: true, av5: true, hook: '' });
-const XR = { h4: 0, h1: 0, o8: 0, busy: false };
+const XR = { h4: 0, h1: 0, o8: 0, r1: 0, r4: 0, busy: false };
 async function xScan(pair) {                           // 每根 15 分／5 分 K 收盤後：掃所有人關注的幣（CRT、AVWAP 共用 K 線），順便更新之前訊號走到哪
   const P = XP[pair], X = ST.xent, now = Date.now(), wC = new Set(), wA = new Set(), avK = pair === 'h4' ? 'av15' : 'av5';
   for (const [uid, c] of Object.entries(X.cfg)) {
@@ -2790,13 +2790,13 @@ async function xScan(pair) {                           // 每根 15 分／5 分 
   for (const [k, t] of Object.entries(X.seen)) if (now - t > 4 * 24 * HOUR) delete X.seen[k];
   X.scan = { ...X.scan, at: now, n }; dirty = true;
 }
-const XHK = { crt: 'hook', o8: 'hook8', av: 'hookAv' }, XNM = { crt: 'CRT 進場', o8: '8AM 開盤訂單流', av: 'AVWAP 回踩' };
+const XHK = { crt: 'hook', o8: 'hook8', av: 'hookAv', rb: 'hookRb' }, XNM = { crt: 'CRT 進場', o8: '8AM 開盤訂單流', av: 'AVWAP 回踩', rb: 'Ribbon Trend' };
 function xNotify(s) {                                  // 通知有關注這個幣（CRT 還要看週期）的人，送到他自己設定的頻道
-  const o8 = s.type === 'o8', av = s.type === 'av', msg = o8 ? o8Msg(s) : av ? avMsg(s) : xMsg(s), seen = new Set();
+  const o8 = s.type === 'o8', av = s.type === 'av', rb = s.type === 'rb', msg = o8 ? o8Msg(s) : av ? avMsg(s) : rb ? rbMsg(s) : xMsg(s), seen = new Set();
   for (const [uid, c] of Object.entries(ST.xent.cfg)) {
-    const ok = o8 ? c.o8 && (c.syms8 || []).includes(s.sym) : av ? c.av && c[s.pair === 'h4' ? 'av15' : 'av5'] !== false && (c.symsAv || []).includes(s.sym) && avFor(c, s) : c[s.pair] && c.crt && (c.syms || []).includes(s.sym);
+    const ok = rb ? c.rb && c[s.pair] !== false && (c.symsRb || []).includes(s.sym) && rbOk(uid) : o8 ? c.o8 && (c.syms8 || []).includes(s.sym) : av ? c.av && c[s.pair === 'h4' ? 'av15' : 'av5'] !== false && (c.symsAv || []).includes(s.sym) && avFor(c, s) : c[s.pair] && c.crt && (c.syms || []).includes(s.sym);
     const hk = c[XHK[s.type] || 'hook'];                 // 每套有自己的 Webhook（可以是不同的 DC 機器人）
-    if (!ok || !hk || !ST.users.some(u => u.uid === uid)) continue;
+    if (!ok || !hk || (!ST.users.some(u => u.uid === uid) && uid !== ownerUid())) continue;
     let h = ''; try { h = dec(hk); } catch (e) {} if (!h || seen.has(h)) continue; seen.add(h); dcSend(msg, { webhook: h, ownName: true });   // 用 Webhook 自己的名字和頭貼（不同的機器人）
   }
 }
@@ -2809,6 +2809,11 @@ setInterval(async () => {
   }
   const s8 = Math.floor(t / O8.tf);                    // 🕗 8AM：每根 15 分 K 收盤後
   if (s8 > XR.o8) { XR.o8 = s8; XR.busy = true; try { await o8Scan(); } catch (e) { ST.xent.scan.err = e.message; } finally { XR.busy = false; } }
+  for (const pr of ['r1', 'r4']) {                     // 🎗 Ribbon Trend：每根 H1／H4 收盤後
+    const slot = Math.floor(t / RBP[pr].ms); if (slot <= XR[pr]) continue;
+    XR[pr] = slot; XR.busy = true;
+    try { await rbScan(pr); } catch (e) { ST.xent.scanRb = { ...(ST.xent.scanRb || {}), err: e.message }; } finally { XR.busy = false; }
+  }
 }, 15000);
 /* ======================== 📐 額外進場③：錨定 VWAP 回踩（照「Anchored VWAP Pullback & Target Zones [PhenLabs]」，MPL 2.0）——只發 Discord 通知，不下單 ========================
    跟圖表一模一樣：6 組參數（Balanced、Conservative、Aggressive、Shallow、Deep Value、Volume Climax）同時跑，共用錨點（換錨看 Balanced 的次數），
@@ -2994,6 +2999,79 @@ function o8Msg(s) {                                    // 🕗 8AM：Big 掛單�
 }
 const avMode = c => c.avMode === undefined || c.avMode === 'auto' ? 'auto' : Math.max(0, Math.min(5, +c.avMode || 0));
 const avFor = (c, s) => { const m = avMode(c); return m === 'auto' ? !!s.auto : s.eng === m; };   // 這個人要不要收這筆（看他選自動還是某一組）
+/* ======================== 🎗 額外進場④：Ribbon Trend（照擁有者給的腳本「Trend Target Ribbon（仿作版）」的預設值）——只發 Discord 通知，不下單 ========================
+   只看 H4、H1（K 線用 Bitunix）：ALMA(34, 0.85, 6) 的斜率（跟 5 根前比、用 ATR14 當單位）> 0.08，而且收盤站上 ALMA + 0.65 × 標準差(20) → 翻多；反過來 → 翻空
+   翻轉那根收盤進場；SL＝12 根內的波段低點（空＝高點），風險夾在 0.75～3 ATR；T1～T4＝1R～4R
+   之後每根：同一根同時碰到 SL 和目標算 SL（保守）；碰到 SL 或到 T4 就結束；反方向翻轉＝被新訊號取代
+   實測中：擁有者設密碼鎖住，只有擁有者和輸入過密碼的人看得到、收得到通知 */
+const RBC = { almaLen: 34, almaOffset: 0.85, almaSigma: 6, slopeLen: 5, devLen: 20, confirmMult: 0.65, minSlope: 0.08, atrLen: 14, stopLookback: 12, minStopAtr: 0.75, maxStopAtr: 3.0 };
+const RBP = { r4: { iv: '4h', ms: 4 * HOUR, tf: 'H4' }, r1: { iv: '1h', ms: HOUR, tf: 'H1' } };
+function rbRun(B, C = RBC) {                           // 回傳每一次翻轉的交易計畫（hit＝達成幾個目標；st：0 進行中、-1 停損、1 到 T4、2 被反向翻轉取代）
+  const n = B.length, len = C.almaLen, m = C.almaOffset * (len - 1), sg = len / C.almaSigma, W = []; let norm = 0;
+  for (let k = 0; k < len; k++) { const w = Math.exp(-((k - m) ** 2) / (2 * sg * sg)); W.push(w); norm += w; }   // ta.alma：k＝0 是最舊那根
+  const atr = toolAtr(B, C.atrLen), AH = [], out = []; let trend = 0, plan = null;
+  for (let i = 0; i < n; i++) {
+    const b = B[i]; let a = NaN, dev = NaN, lo = NaN, hi = NaN;
+    if (i >= len - 1) { let s = 0; for (let k = 0; k < len; k++) s += W[k] * B[i - len + 1 + k].c; a = s / norm; }
+    if (i >= C.devLen - 1) { let s = 0, q = 0; for (let k = i - C.devLen + 1; k <= i; k++) s += B[k].c; const mu = s / C.devLen; for (let k = i - C.devLen + 1; k <= i; k++) q += (B[k].c - mu) ** 2; dev = Math.sqrt(q / C.devLen); }
+    if (i >= C.stopLookback - 1) { lo = Infinity; hi = -Infinity; for (let k = i - C.stopLookback + 1; k <= i; k++) { lo = Math.min(lo, B[k].l); hi = Math.max(hi, B[k].h); } }
+    const A = atr[i];
+    if (!(a === a) || !(dev === dev) || !(A === A) || A <= 0) continue;
+    AH.push(a); const slope = AH.length > C.slopeLen ? (a - AH[AH.length - 1 - C.slopeLen]) / A : NaN;
+    const band = dev * C.confirmMult; let flip = 0;
+    if (slope === slope) {
+      if (trend !== 1 && slope > C.minSlope && b.c > a + band) { trend = 1; flip = 1; }
+      else if (trend !== -1 && slope < -C.minSlope && b.c < a - band) { trend = -1; flip = -1; }
+    }
+    if (flip) {
+      if (plan && plan.st === 0) { plan.st = 2; plan.flip = true; plan.endAt = b.t; }
+      let risk = flip > 0 ? b.c - lo : hi - b.c; const minR = A * C.minStopAtr, maxR = A * C.maxStopAtr;
+      if (!(risk === risk) || risk < minR) risk = minR;
+      if (risk > maxR) risk = maxR;
+      plan = { i, t: b.t, dir: flip, px: b.c, risk, sl: b.c - flip * risk, tp1: b.c + flip * risk, tp2: b.c + flip * risk * 2, tp3: b.c + flip * risk * 3, tp4: b.c + flip * risk * 4, hit: 0, st: 0 };
+      out.push(plan); continue;                          // 翻轉那根不檢查
+    }
+    if (!plan || plan.st !== 0) continue;
+    const d = plan.dir;
+    if (d > 0 ? b.l <= plan.sl : b.h >= plan.sl) { plan.st = -1; plan.endAt = b.t; continue; }   // 同一根碰到 SL 和目標：算 SL
+    const reach = d > 0 ? b.h : b.l;
+    for (const [k, p] of [[1, plan.tp1], [2, plan.tp2], [3, plan.tp3], [4, plan.tp4]]) if (plan.hit < k && d * (reach - p) >= 0) plan.hit = k;
+    if (plan.hit >= 4) { plan.st = 1; plan.endAt = b.t; }
+  }
+  return out;
+}
+const rbLockOf = () => ST.xent.rbLock || null;
+const rbOk = uid => { if (uid === ownerUid()) return true; const L = rbLockOf(); if (!L) return false; if (L.open) return true; const c = ST.xent.cfg[uid]; return !!(L.hash && c && c.rbV === L.v); };   // 實測鎖：擁有者、全部開放、或輸入過現在這組密碼的人
+async function rbScan(pr) {                            // 每根 H4／H1 收盤後：掃有權限的人關注的幣，順便更新之前訊號走到哪
+  const P = RBP[pr], X = ST.xent, now = Date.now(), want = new Set(); let n = 0, err = '';
+  for (const [uid, c] of Object.entries(X.cfg)) { if (!ST.users.some(u => u.uid === uid) && uid !== ownerUid()) continue; if (rbOk(uid) && c.rb && c[pr] !== false) for (const s of c.symsRb || []) want.add(s); }
+  for (const s of X.sigs) if (s.type === 'rb' && s.pair === pr && !s.done) want.add(s.sym);
+  for (const sym of [...want].slice(0, 100)) {
+    try {
+      n++;
+      const B = await xKl(sym, P.iv, P.ms, 1000); if (B.length < 120) throw new Error('K 線不夠');
+      const R = rbRun(B), byT = new Map(R.map(x => [`${x.t}|${x.dir}`, x])), last = B.length - 1;
+      for (const s of X.sigs) if (s.type === 'rb' && s.sym === sym && s.pair === pr && !s.done) {
+        const x = byT.get(`${s.bt}|${s.dir}`); if (x) Object.assign(s, { hit: x.hit, st: x.st, flip: !!x.flip, done: x.st !== 0 }); else if (B[0].t > s.bt) { s.done = true; s.old = true; }
+        dirty = true;
+      }
+      for (const x of R) {
+        if (x.i < last - 1) continue;                    // 只要剛收盤的（最多晚一根）
+        const id = `${sym}|${pr}|rb|${x.t}|${x.dir}`; if (X.seen[id]) continue;
+        X.seen[id] = now;
+        const tr = await xTrend(sym), s = { tr, id, sym, pair: pr, type: 'rb', dir: x.dir, bt: x.t, t: x.t + P.ms, px: x.px, sl: x.sl, tp1: x.tp1, tp2: x.tp2, tp3: x.tp3, tp4: x.tp4, hit: x.hit, st: x.st, done: x.st !== 0 };
+        X.sigs.unshift(s); if (X.sigs.length > 600) X.sigs.length = 600; xNotify(s); dirty = true;
+      }
+    } catch (e) { err = `${sym}：${e.message}`; }
+  }
+  X.scanRb = { ...(X.scanRb || {}), [pr]: now, at: now, n, err }; dirty = true;
+}
+function rbMsg(s) {                                    // 🎗 Ribbon Trend
+  const P = RBP[s.pair], sym = s.sym.replace(/USDT$/, ''), d = s.dir > 0;
+  return xEmb(`🎗 ${sym}・${P.tf} Ribbon Trend・${d ? '翻多' : '翻空'}`, d ? XEC.up : XEC.dn,
+    [xF('方向', d ? '🟢 做多' : '🔴 做空'), xF('進場', fpx(s.px)), xF('SL（−1R）', fpx(s.sl)), xF('T1（1R）', fpx(s.tp1)), xF('T2（2R）', fpx(s.tp2)), xF('T3（3R）', fpx(s.tp3)), xF('T4（4R）', fpx(s.tp4)), xTrField(s)],
+    `${P.tf} 趨勢翻轉・K 線收盤進場・1R＝${fpx(Math.abs(s.px - s.sl))}`, s.t);
+}
 /* ======================== 🕗 額外進場②：8AM 開盤訂單流（照擁有者的 TradingView 指標「QEVRAX 8AM OF」的預設值）——只發 Discord 通知，不下單 ========================
    台北 08:00（＝UTC 00:00）開盤價；方向：開盤價在日線 EMA20（只用已收盤的日 K）下方只找空、上方只找多
    每根 15 分 K 收盤判斷：價格離開盤價 ≥ 0.25 × 日線 ATR14 → 波段形成，量「開盤價 ± 0.05 ATR」區間的淨 Δ（1 分 K：收紅＝買量、收黑＝賣量）
@@ -4081,19 +4159,38 @@ http.createServer(async (req, res) => {
         return send(res, 200, { owner: !!owner, meUid: me ? me.uid : '', cfg: { on: R.on, minVol: R.minVol, refs: R.refs.map(r => ({ ...r, own: r.uid === ownerUid(), ...(refUnnamed(r) ? { unnamed: true } : {}) })), listN: R.list.length, listAt: R.listAt }, users });
       }
       if (u.pathname === '/api/xent') {                  // 🔔 額外進場：自己的關注清單、通知頻道
-        const uid = meU ? meU.uid : ownerUid(), c = xCfg(uid), op = String(b.op || 'get');
-        if (op === 'get') { const m1 = new Set(c.syms || []), m8 = new Set(c.syms8 || []), mA = new Set(c.symsAv || []); return send(res, 200, { cfg: { syms: c.syms, crt: c.crt !== false, h4: c.h4, h1: c.h1, syms8: c.syms8 || [], o8: c.o8 !== false, symsAv: c.symsAv || [], av: c.av !== false, av15: c.av15 !== false, av5: c.av5 !== false, avMode: avMode(c) }, avBars: ST.xent.avBars || 5000, avNames: AVPS.map(x => [x.nm, x.zh]), owner: !!owner,
+        const uid = meU ? meU.uid : ownerUid(), c = xCfg(uid), op = String(b.op || 'get'), rbY = rbOk(uid), RL = rbLockOf();
+        if (op === 'get') { const m1 = new Set(c.syms || []), m8 = new Set(c.syms8 || []), mA = new Set(c.symsAv || []), mR = new Set(rbY ? c.symsRb || [] : []); return send(res, 200, { cfg: { syms: c.syms, crt: c.crt !== false, h4: c.h4, h1: c.h1, syms8: c.syms8 || [], o8: c.o8 !== false, symsAv: c.symsAv || [], av: c.av !== false, av15: c.av15 !== false, av5: c.av5 !== false, avMode: avMode(c), ...(rbY ? { symsRb: c.symsRb || [], rb: c.rb !== false, r4: c.r4 !== false, r1: c.r1 !== false } : {}) }, avBars: ST.xent.avBars || 5000, avNames: AVPS.map(x => [x.nm, x.zh]), owner: !!owner,
           avPick: Object.fromEntries(Object.entries(ST.xent.avPick || {}).filter(([k]) => mA.has(k.split('|')[0]))), hook: !!c.hook, hooks: Object.fromEntries(Object.entries(XHK).map(([k, f]) => [k, { on: !!c[f], last: (() => { try { return c[f] ? dcStat(dec(c[f])) : null; } catch (e) { return null; } })() }])),
-          sigs: ST.xent.sigs.filter(x => (x.type === 'o8' ? m8 : x.type === 'av' ? mA : m1).has(x.sym) && (x.type !== 'av' || avFor(c, x))).slice(0, 300), all: ST.xent.sigs.slice(0, 30), scan: ST.xent.scan, scan8: ST.xent.scan8 || null, uni: TOOLU.list.slice(0, 80), names: XN }); }
+          sigs: ST.xent.sigs.filter(x => (x.type === 'o8' ? m8 : x.type === 'av' ? mA : x.type === 'rb' ? mR : m1).has(x.sym) && (x.type !== 'av' || avFor(c, x))).slice(0, 300), all: ST.xent.sigs.filter(x => rbY || x.type !== 'rb').slice(0, 30), scanRb: rbY ? ST.xent.scanRb || null : null,
+          rbLock: { ok: rbY, set: !!(RL && RL.hash), open: !!(RL && RL.open), v: owner && RL ? RL.v : undefined, n: owner && RL ? Object.values(ST.xent.cfg).filter(x => x.rbV === RL.v).length : undefined }, scan: ST.xent.scan, scan8: ST.xent.scan8 || null, uni: TOOLU.list.slice(0, 80), names: XN }); }
         if (op === 'set') {
           const norm = A => [...new Set((Array.isArray(A) ? A : []).map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '')).filter(Boolean).map(x => /USDT$/.test(x) ? x : x + 'USDT'))];
-          const syms = norm(b.syms), syms8 = b.syms8 === undefined ? (c.syms8 || []) : norm(b.syms8), symsAv = b.symsAv === undefined ? (c.symsAv || []) : norm(b.symsAv);
-          if (syms.length > 30 || syms8.length > 30 || symsAv.length > 30) return send(res, 400, { error: '每一套最多關注 30 個幣' });
-          if ([...syms, ...syms8, ...symsAv].some(x => !/^[A-Z0-9]{2,20}USDT$/.test(x))) return send(res, 400, { error: '幣種格式不對' });
-          Object.assign(c, { syms, crt: b.crt !== false, h4: b.h4 !== false, h1: b.h1 !== false, syms8, o8: b.o8 === undefined ? c.o8 !== false : !!b.o8, symsAv, avMode: b.avMode === undefined ? avMode(c) : b.avMode === 'auto' ? 'auto' : Math.max(0, Math.min(5, Math.round(+b.avMode) || 0)), av: b.av === undefined ? c.av !== false : !!b.av, av15: b.av15 === undefined ? c.av15 !== false : !!b.av15, av5: b.av5 === undefined ? c.av5 !== false : !!b.av5 }); if (owner && [5000, 10000, 20000].includes(+b.avBars)) ST.xent.avBars = +b.avBars;   // 圖表 K 棒數（全站共用，只有擁有者能改）
+          const syms = norm(b.syms), syms8 = b.syms8 === undefined ? (c.syms8 || []) : norm(b.syms8), symsAv = b.symsAv === undefined ? (c.symsAv || []) : norm(b.symsAv), symsRb = b.symsRb === undefined || !rbY ? (c.symsRb || []) : norm(b.symsRb);
+          if (syms.length > 30 || syms8.length > 30 || symsAv.length > 30 || symsRb.length > 30) return send(res, 400, { error: '每一套最多關注 30 個幣' });
+          if ([...syms, ...syms8, ...symsAv, ...symsRb].some(x => !/^[A-Z0-9]{2,20}USDT$/.test(x))) return send(res, 400, { error: '幣種格式不對' });
+          Object.assign(c, { syms, crt: b.crt !== false, h4: b.h4 !== false, h1: b.h1 !== false, syms8, o8: b.o8 === undefined ? c.o8 !== false : !!b.o8, symsAv, avMode: b.avMode === undefined ? avMode(c) : b.avMode === 'auto' ? 'auto' : Math.max(0, Math.min(5, Math.round(+b.avMode) || 0)), av: b.av === undefined ? c.av !== false : !!b.av, av15: b.av15 === undefined ? c.av15 !== false : !!b.av15, av5: b.av5 === undefined ? c.av5 !== false : !!b.av5 });
+          if (rbY) Object.assign(c, { symsRb, rb: b.rb === undefined ? c.rb !== false : !!b.rb, r4: b.r4 === undefined ? c.r4 !== false : !!b.r4, r1: b.r1 === undefined ? c.r1 !== false : !!b.r1 });   // 🎗 沒解鎖的人改不到
+          if (owner && [5000, 10000, 20000].includes(+b.avBars)) ST.xent.avBars = +b.avBars;   // 圖表 K 棒數（全站共用，只有擁有者能改）
           dirty = true; return send(res, 200, { ok: true });
         }
-        const sys = XHK[b.sys] ? b.sys : 'crt', hf = XHK[sys];   // 三套各自的 Webhook：crt＝hook（原本那個）、o8＝hook8、av＝hookAv
+        if (op === 'rbUnlock') {                           // 🎗 Ribbon Trend 實測鎖：輸入擁有者設的密碼（5 次錯就等 15 分鐘）
+          const k = 'rb:' + uid, pw = String(b.pw || '');
+          if (rbY) return send(res, 200, { ok: true });
+          if (!RL || !RL.hash) return send(res, 403, { error: 'Ribbon Trend 還在實測，目前沒有開放' });
+          if (locked(k)) return send(res, 429, { error: '密碼錯太多次，請 15 分鐘後再試' });
+          if (!pw || pw.length > 100 || !pwOk(RL, pw)) { failed(k); return send(res, 403, { error: '密碼不對' }); }
+          FAILS.delete(k); c.rbV = RL.v; dirty = true; return send(res, 200, { ok: true });
+        }
+        if (op === 'rbLock') {                             // 擁有者：設定／更換密碼（換了之後大家要重新輸入）、全部開放／重新鎖上
+          if (!owner) return send(res, 403, { error: '只有擁有者能設定' });
+          const L = { ...(RL || { v: 0 }) };
+          if (b.pw !== undefined) { const pw = String(b.pw); if (pw.length < 4 || pw.length > 100) return send(res, 400, { error: '密碼 4～100 個字' }); Object.assign(L, hashPw(pw), { v: (L.v || 0) + 1 }); }
+          if (b.open !== undefined) L.open = !!b.open;
+          ST.xent.rbLock = L; dirty = true; return send(res, 200, { ok: true });
+        }
+        const sys = XHK[b.sys] ? b.sys : 'crt', hf = XHK[sys];
+        if (sys === 'rb' && !rbY) return send(res, 403, { error: 'Ribbon Trend 還在實測，要先輸入密碼' });   // 三套各自的 Webhook：crt＝hook（原本那個）、o8＝hook8、av＝hookAv
         if (op === 'hook') { const w = String(b.webhook || '').trim(); if (w && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(w)) return send(res, 400, { error: '這不是 Discord Webhook 網址' }); c[hf] = w ? enc(w) : ''; dirty = true; return send(res, 200, { ok: true }); }
         if (op === 'test') { if (!c[hf]) return send(res, 400, { error: '還沒設定 Webhook' }); const r = await dcSend(`🔔 **額外進場｜${XNM[sys]}** 測試訊息：之後關注的幣出現${XNM[sys]}訊號，會傳到這個頻道`, { webhook: dec(c[hf]), ownName: true }, true); return r === false ? send(res, 400, { error: '傳送失敗，請確認網址' }) : send(res, 200, { ok: true }); }
         return send(res, 400, { error: '不認得的操作' });
