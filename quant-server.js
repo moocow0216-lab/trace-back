@@ -955,7 +955,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-03d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-03e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -987,6 +987,7 @@ const RS_WAIT = 2 * HOUR, RS_EXP = 24 * HOUR;
 const rsNo = () => `之後需要的話必須手動打開，系統不會自動開啟。\n有問題可詢問 QEVRAX 創辦人 Email：${FOUNDER_MAIL}`;
 function rsTick() {
   if (!mailOn()) return; const now = Date.now();
+  if (ecoBlockInfo(now)) return;                       // 📅 數據公布前 4 小時本來就不開新單：這段時間不寄，等恢復開單後還在暫停的才寄
   for (const usr of ST.users) {
     const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt || A.lt.sp || !A.pz || !A.pz.t) continue;
     if (now - A.pz.t < RS_WAIT || A.rsMail === A.pz.t || !(usr.bind && usr.bind.email)) continue;
@@ -4159,7 +4160,8 @@ http.createServer(async (req, res) => {
         const C = A.lt; C.sp = true; C.spAllOff = false; C.rsSp = false; X.LT.pause = null; touchLT(X);
         const m = `✅ **UID：${mdEsc(usr.uid)} 已重新開啟系統**（從暫停提醒信按「要」）`;
         dcX(X, m); if (usr.uid !== ownerUid()) dcX(ctx(ownerUid()), m); log('暫停提醒：用戶重新開始', usr.uid);
-        return send(res, 200, { ok: true, a, msg: `已重新開啟系統，UID：${usr.uid} 的特級交易開始運作。` });
+        const EB = ecoBlockInfo();                      // 正在數據停單時段：開是開了，但要等時段結束才會下新單
+        return send(res, 200, { ok: true, a, msg: `已重新開啟系統，UID：${usr.uid} 的特級交易開始運作。${EB ? `\n📅 現在是數據公布前的停單時段，${tw(EB.until).slice(-11)} 之後才會開始下新單。` : ''}` });
       }
       if (u.pathname === '/api/reset') {                // 🔑 用信裡的連結設定新密碼
         const R = RESETS.get(sha(String(b.token || '')));
