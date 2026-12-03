@@ -164,8 +164,10 @@ process.on('uncaughtException', e => onCrash('程式錯誤', e));
   ST.boots = (ST.boots || []).filter(t => now - t < 30 * 60000).concat(now); ST.exit = null; dirty = true;
   const loop = ST.boots.length >= 3, mins = isFinite(down) ? Math.max(1, Math.round(down / 60000)) : null;
   setTimeout(() => {
+    const fail = [];
     for (const r of RESUME) {
-      const X = ctx(r.uid); if (!hasKey(X)) continue;
+      const X = ctx(r.uid); if (!hasKey(X)) { fail.push(`${r.uid}：讀不到 Bitunix API 金鑰`); X.LT.pause = { t: Date.now(), why: '伺服器重開後沒有自動恢復：讀不到 Bitunix API 金鑰' }; continue; }
+      if (r.sp && !toolOkUid(r.uid) && X.A.lt.rsSp) { fail.push(`${r.uid}：沒有特級咒具權限（方案到期、試用結束或密碼改了）`); X.LT.pause = { t: Date.now(), why: '伺服器重開後沒有自動恢復特級交易：沒有特級咒具權限' }; }
       const parts = [r.on ? '自動交易' : '', r.sp && toolOkUid(r.uid) ? '🗡 特級交易' : ''].filter(Boolean); if (!parts.length) continue;
       const L = X.A.lt, on = r.on && L.rsOn, sp = r.sp && L.rsSp && toolOkUid(r.uid);   // 這 1 分鐘內他自己按了暫停：以他的操作為準
       L.rsOn = L.rsSp = false;
@@ -175,6 +177,7 @@ process.on('uncaughtException', e => onCrash('程式錯誤', e));
       X.LT.pause = null; touchLT(X); log('重開後自動恢復', r.uid, parts.join('、'));
       dcX(X, `🔄 **伺服器重新啟動，已自動恢復${parts.join('和')}**${mins ? `（停機約 ${mins} 分鐘）` : ''}`);
     }
+    if (fail.length) dcX(ctx(ownerUid()), `⚠️ **伺服器重開後，有 ${fail.length} 個帳號沒有自動恢復**：\n${fail.map(x => '・' + mdEsc(x)).join('\n')}\n-# 可以到「☰ 選單 → 帳號管理」幫他重新開始`);
   }, 60000);
   setImmediate(() => { for (const r of RESUME) { const X = ctx(r.uid); X.LT.pause = { t: now, why: '伺服器重新啟動，約 1 分鐘後自動恢復' }; } });
   if (!isFinite(down) || down > 5 * 60000 || loop) setTimeout(() => {   // 🔎 停機原因分析
@@ -952,12 +955,74 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-02a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-03d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   const a = ST.users.find(u => u.role === 'admin'); return a ? a.uid : '__owner';
+}
+/* ⏸ 暫停原因：程式裡每個「X.LT.pause = …」都會經過這裡——存進檔案（重開不會不見）、留最近 30 筆紀錄、自動暫停時通知擁有者
+   （「伺服器重新啟動，約 1 分鐘後自動恢復」只是暫時狀態，不記錄也不通知） */
+const PZ_SELF = /你按了|擁有者|伺服器重新啟動|收回資金|一鍵平倉時選擇暫停|刪除了 Bitunix|換了 Bitunix/;
+function pzHook(X) {
+  const A = () => ST.accts[X.uid]; let cur = null;
+  { const a = A(); if (a && a.pz && a.pz.why) cur = { t: a.pz.t, why: a.pz.why }; }
+  Object.defineProperty(X.LT, 'pause', { enumerable: true, configurable: true, get: () => cur, set: v => {
+    cur = v || null; const a = A(); if (!a) return;
+    if (v && /伺服器重新啟動/.test(v.why || '')) return;
+    if (v && v.why) {
+      a.pz = { t: v.t || Date.now(), why: v.why }; (a.pzLog = a.pzLog || []).unshift({ t: a.pz.t, why: v.why, on: false }); if (a.pzLog.length > 30) a.pzLog.length = 30;
+      if (!PZ_SELF.test(v.why) && !X.uid.endsWith('~sim') && X.uid !== ownerUid()) dcX(ctx(ownerUid()), `⏸ **用戶 ${mdEsc(X.uid)} 的交易自動暫停**：${v.why}
+-# 可以到「☰ 選單 → 帳號管理」看原因、幫他重新開始`);
+    } else if (a.pz) { a.pz = null; (a.pzLog = a.pzLog || []).unshift({ t: Date.now(), why: '已恢復／重新開始', on: true }); if (a.pzLog.length > 30) a.pzLog.length = 30; }
+    dirty = true;
+  } });
+}
+/* 📧 特級交易暫停超過 2 小時：寄信問用戶要不要重新開始（每次暫停只寄一次）
+   信裡兩個按鈕 → 打開網站的確認頁，要再按一次才會真的動作（信箱會自動預先打開連結做安全檢查，所以不能點連結就直接開始）
+   要 → 照「開始特級交易」的檢查開始，Discord 通知擁有者和用戶；不要 → 告訴他之後要自己手動打開 */
+const FOUNDER_MAIL = process.env.FOUNDER_MAIL || 'moocow0216@gmail.com';
+const RS_WAIT = 2 * HOUR, RS_EXP = 24 * HOUR;
+const rsNo = () => `之後需要的話必須手動打開，系統不會自動開啟。\n有問題可詢問 QEVRAX 創辦人 Email：${FOUNDER_MAIL}`;
+function rsTick() {
+  if (!mailOn()) return; const now = Date.now();
+  for (const usr of ST.users) {
+    const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt || A.lt.sp || !A.pz || !A.pz.t) continue;
+    if (now - A.pz.t < RS_WAIT || A.rsMail === A.pz.t || !(usr.bind && usr.bind.email)) continue;
+    const X = ctx(uid); if (spStartErr(X)) continue;    // 按了也開不起來的（沒資金、沒權限、方案到期…）不寄
+    const tok = crypto.randomBytes(24).toString('hex'), hrs = Math.floor((now - A.pz.t) / HOUR);
+    A.rsTok = { h: sha(tok), exp: now + RS_EXP, pz: A.pz.t }; A.rsMail = A.pz.t; dirty = true;
+    const yes = `${SITE}?rs=${tok}&a=yes`, no = `${SITE}?rs=${tok}&a=no`;
+    const btn = (href, bg, fg, t) => `<a href="${href}" style="display:inline-block;padding:12px 26px;margin:6px 8px 6px 0;border-radius:10px;background:${bg};color:${fg};font-weight:700;text-decoration:none;font-size:16px">${t}</a>`;
+    const why = String(A.pz.why).replace(/[<>&]/g, ''), when = tw(A.pz.t);
+    sendMail(usr.bind.email, 'QEVRAX：你的特級交易已經暫停超過 2 小時',
+      `你好，\n\n帳號 ${uid} 的特級交易從 ${when} 暫停到現在（約 ${hrs} 小時），原因：${why}\n\n要重新開始嗎？\n\n要：${yes}\n不要：${no}\n\n打開連結後會有確認頁面，要再按一次才會真的動作。連結 24 小時內有效、只能用一次。\n\nQEVRAX`,
+      `<div style="font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#12110e;color:#ece6d6;border-radius:14px">
+        <h2 style="margin:0 0 12px;color:#f1d77a">QEVRAX 特級交易已暫停</h2>
+        <p style="line-height:1.7;margin:0 0 6px">帳號 <b>${uid}</b> 的特級交易從 <b>${when}</b> 暫停到現在（約 ${hrs} 小時）。</p>
+        <p style="line-height:1.7;margin:0 0 16px;color:#b8b2a2">原因：${why}</p>
+        <p style="font-size:17px;font-weight:700;margin:0 0 8px">要重新開始嗎？</p>
+        ${btn(yes, '#22c55e', '#06140a', '要，重新開始')}${btn(no, '#3a352c', '#ece6d6', '不要')}
+        <p style="line-height:1.6;margin:16px 0 0;font-size:13px;color:#8f8a7d">按下去會打開確認頁面，要再按一次才會真的動作。連結 24 小時內有效、只能用一次。</p></div>`)
+      .then(() => { log('寄出暫停提醒', uid); (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: '已寄信問要不要重新開始', on: false }); A.pzLog.length = Math.min(A.pzLog.length, 30); })
+      .catch(e => { log('暫停提醒寄信失敗', uid, e.message); A.rsMail = 0; });
+  }
+}
+setInterval(() => { try { rsTick(); } catch (e) { log('暫停提醒失敗', e.message); } }, 5 * 60000);
+function rsFind(tok) {                                 // 用信裡的憑證找到帳號
+  const h = sha(String(tok || '')); if (!/^[0-9a-f]{48}$/.test(String(tok || ''))) return null;
+  for (const usr of ST.users) { const A = ST.accts[usr.uid]; if (A && A.rsTok && A.rsTok.h === h) return { usr, A }; }
+  return null;
+}
+function spStartErr(X) {                               // 開始特級交易前的檢查（用戶自己按、擁有者在後台幫他按，都用同一套）
+  const C = X.A.lt;
+  if (!toolOkUid(X.uid)) return '這個帳號還沒解鎖特級咒具（沒有權限、方案到期或試用結束）';
+  if (!hasKey(X)) return '這個帳號還沒設定 Bitunix API 金鑰';
+  if (!(C.spBudget > 0) || C.spOut) return C.spOut ? '特級交易的資金已經全部收回，要先重新填投入資金' : '還沒填特級交易的投入資金';
+  const ov = ltOver(X); if (ov) return `資金分配超過：${ov}`;
+  const B = ltSpEq(X); if (B.eq <= 0) return `特級交易的目前資金是 ${B.eq.toFixed(2)}U（投入 ${C.spBudget}U），開始了也會馬上暫停，要先重新填投入資金`;
+  return '';
 }
 function ctx(uid) {
   uid = String(uid || ownerUid());
@@ -971,7 +1036,7 @@ function ctx(uid) {
   }
   { const L = ST.accts[uid].lt; for (const [k, f] of [['spLev', 'lev'], ['spMargin', 'margin'], ['spDayLoss', 'dayLoss'], ['spTp', 'tp'], ['spStep', 'step'], ['spSl', 'sl'], ['spHold', 'hold']]) if (L[k] == null) L[k] = L[f]; }
   let X = RT.get(uid);
-  if (!X) { X = { uid, BX: { pos: [], acct: null, at: 0, err: '', seeded: false, warned: {} }, LT: { lev: {}, busy: new Set(), msg: '', dayHit: '', dayPnl: 0 }, v: Date.now(), polling: false, managing: false }; RT.set(uid, X); }
+  if (!X) { X = { uid, BX: { pos: [], acct: null, at: 0, err: '', seeded: false, warned: {} }, LT: { lev: {}, busy: new Set(), msg: '', dayHit: '', dayPnl: 0 }, v: Date.now(), polling: false, managing: false }; RT.set(uid, X); pzHook(X); }
   X.A = ST.accts[uid]; X.sim = uid.endsWith('~sim'); X.base = X.sim ? uid.slice(0, -4) : uid;
   if (X.sim && ST.accts[X.base]) X.A.notify = ST.accts[X.base].notify;   // 模擬盤用本人的 Discord 設定（通知前面會加「模擬盤」）
   return X;
@@ -1131,6 +1196,7 @@ async function bxPoll(X) {
     }
     await ltReconcile(X, pos);
     if (acct) { const a = Array.isArray(acct) ? acct[0] : acct; BX.acct = a ? { avail: num(a.available), frozen: num(a.frozen), margin: num(a.margin), cross: num(a.crossUnrealizedPNL), iso: num(a.isolationUnrealizedPNL), bonus: num(a.bonus) } : null; }
+    if (acct && BX.acct) await flowCheck(X, pos).catch(e => log('資金進出對帳失敗', X.uid, e.message));   // 💵 每分鐘對一次：錢包變化 vs 倉位盈虧＋手續費＋資金費
     const L = X.A.lt, eqNow = bxEquity(X);
     if (!(L.startCap > 0) && L.budget > 0) { L.startCap = L.budget; L.startAt = L.startAt || Date.now(); touchLT(X); }
     else if (!(L.startCap > 0) && eqNow >= 1) {          // 第一次看到帳戶有 1U 以上：實盤統計就從這個金額、這個時間開始（零頭不算，避免一直重複通知）
@@ -1138,6 +1204,58 @@ async function bxPoll(X) {
       dcX(X, X.sim ? `💰 模擬帳戶資金 **${L.startCap}U**，模擬盤統計從現在開始計算` : `💰 偵測到 Bitunix 帳戶資金 **${L.startCap}U**，實盤統計從現在開始計算`);
     }
   } catch (e) { BX.err = e.message; }
+}
+/* ================= 💵 資金進出紀錄：Bitunix 沒有提供「入金／劃轉紀錄」的 API，所以用對帳推算 =================
+   合約錢包餘額（可用＋凍結＋保證金，不含浮盈）正常只會因為倉位而變：已實現盈虧、手續費、資金費（手動單、自動單都算，部分平倉也算）
+   每分鐘比一次：錢包的變化 − 所有倉位這段時間的（已實現盈虧 − 手續費 ＋ 資金費）＝對不上的差額
+   差額超過 1U（或 0.1%）而且連續兩次都一樣（排除讀取時間差）→ 記成入金（多出來）或轉出（少掉），發 Discord；平倉紀錄交易所還沒出來時先等，最多 20 分鐘 */
+const FLOW_GAP = +process.env.FLOW_GAP || 60000;
+const posNet = p => num(p.realizedPNL != null ? p.realizedPNL : p.rpnl) - Math.abs(num(p.fee)) + num(p.funding);   // 一個倉位到目前為止對錢包的影響
+const flowW = A => A.avail + A.frozen + A.margin;
+const flowDay = t => new Date(t + TZ).toISOString().slice(0, 10);
+async function flowHist(X, id) {                       // 已經平掉的倉位：去交易所拿最後的數字（拿到就快取）
+  const F = X.A.flow; if (F.h[id] != null) return F.h[id];
+  try { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: id }, X.A.bx); const h = (r && r.positionList || []).find(x => String(x.positionId) === id); if (h) return F.h[id] = posNet(h); } catch (e) {}
+  return null;
+}
+async function flowCheck(X, pos) {
+  if (X.sim || !X.BX.acct || !hasKey(X)) return;
+  const now = Date.now(), F = X.A.flow = X.A.flow || { b: null, h: {}, pend: null, list: [], day: null };
+  if (now - (F.at || 0) < FLOW_GAP) return; F.at = now;
+  const W = flowW(X.BX.acct), cur = {}; for (const p of pos) cur[p.id] = posNet(p);
+  const d = flowDay(now); if (!F.day || F.day.d !== d) { F.day = { d, w: W, at: now }; dirty = true; }   // 每天（台北時間）第一次的錢包餘額，給「今天」的統計用
+  const base = () => { F.first = F.first || now; F.b = { at: now, w: W, n: cur }; F.pend = null; const keep = new Set(Object.keys(cur)); for (const k of Object.keys(F.h)) if (!keep.has(k)) delete F.h[k]; if (now - (F.sv || 0) > 600000) { F.sv = now; dirty = true; } };   // 對帳基準 10 分鐘存一次檔就好
+  if (!F.b) return base();
+  let dn = 0, unres = []; const B = F.b;
+  for (const [id, v] of Object.entries(cur)) dn += v - (B.n[id] || 0);              // 還開著的倉位：這段時間多了多少
+  for (const [id, v] of Object.entries(B.n)) if (!(id in cur)) {                    // 這段時間平掉的倉位
+    const f = await flowHist(X, id); if (f == null) unres.push(id); else dn += f - v;
+  }
+  const tol = Math.max(1, Math.abs(W) * 0.001);
+  let diff = W - B.w - dn;
+  if (Math.abs(diff) > tol) {                          // 對不上：可能有「開了又馬上平掉」的單，去交易所撈這段時間的平倉紀錄補進來
+    try {
+      const r = await bxGet('/api/v1/futures/position/get_history_positions', { startTime: B.at - 120000, endTime: now, limit: 100 }, X.A.bx);
+      for (const h of r && r.positionList || []) { const id = String(h.positionId); if (id in B.n || id in cur || !(msT(num(h.mtime)) > B.at)) continue; diff -= posNet(h); }   // 只算上次對帳之後才平掉、而且上次還沒看到的
+    } catch (e) {}
+  }
+  if (Math.abs(diff) <= tol) return base();            // 對得上：往前推進
+  if (unres.length && (!F.pend || now - F.pend.at < 20 * 60000)) { if (!F.pend) F.pend = { d: diff, at: now }; return; }   // 平倉紀錄還沒出來：先等
+  if (!F.pend || Math.abs(diff - F.pend.d) > tol) { F.pend = { d: diff, at: now }; return; }   // 第一次看到：等下一次確認（排除讀取時間差）
+  const rec = { t: now, d: +diff.toFixed(2), w0: +B.w.toFixed(2), w1: +W.toFixed(2), from: B.at, unres: unres.length || undefined };
+  F.list.unshift(rec); if (F.list.length > 300) F.list.length = 300;
+  base(); flowMsg(X, rec);
+}
+function flowMsg(X, r) {
+  const inn = r.d > 0, amt = Math.abs(r.d).toFixed(2);
+  dcX(X, `${inn ? '💰 **偵測到入金 +' : '📤 **偵測到轉出 −'}${amt}U**\n合約錢包 ${r.w0}U → ${r.w1}U，扣掉這段時間所有倉位（手動單＋自動單）的盈虧、手續費、資金費後，${inn ? '多出' : '少了'} ${amt}U${r.unres ? `\n⚠️ 有 ${r.unres} 筆平倉交易所還查不到細節，數字可能有誤差` : ''}\n（${tw(r.from).slice(-11)}～${tw(r.t).slice(-11)}；可以在網站「☰ 選單 → 資金進出紀錄」查看）`);
+}
+function flowOut(X) {                                  // 給網站：紀錄＋今天的對帳
+  const F = X.A.flow || {}, A = X.BX.acct, now = Date.now(), W = A ? flowW(A) : null, d = flowDay(now);
+  const today = (F.list || []).filter(r => flowDay(r.t) === d), inn = today.filter(r => r.d > 0).reduce((a, r) => a + r.d, 0), out = today.filter(r => r.d < 0).reduce((a, r) => a + r.d, 0);
+  const D = F.day && F.day.d === d ? F.day : null;
+  return { list: (F.list || []).slice(0, 300), since: F.b ? (F.first || F.b.at) : null, pend: F.pend ? { d: +F.pend.d.toFixed(2), at: F.pend.at } : null, checkAt: F.at || null,
+    today: D && W != null ? { w0: +D.w.toFixed(2), at0: D.at, w: +W.toFixed(2), inn: +inn.toFixed(2), out: +out.toFixed(2), trade: +(W - D.w - inn - out).toFixed(2), upnl: +(A.cross + A.iso).toFixed(2), eq: +(W + A.cross + A.iso).toFixed(2) } : null };
 }
 async function bxPollOne(X) { if (X.polling) return; X.polling = true; try { await bxPoll(X); } finally { X.polling = false; } }
 async function bxPollAll() { for (const X of allX()) if (hasKey(X) || X.BX.pos.length) await bxPollOne(X); }   // 一個帳號一個帳號輪流讀，不會同時打太多請求
@@ -1296,7 +1414,16 @@ async function ltOpen(X, c) {
     if (!pr) return skip(`Bitunix 沒有 ${c.sym}，略過`);
     if (pr.symbolStatus !== 'OPEN') return skip(`${c.sym} 在 Bitunix 暫停交易，略過`);
     if (apiNo(c.sym)) return skip(`${c.sym} 是 Bitunix 不開放 API 下單的幣（只能在 App 手動交易），自動交易略過`, 'api' + c.sym);
-    const px = PX.map[c.sym] || c.last, lev = Math.max(1, Math.min(LV, +pr.maxLeverage || LV));
+    const px = PX.map[c.sym] || c.last; let lev = Math.max(1, Math.min(LV, +pr.maxLeverage || LV)), levCut = '';
+    if (sp && c.sl > 0 && px > 0) {                     // 🛡 單筆最大虧損（預設 400%）：止損點位不變，只按比例調低槓桿——例如打到止損會虧 500% → 槓桿 × 4/5（無條件捨去成整數）
+      const ML = C.spMaxL == null ? 400 : +C.spMaxL, dist = Math.abs(px - c.sl) / px;
+      if (ML > 0 && dist > 0 && dist * lev * 100 > ML) {
+        const cap = Math.floor(ML / 100 / dist);
+        if (cap < 1) return skip(`${c.sym} 止損離現價 ${(dist * 100).toFixed(1)}%，就算用 1x 打到止損也會虧保證金的 ${(dist * 100).toFixed(0)}%，超過單筆最大虧損 ${ML}%，不下單`);
+        levCut = `🛡 ${mdEsc(c.sym)} 止損離現價 ${(dist * 100).toFixed(2)}%，用 ${lev}x 打到止損會虧保證金的 ${(dist * lev * 100).toFixed(0)}%，這筆改用 **${cap}x**（最多虧約 ${(dist * cap * 100).toFixed(0)}%）`;
+        lev = cap;
+      }
+    }
     if (BX.acct && BX.acct.avail < M * 1.2) return skip(`可用餘額不足（${BX.acct.avail.toFixed(2)}U），${c.sym} 不下單`);
     if (BUD > 0) {                                // 只用你設定的投入資金，不碰帳戶裡其他的錢
       const B = sp ? ltSpEq(X) : ltBudEq(X);
@@ -1341,7 +1468,7 @@ async function ltOpen(X, c) {
     if (exSL && t.positionId) ltOwnSl(X, t, t0).catch(() => {});   // 🔒 趁現在（你還來不及手動加單）把機器人自己的止損單編號記下來，之後套保只認這幾張
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
-    if (pSL) { dcX(X, `${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}${exSL ? '' : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
+    if (pSL) { dcX(X, `${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? '' : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
     dcX(X, `${sp ? `🗡 **特級交易開倉**（${c.tpair === 'h4' ? '4H→15 分' : '1H→5 分'}）` : '🤖 **自動開倉**'} ${c.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(c.sym)}**\n成交價 ${fpx(t.entry)}・${lev}x 全倉・數量 ${t.qty}・保證金約 ${t.margin.toFixed(2)}U\n${exSL ? `交易所止損 ${fpx(slPx)}（−${pctK(T.sl, lev / LV)}%）` : '⚠️ 交易所止損沒設成功，改由伺服器監控'}\n出場規則：浮盈 **+${pctK(T.tp, lev / LV)}%** 開始鎖利、浮虧 **−${pctK(T.sl, lev / LV)}%** 停損${lev !== LV ? `\n-# 這個幣最高 ${lev}x，你設 ${LV}x：停利停損按 ${lev}÷${LV} 縮小（你的 +${T.tp}%／−${T.sl}%），出場價格不變` : ''}`);
   } catch (e) {
     if (API_NO_RE.test(e.message)) {                   // 🚫 Bitunix 不開放 API 下單的幣（美股代幣等）：記起來，之後真實帳號和模擬盤都略過
@@ -1939,10 +2066,12 @@ async function toolUniverse(n) {                       // 成交額前 N 個 USD
 function toolNotify(s) {                               // 進場通知（Discord）
   const P = TOOL_P[s.pair];
   const sym = s.sym.replace(/USDT$/, ''), d = s.dir > 0, B = ecoBlockInfo();   // 🗡 卡片（藍色邊框），樣式跟額外進場一樣
-  const rt = ({ fvg: 'FVG', ob: 'OB（實體突破 FVG）', both: 'FVG＋OB（插針收回）' })[s.rt] || 'FVG／OB';
-  const msg = xEmb(`🗡 ${sym}・${P.name} FVG／OB 回踩・${d ? '做多' : '做空'}`, 0x3b82f6,
-    [xF('方向', d ? '🟢 做多' : '🔴 做空'), xF('進場', fpx(s.entry)), xF('SL', fpx(s.sl)), xF('TP（1:1）', fpx(s.tp)), xF('回踩', rt), xF('結構', `${P.ln} ${s.tag || 'CHoCH／BOS'}`)],
-    `${P.hn} FVG／OB 數值 ${s.val.toFixed(2)}%・每走 1% 套保一次（第 1 次保本）`, s.entryAt || Date.now(),
+  const isF = s.rt === 'fvg', nm = isF ? 'FVG' : 'OB';   // 明確寫回踩的是 FVG 還是 OB（插針碰到 OB 又收回＝OB，止損也放 OB 外緣）
+  const rt = ({ fvg: 'FVG（只回踩到 FVG，沒碰到 OB）', ob: 'OB（實體 K 收破 FVG，回踩到 OB）', both: 'OB（插針碰到 OB，又收回 FVG 裡）' })[s.rt] || nm;
+  const slBy = s.slBy === 'fvg' || (!s.slBy && isF) ? 'FVG' : 'OB', edge = d ? '下緣' : '上緣', slPct = Math.abs(s.sl / s.entry - 1) * 100;
+  const msg = xEmb(`🗡 ${sym}・${P.name} 回踩 ${nm}・${d ? '做多' : '做空'}`, 0x3b82f6,
+    [xF('方向', d ? '🟢 做多' : '🔴 做空'), xF('進場', fpx(s.entry)), xF(`SL（${P.hn} ${slBy}${edge}）`, `${fpx(s.sl)}（${slPct.toFixed(2)}%）`), xF('TP（1:1）', fpx(s.tp)), xF('回踩', `${P.hn} ${rt}`), xF('結構', `${P.ln} ${s.tag || 'CHoCH／BOS'}`)],
+    `${P.hn} FVG 數值 ${s.val.toFixed(2)}%・每走 1% 套保一次（第 1 次保本）`, s.entryAt || Date.now(),
     B ? `⏸ **特級交易這筆不下單**：美國數據（${ecoNames(B.list)}）前後 4 小時停單，${tw(B.until).slice(-11)} 恢復` : '');
   const seen = new Set();
   for (const uid of toolUsers()) { let h = ''; try { h = dec(ST.tool.hooks[uid] || ''); } catch (e) {} if (!h || seen.has(h)) continue; seen.add(h); dcSend(msg, { webhook: h }); }
@@ -2929,16 +3058,27 @@ async function xKlPage(sym, iv, endTime) {
   if (!r || r.code !== 0 || !Array.isArray(r.data)) throw new Error(`Bitunix K 線讀取失敗（${(r && (r.msg || r.code)) || '沒有回應'}）`);
   return r.data.map(x => ({ t: +x.time, o: +x.open, h: +x.high, l: +x.low, c: +x.close, v: +x.baseVol || 0, qv: +x.quoteVol || 0 })).filter(b => b.t > 0 && b.h > 0).sort((a, b) => a.t - b.t);
 }
-async function xKl(sym, iv, ms, want) {                // 回傳已收盤的最後 want 根（舊 → 新）
+const XKP = new Map();                                 // 同一個幣＋週期正在抓：後來的排隊等前一個抓完（直接用快取），不會兩邊同時往回翻頁
+async function xKl(sym, iv, ms, want) {
+  const key = `${sym}|${iv}`, p = (XKP.get(key) || Promise.resolve()).catch(() => {}).then(() => xKl0(sym, iv, ms, want));
+  XKP.set(key, p);
+  try { return await p; } finally { if (XKP.get(key) === p) XKP.delete(key); }
+}
+async function xKl0(sym, iv, ms, want) {               // 回傳已收盤的最後 want 根（舊 → 新）
   const key = `${sym}|${iv}`, now = Date.now(); let C = XKC[key];
-  const full = async n => {
-    let all = [], end = 0;
+  const full = async n => {                            // 從最新往回翻頁，湊滿 n 根
+    const maxP = Math.min(150, Math.ceil((n + 1) / 150) + 3);   // 🛡 最多翻幾頁（每頁 200 根，留重疊的餘裕）：交易所回傳怪資料也不會無限迴圈
+    let all = [], end = 0, pages = 0, ex = false;
     while (all.length < n + 1) {
-      const r = await xKlPage(sym, iv, end); if (!r.length) break;
-      all = r.concat(all.filter(b => b.t > r[r.length - 1].t)); end = r[0].t; if (r.length < 200) break;
+      if (++pages > maxP) { ex = true; break; }
+      const r = await xKlPage(sym, iv, end); if (!r.length) { ex = true; break; }
+      const oldest = all.length ? all[0].t : Infinity, older = r.filter(b => b.t < oldest);
+      if (!older.length) { ex = true; break; }         // 🛡 這頁沒有比手上更舊的 K 線（交易所沒理 endTime、或已經到最早）：停，不再重抓同一頁
+      all = older.concat(all); end = older[0].t;
+      if (r.length < 200) { ex = true; break; }        // 不滿一頁＝已經到最早的歷史
       await new Promise(f => setTimeout(f, 120));      // Bitunix 限制每秒 10 次
     }
-    return XKC[key] = { n, at: now, bars: all, ex: all.length < n + 1 };   // ex＝交易所沒有更多歷史了
+    return XKC[key] = { n, at: now, bars: all, ex: ex || all.length < n + 1 };   // ex＝抓不到更多了（12 小時後才會再整個重抓，不會每次都重翻）
   };
   if (!C || now - C.at > 12 * HOUR || (C.bars.length < want - 2 && !C.ex)) C = await full(want);
   else {
@@ -3694,13 +3834,14 @@ const mailOn = () => !!(MAIL.user && MAIL.pass);
 const SITE = (process.env.SITE_URL || 'https://moocow0216-lab.github.io/trace-back/').replace(/\/?$/, '/');
 const b64 = x => Buffer.from(String(x), 'utf8').toString('base64');
 const maskMail = e => String(e || '').replace(/^([^@]{1,2})[^@]*(@.*)$/, '$1***$2');   // ab***@gmail.com
-function sendMail(to, subject, text) {
+function sendMail(to, subject, text, html) {
   return new Promise((resolve, reject) => {
     if (!mailOn()) return reject(new Error('伺服器還沒設定寄信'));
     if (!/^[^\s<>@]+@[^\s<>@]+$/.test(to)) return reject(new Error('收件信箱格式不對'));
     const body = b64(text).replace(/.{76}/g, '$&\r\n');
     const msg = [`From: =?UTF-8?B?${b64(MAIL.name)}?= <${MAIL.user}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, `Date: ${new Date().toUTCString()}`,
-      `Message-ID: <${crypto.randomBytes(12).toString('hex')}@quant>`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body].join('\r\n');
+      `Message-ID: <${crypto.randomBytes(12).toString('hex')}@quant>`, 'MIME-Version: 1.0', ...(html ? (() => { const bd = 'q' + crypto.randomBytes(12).toString('hex');   // 有 HTML（例如信裡的按鈕）：純文字＋HTML 兩種都放，收信軟體自己挑
+        return [`Content-Type: multipart/alternative; boundary="${bd}"`, '', `--${bd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, `--${bd}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(html).replace(/.{76}/g, '$&\r\n'), `--${bd}--`]; })() : ['Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body])].join('\r\n');
     // SMTP 對話：等到預期的回應碼才送下一句
     const steps = [[220, () => 'EHLO quant-server'], [250, () => 'AUTH LOGIN'], [334, () => b64(MAIL.user)], [334, () => b64(MAIL.pass)], [235, () => `MAIL FROM:<${MAIL.user}>`],
       [250, () => `RCPT TO:<${to}>`], [250, () => 'DATA'], [354, () => msg + '\r\n.'], [250, () => 'QUIT'], [221, null]];
@@ -3858,7 +3999,7 @@ http.createServer(async (req, res) => {
       FAILS.delete(ip); log('Face ID 登入', usr.uid);
       return send(res, 200, { token: newSession(usr), uid: usr.uid, role: usr.role });
     }
-    if (req.method === 'POST' && ['/api/login', '/api/setup', '/api/logout', '/api/login/google', '/api/login/code', '/api/forgot', '/api/reset', '/api/trial/apply', '/api/buy', '/api/ref'].includes(u.pathname)) {
+    if (req.method === 'POST' && ['/api/login', '/api/setup', '/api/logout', '/api/login/google', '/api/login/code', '/api/forgot', '/api/reset', '/api/rs', '/api/trial/apply', '/api/buy', '/api/ref'].includes(u.pathname)) {
       const ip = ipOf(req), b = await readBody(req, 1e5);
       if (u.pathname === '/api/logout') { const m = String(req.headers.authorization || '').match(/^Bearer\s+(\w+)$/); if (m) { const h = tokHash(m[1]); ST.sessions = ST.sessions.filter(x => x.h !== h); dirty = true; } return send(res, 200, { ok: true }); }
       if (locked(ip)) return send(res, 429, { error: '輸錯太多次，請 15 分鐘後再試' });
@@ -4002,6 +4143,24 @@ http.createServer(async (req, res) => {
           .catch(e => { log('重設密碼信寄不出去', usr.uid, e.message); dcX(ctx(ownerUid()), `📧 **寄信失敗**（${usr.uid} 的重設密碼信）：${mdEsc(e.message)}\n請檢查 /opt/quant/.env 的 SMTP_USER、SMTP_PASS`); });
         return send(res, 200, OK);
       }
+      if (u.pathname === '/api/rs') {                   // 📧 暫停提醒信的「要／不要」：peek＝確認頁先顯示資訊；do＝按了確認才真的動作
+        const F = rsFind(b.token), a = b.a === 'no' ? 'no' : 'yes';
+        if (!F || F.A.rsTok.used || F.A.rsTok.exp < Date.now()) { failed(ip); return send(res, 400, { error: F && F.A.rsTok.used ? '這個連結已經用過了。要重新開始的話，請登入網站手動打開特級交易。' : '連結已經失效（超過 24 小時或不存在）。要重新開始的話，請登入網站手動打開特級交易。' }); }
+        const { usr, A } = F, X = ctx(usr.uid);
+        if (b.op !== 'do') return send(res, 200, { uid: usr.uid, why: A.pz ? A.pz.why : '', since: A.pz ? A.pz.t : 0, running: !!A.lt.sp, a });
+        A.rsTok.used = Date.now(); dirty = true;
+        if (a === 'no') {
+          (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: '用戶在信裡選「不要」重新開始', on: false }); A.pzLog.length = Math.min(A.pzLog.length, 30);
+          dcX(X, `⏸ **你選擇不要重新開始特級交易**\n${rsNo()}`); log('暫停提醒：用戶選不要', usr.uid);
+          return send(res, 200, { ok: true, a, msg: rsNo() });
+        }
+        if (A.lt.sp) return send(res, 200, { ok: true, a, msg: '特級交易已經在運作中，不用再開。' });
+        const err = spStartErr(X); if (err) { A.rsTok.used = 0; return send(res, 400, { error: `沒辦法開始：${err}。請登入網站處理後再手動打開。` }); }
+        const C = A.lt; C.sp = true; C.spAllOff = false; C.rsSp = false; X.LT.pause = null; touchLT(X);
+        const m = `✅ **UID：${mdEsc(usr.uid)} 已重新開啟系統**（從暫停提醒信按「要」）`;
+        dcX(X, m); if (usr.uid !== ownerUid()) dcX(ctx(ownerUid()), m); log('暫停提醒：用戶重新開始', usr.uid);
+        return send(res, 200, { ok: true, a, msg: `已重新開啟系統，UID：${usr.uid} 的特級交易開始運作。` });
+      }
       if (u.pathname === '/api/reset') {                // 🔑 用信裡的連結設定新密碼
         const R = RESETS.get(sha(String(b.token || '')));
         if (!R || R.exp < Date.now()) { failed(ip); return send(res, 400, { error: '連結已經失效（超過 30 分鐘或已經用過），請重新按「忘記密碼」' }); }
@@ -4063,7 +4222,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && u.pathname === '/api/users') {
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
       return send(res, 200, { users: ST.users.map(x => { const A = ST.accts[x.uid]; return { uid: x.uid, role: x.role, created: x.created, last: x.last || 0, sessions: ST.sessions.filter(s => s.uid === x.uid && s.exp > Date.now()).length,
-        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '' }; }), google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
+        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '' }; }), google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
     }
     if (req.method === 'GET' && u.pathname === '/api/users/view') {      // 管理員查看某個帳號的狀況：只能看，沒有任何能動倉位或資金的東西，也不會給金鑰
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
@@ -4113,7 +4272,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -4378,8 +4537,18 @@ http.createServer(async (req, res) => {
       }
       if (u.pathname === '/api/users/lt') {            // 👑 擁有者在帳號管理後台：幫某個帳號開始／暫停自動交易
         const usr = ST.users.find(x => x.uid === String(b.uid || '')); if (!usr) return send(res, 404, { error: '找不到這個帳號' });
-        if (typeof b.on !== 'boolean') return send(res, 400, { error: '要指定開始或暫停' });
+        if (typeof b.on !== 'boolean' && typeof b.sp !== 'boolean') return send(res, 400, { error: '要指定開始或暫停' });
         const XA = ctx(usr.uid);
+        if (typeof b.sp === 'boolean') {                // 🗡 幫他開始／暫停特級交易（檢查跟他自己按開始一樣）
+          const C = XA.A.lt;
+          if (b.sp) { const err = spStartErr(XA); if (err) return send(res, 400, { error: `${usr.uid}：${err}` }); }
+          C.spAllOff = false; C.rsSp = false;
+          if (C.sp !== b.sp) {
+            C.sp = b.sp; XA.LT.pause = b.sp ? null : { t: Date.now(), why: '擁有者幫你暫停特級交易' }; touchLT(XA);
+            dcX(XA, b.sp ? '🗡 **特級交易已開始**（擁有者幫你開啟）' : '⏸ **特級交易已暫停**（擁有者幫你暫停，已開的單照常管理）'); log(b.sp ? '擁有者幫帳號開始特級交易' : '擁有者幫帳號暫停特級交易', usr.uid);
+          }
+          return send(res, 200, { ok: true, sp: C.sp });
+        }
         if (SP_ONLY && b.on) return send(res, 400, { error: '這個版本只有 🗡 特級交易，沒有一般交易' });
         if (b.on && !hasKey(XA)) return send(res, 400, { error: `${usr.uid} 還沒設定 Bitunix API，不能開始交易` });
         XA.A.lt.allOff = false;
@@ -4493,7 +4662,7 @@ http.createServer(async (req, res) => {
         if (X.sim && (b.clear || b.key || b.secret)) return send(res, 400, { error: '模擬盤不用 Bitunix API。要設定 API 請先切回實盤' });
         if (b.clear) {
           if (ltOpenTrades(X).length) return send(res, 400, { error: `還有 ${ltOpenTrades(X).length} 筆自動單持倉，刪掉金鑰就沒辦法管理了，請先平倉` });
-          Object.assign(C, DEF_BX); X.A.lt.on = false; X.A.lt.sp = false; X.LT.pause = { t: Date.now(), why: '刪除了 Bitunix API' }; BX.pos = []; BX.acct = null; BX.seeded = false; touchLT(X); return send(res, 200, { ok: true });
+          Object.assign(C, DEF_BX); if (X.A.flow) Object.assign(X.A.flow, { b: null, pend: null, h: {}, day: null }); X.A.lt.on = false; X.A.lt.sp = false; X.LT.pause = { t: Date.now(), why: '刪除了 Bitunix API' }; BX.pos = []; BX.acct = null; BX.seeded = false; touchLT(X); return send(res, 200, { ok: true });
         }
         if (typeof b.key === 'string' && b.key.trim() && typeof b.secret === 'string' && b.secret.trim()) {
           const cfg = { ...C, key: b.key.trim(), secret: b.secret.trim() };
@@ -4503,7 +4672,8 @@ http.createServer(async (req, res) => {
           if (other) return send(res, 400, { error: '這組 API 已經有別的帳號在用了。同一個 Bitunix 帳戶只能給一個人自動交易，不然會互相下單、互相平倉' });
           const changed = C.key !== cfg.key;
           if (changed && ltOpenTrades(X).length) return send(res, 400, { error: `還有 ${ltOpenTrades(X).length} 筆自動單持倉，換金鑰就沒辦法管理了，請先平倉` });
-          C.key = cfg.key; C.secret = cfg.secret; BX.seeded = false; BX.pos = []; BX.acct = null;
+          C.key = cfg.key; C.secret = cfg.secret; if (X.A.flow) Object.assign(X.A.flow, { b: null, pend: null, h: {}, day: null }); BX.seeded = false;   // 換金鑰（可能是別的帳戶）：資金對帳重新開始
+          BX.pos = []; BX.acct = null;
           if (changed) { X.A.lt.on = false; X.A.lt.sp = false; X.LT.pause = { t: Date.now(), why: '換了 Bitunix API 金鑰' }; X.A.lt.startCap = 0; X.A.lt.startAt = Date.now(); X.LT.lev = {}; touchLT(X); }   // 換帳號：先暫停，統計等讀到新帳戶的資金再開始
         }
         for (const k of ['notify', 'liq']) if (typeof b[k] === 'boolean') C[k] = b[k];
@@ -4554,7 +4724,8 @@ http.createServer(async (req, res) => {
         if (b.sp_set) {                                 // 🗡 特級交易自己的設定（只有有權限的人能改）
           if (!toolOkUid(X.uid)) return send(res, 403, { error: '特級交易要先解鎖特級咒具' });
           const v = b.sp_set, num0 = k => (v[k] === undefined || v[k] === '' ? undefined : +v[k]);
-          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold');
+          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold'), ml = num0('maxLoss');
+          if (ml !== undefined && !(ml === 0 || (ml >= 20 && ml <= 1000))) return send(res, 400, { error: '單筆最大虧損要在 20～1000 % 之間（填 0＝不限制）' });
           if (lev !== undefined && !(lev >= 1 && lev <= 125)) return send(res, 400, { error: '特級交易的槓桿要在 1～125 倍之間' });
           if (m !== undefined && !(m > 0)) return send(res, 400, { error: '特級交易的每筆保證金要大於 0' });
           if (dl !== undefined && !(dl >= 0)) return send(res, 400, { error: '特級交易的單日虧損上限不能是負的' });
@@ -4580,7 +4751,7 @@ http.createServer(async (req, res) => {
             if (B2 > 0 && M2 * 1.2 > B2) return send(res, 400, { error: `每筆保證金 ${M2}U 太大了：投入資金只有 ${B2}U，這樣一筆都開不了（每筆要留 1.2 倍的空間）。建議設成投入資金的 1/100，大約 ${Math.max(0.1, Math.round(B2 / 100 * 10) / 10)}U` }); }
           const slChanged = sl !== undefined && sl !== C.spSl;
           if (lev !== undefined) C.spLev = Math.round(lev); if (m !== undefined) C.spMargin = m; if (dl !== undefined) C.spDayLoss = dl;
-          if (tp !== undefined) C.spTp = tp; if (st !== undefined) C.spStep = st; if (sl !== undefined) C.spSl = sl; if (hd !== undefined) C.spHold = hd;
+          if (tp !== undefined) C.spTp = tp; if (st !== undefined) C.spStep = st; if (sl !== undefined) C.spSl = sl; if (hd !== undefined) C.spHold = hd; if (ml !== undefined) C.spMaxL = ml;
           if (slChanged) setTimeout(() => ltSyncSL(X, 'sp').catch(e => log('改特級止損失敗', X.uid, e.message)), 500);
         }
         if (typeof b.btcF === 'boolean') {               // 🧭 自己要不要用 BTC 方向過濾
@@ -4659,6 +4830,13 @@ http.createServer(async (req, res) => {
           dirty = true; return send(res, 200, { ok: true, set: T.set });
         }
         return send(res, 400, { error: '不認得的操作' });
+      }
+      if (u.pathname === '/api/flow') {                // 💵 資金進出紀錄
+        if (X.sim) return send(res, 400, { error: '模擬盤沒有入金、轉出，這個功能只看實盤' });
+        if (!hasKey(X)) return send(res, 400, { error: '要先設定 Bitunix API 才能對帳' });
+        const op = String(b.op || 'get'), F = X.A.flow;
+        if (op === 'del') { const t = +b.t; if (!F || !F.list.some(r => r.t === t)) return send(res, 404, { error: '找不到這筆紀錄' }); F.list = F.list.filter(r => r.t !== t); dirty = true; return send(res, 200, { ok: true, ...flowOut(X) }); }   // 判斷錯的可以刪掉
+        return send(res, 200, flowOut(X));
       }
       if (u.pathname === '/api/lt/audit') {            // 🔎 手動對帳（設定頁的按鈕）
         if (X.auditing) return send(res, 400, { error: '正在對帳中，請等一下' });
