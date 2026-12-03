@@ -42,7 +42,7 @@ const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // �
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
   const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
+  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, setupRmFrom: j.setupRmFrom || 0 };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
   if (j.ref) ST.ref = j.ref; if (j.notice) ST.notice = j.notice;   // 🎟 邀請碼制、📢 更新通知：重開也要讀回來
   // 舊版（只有一個帳號）：原本的 Bitunix 金鑰、自動交易、實盤紀錄、Discord 搬到擁有者（第一個管理員）的帳號底下
   if (!j.accts && (j.bx || j.lt || j.ltTrades || j.notify)) {
@@ -955,7 +955,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-03e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-03f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1011,6 +1011,41 @@ function rsTick() {
   }
 }
 setInterval(() => { try { rsTick(); } catch (e) { log('暫停提醒失敗', e.message); } }, 5 * 60000);
+/* 🧾 註冊滿 3 小時，「資金與交易設定」還沒弄好 → 提醒一次（信箱＋有設 Discord 的話也發），之後不再提醒；只提醒，不會幫他開始
+   會被當成「沒設定」的：Bitunix API 金鑰、投入資金（其他欄位一開始就有預設值，會在提醒裡列出來請他確認） */
+function setupMissing(uid) {
+  const A = ST.accts[uid], L = A && A.lt || {}, m = [];
+  if (!(A && A.bx && A.bx.key)) m.push('Bitunix API 金鑰');
+  if (!(L.spBudget > 0) || L.spOut) m.push('投入資金');
+  if (L.spBudget > 0 && L.spMargin > 0 && L.spMargin * 1.2 > L.spBudget) m.push('每筆保證金（比投入資金還大）');
+  return m;
+}
+function setupTick() {
+  const now = Date.now(); if (!ST.setupRmFrom) { ST.setupRmFrom = now; dirty = true; }   // 只提醒這個功能上線之後註冊的帳號（舊帳號不會突然收到）
+  for (const usr of ST.users) {
+    if (usr.setupRm || usr.uid === ownerUid() || !usr.created || usr.created < ST.setupRmFrom || now - usr.created < 3 * HOUR) continue;
+    if (!toolOkUid(usr.uid)) continue;                 // 還在等審核、還不能用特級交易：等開通之後再看
+    const miss = setupMissing(usr.uid); usr.setupRm = now; dirty = true;
+    if (!miss.length) continue;                        // 都設定好了：不用提醒
+    const L = (ST.accts[usr.uid] || {}).lt || {}, hrs = Math.floor((now - usr.created) / HOUR);
+    const cur = `每筆保證金 ${L.spMargin ?? L.margin}U、槓桿 ${L.spLev ?? L.lev}x、單日虧損上限 ${(L.spDayLoss ?? L.dayLoss) > 0 ? (L.spDayLoss ?? L.dayLoss) + 'U' : '不限'}、持有 ${Math.round((L.spHold ?? L.hold) / 24 * 10) / 10} 天`;
+    const body = `帳號 ${usr.uid} 已經註冊 ${hrs} 小時，「資金與交易設定」還有這些沒設定好：
+${miss.map(x => '・' + x).join('\n')}
+
+設定位置：登入網站 →「☰ 選單 → 設定 → 💰 資金與交易設定」。
+其他欄位目前是預設值：${cur}，請確認適不適合你。`;
+    if (mailOn() && usr.bind && usr.bind.email) sendMail(usr.bind.email, 'QEVRAX：你的交易設定還沒完成', `你好，
+
+${body}
+
+${SITE}
+
+QEVRAX`).then(() => log('寄出設定提醒', usr.uid)).catch(e => log('設定提醒寄信失敗', usr.uid, e.message));
+    dcX(ctx(usr.uid), `🧾 **你的交易設定還沒完成**
+${body}`);
+  }
+}
+setInterval(() => { try { setupTick(); } catch (e) { log('設定提醒失敗', e.message); } }, 5 * 60000);
 function rsFind(tok) {                                 // 用信裡的憑證找到帳號
   const h = sha(String(tok || '')); if (!/^[0-9a-f]{48}$/.test(String(tok || ''))) return null;
   for (const usr of ST.users) { const A = ST.accts[usr.uid]; if (A && A.rsTok && A.rsTok.h === h) return { usr, A }; }
@@ -4742,7 +4777,7 @@ http.createServer(async (req, res) => {
             if (!fresh && after < 0.01) return send(res, 400, { error: `特級交易目前的資金是 ${eq0.toFixed(2)}U，投入資金最多只能減少 ${Math.max(0, eq0).toFixed(2)}U（最少要填 ${Math.max(0.01, old - eq0 + 0.01).toFixed(2)}U）；要全部拿回請按「💸 收回全部資金」` });
             if (SP_ONLY) {                                 // 🗡 改完之後的特級資金不能比合約帳戶多太多（容許差額固定 10U：設定頁已經沒有這個欄位）
               const a = bxEquity(X), tol = 10;
-              if (!(a > 0)) return send(res, 400, { error: X.sim ? '模擬帳戶目前沒有資金，請先到「☰ 選單 → 設定 → 交易模式」存入模擬資金' : '還沒讀到合約帳戶的資金，請確認 Bitunix API 已設定，等 10 秒再試' });
+              if (!(a > 0)) return send(res, 400, { error: X.sim ? '模擬帳戶目前沒有資金，請先到「☰ 選單 → 設定 → 交易模式」存入模擬資金' : !hasKey(X) ? '請先設定 Bitunix API 金鑰，才能設定投入資金' : !X.BX.acct ? '還沒讀到合約帳戶的資金，請確認 Bitunix API 已設定，等 10 秒再試' : '你的 Bitunix 合約帳戶目前是 0U：請先把 USDT 劃轉到「合約帳戶」，再回來設定投入資金（其他欄位可以先設定）' });
               if (after > a + tol + 0.009) { const mx = Math.max(0, fresh ? a + tol : old + (a + tol - eq0)); return send(res, 400, { error: `合約帳戶只有 ${a.toFixed(2)}U，${fresh ? `投入資金 ${bud}U 太多了` : `改成 ${bud}U 之後特級交易的資金會是 ${after.toFixed(2)}U，比帳戶多`}；投入資金最多只能填 ${Math.floor(mx * 100) / 100}U` }); }
             } else { const err = ltAllocCheck(X, C.budget || 0, bud); if (err) return send(res, 400, { error: err }); }
             if (fresh) { C.spBudAt = Date.now(); C.spWd = 0; C.spDeps = []; C.spV5 = true; C.spOut = false; X.LT.spDayPnl = 0; log('特級交易重新開始', X.uid, bud, v.restart ? '按重新開始' : C.spOut ? '收回全部後重新投入' : broke ? '資金虧完後重設' : '第一次設定'); }   // 第一次設定、按「重新開始」、或資金已經虧完：從這個金額重新開始（之前的盈虧、手動單分攤都不算）
