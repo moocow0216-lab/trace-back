@@ -955,7 +955,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-03f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-04b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -986,28 +986,32 @@ const FOUNDER_MAIL = process.env.FOUNDER_MAIL || 'moocow0216@gmail.com';
 const RS_WAIT = 2 * HOUR, RS_EXP = 24 * HOUR;
 const rsNo = () => `之後需要的話必須手動打開，系統不會自動開啟。\n有問題可詢問 QEVRAX 創辦人 Email：${FOUNDER_MAIL}`;
 function rsTick() {
-  if (!mailOn()) return; const now = Date.now();
-  if (ecoBlockInfo(now)) return;                       // 📅 數據公布前 4 小時本來就不開新單：這段時間不寄，等恢復開單後還在暫停的才寄
+  if (!mailOn()) return; const now = Date.now(), eco = ecoBlockInfo(now);   // eco＝現在在不在數據公布前的不開單時段
   for (const usr of ST.users) {
-    const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt || A.lt.sp || !A.pz || !A.pz.t) continue;
-    if (now - A.pz.t < RS_WAIT || A.rsMail === A.pz.t || !(usr.bind && usr.bind.email)) continue;
-    const X = ctx(uid); if (spStartErr(X)) continue;    // 按了也開不起來的（沒資金、沒權限、方案到期…）不寄
-    const tok = crypto.randomBytes(24).toString('hex'), hrs = Math.floor((now - A.pz.t) / HOUR);
-    A.rsTok = { h: sha(tok), exp: now + RS_EXP, pz: A.pz.t }; A.rsMail = A.pz.t; dirty = true;
+    const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt) continue;
+    if (A.lt.sp) { if (A.stopAt || A.stopEco || A.rsMail) { A.stopAt = 0; A.stopEco = 0; A.rsMail = 0; dirty = true; } continue; }   // 正在跑特級交易：清掉計時，不提醒
+    if (!A.stopAt) { A.stopAt = (A.pz && A.pz.t) || now; A.stopEco = 0; dirty = true; }   // 剛發現停著（暫停或從沒開始）：開始數 2 小時，有暫停事件就從暫停時間算起
+    if (eco) { if ((A.stopEco || 0) < eco.until) { A.stopEco = eco.until; dirty = true; } continue; }   // 📅 數據時段：這段時間不算進 2 小時，也不寄；記住時段結束時間，之後要再過 2 小時
+    const due = Math.max(A.stopAt, A.stopEco || 0) + RS_WAIT;   // 例：17:00–20:00 有數據 → 20:00 恢復開單後再數 2 小時 → 22:00 才寄
+    if (now < due || A.rsMail === A.stopAt || !(usr.bind && usr.bind.email)) continue;
+    const X = ctx(uid); if (spStartErr(X)) continue;    // 還沒設定好、沒權限、方案到期（按了也開不起來）：不寄，交給「設定提醒」那邊
+    const tok = crypto.randomBytes(24).toString('hex'), paused = !!(A.pz && A.pz.t), sinceT = A.stopAt, hrs = Math.floor((now - sinceT) / HOUR);
+    A.rsTok = { h: sha(tok), exp: now + RS_EXP, pz: sinceT }; A.rsMail = A.stopAt; dirty = true;
     const yes = `${SITE}?rs=${tok}&a=yes`, no = `${SITE}?rs=${tok}&a=no`;
     const btn = (href, bg, fg, t) => `<a href="${href}" style="display:inline-block;padding:12px 26px;margin:6px 8px 6px 0;border-radius:10px;background:${bg};color:${fg};font-weight:700;text-decoration:none;font-size:16px">${t}</a>`;
-    const why = String(A.pz.why).replace(/[<>&]/g, ''), when = tw(A.pz.t);
-    sendMail(usr.bind.email, 'QEVRAX：你的特級交易已經暫停超過 2 小時',
-      `你好，\n\n帳號 ${uid} 的特級交易從 ${when} 暫停到現在（約 ${hrs} 小時），原因：${why}\n\n要重新開始嗎？\n\n要：${yes}\n不要：${no}\n\n打開連結後會有確認頁面，要再按一次才會真的動作。連結 24 小時內有效、只能用一次。\n\nQEVRAX`,
+    const why = paused ? String(A.pz.why).replace(/[<>&]/g, '') : '', when = tw(sinceT);
+    const lead = paused ? `帳號 ${uid} 的特級交易從 ${when} 暫停到現在（約 ${hrs} 小時）${why ? '，原因：' + why : ''}` : `帳號 ${uid} 已經設定好，但特級交易一直沒有開始（約 ${hrs} 小時）`;
+    sendMail(usr.bind.email, paused ? 'QEVRAX：你的特級交易已經暫停超過 2 小時' : 'QEVRAX：你的特級交易還沒開始',
+      `你好，\n\n${lead}。\n\n要開始嗎？\n\n要：${yes}\n不要：${no}\n\n打開連結後會有確認頁面，要再按一次才會真的動作。連結 24 小時內有效、只能用一次。\n\nQEVRAX`,
       `<div style="font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#12110e;color:#ece6d6;border-radius:14px">
-        <h2 style="margin:0 0 12px;color:#f1d77a">QEVRAX 特級交易已暫停</h2>
-        <p style="line-height:1.7;margin:0 0 6px">帳號 <b>${uid}</b> 的特級交易從 <b>${when}</b> 暫停到現在（約 ${hrs} 小時）。</p>
-        <p style="line-height:1.7;margin:0 0 16px;color:#b8b2a2">原因：${why}</p>
-        <p style="font-size:17px;font-weight:700;margin:0 0 8px">要重新開始嗎？</p>
-        ${btn(yes, '#22c55e', '#06140a', '要，重新開始')}${btn(no, '#3a352c', '#ece6d6', '不要')}
+        <h2 style="margin:0 0 12px;color:#f1d77a">${paused ? 'QEVRAX 特級交易已暫停' : 'QEVRAX 特級交易還沒開始'}</h2>
+        <p style="line-height:1.7;margin:0 0 ${why ? '6' : '16'}px">${lead}。</p>
+        ${why ? `<p style="line-height:1.7;margin:0 0 16px;color:#b8b2a2">原因：${why}</p>` : ''}
+        <p style="font-size:17px;font-weight:700;margin:0 0 8px">要開始嗎？</p>
+        ${btn(yes, '#22c55e', '#06140a', '要，開始')}${btn(no, '#3a352c', '#ece6d6', '不要')}
         <p style="line-height:1.6;margin:16px 0 0;font-size:13px;color:#8f8a7d">按下去會打開確認頁面，要再按一次才會真的動作。連結 24 小時內有效、只能用一次。</p></div>`)
-      .then(() => { log('寄出暫停提醒', uid); (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: '已寄信問要不要重新開始', on: false }); A.pzLog.length = Math.min(A.pzLog.length, 30); })
-      .catch(e => { log('暫停提醒寄信失敗', uid, e.message); A.rsMail = 0; });
+      .then(() => { log('寄出停著提醒', uid); (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: paused ? '已寄信問要不要重新開始' : '已寄信問要不要開始', on: false }); A.pzLog.length = Math.min(A.pzLog.length, 30); })
+      .catch(e => { log('停著提醒寄信失敗', uid, e.message); A.rsMail = 0; });
   }
 }
 setInterval(() => { try { rsTick(); } catch (e) { log('暫停提醒失敗', e.message); } }, 5 * 60000);
@@ -3955,6 +3959,21 @@ http.createServer(async (req, res) => {
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
+    if (u.pathname === '/api/kl' && req.method === 'GET') {   // 📈 特級咒具卡片圖表：K 線由伺服器抓，跟產生卡片時同一套（先 Binance、抓不到再換 Bitunix），確保對得上、SOXL 這種也能顯示
+      const me = who(req); if (!me) return send(res, 401, { error: '請先登入', needLogin: true });
+      const KL_MS = { '1m': 60000, '5m': 5 * 60000, '15m': 15 * 60000, '1h': HOUR, '4h': 4 * HOUR, '1d': 24 * HOUR };
+      const sym = String(u.searchParams.get('sym') || '').toUpperCase(), tf = String(u.searchParams.get('tf') || ''), ms = KL_MS[tf];
+      if (!/^[A-Z0-9]{2,20}$/.test(sym) || !ms) return send(res, 400, { error: '參數不對' });
+      if (!csRate('kl:' + me.uid, 60)) return send(res, 429, { error: '圖表請求太頻繁，請稍等一下' });
+      const now = Date.now(), from = Math.max(0, Math.min(+u.searchParams.get('from') || 0, now - 500 * ms)), to = Math.min(now, +u.searchParams.get('to') || now);
+      try {
+        let bars = [], src = 'binance';
+        try { bars = from > 0 ? await toolKlRange(sym, tf, ms, from, to) : await toolKl(sym, tf, 1000, ms); } catch (e) { bars = []; }
+        if (!bars.length) { try { bars = await xKl(sym, tf, ms, 1000); src = 'bitunix'; } catch (e) {} }   // Binance 沒有（例如 SOXL）→ 換成伺服器交易用的 Bitunix
+        if (!bars.length) return send(res, 200, { bars: [], src: '', note: `Binance 和 Bitunix 都抓不到 ${sym} 的 K 線` });
+        return send(res, 200, { bars: bars.map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c })), src });
+      } catch (e) { return send(res, 502, { error: 'K 線讀取失敗：' + e.message }); }
+    }
     if (u.pathname === '/api/cs/faq' && req.method === 'GET') return send(res, 200, { faq: csInit().faq.map(f => ({ id: f.id, q: f.q, kw: f.kw, a: f.a, act: f.act || '', btn: f.btn || '', chip: !!f.chip })) });
     if (u.pathname === '/api/cs/img' && req.method === 'GET') {   // 截圖：本人（登入或訪客金鑰）或擁有者才看得到
       const id = String(u.searchParams.get('id') || ''); if (!/^\d+-[0-9a-f]{16}\.(jpg|png|webp)$/.test(id)) return send(res, 404, { error: '找不到' });
@@ -4310,9 +4329,17 @@ http.createServer(async (req, res) => {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
       const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
-      const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin'];
+      const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin', '/api/mail/test'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
+      if (u.pathname === '/api/mail/test') {             // 📧 擁有者按一下，寄一封測試信給自己，確認 SMTP 真的通（也能順便看會不會進垃圾匣）
+        if (!owner) return send(res, 403, { error: '只有擁有者可以用' });
+        if (!mailOn()) return send(res, 400, { error: '還沒設定寄信功能（/opt/quant/.env 的 SMTP_USER／SMTP_PASS）' });
+        const mailTo = me && ST.users.find(x => x.uid === me.uid); const to = mailTo && mailTo.bind && mailTo.bind.email;
+        if (!to) return send(res, 400, { error: '你的帳號還沒綁定 Google 信箱，沒有收件地址' });
+        try { await sendMail(to, 'QEVRAX：寄信測試', `這是一封測試信。\n\n如果你收到了，代表 QEVRAX 的寄信功能正常，忘記密碼、設定提醒、停著提醒都寄得出去。\n\n寄出時間：${tw(Date.now())}\n\nQEVRAX`); return send(res, 200, { ok: true, to: maskMail(to) }); }
+        catch (e) { return send(res, 502, { error: '寄出失敗：' + e.message }); }
+      }
       const b = await readBody(req);
       if (u.pathname === '/api/ref/admin') {             // 🎟 邀請碼審核（擁有者＋管理員）；設定只有擁有者能改
         const R = REF(), op = String(b.op || 'list'), by = me ? me.uid : '管理金鑰'; refSync();
