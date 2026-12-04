@@ -19,6 +19,8 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_KEY = (process.env.ADMIN_KEY || '').trim();
 const BF = process.env.BINANCE_FAPI || 'https://fapi.binance.com';
 const BS = process.env.BINANCE_API || 'https://api.binance.com';
+const AI_KEY = (process.env.ANTHROPIC_API_KEY || '').trim();                      // 🧠 歷史單 AI 白話總結用（放 /opt/quant/.env，不會外流到瀏覽器）
+const AI_MODEL = (process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5').trim();      // 預設用最便宜的 Haiku；想換模型就在 .env 設 ANTHROPIC_MODEL
 const FILE = path.join(DATA_DIR, 'state.json');
 const HOUR = 3600000, TRACK_MAX = 168 * HOUR;
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -955,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-04d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-05c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1050,6 +1052,72 @@ ${body}`);
   }
 }
 setInterval(() => { try { setupTick(); } catch (e) { log('設定提醒失敗', e.message); } }, 5 * 60000);
+/* ---------------- 📅 每月自動結算分析（擁有者自己的單，實盤＋模擬盤一起）----------------
+   每個月跨月時，自動把「上一個月」已平倉的特級單做一次統計分析，發 Discord 給擁有者、存進報告（網站可看，含 AI 白話總結）。
+   有開關（ST.monthly.on）；結算當天如果擁有者的實盤特級是關閉的，就略過那個月。 */
+function mMon() { ST.monthly = ST.monthly || { on: true, lastYM: '', reports: [] }; return ST.monthly; }
+const mYM = ts => { const d = new Date(ts + 8 * HOUR); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };   // 台北年月（m：0–11）
+const mRange = (y, m) => ({ start: Date.UTC(y, m, 1) - 8 * HOUR, end: Date.UTC(m === 11 ? y + 1 : y, (m + 1) % 12, 1) - 8 * HOUR });   // 台北某月的起訖（回 UTC 毫秒）
+const mSess = et => { const h = new Date(et).getUTCHours(); return h < 8 ? '亞洲盤' : h < 13 ? '歐洲盤' : '美洲盤'; };
+function mStat(arr) { let win = 0, net = 0, gw = 0, gl = 0; for (const t of arr) { const p = ltNet(t); if (p >= 0) { win++; gw += p; } else gl += -p; net += p; } const n = arr.length; return { n, win, loss: n - win, wr: n ? +(win / n * 100).toFixed(1) : 0, sl: n ? +((n - win) / n * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) }; }
+function mGroup(arr, fn) { const m = new Map(); for (const t of arr) { const k = fn(t); if (k == null || k === '') continue; if (!m.has(k)) m.set(k, []); m.get(k).push(t); } return [...m.entries()].map(([k, a]) => Object.assign({ key: k }, mStat(a))); }
+function mSectionText(label, all) {
+  if (!all.length) return `── ${label} ──\n這個月沒有已平倉的單。`;
+  const ov = mStat(all), symOf = t => (t.sym || '').replace(/USDT$/, ''), dirOf = t => t.dir > 0 ? '做多' : '做空';
+  const L = [`── ${label} ──`, `總覽：${ov.n} 筆・勝率 ${ov.wr}%・止損率 ${ov.sl}%・淨 ${ov.net >= 0 ? '+' : ''}${ov.net}U・平均每筆 ${ov.avg >= 0 ? '+' : ''}${ov.avg}U・獲利因子 ${ov.pf}`];
+  const ss = ['亞洲盤', '歐洲盤', '美洲盤'].map(s => { const a = all.filter(t => mSess(t.et) === s); if (!a.length) return null; const x = mStat(a); return `${s} ${x.wr}%（${a.length}筆・淨${x.net >= 0 ? '+' : ''}${x.net}U）`; }).filter(Boolean);
+  if (ss.length) L.push('三大盤勝率：' + ss.join('・'));
+  const dims = [['幣種', symOf], ['方向', dirOf], ['型態', t => t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : ''], ['時段', t => mSess(t.et)], ['幣×方向', t => symOf(t) + '・' + (t.dir > 0 ? '多' : '空')], ['幣×時段', t => symOf(t) + '・' + mSess(t.et)], ['方向×時段', t => (t.dir > 0 ? '多' : '空') + '・' + mSess(t.et)]];
+  let flags = []; for (const [dim, fn] of dims) for (const g of mGroup(all, fn)) if (g.n >= 4 && g.sl >= 60) flags.push(g);
+  flags.sort((a, b) => b.sl - a.sl || a.net - b.net); flags = flags.slice(0, 5);
+  if (flags.length) L.push('🚩 最容易止損：' + flags.map(f => `${f.key}（止損${f.sl}%・${f.n}筆）`).join('、'));
+  const syms = mGroup(all, symOf).sort((a, b) => a.net - b.net);
+  if (syms.length) { const w = syms[0], b = syms[syms.length - 1]; L.push(`最差幣：${w.key} 淨${w.net}U（勝率${w.wr}%）・最好幣：${b.key} 淨${b.net >= 0 ? '+' : ''}${b.net}U（勝率${b.wr}%）`); }
+  const dir = mGroup(all, dirOf).sort((a, b) => a.net - b.net).map(g => `${g.key} ${g.wr}%（淨${g.net >= 0 ? '+' : ''}${g.net}U）`);
+  if (dir.length) L.push('方向：' + dir.join('・'));
+  const ty = mGroup(all, t => t.ttype === 'ob' ? 'OB 回踩' : t.ttype === 'fvg' ? 'FVG 回踩' : '').sort((a, b) => a.net - b.net).map(g => `${g.key} ${g.wr}%`);
+  if (ty.length) L.push('型態：' + ty.join('・'));
+  const tf = mGroup(all, t => t.tpair === 'h4' ? 'H4' : t.tpair === 'h1' ? 'H1' : '').sort((a, b) => a.net - b.net).map(g => `${g.key} ${g.wr}%`);
+  if (tf.length) L.push('週期：' + tf.join('・'));
+  const RMAP = { sl: '止損', fail: '止損', tp: '止盈', win: '止盈', lock: '套保', hold: '到期', timeout: '到期', flip: '反手', exchange: '交易所/App', liq: '強平', manual: '手動', all: '一鍵平倉' }, RORD = ['止損', '套保', '止盈', '到期', '反手', '交易所/App', '強平', '手動', '一鍵平倉'];
+  const rg = mGroup(all, t => RMAP[t.reason] || '其他').sort((a, b) => { const ia = RORD.indexOf(a.key), ib = RORD.indexOf(b.key); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  if (rg.length) L.push('出場原因（套保排第二）：' + rg.map(g => `${g.key} ${g.n}筆`).join('・'));
+  const wins = all.filter(t => ltNet(t) >= 0), losses = all.filter(t => ltNet(t) < 0);
+  const aW = wins.length ? wins.reduce((a, t) => a + ltNet(t), 0) / wins.length : 0, aL = losses.length ? Math.abs(losses.reduce((a, t) => a + ltNet(t), 0) / losses.length) : 0, rr = aL > 0 ? +(aW / aL).toFixed(2) : (aW > 0 ? 99 : 0);
+  const seq = all.slice().sort((a, b) => (a.exitAt || a.et) - (b.exitAt || b.et)); let e2 = 0, pk = 0, md = 0, cl = 0, ml = 0; for (const t of seq) { const p = ltNet(t); e2 += p; if (e2 > pk) pk = e2; if (pk - e2 > md) md = pk - e2; if (p < 0) { cl++; if (cl > ml) ml = cl; } else cl = 0; }
+  L.push(`盈虧比 ${rr}（平均賺 ${aW.toFixed(2)}U／賠 ${aL.toFixed(2)}U）・最大連續止損 ${ml} 筆・最大回撤 -${md.toFixed(2)}U`);
+  const H2 = 3600000, fh = all.filter(t => t.flowMs > 0);
+  if (fh.length >= 4) { const fb = [['<30分', t => t.flowMs < 30 * 60000], ['30分–2時', t => t.flowMs >= 30 * 60000 && t.flowMs < 2 * H2], ['2–8時', t => t.flowMs >= 2 * H2 && t.flowMs < 8 * H2], ['8時以上', t => t.flowMs >= 8 * H2]].map(([nm, f]) => { const a = fh.filter(f); return a.length ? `${nm} ${mStat(a).wr}%（${a.length}筆）` : null; }).filter(Boolean); if (fb.length) L.push('流程時間(第一步→進場)勝率：' + fb.join('・')); }
+  const bh = all.filter(t => typeof t.btcUp === 'number');
+  if (bh.length >= 4) { const bg = mGroup(bh, t => t.btcUp === 0 ? 'BTC盤整' : (t.dir === t.btcUp ? '順勢' : '逆勢')).sort((a, b) => a.net - b.net); if (bg.length) L.push('大盤順逆勢：' + bg.map(g => `${g.key} ${g.wr}%（${g.n}筆）`).join('・')); }
+  return L.join('\n');
+}
+function mPick(A, start, end) { return A && A.ltTrades ? A.ltTrades.filter(t => t.status === 'closed' && t.exitAt && t.exitAt >= start && t.exitAt < end && (!SP_ONLY || t.src === 'tool')) : []; }
+async function monthlyRun(y, m, manual) {
+  const { start, end } = mRange(y, m), own = ownerUid();
+  const live = mPick(ST.accts[own], start, end), sim = mPick(ST.accts[own + '~sim'], start, end);
+  const label = `${y}年${m + 1}月`, ymKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+  const text = `📅 ${label} 月結分析${manual ? '（到目前為止）' : ''}\n\n${mSectionText('實盤', live)}\n\n${mSectionText('模擬盤', sim)}`;
+  let ai = '';
+  if (AI_KEY && (live.length || sim.length)) { try { ai = await aiSummary(`這是 ${label} 的月結分析（實盤＋模擬盤）。\n\n${text}`); } catch (e) { ai = 'AI 總結失敗：' + e.message; } }
+  const M = mMon(); M.reports = (M.reports || []).filter(r => r.ym !== ymKey); M.reports.unshift({ ym: ymKey, label, at: Date.now(), manual: !!manual, live: mStat(live), sim: mStat(sim), text, ai }); M.reports = M.reports.slice(0, 12); dirty = true;
+  const sumLine = (nm, a, s) => a.length ? `${nm}：${a.length}筆・勝率${s.wr}%・淨${s.net >= 0 ? '+' : ''}${s.net}U` : `${nm}：這個月沒有單`;
+  dcX(ctx(own), `📅 **${label} 月結分析**${manual ? '（手動產生・到目前為止）' : ''}\n${sumLine('實盤', live, mStat(live))}\n${sumLine('模擬盤', sim, mStat(sim))}\n-# 完整分析（容易止損的組合、三大盤勝率${AI_KEY ? '＋AI 白話總結' : ''}）請到「☰ 選單 → 📊 歷史單分析」看`);
+  log('月結分析', label, `實盤 ${live.length} 筆、模擬 ${sim.length} 筆`, manual ? '(手動)' : '');
+  return M.reports[0];
+}
+function monthlyTick() {
+  const M = mMon(); if (!M.on) return;
+  const cur = mYM(Date.now()), curYM = `${cur.y}-${String(cur.m + 1).padStart(2, '0')}`;
+  if (!M.lastYM) { M.lastYM = curYM; dirty = true; return; }   // 第一次啟動：記住當月，不回頭補跑舊月份
+  if (M.lastYM === curYM) return;                              // 還沒跨月
+  const [ly, lm] = M.lastYM.split('-').map(Number), own = ownerUid();
+  const liveOn = !!(ST.accts[own] && ST.accts[own].lt && ST.accts[own].lt.sp);
+  M.lastYM = curYM; dirty = true;                             // 不管有沒有跑，都往前記一個月，避免重複
+  if (!liveOn) { log('月結略過：結算當天實盤是關閉的', `${ly}-${lm}`); return; }   // 🔌 實盤關閉就不結算這個月
+  monthlyRun(ly, lm - 1, false).catch(e => log('月結分析失敗', e.message));
+}
+setInterval(() => { try { monthlyTick(); } catch (e) { log('月結檢查失敗', e.message); } }, 10 * 60000);   // 每 10 分鐘檢查一次是否跨月
 function rsFind(tok) {                                 // 用信裡的憑證找到帳號
   const h = sha(String(tok || '')); if (!/^[0-9a-f]{48}$/.test(String(tok || ''))) return null;
   for (const usr of ST.users) { const A = ST.accts[usr.uid]; if (A && A.rsTok && A.rsTok.h === h) return { usr, A }; }
@@ -1501,7 +1569,10 @@ async function ltOpen(X, c) {
     const t = {
       id: 'lt-' + Date.now(), sym: c.sym, dir: c.dir, card: c.id, abN: c.abN, et: Date.now(), lev,
       entry: p ? num(p.avgOpenPrice) : px, qty: p ? num(p.qty) : qty, qty0: p ? num(p.qty) : qty, margin: p ? num(p.margin) : M, m0: p ? num(p.margin) || M : M,
-      positionId: p ? String(p.positionId) : '', orderId: o && o.orderId, status: 'open', ruleLev: LV, src: sp ? 'tool' : '', ttype: c.ttype || '', tpair: c.tpair || '', ...(pSL ? { pSl: c.sl, pTp: (p ? num(p.avgOpenPrice) : px) + ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), realized: 0, fee: p ? num(p.fee) : 0, funding: 0, closes: [], locked: false, fav: 0, adv: 0, exSL, prec: +pr.basePrecision || 0, minQty: +pr.minTradeVolume || 0
+      positionId: p ? String(p.positionId) : '', orderId: o && o.orderId, status: 'open', ruleLev: LV, src: sp ? 'tool' : '', ttype: c.ttype || '', tpair: c.tpair || '',
+      flowMs: (() => { const k = ST.cards.find(x => x.id === c.id) || c; const s = k.brkAt || k.touchAt || k.t || 0; return s > 0 ? Date.now() - s : 0; })(),   // ⏳ 流程時間：第一步（結構 CHoCH/BOS）到進場
+      btcUp: (() => { try { return btcNow().d; } catch (e) { return 0; } })(),   // 🌊 進場當下 BTC 方向（1 漲 / -1 跌 / 0 盤整），之後看順勢逆勢
+      ...(pSL ? { pSl: c.sl, pTp: (p ? num(p.avgOpenPrice) : px) + ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), realized: 0, fee: p ? num(p.fee) : 0, funding: 0, closes: [], locked: false, fav: 0, adv: 0, exSL, prec: +pr.basePrecision || 0, minQty: +pr.minTradeVolume || 0
     };
     if (t.positionId) X.A.ltTrades = X.A.ltTrades.filter(o => !(o.status === 'open' && o.found && o.positionId === t.positionId));   // 同一筆倉位如果已經被「自動接回」，以這筆開倉紀錄為準，不要變成兩筆
     X.A.ltTrades.unshift(t); X.A.ltTrades = X.A.ltTrades.slice(0, 2000); touchLT(X);
@@ -3699,6 +3770,31 @@ function send(res, code, obj) {
   });
   res.end(body);
 }
+/* 🧠 歷史單 AI 白話總結：把「已經在前端算好」的統計數據丟給 Claude，用白話講哪裡該注意。金鑰只在伺服器（.env 的 ANTHROPIC_API_KEY），不會進到瀏覽器 */
+async function aiSummary(stats) {
+  if (!AI_KEY) throw new Error('伺服器還沒設定 AI 金鑰：請在 /opt/quant/.env 加一行 ANTHROPIC_API_KEY=你的金鑰，再重啟 quant');
+  const prompt = `你是一位專業的量化交易教練，用繁體中文、口語白話、直接講重點。下面是使用者「特級自動交易」的歷史單統計（已經算好，數字都是真的，不要改也不要自己編造沒有的數字）。請用條列回答：
+1. 整體表現一句話評語。
+2. 最該注意的 2～3 個「容易止損的地方」（哪個幣／方向／時段／型態），每個說明該怎麼調整（少做、換時段、改型態等）。
+3. 表現最好、可以多做的地方。
+4. 最後一句提醒：筆數少的結論只能參考。
+不要給免責聲明以外的廢話。
+
+=== 統計數據 ===
+${stats}`;
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ac.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': AI_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: 1200, messages: [{ role: 'user', content: prompt }] })
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error(`AI 服務回應失敗（${r.status}）` + (j && j.error ? '：' + j.error.message : '，請確認 .env 的 ANTHROPIC_API_KEY 和 ANTHROPIC_MODEL 正確'));
+    return (j.content || []).map(c => c.text || '').join('').trim() || '（AI 沒有回傳內容）';
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'AI 服務逾時（30 秒），請稍後再試' : e.message); }
+  finally { clearTimeout(to); }
+}
 /* ---------------- 登入：Bitunix UID ＋ 密碼 ---------------- */
 // 密碼用 scrypt 加鹽雜湊後才存；登入憑證只存雜湊；同一個 IP 連續輸錯 5 次鎖 15 分鐘
 const SESSION_DAYS = 30;
@@ -4716,6 +4812,19 @@ http.createServer(async (req, res) => {
         }
         log('發更新通知', title, `Discord ${hooks.size} 個頻道`, `Email ${mails} 封`);
         return send(res, 200, { ok: true, dc: hooks.size, mail: mails, mailOff: !!b.email && !mailOn(), users: ST.users.length });
+      }
+      if (u.pathname === '/api/ai-summary') {           // 🧠 擁有者專用：把歷史單統計丟給 Claude 寫白話總結（金鑰在伺服器，不外流）
+        const stats = String(b.stats || '').trim().slice(0, 12000);
+        if (!stats) return send(res, 400, { error: '沒有統計資料可以分析' });
+        if (!csRate('ai:' + X.uid, 6)) return send(res, 429, { error: 'AI 請求太頻繁，請稍等一下再按' });
+        try { const text = await aiSummary(stats); log('AI 歷史單總結', X.uid); return send(res, 200, { text }); }
+        catch (e) { return send(res, 502, { error: e.message }); }
+      }
+      if (u.pathname === '/api/monthly') {              // 📅 擁有者專用：每月自動結算分析的開關＋報告（run＝立即產生本月到目前為止）
+        const M = mMon();
+        if (typeof b.on === 'boolean') { M.on = b.on; dirty = true; log('每月自動結算', b.on ? '開' : '關'); }
+        if (b.run) { const cur = mYM(Date.now()); try { await monthlyRun(cur.y, cur.m, true); } catch (e) { return send(res, 502, { error: e.message }); } }
+        return send(res, 200, { ok: true, monthly: { on: M.on !== false, reports: M.reports || [] } });
       }
       if (SP_ONLY && ['/api/backtest', '/api/report/history', '/api/report/settle'].includes(u.pathname)) return send(res, 400, { error: '這個版本只有 🗡 特級交易，沒有 CVD 回測、結算' });
       if (u.pathname === '/api/backtest') { backtest(Math.max(0, +b.n || 0)); return send(res, 200, { ok: true }); }
