@@ -1277,6 +1277,47 @@ button.trialb{cursor:pointer;background:transparent}.trialb.bad{border-color:#ef
 .msgtt{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .msgtime{font-size:12px;color:var(--muted);margin-top:1px}
 .msgevt.send .msgtt{color:#93c5fd}.msgevt.yes .msgtt{color:#86efac}.msgevt.no .msgtt{color:#fca5a5}.msgevt.off .msgtt{color:#f5c46a}
+/* 📊 歷史單分析 */
+#taBox{padding:2px}
+.tasub{color:var(--muted);font-size:13px;line-height:1.7;margin:2px 0 14px}
+.tatiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.tatile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.tatile .k{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.tatile .v{font-size:22px;font-weight:800;letter-spacing:.5px}
+.tatile .v.g{color:#86efac}.tatile .v.r{color:#fca5a5}
+.tasec{margin:20px 0 10px}.tasec h3{margin:0 0 3px;font-size:16px}.tasec .h{color:var(--muted);font-size:12.5px;line-height:1.6}
+.tawarn{border:1px solid rgba(245,176,65,.4);background:rgba(245,176,65,.07);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.tawarn.none{border-color:var(--line);background:var(--panel)}
+.taflag{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.taflag:first-child{border-top:0}.taflag .combo{font-weight:700}.taflag .det{font-size:12.5px;color:var(--muted);margin-top:2px}
+.taflag .pill{flex:none;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#7f1d1d;color:#fecaca}
+table.tatab{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tatab th,table.tatab td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tatab th:first-child,table.tatab td:first-child{text-align:left}
+table.tatab th{color:var(--muted);font-weight:600;font-size:12.5px}
+table.tatab tr.bad td{background:rgba(252,165,165,.06)}
+.tabar{position:relative;height:7px;border-radius:999px;background:var(--line);overflow:hidden;min-width:60px;display:inline-block;vertical-align:middle;width:84px}
+.tabar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#86efac}.tabar>i.r{background:#fca5a5}
+.tawr{color:#86efac}.tasl{color:#fca5a5}
+#taAi{margin-top:8px}
+#taAiOut{white-space:pre-wrap;line-height:1.8;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);margin-top:10px}
+.tamonhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.taswitch{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.taswitch input{width:18px;height:18px;accent-color:#f1d77a}
+.tarep{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:var(--panel)}
+.tarep summary{cursor:pointer;font-size:14.5px;list-style:none}.tarep summary::-webkit-details-marker{display:none}
+.tarep summary::before{content:'▸ ';color:var(--muted)}.tarep[open] summary::before{content:'▾ '}
+.tartag{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+.tarmini{color:var(--muted);font-size:12.5px;margin-left:6px}
+.tarpre{white-space:pre-wrap;line-height:1.75;font-size:13px;margin:10px 0 0;color:var(--ink);overflow-wrap:anywhere}
+.tarai{white-space:pre-wrap;line-height:1.8;font-size:13.5px;margin-top:10px;padding:12px;border-radius:10px;background:rgba(241,215,122,.06);border:1px solid rgba(241,215,122,.25)}
+.tarailbl{font-weight:700;color:#f1d77a;margin-bottom:6px}
+.tains{font-size:13px;line-height:1.7;color:var(--ink);background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.25);border-radius:9px;padding:8px 11px;margin-top:8px}
+.tanotes{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.75}
+.tanotes b{color:var(--ink)}
+.tagroup{border:1px solid var(--line);border-radius:12px;padding:4px 14px 10px;margin:10px 0}
+.tagroup>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 0;list-style:none}.tagroup>summary::-webkit-details-marker{display:none}
+.tagroup>summary::before{content:'▸ ';color:var(--muted)}.tagroup[open]>summary::before{content:'▾ '}
 </style>
 <style id="spOnlyCss">/* 🗡 特級專用版：一般交易的介面全部藏起來 */
 body.sponly #qLtSt,body.sponly #qLtToggle,body.sponly #qLtMsg,body.sponly #qLtCfg,body.sponly #qMyTrade,body.sponly #qMyTrade .params,body.sponly #qmt_note,body.sponly #qMyTrade .qwd,
@@ -1577,7 +1618,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--g1)}
 
   <section class="col center">
     <div id="qBxHost" hidden></div>
-    <div class="panel" id="qBtHost" hidden><div class="qhead"><h2>📊 回測數據</h2></div><div id="tbBox" hidden></div><div id="swBox" class="swbox" hidden></div></div>
+    <div class="panel" id="qBtHost" hidden><div class="qhead"><h2>📊 歷史單分析</h2></div><div id="taBox"></div><div id="tbBox" hidden></div><div id="swBox" class="swbox" hidden></div></div>
     <div class="panel" id="qHeatHost" hidden>
       <div class="qhead"><h2>🔥 熱力圖</h2><span class="qbtstat" id="htLive"></span></div>
       <div class="qbt" style="margin:6px 0">
@@ -4645,7 +4686,7 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
   ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
-const MN_OWNER = ['msg'];                             // 📨 發送訊息：只有擁有者看得到（登入後依身分顯示／隱藏）
+const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（登入後依身分顯示／隱藏）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
 const TL_PN = { h4: { hn: '4H', ln: '15M', nm: '4H→15M', hms: 4 * 3600000 }, h1: { hn: '1H', ln: '5M', nm: '1H→5M', hms: 3600000 } };
@@ -8418,6 +8459,154 @@ function swDraw(W) {
   if (!SWV.plotly) { SWV.plotly = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   SWV.plotly.then(() => { if (SWV.tab === '3d') go(); }).catch(() => { SWV.plotly = null; const x = $('sw3d'); if (x) x.innerHTML = '<p class="tlsub">3D 圖表載入失敗（網路連不到圖表套件），請改看「表格」或「折線」。</p>'; });
 }
+/* ---------- 📊 歷史單分析（只有擁有者看得到）：把你自己的已平倉特級單抓進來，用純統計找出哪裡容易止損 ---------- */
+const TA_SESS = { as: '亞洲盤', eu: '歐洲盤', us: '美洲盤' };            // 依「進場時間」分三大盤（UTC：0–8 亞、8–13 歐、13–24 美）
+const TA_SESS_H = { as: '台北 08:00–16:00', eu: '台北 16:00–21:00', us: '台北 21:00–隔天 08:00' };
+let TA_LAST = '';                                      // 存最近一次算好的統計文字，給 AI 白話總結用
+function taSess(et) { const h = new Date(et).getUTCHours(); return h < 8 ? 'as' : h < 13 ? 'eu' : 'us'; }
+function taStat(arr) {
+  let win = 0, net = 0, gw = 0, gl = 0;
+  for (const t of arr) { const p = ltNetC(t); if (p >= 0) { win++; gw += p; } else gl += -p; net += p; }
+  const n = arr.length, loss = n - win;
+  return { n, win, loss, wr: n ? +(win / n * 100).toFixed(1) : 0, sl: n ? +(loss / n * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) };
+}
+function taGroup(arr, keyFn) {
+  const m = new Map();
+  for (const t of arr) { const k = keyFn(t); if (k == null || k === '') continue; if (!m.has(k)) m.set(k, []); m.get(k).push(t); }
+  return [...m.entries()].map(([k, a]) => Object.assign({ key: k }, taStat(a)));
+}
+function taRow(label, s, bad) {
+  return `<tr class="${bad ? 'bad' : ''}"><td>${esc(label)}</td><td>${s.n}</td><td class="tawr">${s.win}</td><td class="tasl">${s.loss}</td><td><span class="tabar"><i class="${s.wr < 50 ? 'r' : ''}" style="width:${Math.max(0, Math.min(100, Math.round(s.wr)))}%"></i></span> ${s.wr}%</td><td class="${s.net >= 0 ? 'tawr' : 'tasl'}">${s.net >= 0 ? '+' : ''}${s.net}U</td><td class="${s.avg >= 0 ? 'tawr' : 'tasl'}">${s.avg >= 0 ? '+' : ''}${s.avg}U</td><td>${s.pf}</td></tr>`;
+}
+function taTable(head, rows) { return rows.length ? `<div class="tablewrap"><table class="tatab"><thead><tr><th>${head}</th><th>筆數</th><th>勝</th><th>止損</th><th>勝率</th><th>淨損益</th><th>平均</th><th>PF</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : ''; }
+const TA_WD = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+const TA_REASON = { sl: '止損', fail: '止損', tp: '止盈', win: '止盈', lock: '套保', hold: '到期', timeout: '到期', flip: '反手', exchange: '交易所/App 平倉', liq: '強平', manual: '手動平倉', all: '一鍵平倉' };
+const TA_RORDER = ['止損', '套保', '止盈', '到期', '反手', '交易所/App 平倉', '強平', '手動平倉', '一鍵平倉'];   // 📌 套保放第二
+const TA_RNOTE = { '止損': '真的碰到止損價出場 — 最該想辦法減少的', '套保': '價格到套保價、止損已移到成本附近後觸發出場，守住大部分本金或獲利', '止盈': '到達停利目標出場', '到期': '持有到設定時數自動平倉', '反手': '出現反方向訊號，原單平掉改方向', '交易所/App 平倉': '在交易所或手機 App 平掉，或交易所端觸發', '強平': '保證金不足被強制平倉', '手動平倉': '你自己手動平的', '一鍵平倉': '用一鍵平倉平的' };
+function taBuckets(all, valFn, buckets) { return buckets.map(([label, test]) => { const a = all.filter(t => { const v = valFn(t); return v != null && test(v); }); return a.length ? Object.assign({ key: label }, taStat(a)) : null; }).filter(Boolean); }
+function taInsight(rows, noun) { const ok = rows.filter(r => r.n >= 3); if (ok.length < 2) return ''; const hi = ok.slice().sort((a, b) => b.wr - a.wr)[0], lo = ok.slice().sort((a, b) => a.wr - b.wr)[0]; return hi.key === lo.key ? '' : `👉 ${noun}勝率最高：<b>${esc(hi.key)}</b>（${hi.wr}%・${hi.n}筆）；最低：<b>${esc(lo.key)}</b>（${lo.wr}%・${lo.n}筆）`; }
+const taSecBox = (t, h, body) => `<div class="tasec"><h3>${t}</h3>${h ? `<div class="h">${h}</div>` : ''}</div>${body || ''}`;
+const taIns = s => s ? `<div class="tains">${s}</div>` : '';
+function taLoad() {
+  const box = $('taBox'); if (!box) return;
+  ['qBtArea', 'tbBox', 'swBox'].forEach(id => { if ($(id)) $(id).hidden = true; });   // 把舊的回測介面藏起來，只留歷史單分析
+  if (!OWN()) { box.innerHTML = '<p class="tasub">這個頁面只有擁有者看得到。</p>'; return; }
+  const all = (SRVLT.trades || []).filter(t => t.status === 'closed' && t.exitAt && (!SPONLY || t.src === 'tool'));
+  if (!all.length) { box.innerHTML = '<p class="tasub">還沒有已平倉的特級單可以分析。等有單成交並平倉之後，這裡會自動統計你所有歷史單：哪個幣、哪個方向、哪個時段最容易止損。</p>'; TA_LAST = ''; return; }
+  all.sort((a, b) => a.et - b.et);
+  const ov = taStat(all), symOf = t => (t.sym || '').replace(/USDT$/, ''), dirOf = t => t.dir > 0 ? '做多' : '做空', typeOf = t => t.ttype === 'ob' ? 'OB 回踩' : t.ttype === 'fvg' ? 'FVG 回踩' : '', tfOf = t => t.tpair === 'h4' ? 'H4（4H→15分）' : t.tpair === 'h1' ? 'H1（1H→5分）' : '';
+  // 總覽
+  const tiles = [['總筆數', ov.n + ' 筆', ''], ['勝率', ov.wr + '%', ov.wr >= 50 ? 'g' : 'r'], ['止損率', ov.sl + '%', ov.sl > 50 ? 'r' : ''], ['淨損益', (ov.net >= 0 ? '+' : '') + ov.net + 'U', ov.net >= 0 ? 'g' : 'r'], ['平均每筆', (ov.avg >= 0 ? '+' : '') + ov.avg + 'U', ov.avg >= 0 ? 'g' : 'r'], ['獲利因子 PF', ov.pf, ov.pf >= 1 ? 'g' : 'r']].map(([k, v, c]) => `<div class="tatile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+  // 🚩 高機率止損組合：跨維度找「至少 4 筆、止損率 ≥ 60%」的組合
+  const MINN = 4, SLT = 60;
+  const dims = [['幣種', symOf], ['方向', dirOf], ['進場型態', t => t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : ''], ['週期', t => t.tpair === 'h4' ? 'H4' : t.tpair === 'h1' ? 'H1' : ''], ['時段', t => TA_SESS[taSess(t.et)]], ['幣×方向', t => symOf(t) + '・' + (t.dir > 0 ? '多' : '空')], ['幣×時段', t => symOf(t) + '・' + TA_SESS[taSess(t.et)]], ['方向×時段', t => (t.dir > 0 ? '多' : '空') + '・' + TA_SESS[taSess(t.et)]], ['型態×時段', t => (t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : '') ? (t.ttype === 'ob' ? 'OB' : 'FVG') + '・' + TA_SESS[taSess(t.et)] : '']];
+  let flags = [];
+  for (const [dim, fn] of dims) for (const g of taGroup(all, fn)) if (g.n >= MINN && g.sl >= SLT) flags.push(Object.assign({ dim }, g));
+  flags.sort((a, b) => b.sl - a.sl || a.net - b.net); flags = flags.slice(0, 10);
+  const flagHtml = flags.length ? flags.map(f => `<div class="taflag"><span class="pill">止損 ${f.sl}%</span><div><div class="combo">${esc(f.key)}<span class="det"> ・${f.dim}</span></div><div class="det">${f.n} 筆裡止損 ${f.loss} 筆，勝 ${f.win} 筆・淨 ${f.net >= 0 ? '+' : ''}${f.net}U・平均每筆 ${f.avg >= 0 ? '+' : ''}${f.avg}U</div></div></div>`).join('') : '<p class="tasub" style="margin:0">目前沒有特別明顯的高止損組合（標準：至少 4 筆、止損率 ≥ 60%）。資料越多越準。</p>';
+  // 三大盤（固定順序）
+  const sessRows = ['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? taRow(`${TA_SESS[k]}（${TA_SESS_H[k]}）`, taStat(a), taStat(a).sl >= SLT) : ''; }).filter(Boolean);
+  // 其他維度
+  const symRows = taGroup(all, symOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
+  const dirRows = taGroup(all, dirOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
+  const typeRows = taGroup(all, typeOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
+  const tfRows = taGroup(all, tfOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
+  // ── 新增維度 ──
+  const H = 3600000, DAY = 24 * H, pad2 = x => String(x).padStart(2, '0');
+  const wins = all.filter(t => ltNetC(t) >= 0), losses = all.filter(t => ltNetC(t) < 0);
+  const avgW = wins.length ? wins.reduce((a, t) => a + ltNetC(t), 0) / wins.length : 0, avgL = losses.length ? Math.abs(losses.reduce((a, t) => a + ltNetC(t), 0) / losses.length) : 0;
+  const rr = avgL > 0 ? +(avgW / avgL).toFixed(2) : (avgW > 0 ? 99 : 0);
+  const seq = all.slice().sort((a, b) => (a.exitAt || a.et) - (b.exitAt || b.et));
+  let eqc = 0, peak = 0, mdd = 0, cl = 0, ml = 0, cw = 0, mw = 0;
+  for (const t of seq) { const p = ltNetC(t); eqc += p; if (eqc > peak) peak = eqc; if (peak - eqc > mdd) mdd = peak - eqc; if (p < 0) { cl++; if (cl > ml) ml = cl; cw = 0; } else { cw++; if (cw > mw) mw = cw; cl = 0; } }
+  const tiles2 = [['總筆數', ov.n + ' 筆', ''], ['勝率', ov.wr + '%', ov.wr >= 50 ? 'g' : 'r'], ['止損率', ov.sl + '%', ov.sl > 50 ? 'r' : ''], ['淨損益', (ov.net >= 0 ? '+' : '') + ov.net + 'U', ov.net >= 0 ? 'g' : 'r'], ['平均每筆（期望值）', (ov.avg >= 0 ? '+' : '') + ov.avg + 'U', ov.avg >= 0 ? 'g' : 'r'], ['獲利因子 PF', ov.pf, ov.pf >= 1 ? 'g' : 'r'], ['盈虧比（賺賠比）', rr, rr >= 1 ? 'g' : 'r'], ['最大連續止損', ml + ' 筆', ml >= 3 ? 'r' : ''], ['最大回撤', '-' + mdd.toFixed(2) + 'U', 'r']].map(([k, v, c]) => `<div class="tatile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+  const reasonRows = taGroup(all, t => TA_REASON[t.reason] || ('其他（' + (t.reason || '未標') + '）')).sort((a, b) => { const ia = TA_RORDER.indexOf(a.key), ib = TA_RORDER.indexOf(b.key); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  const reasonNotes = '<ul class="tanotes">' + reasonRows.filter(g => TA_RNOTE[g.key]).map(g => `<li><b>${esc(g.key)}</b>：${esc(TA_RNOTE[g.key])}</li>`).join('') + '</ul>';
+  const FLOW_B = [['< 30 分', v => v < 30 * 60000], ['30 分–2 時', v => v >= 30 * 60000 && v < 2 * H], ['2–8 時', v => v >= 2 * H && v < 8 * H], ['8–24 時', v => v >= 8 * H && v < DAY], ['> 1 天', v => v >= DAY]];
+  const flowRows = taBuckets(all, t => t.flowMs > 0 ? t.flowMs : null, FLOW_B), flowHas = all.some(t => t.flowMs > 0);
+  const HOLD_B = [['< 1 小時', v => v < H], ['1–4 小時', v => v >= H && v < 4 * H], ['4–12 小時', v => v >= 4 * H && v < 12 * H], ['12–24 小時', v => v >= 12 * H && v < DAY], ['> 1 天', v => v >= DAY]];
+  const holdRows = taBuckets(all, t => (t.exitAt && t.et) ? t.exitAt - t.et : null, HOLD_B);
+  const wdRows = taGroup(all, t => TA_WD[new Date(t.et).getDay()]).sort((a, b) => TA_WD.indexOf(a.key) - TA_WD.indexOf(b.key));
+  const levRows = taGroup(all.filter(t => t.lev > 0), t => t.lev + 'x').sort((a, b) => parseFloat(a.key) - parseFloat(b.key));
+  const btcHas = all.filter(t => typeof t.btcUp === 'number');
+  const btcRows = taGroup(btcHas, t => t.btcUp === 0 ? 'BTC 盤整' : (t.dir === t.btcUp ? '順勢（跟 BTC 同向）' : '逆勢（跟 BTC 反向）')).sort((a, b) => a.net - b.net);
+  const rOf = t => { const e = t.entry || t.last, risk = (t.qty0 || t.qty || 0) * Math.abs(e - (t.sl || 0)); return (risk > 0 && t.sl > 0 && e > 0) ? ltNetC(t) / risk : null; };
+  const R_B = [['≤ -1R（超額虧損）', v => v <= -1], ['-1R ~ 0', v => v > -1 && v < 0], ['0 ~ 1R', v => v >= 0 && v < 1], ['1R ~ 2R', v => v >= 1 && v < 2], ['≥ 2R', v => v >= 2]];
+  const rRows = taBuckets(all, rOf, R_B);
+  const monRows = taGroup(all, t => { const d = new Date(t.exitAt); return d.getFullYear() + '/' + pad2(d.getMonth() + 1); }).sort((a, b) => a.key < b.key ? -1 : 1);
+  box.innerHTML =
+    `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝＝平倉淨損益 ≥ 0、止損＝淨損益 &lt; 0。</p>` +
+    `<div class="tatiles">${tiles2}</div>` +
+    taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、週期、時段交叉比對，列出止損機率最高的組合（至少 4 筆才算數）。這就是「為什麼止損率高」的地方，會一直留在這裡。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
+    taSecBox('📤 出場原因細分（為什麼會賠）', '每筆單最後是怎麼出場的。<b>止損</b>＝真的碰到止損價；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二）。下面有每個原因的說明。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
+    taSecBox('⏳ 流程時間：第一步 → 進場開單', '從訊號第一步（結構 CHoCH／BOS 成立）到真正進場過了多久，看哪種時長勝率比較高。', flowHas ? taTable('流程時間', flowRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(flowRows, '流程時間')) : '<p class="tasub">還沒有流程時間資料 — 這版之後「新開」的單才會記錄第一步到進場的時間，舊單沒有。</p>') +
+    taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱了多久，哪種時長勝率比較高、哪種容易賠。', holdRows.length ? taTable('持倉時間', holdRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(holdRows, '持倉時間')) : '') +
+    taSecBox('🕐 三大盤勝率', '依每筆單的進場時間分亞洲／歐洲／美洲盤。', taTable('時段', sessRows) + taIns(taInsight(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), '三大盤'))) +
+    taSecBox('📅 依星期幾', '', taTable('星期', wdRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(wdRows, '星期'))) +
+    `<details class="tagroup" open><summary>🔎 詳細分類（幣種・方向・型態・週期・槓桿）</summary>` +
+    taSecBox('🪙 依幣種', '由差到好排序，紅底是止損率 ≥ 60% 的幣。', taTable('幣種', symRows)) +
+    taSecBox('↕ 依方向', '', taTable('方向', dirRows)) +
+    (typeRows.length ? taSecBox('🎯 依進場型態（FVG／OB）', '', taTable('型態', typeRows)) : '') +
+    (tfRows.length ? taSecBox('⚙ 依週期（H4／H1）', '', taTable('週期', tfRows)) : '') +
+    (levRows.length ? taSecBox('🔧 依槓桿', '', taTable('槓桿', levRows.map(g => taRow(g.key, g, g.sl >= SLT)))) : '') +
+    `</details>` +
+    taSecBox('🌊 大盤環境（順勢／逆勢）', '進場當下跟 BTC 同向＝順勢、反向＝逆勢。', btcHas.length ? taTable('大盤', btcRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(btcRows, '大盤')) : '<p class="tasub">還沒有大盤環境資料 — 這版之後「新開」的單才會記錄進場當下 BTC 的方向，舊單沒有。</p>') +
+    taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 這筆止損風險（碰到止損 ≈ -1R）。`, rRows.length ? taTable('R 倍數', rRows.map(g => taRow(g.key, g, false))) : '<p class="tasub">資料不足（需要有止損價與數量才能算 R）。</p>') +
+    taSecBox('📈 月份趨勢', '每個月的勝率、淨損益變化。', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT)))) +
+    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼、哪裡要注意。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn" onclick="taAi()">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
+    taSecBox('📅 每月自動結算', '每個月跨月時，自動把上個月的單（實盤＋模擬盤一起）做一次分析，發 Discord 給你並存在下面；結算當天如果你的實盤特級是關閉的，就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`);
+  taMonthly();
+  // 給 AI 用的精簡統計文字
+  const L = [];
+  L.push(`歷史單分析（擁有者自己的特級單，共 ${ov.n} 筆，期間 ${fmtT(all[0].et)}～${fmtT(all[all.length - 1].exitAt)}）`);
+  L.push(`總覽：勝率 ${ov.wr}%、止損率 ${ov.sl}%、淨損益 ${ov.net}U、平均每筆 ${ov.avg}U、獲利因子 ${ov.pf}`);
+  const dump = (name, rows) => { if (rows.length) L.push(`\n【${name}】\n` + rows.map(g => `${g.key}：${g.n}筆 勝率${g.wr}% 止損率${g.sl}% 淨${g.net}U 平均${g.avg}U`).join('\n')); };
+  dump('三大盤', ['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean));
+  dump('依幣種', taGroup(all, symOf).sort((a, b) => a.net - b.net));
+  dump('依方向', taGroup(all, dirOf));
+  dump('依型態', taGroup(all, t => t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : ''));
+  dump('依週期', taGroup(all, t => t.tpair === 'h4' ? 'H4' : t.tpair === 'h1' ? 'H1' : ''));
+  dump('出場原因（套保排第二）', reasonRows);
+  dump('依星期幾', wdRows);
+  dump('依槓桿', levRows);
+  if (flowHas) dump('流程時間（第一步→進場）', flowRows);
+  dump('持倉時間', holdRows);
+  if (btcHas.length) dump('大盤順逆勢', btcRows);
+  dump('月份趨勢', monRows);
+  L.push(`\n盈虧比 ${rr}（平均賺 ${avgW.toFixed(2)}U／平均賠 ${avgL.toFixed(2)}U）、最大連續止損 ${ml} 筆、最大連續獲利 ${mw} 筆、最大回撤 -${mdd.toFixed(2)}U`);
+  if (flags.length) L.push(`\n【高止損組合（≥4筆且止損率≥60%）】\n` + flags.map(f => `${f.key}（${f.dim}）：${f.n}筆 止損率${f.sl}% 淨${f.net}U`).join('\n'));
+  TA_LAST = L.join('\n');
+}
+async function taAi() {
+  const out = $('taAiOut'), btn = $('taAiBtn'); if (!out) return;
+  if (!TA_LAST) { out.hidden = false; out.textContent = '沒有可分析的統計資料。'; return; }
+  out.hidden = false; out.textContent = '🧠 AI 分析中…（約 10 秒）'; if (btn) btn.disabled = true;
+  try { const j = await srvFetch('/api/ai-summary', { stats: TA_LAST }); out.textContent = j.text || '（AI 沒有回傳內容）'; }
+  catch (e) { out.textContent = '❌ ' + e.message; }
+  finally { if (btn) btn.disabled = false; }
+}
+async function taMonthly() {                            // 📅 讀每月自動結算的開關＋歷史報告
+  const box = $('taMonthBox'); if (!box) return;
+  try { const j = await srvFetch('/api/monthly', {}); taRenderMonth(j.monthly); }
+  catch (e) { box.innerHTML = `<p class="mnmsg bad">${esc(e.message)}</p>`; }
+}
+function taRenderMonth(M) {
+  const box = $('taMonthBox'); if (!box || !M) return;
+  const on = M.on !== false, reps = M.reports || [];
+  const sw = `<label class="taswitch"><input type="checkbox" id="taMonthOn" ${on ? 'checked' : ''} onchange="taMonthToggle(this.checked)"> 每月自動結算分析（${on ? '開啟中' : '已關閉'}）</label>`;
+  const runBtn = `<button class="btn" id="taMonthRun" onclick="taMonthRun()">⚡ 立即產生本月結算（到目前為止）</button>`;
+  const q = (nm, s) => s && s.n ? `${nm} ${s.n}筆・勝率${s.wr}%・淨${s.net >= 0 ? '+' : ''}${s.net}U` : `${nm} 無單`;
+  const list = reps.length ? reps.map(r => `<details class="tarep"><summary><b>${esc(r.label)}</b>${r.manual ? '<span class="tartag">手動</span>' : ''}<span class="tarmini">${q('實盤', r.live)}　${q('模擬', r.sim)}</span></summary><pre class="tarpre">${esc(r.text || '')}</pre>${r.ai ? `<div class="tarai"><div class="tarailbl">🧠 AI 白話總結</div>${esc(r.ai)}</div>` : ''}</details>`).join('') : '<p class="tasub">還沒有月結報告。跨月時會自動產生，或按上面的按鈕立即產生一份。</p>';
+  box.innerHTML = `<div class="tamonhead">${sw}${runBtn}</div><div class="tareplist">${list}</div>`;
+}
+async function taMonthToggle(on) {
+  try { const j = await srvFetch('/api/monthly', { on }); taRenderMonth(j.monthly); } catch (e) { alert(e.message); taMonthly(); }
+}
+async function taMonthRun() {
+  const btn = $('taMonthRun'); if (btn) { btn.disabled = true; btn.textContent = '⚡ 產生中…（有設 AI 金鑰的話約 10 秒）'; }
+  try { const j = await srvFetch('/api/monthly', { run: true }); taRenderMonth(j.monthly); }
+  catch (e) { alert(e.message); if (btn) { btn.disabled = false; btn.textContent = '⚡ 立即產生本月結算（到目前為止）'; } }
+}
 async function tbLoad() {
   const box = $('tbBox');
   let d; try { d = await srvFetch('/api/tool', { op: 'get' }); } catch (e) { box.hidden = true; return; }   // 沒有特級咒具權限：不顯示
@@ -8610,7 +8799,7 @@ function mnOpen(k) {
   const el = it[3] && $(it[3]); if (el) el.hidden = false;
   if (k === 'set') { $('qSrv').hidden = false; mnAcct(); pkLoad(); delReset(); }
   if (k === 'heat') htStart();
-  if (k === 'bt') tbLoad();                            // 🗡 特級咒具回測（有權限才顯示）
+  if (k === 'bt') taLoad();                            // 📊 歷史單分析（擁有者專用）
   clearInterval(TL.timer);
   if (k === 'tool') { $('mnpTool').innerHTML = '<p class="tlsub">載入中…</p>'; tlLoad('tool'); TL.timer = setInterval(() => { if (MN_PAGE === 'tool' && TL.d && !($('tlDlg') && $('tlDlg').open)) tlLoad('tool'); }, 20000); }   // 設定視窗打開時不更新
   if (k === 'kline') { klGate().then(ok => { if (ok && MN_PAGE === 'kline') { klInit(); ksyPull(); } }); } else klClose();   // 🕯 K 線圖：先檢查圖表鎖，再打開（離開就關掉即時連線）
