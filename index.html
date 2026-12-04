@@ -652,7 +652,7 @@ button.fvchip{cursor:pointer;font:inherit;font-size:12px;transition:background .
 .tcin{display:flex;flex-direction:column;gap:10px;padding:14px}.tchead{display:flex;justify-content:space-between;align-items:center;gap:10px}.tchead h3{margin:0;font-size:17px}
 .tctf{display:flex;gap:6px;flex-wrap:wrap}.tctf .btn{min-width:52px;flex:0 0 auto;width:auto}
 .tcbox{position:relative;height:min(62vh,560px);min-height:300px;border:1px solid #2a261f;border-radius:10px;overflow:hidden}.tcch{position:absolute;inset:0}.tccv{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-.tcmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:#b8b2a2;z-index:4}.tcmsg[hidden]{display:none}
+.tcmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0 24px;text-align:center;font-size:14px;line-height:1.7;color:#d7d0c0;background:rgba(13,12,10,.86);z-index:4}.tcmsg[hidden]{display:none}
 .tcsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.tcsteps li{display:flex;gap:10px;font-size:13px;line-height:1.5}.tcsteps b{min-width:120px;color:#f1d77a;font-weight:600}
 .tcsw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 2px}.tcsw.f{background:rgba(34,197,94,.35);border:1px solid #22c55e}.tcsw.o{background:rgba(96,165,250,.3);border:1px solid #60a5fa}.tcsw.e{background:rgba(245,176,65,.35);border:1px solid #f5b041}
 @media (max-width:560px){.tcdlg{width:100vw;max-width:100vw;max-height:100vh;height:100vh;border-radius:0}.tcbox{height:56vh}.tcsteps li{flex-direction:column;gap:0}}
@@ -1255,9 +1255,28 @@ button.trialb{cursor:pointer;background:transparent}.trialb.bad{border-color:#ef
 #refAdm input:not([type=checkbox]){min-width:90px}#refAdm .agree{display:flex;gap:8px;align-items:center;margin:8px 0}
 .qeqper{margin-left:auto}.qeqper select{max-width:100%}
 #ann_x{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;color:inherit;resize:vertical}
-.mnpage[data-p="set"] #ann_x{background:var(--gin);border:1px solid var(--gdl);color:var(--gtx);border-radius:8px}
+.mnpage[data-p="msg"] #ann_x{background:var(--gin);border:1px solid var(--gdl);color:var(--gtx);border-radius:8px}
 #qAnnBox .qbt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ntbody{white-space:pre-wrap;line-height:1.75;font-size:14.5px;overflow-wrap:anywhere}
+/* 📨 發送訊息紀錄 */
+.mnmsgwrap{padding:4px 2px}
+#msgAnnHost #qAnnBox{display:block;margin:0 0 6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.msgsum{font-size:13.5px;color:var(--muted);margin:0 2px 12px;line-height:1.7}
+.msgcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel)}
+.msgcard.wait{border-color:#f5b041;box-shadow:0 0 0 1px rgba(245,176,65,.25)}
+.msghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin-bottom:2px}
+.msgsubhead{margin:2px 0 10px}
+.msgmail{font-size:12.5px;color:var(--muted)}.msgmail.none{color:#e0894f}
+.msgbadge{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.msgbadge.on{color:#86efac;border-color:rgba(134,239,172,.4)}.msgbadge.off{color:#fca5a5;border-color:rgba(252,165,165,.4)}
+.msgbadge.wait{color:#1b160a;background:#f5b041;border-color:#f5b041;font-weight:700}
+.msgevt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.msgevt:first-of-type{border-top:0}
+.msgic{flex:none;width:22px;text-align:center;font-size:15px;line-height:1.5}
+.msgbody{min-width:0}
+.msgtt{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.msgtime{font-size:12px;color:var(--muted);margin-top:1px}
+.msgevt.send .msgtt{color:#93c5fd}.msgevt.yes .msgtt{color:#86efac}.msgevt.no .msgtt{color:#fca5a5}.msgevt.off .msgtt{color:#f5c46a}
 </style>
 <style id="spOnlyCss">/* 🗡 特級專用版：一般交易的介面全部藏起來 */
 body.sponly #qLtSt,body.sponly #qLtToggle,body.sponly #qLtMsg,body.sponly #qLtCfg,body.sponly #qMyTrade,body.sponly #qMyTrade .params,body.sponly #qmt_note,body.sponly #qMyTrade .qwd,
@@ -1953,6 +1972,12 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--g1)}
 <div id="mnpStats" class="mnstats"></div>
 <div id="mnpXent" class="mnxent"></div>
 <div id="mnpFlow" class="mnflow"></div>
+<div id="mnpMsg" class="mnmsgwrap" hidden>
+  <div id="msgAnnHost"></div>
+  <div class="newshead" style="margin:14px 0 2px"><h2 style="margin:0">📨 發送訊息紀錄</h2><button class="btn" id="msgReload">🔄 重新整理</button></div>
+  <p class="tlsub">每個帳號被暫停的原因和時間、系統什麼時候寄信問他要不要重新開始、還有他的回覆（按「要」會自動重新開啟，按「不要」之後要自己手動開）。只有擁有者看得到。</p>
+  <div id="msgLog"><p class="tlsub">載入中…</p></div>
+</div>
 <div id="mnpBill" class="mnbill"></div>
 <div id="mnpSetup" class="mnsetup"></div>
 <div id="mnpKline" class="mnkline"></div>
@@ -4201,7 +4226,8 @@ async function srvPull() {
     $('qVer').textContent = `網站版本 2026-11-23a・伺服器版本 ${j.ver || '舊版（請更新）'}`;
     if (j.bx) renderBx(j.bx);
     if (j.notice) ntShow(j.notice);                     // 📢 擁有者發的更新通知
-    $('qAnnBox').hidden = !OWN(); if (OWN() && !$('ann_t').value && !$('ann_x').value) annFill();
+    mnOwnerSync();                                       // 📨「發送訊息」頁只有擁有者看得到
+    if (OWN() && $('ann_t') && !$('ann_t').value && !$('ann_x').value) annFill();
     $('qAwsBox').hidden = !j.aws; $('qScanBox').hidden = !OWN();   // 掃描條件只給擁有者
     if (j.aws) renderAws(j.aws);                         // 💰 AWS 帳單只有伺服器擁有者看得到
     if (j.reports) { SRVREP.list = j.reports; SV.rv = j.rv; }
@@ -4618,7 +4644,8 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['pos', '💼', '持倉', 'qBx', '#d4af37', '交易'], ['tool', '🗡', '特級咒具', 'mnpTool', '#ef4444', '交易'], ['xent', '🔔', '額外進場', 'mnpXent', '#a78bfa', '交易'], ['cards', '📡', '訊號卡片', 'qSidePanel', '#22d3ee', '交易'],
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
-  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+const MN_OWNER = ['msg'];                             // 📨 發送訊息：只有擁有者看得到（登入後依身分顯示／隱藏）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
 const TL_PN = { h4: { hn: '4H', ln: '15M', nm: '4H→15M', hms: 4 * 3600000 }, h1: { hn: '1H', ln: '5M', nm: '1H→5M', hms: 3600000 } };
@@ -4756,9 +4783,15 @@ function tcOpen(c) {
   $('tcT').textContent = `📈 ${c.sym.replace(/USDT$/, '')}・${c.dir > 0 ? '做多' : '做空'}・${N.nm}`;
   $('tcTf').innerHTML = TC_TF.map(([k, , nm]) => `<button type="button" class="btn" data-tf="${k}" aria-pressed="false">${nm}</button>`).join('');
   $('tcTf').querySelectorAll('[data-tf]').forEach(b => b.onclick = () => tcLoad(b.dataset.tf));
+  tcClear();                                           // 換一張卡片：先把上一張的蠟燭、標記、價格線清乾淨，不然抓不到時會看到舊圖
   tcLegend();
   $('tcDlg').showModal();
   tcLoad(N.ln === '15M' ? '15m' : '5m');               // 預設：這張卡片進場用的小週期
+}
+function tcClear() {                                   // 清空圖表內容（換卡片、或抓不到資料時用）
+  TC.B = []; TC.ev = [];
+  if (TC.se) { try { TC.se.setData([]); TC.se.setMarkers([]); (TC.pl || []).forEach(l => TC.se.removePriceLine(l)); TC.pl = []; } catch (e) {} }
+  const cv = $('tcCv'); if (cv) { const g = cv.getContext('2d'); if (g) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } }
 }
 async function tcLoad(tf) {
   const c = TC.c, my = ++TC.my, T = TC_TF.find(x => x[0] === tf); TC.tf = tf; TC.ms = T[1];
@@ -4789,7 +4822,7 @@ async function tcLoad(tf) {
     ts.setVisibleLogicalRange({ from: Math.max(-5, i - Math.round(vis * .45)), to: Math.min(TC.B.length + 5, i + Math.round(vis * .55)) });
     $('tcMsg').hidden = true;
     if (!TC.raf) { const loop = () => { tcDraw(); TC.raf = requestAnimationFrame(loop); }; TC.raf = requestAnimationFrame(loop); }   // 拖動、縮放時重畫 FVG／OB 方框和結構線
-  } catch (e) { if (my === TC.my) { $('tcMsg').textContent = '❌ ' + e.message; $('tcMsg').hidden = false; } }
+  } catch (e) { if (my === TC.my) { tcClear(); $('tcMsg').textContent = '❌ ' + e.message; $('tcMsg').hidden = false; } }   // 抓不到也把舊圖清掉，不然會留著上一檔的蠟燭
 }
 function tcIdx(t) {                                    // 時間 → 第幾根（可以有小數；在資料範圍外也算得出來）
   const B = TC.B, n = B.length; if (!n) return 0;
@@ -8476,6 +8509,7 @@ function mnInit() {
     if (k === 'set') { pg.appendChild($('mnpSet')); pg.appendChild($('qSrv')); } else pg.appendChild($(id));
     if (k === 'tool') $(id).hidden = false;
   }
+  if ($('msgAnnHost') && $('qAnnBox')) { $('msgAnnHost').appendChild($('qAnnBox')); $('qAnnBox').hidden = false; }   // 📨 把「更新通知」發送區從設定搬到「發送訊息」頁（整頁本來就只有擁有者看得到）
   // 主畫面原本的區塊搬進選單：成功率（資料來源、統計）、資金曲線、歷史紀錄（查幣種＋特級咒具歷史）
   const H = $('qHist'), ST = $('mnpStats');
   for (const el of [H.querySelector('.qdsrc'), $('qPnl'), $('qSpBox'), $('qRecon'), $('qKpi')]) if (el) ST.appendChild(el);
@@ -8488,6 +8522,12 @@ function mnInit() {
   [...$('mnList').children].forEach((el, i) => el.style.setProperty('--i', i));
   for (const id of ['qModePat', 'qModeNews', 'qModeBt', 'qModeHeat', 'qGuideBtn', 'qSrvBtn', 'qLtCfgBtn', 'qLogout']) if ($(id)) $(id).hidden = true;   // 選單裡有的，主畫面不再放
   document.body.classList.add('mn');
+  mnOwnerSync();                                        // 📨 一開始先依身分決定「發送訊息」顯不顯示（之後每次 srvPull 會再校正）
+}
+function mnOwnerSync() {                                // 📨 擁有者專用的選單項目：登入後依身分顯示／隱藏（抽屜＋右側欄都要）
+  const own = typeof OWN === 'function' && OWN();
+  for (const k of MN_OWNER) for (const host of [$('mnList'), $('mnRail')]) { const b = host && host.querySelector(`[data-k="${k}"]`); if (b) b.hidden = !own; }
+  if (!own && MN_OWNER.includes(MN_PAGE)) mnClose();    // 身分變了（例如轉讓擁有者）而非擁有者正開著：關掉
 }
 /* ✨ 滑動膠囊：往下移時「下緣」先跑、上緣慢慢跟上（往上相反），會像被拉長再縮回去（參考 slidePill） */
 const RMOT = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8562,6 +8602,7 @@ function mnOpen(k) {
   if (k === 'pat') { if (!$('mnSheet').hidden) mnClose(); if (MODE !== 'pat') setMode('pat'); return; }   // 📈 歷史走勢是一整個版面：直接切過去（左上角「✕ 關閉」回到合約量化）
   if (MODE !== 'quant') setMode('quant');             // 在歷史走勢頁時先回到合約量化，訊號卡片、歷史紀錄才會在
   const it = MN_ITEMS.find(x => x[0] === k); if (!it) return;
+  if (MN_OWNER.includes(k) && !OWN()) { alert('這個頁面只有擁有者看得到。'); return; }   // 📨 發送訊息：擁有者專用
   if (MN_PAGE === 'heat' && k !== 'heat') htStop();
   MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline');   // 🕯 K 線圖填滿整個視窗
   for (const pg of $('mnSheetBody').children) pg.hidden = pg.dataset.p !== k;
@@ -8582,6 +8623,7 @@ function mnOpen(k) {
   }
   else if (k === 'bill') { $('mnpBill').innerHTML = '<p class="tlsub">載入中…</p>'; biLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'bill' && !document.activeElement.closest('#mnpBill input,#mnpBill select')) biLoad(BI.d && (BI.d.orders || []).some(o => o.status === 'pending')); }, 15000); }
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
+  if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
   try { if (k === 'cards') { $('qSidePanel').hidden = false; renderCards(); } if (k === 'hist') { $('qTabPanel').hidden = false; hSeg(HSEG.tab); } if (k === 'stats' || k === 'eq') { EQC = null; renderHist(); } } catch (e) { console.error(e); }   // 重畫出錯也要照樣打開頁面
   const wasHidden = $('mnSheet').hidden;
@@ -8660,6 +8702,14 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-04d', title: '2026/12/04 更新（發送訊息、更新改手動）', items: [
+    { ic: '📨', sp: true, t: '選單新增「發送訊息」（只有擁有者看得到）：一次看到每個帳號被暫停的原因和時間、系統什麼時候寄信問他要不要重新開始、還有他的回覆（按「要」會自動重新開啟、按「不要」要自己手動開）。寄信但還沒回覆的帳號會標「⏳ 等待回覆」。' },
+    { ic: '📢', t: '「更新通知」發送區從設定搬到「發送訊息」頁，擁有者在這裡發公告給所有帳號（Discord／Email 照舊）。' },
+    { ic: '🔕', t: '拿掉每次更新自動跳出的版本彈窗，改由擁有者手動發送更新訊息；想看完整更新紀錄還是在「使用說明 → 更新紀錄」。' }
+  ] },
+  { id: '2026-12-04c', title: '2026/12/04 更新（圖表切換修正）', items: [
+    { ic: '📈', sp: true, t: '修正特級咒具卡片圖表切換幣種的問題：先看一檔有 K 線的、再換到抓不到 K 線的標的（像美股 SNDK、SOXL）時，不會再卡著上一檔的蠟燭，會清乾淨並寫清楚「抓不到 K 線」。' }
+  ] },
   { id: '2026-12-04b', title: '2026/12/04 更新（停著提醒、寄信測試）', items: [
     { ic: '📧', t: '「2 小時沒開始就寄信提醒」改好：除了被暫停的，連「設定好了卻一直沒按開始」的帳號也會提醒（之前漏掉這種）。數據公布前的不開單時段不算進那 2 小時，等恢復開單後再數 2 小時才寄，不會在數據時段打擾。' },
     { ic: '🧪', t: '帳號管理的「📧 寄信功能」新增「寄測試信給自己」按鈕，一按就知道 SMTP 通不通、會不會進垃圾信匣。' }
@@ -9277,7 +9327,7 @@ function setupDlg(after) {                              // 第一次登入：先
 function gdAuto() {                                   // 新帳號第一次登入、還沒設 API：自動打開一次
   if (GD.auto || !MINE() || !SRV.uid || !SRVBX) return; GD.auto = true;   // 等讀到 API 狀態才判斷（API 狀態比 Discord 晚一點讀到）
   if (!LS.get('quantGuide:' + SRV.uid) && !gdHasApi()) { LS.set('quantSeen:' + SRV.uid, NW_LAST); if (!LS.get('quantVid:' + SRV.uid)) setupDlg(() => gdOpen(0)); else gdOpen(0); return; }   // 新帳號：先看新手設定影片，再看使用說明（不另外跳更新）
-  nwAuto();                                            // 📰 有新的更新：跳一次
+  if (SRV.uid) LS.set('quantSeen:' + SRV.uid, NW_LAST);   // 📰 不再自動跳版本更新彈窗（改由擁有者在「☰ 選單 → 發送訊息」手動發送）；更新紀錄仍可在「使用說明」看
 }
 
 /* ---------- 🔥 熱力圖：市場漲跌、資金費率 ----------
@@ -11471,6 +11521,36 @@ $('trTab').onclick = async e => {
   if (op === 'end' && !confirm(`立即結束 ${uid} 的試用？\n\n會停止交易、平掉系統開的單，平完刪除帳號和 API（申請紀錄會保留）。`)) return;
   try { const r = await srvFetch('/api/trial', { op, id, note, days: 7 }); if (r.msg) alert(r.msg); trLoad(); admLoad(); } catch (err) { alert(err.message); }
 };
+/* ---------- 📨 發送訊息紀錄（擁有者專用）：每個帳號的暫停原因＋時間、系統寄信問要不要開始＋時間、用戶回覆（要／不要） ---------- */
+function msgEvt(x) {                                   // 把一筆 pzLog 分類成（圖示、說明、樣式）
+  const why = x.why || '';
+  if (/寄信問/.test(why)) return { ic: '📧', t: '發送訊息：' + why.replace(/^已/, ''), cls: 'send' };   // 系統寄信問要不要（重新）開始
+  if (/選「不要」/.test(why)) return { ic: '🚫', t: '用戶回覆：不要（之後要自己手動開，系統不會自動開）', cls: 'no' };
+  if (/選「要」/.test(why)) return { ic: '✅', t: '用戶回覆：要，已自動重新開啟系統', cls: 'yes' };
+  if (x.on) return { ic: '▶', t: why || '已開啟／恢復', cls: 'on' };
+  return { ic: '⏸', t: '暫停原因：' + (why || '—'), cls: 'off' };
+}
+async function msgLoad(quiet) {
+  if (!OWN()) { $('msgLog').innerHTML = '<p class="tlsub">這個頁面只有擁有者看得到。</p>'; return; }
+  try {
+    const j = await srvFetch('/api/users');
+    const rows = (j.users || []).map(u => {
+      const log = (u.pzLog || []).slice();             // 已是新到舊
+      return { u, log, sent: log.filter(x => /寄信問/.test(x.why || '')).length, waitReply: !!(log.length && /寄信問/.test(log[0].why || '')), paused: !u.sp && !!u.pz };
+    }).filter(r => r.sent || r.paused || r.log.length);   // 有寄信、正暫停、或有任何暫停／恢復紀錄的才列出來
+    rows.sort((a, b) => (b.waitReply - a.waitReply) || (b.sent - a.sent) || ((b.log[0] ? b.log[0].t : 0) - (a.log[0] ? a.log[0].t : 0)));
+    const sentN = rows.reduce((s, r) => s + r.sent, 0), waitN = rows.filter(r => r.waitReply).length;
+    const head = `<div class="msgsum">共寄出 <b>${sentN}</b> 則「要不要開始」訊息・<b class="qr">${waitN}</b> 個帳號還沒回覆・<b>${rows.filter(r => r.paused).length}</b> 個帳號目前暫停</div>`;
+    if (!rows.length) { $('msgLog').innerHTML = '<p class="tlsub">目前沒有任何暫停或寄信紀錄。</p>'; return; }
+    $('msgLog').innerHTML = head + rows.map(r => {
+      const u = r.u, st = u.sp ? '<span class="msgbadge on">🗡 特級運作中</span>' : r.paused ? '<span class="msgbadge off">⏸ 特級暫停</span>' : '<span class="msgbadge">—</span>';
+      const mailTo = u.bind && u.bind.email ? `<span class="msgmail">✉ ${esc(u.bind.email)}</span>` : '<span class="msgmail none">沒有綁定信箱，收不到信</span>';
+      const timeline = r.log.length ? r.log.map(x => { const e = msgEvt(x); return `<div class="msgevt ${e.cls}"><span class="msgic" aria-hidden="true">${e.ic}</span><div class="msgbody"><div class="msgtt">${esc(e.t)}</div><div class="msgtime">${fmtT(x.t)}</div></div></div>`; }).join('') : '<p class="tlsub" style="margin:4px 0 0">還沒有暫停或寄信紀錄</p>';
+      return `<div class="msgcard${r.waitReply ? ' wait' : ''}"><div class="msghead"><b>UID：${esc(u.uid)}</b> ${roleBadge(u.role, u.owner)} ${st}${r.waitReply ? '<span class="msgbadge wait">⏳ 等待回覆</span>' : ''}</div><div class="msgsubhead">${mailTo}</div>${timeline}</div>`;
+    }).join('');
+  } catch (e) { if (!quiet) $('msgLog').innerHTML = `<p class="mnmsg bad">${esc(e.message)}</p>`; }
+}
+if ($('msgReload')) $('msgReload').onclick = () => { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); };
 async function admLoad() {
   trLoad();
   try {
