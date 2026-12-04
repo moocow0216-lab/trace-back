@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-05d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-05e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1059,7 +1059,12 @@ function mMon() { ST.monthly = ST.monthly || { on: true, lastYM: '', reports: []
 const mYM = ts => { const d = new Date(ts + 8 * HOUR); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };   // 台北年月（m：0–11）
 const mRange = (y, m) => ({ start: Date.UTC(y, m, 1) - 8 * HOUR, end: Date.UTC(m === 11 ? y + 1 : y, (m + 1) % 12, 1) - 8 * HOUR });   // 台北某月的起訖（回 UTC 毫秒）
 const mSess = et => { const h = new Date(et).getUTCHours(); return h < 8 ? '亞洲盤' : h < 13 ? '歐洲盤' : '美洲盤'; };
-function mClass(t) { const net = ltNet(t); if (net > 0) return 'win'; const m = t.m0 || t.margin || 0, pct = m > 0 ? net / m * 100 : (net < 0 ? -999 : 0); return pct >= -10 ? 'be' : 'fail'; }   // 撞保本（套保後 0~-10%）不算輸
+function mClass(t) {   // 跟網站成功率統計同一套：報酬率＝已實現 ÷ 開倉保證金(entry×qty÷槓桿)；>0 成功；0~-10% 且有套保＝撞保本；其餘失敗
+  const im0 = t.entry > 0 && (t.qty0 || t.qty) > 0 && t.lev > 0 ? t.entry * (t.qty0 || t.qty) / t.lev : (t.m0 || t.margin || 0);
+  const roe = im0 > 0 ? (t.realized || 0) / im0 * 100 : 0;
+  if (roe > 0) return 'win';
+  return (roe >= -10 && (t.pLk > 0 || t.reason === 'lock')) ? 'be' : 'fail';
+}
 function mStat(arr) { let win = 0, fail = 0, be = 0, net = 0, gw = 0, gl = 0; for (const t of arr) { const p = ltNet(t); net += p; const c = mClass(t); if (c === 'win') { win++; gw += p; } else if (c === 'be') be++; else { fail++; gl += -p; } } const n = arr.length, dec = win + fail; return { n, win, fail, be, loss: fail, dec, wr: dec ? +(win / dec * 100).toFixed(1) : 0, sl: dec ? +(fail / dec * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) }; }
 function mGroup(arr, fn) { const m = new Map(); for (const t of arr) { const k = fn(t); if (k == null || k === '') continue; if (!m.has(k)) m.set(k, []); m.get(k).push(t); } return [...m.entries()].map(([k, a]) => Object.assign({ key: k }, mStat(a))); }
 function mSectionText(label, all) {
