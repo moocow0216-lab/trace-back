@@ -1340,25 +1340,39 @@ table.tatab tr.bad td{background:rgba(252,165,165,.06)}
 /* 最差 */
 .taworst{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 14px;margin:14px 0 4px}
 .tw-h{font-size:15px;margin-bottom:4px}.tw-b{font-size:13px;line-height:1.7;color:var(--ink)}
-/* ⚛️ 最佳化反應爐 */
-.rxbox{display:flex;gap:18px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px;background:radial-gradient(120% 140% at 12% 0%,#122319 0%,#0e0d0a 62%)}
+/* ⚛️ 最佳化反應爐（科幻 HUD） */
+.rxbox{display:flex;gap:22px;flex-wrap:wrap;align-items:center;border:1px solid #241b33;border-radius:16px;padding:22px;position:relative;overflow:hidden;background:radial-gradient(130% 150% at 18% -10%,#1a0f2e 0%,#0b0a0f 58%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(148,163,255,.045) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(148,163,255,.045) 23px 24px)}
 .rxleft{flex:none;margin:0 auto}
-.rxcore{--rxglow:.3;position:relative;width:148px;height:148px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 0 calc(16px*var(--rxglow)) rgba(52,211,153,calc(.6*var(--rxglow))))}
-.rxring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#34d399 0 0%,#26241c 0% 100%);transition:background .5s ease;-webkit-mask:radial-gradient(farthest-side,transparent 67%,#000 68%);mask:radial-gradient(farthest-side,transparent 67%,#000 68%)}
-.rxcc{position:relative;width:106px;height:106px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#17241d,#0b0f0c);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #1f3a2c;animation:rxpulse 3.2s ease-in-out infinite}
-@keyframes rxpulse{0%,100%{box-shadow:0 0 calc(10px*var(--rxglow)) rgba(52,211,153,.3) inset}50%{box-shadow:0 0 calc(24px*var(--rxglow)) rgba(52,211,153,.55) inset}}
-.rxpct{font-size:30px;font-weight:800;color:#86efac;line-height:1;letter-spacing:.5px}
-.rxpl{font-size:12.5px;margin-top:4px;color:var(--muted);text-align:center;padding:0 6px}.rxpl.g{color:#86efac}.rxpl.r{color:#fca5a5}
-.rxstats{flex:1 1 300px;display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;min-width:260px}
+.rxcore{--rxglow:.3;position:relative;width:208px;height:208px;display:grid;place-items:center}
+.rxorb{position:absolute;border-radius:50%;border:1.5px solid transparent;pointer-events:none}
+.rxo1{inset:2px;border-top-color:#ec4899;border-left-color:rgba(236,72,153,.45);box-shadow:0 0 14px rgba(236,72,153,.4);animation:rxspin 7s linear infinite}
+.rxo2{inset:22px;border-bottom-color:#22d3ee;border-right-color:rgba(34,211,238,.35);box-shadow:0 0 10px rgba(34,211,238,.3);animation:rxspin 5s linear infinite reverse}
+.rxo3{inset:40px;border-top-color:#a78bfa;border-right-color:rgba(167,139,250,.35);animation:rxspin3 11s linear infinite}
+@keyframes rxspin{to{transform:rotate(360deg)}}
+@keyframes rxspin3{to{transform:rotateX(66deg) rotate(360deg)}}
+.rxsphere{position:absolute;width:118px;height:118px;overflow:visible;opacity:.85}
+.rxsp-spin{transform-box:fill-box;transform-origin:center;animation:rxspin 20s linear infinite}
+.rxsp-o{fill:none;stroke:rgba(236,72,153,.55);stroke-width:1}
+.rxsp-l{fill:none;stroke:rgba(236,72,153,.26);stroke-width:.8}
+.rxprog{position:absolute;width:156px;height:156px;border-radius:50%;background:conic-gradient(#34d399 0 0%,rgba(255,255,255,.05) 0% 100%);transition:background .5s ease;-webkit-mask:radial-gradient(farthest-side,transparent 70%,#000 71%);mask:radial-gradient(farthest-side,transparent 70%,#000 71%);filter:drop-shadow(0 0 7px rgba(52,211,153,.55))}
+.rxcc{position:relative;z-index:2;width:106px;height:106px;border-radius:50%;background:radial-gradient(circle at 50% 36%,rgba(26,16,46,.92),rgba(8,8,12,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #2c2444;box-shadow:0 0 calc(26px*var(--rxglow)) rgba(52,211,153,calc(.5*var(--rxglow))) inset,0 0 calc(16px*var(--rxglow)) rgba(52,211,153,calc(.4*var(--rxglow)));animation:rxpulse 3.4s ease-in-out infinite}
+@keyframes rxpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.rxtag{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9.5px;letter-spacing:3px;color:#a78bfa;opacity:.7;z-index:3}
+.rxcore.imp .rxsp-o{stroke:rgba(52,211,153,.6)}.rxcore.imp .rxsp-l{stroke:rgba(52,211,153,.3)}
+.rxcore.imp .rxo1{border-top-color:#34d399;border-left-color:rgba(52,211,153,.4);box-shadow:0 0 16px rgba(52,211,153,.5)}
+.rxcore.imp .rxtag{color:#34d399}
+.rxpct{font-size:30px;font-weight:800;color:#86efac;line-height:1;letter-spacing:.5px;text-shadow:0 0 10px rgba(52,211,153,.55)}
+.rxpl{font-size:11px;margin-top:4px;color:var(--muted);text-align:center;padding:0 8px;line-height:1.3}.rxpl.g{color:#86efac}.rxpl.r{color:#fca5a5}
+.rxstats{flex:1 1 300px;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;min-width:260px;position:relative;z-index:2}
 .rxst-l{font-size:12px;color:var(--muted)}
 .rxst-v{font-size:14px;display:flex;align-items:center;gap:6px}
-.rxst-v .was{color:var(--muted)}.rxst-v .arr{color:#4b5563}.rxst-v .now{font-weight:700}.rxst-v .now.g{color:#86efac}.rxst-v .now.r{color:#fca5a5}
-.rxcut{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:2px;border-top:1px dashed var(--line);padding-top:6px}
-.rxlbl{font-size:13px;color:#fca5a5;margin:12px 0 6px}
+.rxst-v .was{color:var(--muted)}.rxst-v .arr{color:#6b7280}.rxst-v .now{font-weight:700}.rxst-v .now.g{color:#86efac}.rxst-v .now.r{color:#fca5a5}
+.rxcut{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:2px;border-top:1px dashed #2a2340;padding-top:6px}
+.rxlbl{font-size:13px;color:#fca5a5;margin:14px 0 6px}.rxlbl2{color:#c4b5fd}
 .rxchips{display:flex;flex-wrap:wrap;gap:8px}
-.rxchip{text-align:left;background:#1a1812;border:1px solid #3a2020;color:#ece6d6;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;transition:.2s;line-height:1.3}
+.rxchip{text-align:left;background:#15121c;border:1px solid #3a2030;color:#ece6d6;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;transition:.2s;line-height:1.3}
 .rxchip .rxc-d{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.rxchip.on{background:rgba(52,211,153,.14);border-color:#34d399;box-shadow:0 0 12px rgba(52,211,153,.35)}
+.rxchip.on{background:rgba(52,211,153,.14);border-color:#34d399;box-shadow:0 0 12px rgba(52,211,153,.4)}
 .rxchip.on .rxc-d{color:#86efac}
 </style>
 <style id="spOnlyCss">/* 🗡 特級專用版：一般交易的介面全部藏起來 */
@@ -8506,11 +8520,7 @@ const TA_SESS = { as: '亞洲盤', eu: '歐洲盤', us: '美洲盤' };          
 const TA_SESS_H = { as: '台北 08:00–16:00', eu: '台北 16:00–21:00', us: '台北 21:00–隔天 08:00' };
 let TA_LAST = '';                                      // 存最近一次算好的統計文字，給 AI 白話總結用
 function taSess(et) { const h = new Date(et).getUTCHours(); return h < 8 ? 'as' : h < 13 ? 'eu' : 'us'; }
-function taClass(t) {                                   // 成功＝淨>0；撞保本＝有套保、淨損益落在 0～-10%（滑點手續費）；失敗＝真的被止損（淨< -10% 保證金）
-  const net = ltNetC(t); if (net > 0) return 'win';
-  const m = t.m0 || t.margin || 0, pct = m > 0 ? net / m * 100 : (net < 0 ? -999 : 0);
-  return pct >= -10 ? 'be' : 'fail';
-}
+function taClass(t) { return t._cls || (ltNetC(t) > 0 ? 'win' : 'fail'); }   // 直接用成功率統計那套判定（realRows 已經算好 win/fail/be），數字完全一致
 function taStat(arr) {
   let win = 0, fail = 0, be = 0, net = 0, gw = 0, gl = 0;
   for (const t of arr) { const p = ltNetC(t); net += p; const c = taClass(t); if (c === 'win') { win++; gw += p; } else if (c === 'be') be++; else { fail++; gl += -p; } }
@@ -8563,23 +8573,32 @@ const taIns = s => s ? `<div class="tains">${s}</div>` : '';
 let TA_RX = null;
 const taMdd = seq => { let e = 0, p = 0, m = 0; for (const t of seq) { e += ltNetC(t); if (e > p) p = e; if (p - e > m) m = p - e; } return m; };
 function taReactorBuild(all) {
-  const symOf = t => (t.sym || '').replace(/USDT$/, ''), cands = [];
-  const add = (label, pred, s) => { if (s.net < 0 && s.n >= 3) cands.push({ label, pred, n: s.n, net: s.net, wr: s.wr, sl: s.sl }); };
-  taGroup(all, symOf).forEach(g => add('幣 ' + g.key, t => symOf(t) === g.key, g));
-  ['as', 'eu', 'us'].forEach(k => add('時段 ' + TA_SESS[k], t => taSess(t.et) === k, taStat(all.filter(t => taSess(t.et) === k))));
-  [['做多', 1], ['做空', -1]].forEach(([nm, d]) => add('方向 ' + nm, t => t.dir === d, taStat(all.filter(t => t.dir === d))));
-  [['FVG', 'fvg'], ['OB', 'ob']].forEach(([nm, ty]) => add('型態 ' + nm, t => t.ttype === ty, taStat(all.filter(t => t.ttype === ty))));
-  const seen = new Set();
-  for (const t of all) { const sy = symOf(t), se = taSess(t.et), k = sy + '|' + se; if (seen.has(k)) continue; seen.add(k); const a = all.filter(x => symOf(x) === sy && taSess(x.et) === se); const s = taStat(a); if (s.net < 0 && s.n >= 4) cands.push({ label: `${sy}・${TA_SESS[se]}`, pred: x => symOf(x) === sy && taSess(x.et) === se, n: s.n, net: s.net, wr: s.wr, sl: s.sl }); }
-  const uniq = []; const lb = new Set(); cands.sort((a, b) => a.net - b.net).forEach(c => { if (!lb.has(c.label)) { lb.add(c.label); uniq.push(c); } });
-  TA_RX = { all, cands: uniq.slice(0, 8), active: new Set() };
+  const symOf = t => (t.sym || '').replace(/USDT$/, ''), dOf = t => t.dir > 0 ? '多' : '空', tyOf = t => t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : '', cands = [];
+  const add = (label, pred, kind, minN) => { const s = taStat(all.filter(pred)); if (s.net < 0 && s.n >= (minN || 3)) cands.push({ label, pred, kind, n: s.n, net: s.net, wr: s.wr, sl: s.sl }); };
+  // 單項（全部虧損的都收進來）
+  [...new Set(all.map(symOf))].forEach(sy => add('幣 ' + sy, t => symOf(t) === sy, '單項'));
+  ['as', 'eu', 'us'].forEach(k => add('時段 ' + TA_SESS[k], t => taSess(t.et) === k, '單項'));
+  [['做多', 1], ['做空', -1]].forEach(([nm, d]) => add('方向 ' + nm, t => t.dir === d, '單項'));
+  [['FVG 回踩', 'fvg'], ['OB 回踩', 'ob']].forEach(([nm, ty]) => add('型態 ' + nm, t => t.ttype === ty, '單項'));
+  // 相同情境組合（同幣×同方向、同幣×同時段、同方向×同時段、同型態×同時段）— 這就是「歷史重複踩雷」的相同情境
+  const combo = (keyFn, labFn) => { const seen = new Set(); for (const t of all) { const k = keyFn(t); if (!k || seen.has(k)) continue; seen.add(k); add(labFn(t), x => keyFn(x) === k, '相同情境'); } };
+  combo(t => symOf(t) + '|' + dOf(t), t => `${symOf(t)}・做${dOf(t)}`);
+  combo(t => symOf(t) + '|' + taSess(t.et), t => `${symOf(t)}・${TA_SESS[taSess(t.et)]}`);
+  combo(t => dOf(t) + '|' + taSess(t.et), t => `做${dOf(t)}・${TA_SESS[taSess(t.et)]}`);
+  combo(t => tyOf(t) ? tyOf(t) + '|' + taSess(t.et) : '', t => `${tyOf(t)}・${TA_SESS[taSess(t.et)]}`);
+  const uniq = [], lb = new Set(); cands.sort((a, b) => a.net - b.net).forEach(c => { if (!lb.has(c.label)) { lb.add(c.label); uniq.push(c); } });
+  TA_RX = { all, cands: uniq.slice(0, 40), active: new Set() };   // 收進所有虧損區（最多 40 項）
 }
 function taRxShell() {
   if (!TA_RX || !TA_RX.cands.length) return '<p class="tasub">目前沒有明顯虧損的區域可以最佳化 — 各區表現都還行。</p>';
-  const chips = TA_RX.cands.map((c, i) => `<button type="button" class="rxchip" id="rxc${i}" onclick="taRxToggle(${i})">${esc(c.label)}<span class="rxc-d">${c.net}U・止損${c.sl}%・${c.n}筆</span></button>`).join('');
-  return `<div class="rxbox"><div class="rxleft"><div class="rxcore" id="rxCore"><div class="rxring" id="rxRing"></div><div class="rxcc"><div class="rxpct" id="rxPct">—</div><div class="rxpl" id="rxBig">點弱區看改善</div></div></div></div>
-    <div class="rxstats" id="rxStats"></div></div>
-    <div class="rxlbl">⚠️ 虧損弱區（點一下丟進反應爐＝避開它）</div><div class="rxchips">${chips}</div>`;
+  const chip = (c, i) => `<button type="button" class="rxchip" id="rxc${i}" data-rx="${i}">${esc(c.label)}<span class="rxc-d">${c.net}U・止損${c.sl}%・${c.n}筆</span></button>`;
+  const singles = TA_RX.cands.map((c, i) => ({ c, i })).filter(o => o.c.kind === '單項');
+  const combos = TA_RX.cands.map((c, i) => ({ c, i })).filter(o => o.c.kind === '相同情境');
+  const sphere = `<svg class="rxsphere" viewBox="-50 -50 100 100" aria-hidden="true"><g class="rxsp-spin"><circle r="46" class="rxsp-o"/>${[14, 28, 40].map(ry => `<ellipse rx="46" ry="${ry}" class="rxsp-l"/>`).join('')}${[14, 28, 40].map(rx => `<ellipse rx="${rx}" ry="46" class="rxsp-l"/>`).join('')}<line x1="-46" y1="0" x2="46" y2="0" class="rxsp-l"/><line x1="0" y1="-46" x2="0" y2="46" class="rxsp-l"/></g></svg>`;
+  const core = `<div class="rxcore" id="rxCore"><span class="rxorb rxo1"></span><span class="rxorb rxo2"></span><span class="rxorb rxo3"></span>${sphere}<div class="rxprog" id="rxRing"></div><div class="rxcc"><div class="rxpct" id="rxPct">—</div><div class="rxpl" id="rxBig">點弱區看改善</div></div><div class="rxtag">OPTIMIZER</div></div>`;
+  return `<div class="rxbox"><div class="rxleft">${core}</div><div class="rxstats" id="rxStats"></div></div>
+    <div class="rxlbl">⚠️ 歷史虧損弱區（點一下丟進反應爐＝以後避開它）</div><div class="rxchips">${singles.map(o => chip(o.c, o.i)).join('') || '<span class="tasub">沒有虧損的單項</span>'}</div>
+    ${combos.length ? `<div class="rxlbl rxlbl2">🔁 相同情境（同樣條件重複踩雷的組合）</div><div class="rxchips">${combos.map(o => chip(o.c, o.i)).join('')}</div>` : ''}`;
 }
 function taRxToggle(i) { if (!TA_RX) return; TA_RX.active.has(i) ? TA_RX.active.delete(i) : TA_RX.active.add(i); const b = $('rxc' + i); if (b) b.classList.toggle('on', TA_RX.active.has(i)); taRxRender(); }
 function taRxRender() {
@@ -8593,7 +8612,7 @@ function taRxRender() {
   if (pctEl) pctEl.textContent = pct + '%';
   if (big) { big.textContent = (cut ? (dPnl >= 0 ? '+' : '') + dPnl + 'U' : '點弱區看改善'); big.className = 'rxpl ' + (cut ? (dPnl >= 0 ? 'g' : 'r') : ''); }
   const glow = Math.max(0, Math.min(1, dPnl / Math.max(1, Math.abs(base.net))));
-  if (core) core.style.setProperty('--rxglow', (0.25 + glow * 0.75).toFixed(2));
+  if (core) { core.style.setProperty('--rxglow', (0.25 + glow * 0.75).toFixed(2)); core.classList.toggle('imp', cut > 0 && dPnl > 0); }
   const st = (lbl, b, o, suf, better) => `<div class="rxst"><div class="rxst-l">${lbl}</div><div class="rxst-v"><span class="was">${b}${suf}</span><span class="arr">→</span><span class="now ${o === b ? '' : (better ? 'g' : 'r')}">${o}${suf}</span></div></div>`;
   $('rxStats').innerHTML =
     st('勝率', base.dec ? base.wr : 0, opt.dec ? opt.wr : 0, '%', opt.wr > base.wr) +
@@ -8607,7 +8626,9 @@ function taLoad() {
   const box = $('taBox'); if (!box) return;
   ['qBtArea', 'tbBox', 'swBox'].forEach(id => { if ($(id)) $(id).hidden = true; });   // 把舊的回測介面藏起來，只留歷史單分析
   if (!OWN()) { box.innerHTML = '<p class="tasub">這個頁面只有擁有者看得到。</p>'; return; }
-  const all = (SRVLT.trades || []).filter(t => t.status === 'closed' && t.exitAt && (!SPONLY || t.src === 'tool'));
+  // 跟「成功率統計」同一份資料、同一套判定（realRows 已算好 win／fail／🛡be），數字完全一致
+  const rows0 = (typeof realRows === 'function') ? realRows() : [];
+  const all = rows0.filter(r => r.E && r.E.st !== 'open' && (!SPONLY || (r.t && r.t.src === 'tool'))).map(r => Object.assign({}, r.t, { _cls: r.E.st === 'amb' ? 'fail' : r.E.st }));
   if (!all.length) { box.innerHTML = '<p class="tasub">還沒有已平倉的特級單可以分析。等有單成交並平倉之後，這裡會自動統計你所有歷史單：哪個幣、哪個方向、哪個時段最容易止損。</p>'; TA_LAST = ''; return; }
   all.sort((a, b) => a.et - b.et);
   const ov = taStat(all), symOf = t => (t.sym || '').replace(/USDT$/, ''), dirOf = t => t.dir > 0 ? '做多' : '做空', typeOf = t => t.ttype === 'ob' ? 'OB 回踩' : t.ttype === 'fvg' ? 'FVG 回踩' : '', tfOf = t => t.tpair === 'h4' ? 'H4（4H→15分）' : t.tpair === 'h1' ? 'H1（1H→5分）' : '';
@@ -8676,9 +8697,11 @@ function taLoad() {
     taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 止損風險。`, rRows.length ? taBars(rRows, null) : '<p class="tasub">資料不足（需要止損價與數量才能算 R）。</p>') +
     taSecBox('📈 月份趨勢', '', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT)))) +
     taSecBox('⚛️ 最佳化反應爐', '把下面的虧損弱區「點進反應爐」＝假設你以後避開這些單，上面的核心會即時算出你的勝率、淨損益、獲利因子、回撤會改善成怎樣。', taRxShell()) +
-    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn" onclick="taAi()">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
+    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
     taSecBox('📅 每月自動結算', '每月跨月時自動把上個月的單（實盤＋模擬）做一次分析，發 Discord 給你並存在下面；結算當天實盤關閉就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`);
   taMonthly(); taRxRender();
+  if ($('taAiBtn')) $('taAiBtn').onclick = taAi;                                   // 用屬性綁事件（整個程式在閉包裡，inline onclick 讀不到函式）
+  box.querySelectorAll('.rxchip').forEach(b => b.onclick = () => taRxToggle(+b.dataset.rx));
   // 給 AI 用的精簡統計文字
   const L = [];
   L.push(`歷史單分析（擁有者自己的特級單，共 ${ov.n} 筆，期間 ${fmtT(all[0].et)}～${fmtT(all[all.length - 1].exitAt)}）`);
@@ -8716,11 +8739,13 @@ async function taMonthly() {                            // 📅 讀每月自動�
 function taRenderMonth(M) {
   const box = $('taMonthBox'); if (!box || !M) return;
   const on = M.on !== false, reps = M.reports || [];
-  const sw = `<label class="taswitch"><input type="checkbox" id="taMonthOn" ${on ? 'checked' : ''} onchange="taMonthToggle(this.checked)"> 每月自動結算分析（${on ? '開啟中' : '已關閉'}）</label>`;
-  const runBtn = `<button class="btn" id="taMonthRun" onclick="taMonthRun()">⚡ 立即產生本月結算（到目前為止）</button>`;
+  const sw = `<label class="taswitch"><input type="checkbox" id="taMonthOn" ${on ? 'checked' : ''}> 每月自動結算分析（${on ? '開啟中' : '已關閉'}）</label>`;
+  const runBtn = `<button class="btn" id="taMonthRun">⚡ 立即產生本月結算（到目前為止）</button>`;
   const q = (nm, s) => s && s.n ? `${nm} ${s.n}筆・勝率${s.wr}%・淨${s.net >= 0 ? '+' : ''}${s.net}U` : `${nm} 無單`;
   const list = reps.length ? reps.map(r => `<details class="tarep"><summary><b>${esc(r.label)}</b>${r.manual ? '<span class="tartag">手動</span>' : ''}<span class="tarmini">${q('實盤', r.live)}　${q('模擬', r.sim)}</span></summary><pre class="tarpre">${esc(r.text || '')}</pre>${r.ai ? `<div class="tarai"><div class="tarailbl">🧠 AI 白話總結</div>${esc(r.ai)}</div>` : ''}</details>`).join('') : '<p class="tasub">還沒有月結報告。跨月時會自動產生，或按上面的按鈕立即產生一份。</p>';
   box.innerHTML = `<div class="tamonhead">${sw}${runBtn}</div><div class="tareplist">${list}</div>`;
+  if ($('taMonthOn')) $('taMonthOn').onchange = e => taMonthToggle(e.target.checked);   // 屬性綁事件（閉包內 inline onclick 無效）
+  if ($('taMonthRun')) $('taMonthRun').onclick = taMonthRun;
 }
 async function taMonthToggle(on) {
   try { const j = await srvFetch('/api/monthly', { on }); taRenderMonth(j.monthly); } catch (e) { alert(e.message); taMonthly(); }
