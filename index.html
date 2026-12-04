@@ -4766,10 +4766,11 @@ async function tcLoad(tf) {
   $('tcMsg').textContent = '載入中…'; $('tcMsg').hidden = false;
   try {
     await loadLW();
-    const done = c.st === 'done' || c.st === 'fail', end = done ? Math.min(Date.now(), (c.endAt || c.xt || Date.now()) + 120 * TC.ms) : 0;
-    const D = await klFetch(c.sym, tf, end, 1000); if (my !== TC.my) return;
-    TC.B = D.map(b => ({ t: b.time * 1000, o: b.open, h: b.high, l: b.low, c: b.close }));
-    if (!TC.B.length) throw new Error('幣安沒有回傳 K 線');
+    const done = c.st === 'done' || c.st === 'fail', now = Date.now();   // K 線跟伺服器要（跟產生卡片同一個來源），而且一定涵蓋這張卡片的時間，不會「有軸沒蠟燭」
+    const to = Math.min(now, done ? (c.endAt || c.xt || now) + 120 * TC.ms : now), from = Math.min((c.t || c.touchAt || now) - 160 * TC.ms, to - 480 * TC.ms);
+    const j = await srvFetch(`/api/kl?sym=${encodeURIComponent(c.sym)}&tf=${tf}&from=${Math.max(0, Math.round(from))}&to=${Math.round(to)}`); if (my !== TC.my) return;
+    TC.B = (j.bars || []).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
+    if (!TC.B.length) throw new Error(j.note || `抓不到 ${c.sym.replace(/USDT$/, '')} 的 K 線`);
     TC.ev = tcLux(TC.B);
     if (!TC.ch) {
       const LW = window.LightweightCharts;
@@ -8659,6 +8660,13 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-04b', title: '2026/12/04 更新（停著提醒、寄信測試）', items: [
+    { ic: '📧', t: '「2 小時沒開始就寄信提醒」改好：除了被暫停的，連「設定好了卻一直沒按開始」的帳號也會提醒（之前漏掉這種）。數據公布前的不開單時段不算進那 2 小時，等恢復開單後再數 2 小時才寄，不會在數據時段打擾。' },
+    { ic: '🧪', t: '帳號管理的「📧 寄信功能」新增「寄測試信給自己」按鈕，一按就知道 SMTP 通不通、會不會進垃圾信匣。' }
+  ] },
+  { id: '2026-12-04a', title: '2026/12/04 更新（圖表修正）', items: [
+    { ic: '📈', t: '修正特級咒具卡片圖表「有軸沒蠟燭」的問題：K 線改由伺服器抓（跟產生卡片同一個來源，Binance 抓不到就換 Bitunix），而且一定涵蓋整張卡片的時間。像 SOXL 這種 Binance 沒有的標的現在也畫得出來；真的抓不到會寫清楚原因。' }
+  ] },
   { id: '2026-12-03a', title: '2026/12/03 更新（特級咒具圖表、單筆最大虧損）', items: [
     { ic: '📈', t: '特級咒具的卡片新增「📈 圖表」：可以切換 5M／15M／1H／4H／1D，圖上直接畫出這張卡片的 FVG、OB 範圍、回踩、CHoCH／BOS、進場、止損、止盈和每一步的時間，還有這個週期所有的 BOS／CHoCH。' },
     { ic: '🛡', t: '特級交易新增「單筆最大虧損」（預設 400%）：止損點位不變，打到止損會虧超過 400% 時按比例調低這一筆的槓桿（例如會虧 500% → 槓桿 × 4/5），不會再出現 −2000% 這種情況。' },
@@ -11468,8 +11476,11 @@ async function admLoad() {
   try {
     const j = await srvFetch('/api/users');
     $('qOwnBox').hidden = $('qAllBox').hidden = !OWN();
-    $('qa_mail').innerHTML = j.mail && j.mail.on ? `✅ 已設定，從 <b>${esc(j.mail.from)}</b> 寄出。忘記密碼、擁有者登入驗證碼、轉讓擁有者都會用它。`
-      : '❌ <b>還沒設定</b>：忘記密碼不能用、擁有者登入只靠密碼、不能轉讓擁有者。要在主機的 /opt/quant/.env 加上 SMTP_USER 和 SMTP_PASS（Gmail 應用程式密碼）。';
+    $('qa_mail').innerHTML = (j.mail && j.mail.on ? `✅ 已設定，從 <b>${esc(j.mail.from)}</b> 寄出。忘記密碼、擁有者登入驗證碼、設定提醒、停著提醒都會用它。`
+      : '❌ <b>還沒設定</b>：忘記密碼不能用、擁有者登入只靠密碼、提醒信也寄不出去。要在主機的 /opt/quant/.env 加上 SMTP_USER 和 SMTP_PASS（Gmail 應用程式密碼）。')
+      + (j.mail && j.mail.on ? `<div class="qbt" style="margin-top:8px"><button class="btn" id="qa_mailtest">寄測試信給自己</button><span id="qa_mailtmsg" class="tlmut" style="margin-left:8px"></span></div>` : '');
+    if ($('qa_mailtest')) $('qa_mailtest').onclick = async () => { const b = $('qa_mailtest'), m = $('qa_mailtmsg'); b.disabled = true; m.textContent = '寄送中…';
+      try { const r = await srvFetch('/api/mail/test', {}); m.textContent = `✅ 已寄到 ${r.to}，去收信匣（和垃圾信匣）看看`; } catch (e) { m.textContent = '❌ ' + e.message; } b.disabled = false; };
     if (OWN()) {                                       // 轉讓擁有者：要驗證你綁定的信箱（寄驗證碼；有 Google 用戶端 ID 也可以用 Google 按鈕）
       if (!j.google) {
         if (!$('qoGoogle').dataset.mail) {
