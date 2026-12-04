@@ -1318,6 +1318,48 @@ table.tatab tr.bad td{background:rgba(252,165,165,.06)}
 .tagroup{border:1px solid var(--line);border-radius:12px;padding:4px 14px 10px;margin:10px 0}
 .tagroup>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 0;list-style:none}.tagroup>summary::-webkit-details-marker{display:none}
 .tagroup>summary::before{content:'▸ ';color:var(--muted)}.tagroup[open]>summary::before{content:'▾ '}
+/* 發光長條圖 */
+.tabars{display:flex;flex-direction:column;gap:7px}
+.tabrow{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center}
+.tabrow.bad .tablabel{color:#fca5a5}
+.tablabel{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabtrack{position:relative;height:18px;border-radius:6px;background:#201d15;overflow:hidden}
+.tabfill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .4s ease}
+.tabfill.g{background:linear-gradient(90deg,#15803d,#34d399);box-shadow:0 0 10px rgba(52,211,153,.5)}
+.tabfill.r{background:linear-gradient(90deg,#7f1d1d,#f87171);box-shadow:0 0 10px rgba(248,113,113,.45)}
+.tabwr{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:11.5px;color:#fff;text-shadow:0 1px 2px #000}
+.tabside{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.tabn{font-size:11px;color:var(--muted)}
+.tabnet{font-size:13px;font-weight:700}.tabnet.g{color:#86efac}.tabnet.r{color:#fca5a5}
+.tabe{color:#f5c46a}
+/* 累積損益曲線 */
+.taeqwrap{border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;background:#0e0d0a}
+.taeq{width:100%;height:170px;display:block}
+.taeqlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.taeqlab .g{color:#86efac}.taeqlab .r{color:#fca5a5}.taeqpk{color:#9ca3af}
+/* 最差 */
+.taworst{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+.tw-h{font-size:15px;margin-bottom:4px}.tw-b{font-size:13px;line-height:1.7;color:var(--ink)}
+/* ⚛️ 最佳化反應爐 */
+.rxbox{display:flex;gap:18px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px;background:radial-gradient(120% 140% at 12% 0%,#122319 0%,#0e0d0a 62%)}
+.rxleft{flex:none;margin:0 auto}
+.rxcore{--rxglow:.3;position:relative;width:148px;height:148px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 0 calc(16px*var(--rxglow)) rgba(52,211,153,calc(.6*var(--rxglow))))}
+.rxring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#34d399 0 0%,#26241c 0% 100%);transition:background .5s ease;-webkit-mask:radial-gradient(farthest-side,transparent 67%,#000 68%);mask:radial-gradient(farthest-side,transparent 67%,#000 68%)}
+.rxcc{position:relative;width:106px;height:106px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#17241d,#0b0f0c);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #1f3a2c;animation:rxpulse 3.2s ease-in-out infinite}
+@keyframes rxpulse{0%,100%{box-shadow:0 0 calc(10px*var(--rxglow)) rgba(52,211,153,.3) inset}50%{box-shadow:0 0 calc(24px*var(--rxglow)) rgba(52,211,153,.55) inset}}
+.rxpct{font-size:30px;font-weight:800;color:#86efac;line-height:1;letter-spacing:.5px}
+.rxpl{font-size:12.5px;margin-top:4px;color:var(--muted);text-align:center;padding:0 6px}.rxpl.g{color:#86efac}.rxpl.r{color:#fca5a5}
+.rxstats{flex:1 1 300px;display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;min-width:260px}
+.rxst-l{font-size:12px;color:var(--muted)}
+.rxst-v{font-size:14px;display:flex;align-items:center;gap:6px}
+.rxst-v .was{color:var(--muted)}.rxst-v .arr{color:#4b5563}.rxst-v .now{font-weight:700}.rxst-v .now.g{color:#86efac}.rxst-v .now.r{color:#fca5a5}
+.rxcut{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:2px;border-top:1px dashed var(--line);padding-top:6px}
+.rxlbl{font-size:13px;color:#fca5a5;margin:12px 0 6px}
+.rxchips{display:flex;flex-wrap:wrap;gap:8px}
+.rxchip{text-align:left;background:#1a1812;border:1px solid #3a2020;color:#ece6d6;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;transition:.2s;line-height:1.3}
+.rxchip .rxc-d{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.rxchip.on{background:rgba(52,211,153,.14);border-color:#34d399;box-shadow:0 0 12px rgba(52,211,153,.35)}
+.rxchip.on .rxc-d{color:#86efac}
 </style>
 <style id="spOnlyCss">/* 🗡 特級專用版：一般交易的介面全部藏起來 */
 body.sponly #qLtSt,body.sponly #qLtToggle,body.sponly #qLtMsg,body.sponly #qLtCfg,body.sponly #qMyTrade,body.sponly #qMyTrade .params,body.sponly #qmt_note,body.sponly #qMyTrade .qwd,
@@ -8464,11 +8506,16 @@ const TA_SESS = { as: '亞洲盤', eu: '歐洲盤', us: '美洲盤' };          
 const TA_SESS_H = { as: '台北 08:00–16:00', eu: '台北 16:00–21:00', us: '台北 21:00–隔天 08:00' };
 let TA_LAST = '';                                      // 存最近一次算好的統計文字，給 AI 白話總結用
 function taSess(et) { const h = new Date(et).getUTCHours(); return h < 8 ? 'as' : h < 13 ? 'eu' : 'us'; }
+function taClass(t) {                                   // 成功＝淨>0；撞保本＝有套保、淨損益落在 0～-10%（滑點手續費）；失敗＝真的被止損（淨< -10% 保證金）
+  const net = ltNetC(t); if (net > 0) return 'win';
+  const m = t.m0 || t.margin || 0, pct = m > 0 ? net / m * 100 : (net < 0 ? -999 : 0);
+  return pct >= -10 ? 'be' : 'fail';
+}
 function taStat(arr) {
-  let win = 0, net = 0, gw = 0, gl = 0;
-  for (const t of arr) { const p = ltNetC(t); if (p >= 0) { win++; gw += p; } else gl += -p; net += p; }
-  const n = arr.length, loss = n - win;
-  return { n, win, loss, wr: n ? +(win / n * 100).toFixed(1) : 0, sl: n ? +(loss / n * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) };
+  let win = 0, fail = 0, be = 0, net = 0, gw = 0, gl = 0;
+  for (const t of arr) { const p = ltNetC(t); net += p; const c = taClass(t); if (c === 'win') { win++; gw += p; } else if (c === 'be') be++; else { fail++; gl += -p; } }
+  const n = arr.length, dec = win + fail;   // dec＝分出勝負的（不含撞保本）
+  return { n, win, fail, be, loss: fail, dec, wr: dec ? +(win / dec * 100).toFixed(1) : 0, sl: dec ? +(fail / dec * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) };
 }
 function taGroup(arr, keyFn) {
   const m = new Map();
@@ -8476,9 +8523,34 @@ function taGroup(arr, keyFn) {
   return [...m.entries()].map(([k, a]) => Object.assign({ key: k }, taStat(a)));
 }
 function taRow(label, s, bad) {
-  return `<tr class="${bad ? 'bad' : ''}"><td>${esc(label)}</td><td>${s.n}</td><td class="tawr">${s.win}</td><td class="tasl">${s.loss}</td><td><span class="tabar"><i class="${s.wr < 50 ? 'r' : ''}" style="width:${Math.max(0, Math.min(100, Math.round(s.wr)))}%"></i></span> ${s.wr}%</td><td class="${s.net >= 0 ? 'tawr' : 'tasl'}">${s.net >= 0 ? '+' : ''}${s.net}U</td><td class="${s.avg >= 0 ? 'tawr' : 'tasl'}">${s.avg >= 0 ? '+' : ''}${s.avg}U</td><td>${s.pf}</td></tr>`;
+  return `<tr class="${bad ? 'bad' : ''}"><td>${esc(label)}</td><td>${s.n}</td><td class="tawr">${s.win}</td><td class="tasl">${s.fail}</td><td class="tabe">${s.be || 0}</td><td><span class="tabar"><i class="${s.wr < 50 ? 'r' : ''}" style="width:${Math.max(0, Math.min(100, Math.round(s.wr)))}%"></i></span> ${s.dec ? s.wr + '%' : '—'}</td><td class="${s.net >= 0 ? 'tawr' : 'tasl'}">${s.net >= 0 ? '+' : ''}${s.net}U</td><td>${s.pf}</td></tr>`;
 }
-function taTable(head, rows) { return rows.length ? `<div class="tablewrap"><table class="tatab"><thead><tr><th>${head}</th><th>筆數</th><th>勝</th><th>止損</th><th>勝率</th><th>淨損益</th><th>平均</th><th>PF</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : ''; }
+function taTable(head, rows) { return rows.length ? `<div class="tablewrap"><table class="tatab"><thead><tr><th>${head}</th><th>筆數</th><th>成功</th><th>失敗</th><th>🛡保本</th><th>勝率</th><th>淨損益</th><th>PF</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : ''; }
+/* 📊 發光長條圖：一個維度一排，長條＝勝率（綠高紅低），右邊顯示淨損益；取代密密麻麻的表格 */
+function taBars(rows, badFn) {
+  if (!rows.length) return '<p class="tasub">資料不足。</p>';
+  return '<div class="tabars">' + rows.map(r => {
+    const good = r.net >= 0, w = Math.max(3, Math.min(100, Math.round(r.wr)));
+    return `<div class="tabrow${badFn && badFn(r) ? ' bad' : ''}"><div class="tablabel" title="${esc(r.key)}">${esc(r.key)}</div><div class="tabtrack"><div class="tabfill ${good ? 'g' : 'r'}" style="width:${w}%"></div><span class="tabwr">${r.dec ? r.wr + '%' : '—'}</span></div><div class="tabside"><span class="tabn">${r.n}筆${r.be ? '・🛡' + r.be : ''}</span><span class="tabnet ${good ? 'g' : 'r'}">${good ? '+' : ''}${r.net}U</span></div></div>`;
+  }).join('') + '</div>';
+}
+/* 📈 累積損益曲線（霓虹）：按出場時間累加淨損益，畫成一條會發光的線＋0 軸＋起點/高點/終點 */
+function taEquity(seq) {
+  let v = 0; const pts = [0]; for (const t of seq) { v += ltNetC(t); pts.push(+v.toFixed(2)); }
+  const n = pts.length; if (n < 2) return '';
+  const W = 1000, Hh = 300, pad = 8, lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), rng = (hi - lo) || 1;
+  const X = i => pad + i / (n - 1) * (W - 2 * pad), Y = v => Hh - pad - (v - lo) / rng * (Hh - 2 * pad);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p).toFixed(1)}`).join(' ');
+  const area = `${line} L${X(n - 1).toFixed(1)} ${Y(lo).toFixed(1)} L${X(0).toFixed(1)} ${Y(lo).toFixed(1)} Z`;
+  const end = pts[n - 1], up = end >= 0, col = up ? '#34d399' : '#f87171', y0 = Y(0), peak = Math.max(...pts), yPk = Y(peak);
+  return `<div class="taeqwrap"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="taeq">
+    <defs><linearGradient id="taeqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>
+    <filter id="taeqGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <line x1="${pad}" y1="${y0.toFixed(1)}" x2="${W - pad}" y2="${y0.toFixed(1)}" stroke="#4b5563" stroke-width="1" stroke-dasharray="4 5"/>
+    <path d="${area}" fill="url(#taeqG)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" filter="url(#taeqGlow)" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(0).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#9ca3af"/><circle cx="${X(n - 1).toFixed(1)}" cy="${Y(end).toFixed(1)}" r="5" fill="${col}" filter="url(#taeqGlow)"/>
+  </svg><div class="taeqlab"><span>起點 0U</span><span class="taeqpk">最高 +${peak.toFixed(0)}U</span><span class="${up ? 'g' : 'r'}">目前 ${end >= 0 ? '+' : ''}${end.toFixed(0)}U</span></div></div>`;
+}
 const TA_WD = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 const TA_REASON = { sl: '止損', fail: '止損', tp: '止盈', win: '止盈', lock: '套保', hold: '到期', timeout: '到期', flip: '反手', exchange: '交易所/App 平倉', liq: '強平', manual: '手動平倉', all: '一鍵平倉' };
 const TA_RORDER = ['止損', '套保', '止盈', '到期', '反手', '交易所/App 平倉', '強平', '手動平倉', '一鍵平倉'];   // 📌 套保放第二
@@ -8487,6 +8559,50 @@ function taBuckets(all, valFn, buckets) { return buckets.map(([label, test]) => 
 function taInsight(rows, noun) { const ok = rows.filter(r => r.n >= 3); if (ok.length < 2) return ''; const hi = ok.slice().sort((a, b) => b.wr - a.wr)[0], lo = ok.slice().sort((a, b) => a.wr - b.wr)[0]; return hi.key === lo.key ? '' : `👉 ${noun}勝率最高：<b>${esc(hi.key)}</b>（${hi.wr}%・${hi.n}筆）；最低：<b>${esc(lo.key)}</b>（${lo.wr}%・${lo.n}筆）`; }
 const taSecBox = (t, h, body) => `<div class="tasec"><h3>${t}</h3>${h ? `<div class="h">${h}</div>` : ''}</div>${body || ''}`;
 const taIns = s => s ? `<div class="tains">${s}</div>` : '';
+/* ⚛️ 最佳化反應爐：把虧損的弱區點進反應爐（避開這些單），即時算出改善後的勝率／淨損益／PF／回撤 */
+let TA_RX = null;
+const taMdd = seq => { let e = 0, p = 0, m = 0; for (const t of seq) { e += ltNetC(t); if (e > p) p = e; if (p - e > m) m = p - e; } return m; };
+function taReactorBuild(all) {
+  const symOf = t => (t.sym || '').replace(/USDT$/, ''), cands = [];
+  const add = (label, pred, s) => { if (s.net < 0 && s.n >= 3) cands.push({ label, pred, n: s.n, net: s.net, wr: s.wr, sl: s.sl }); };
+  taGroup(all, symOf).forEach(g => add('幣 ' + g.key, t => symOf(t) === g.key, g));
+  ['as', 'eu', 'us'].forEach(k => add('時段 ' + TA_SESS[k], t => taSess(t.et) === k, taStat(all.filter(t => taSess(t.et) === k))));
+  [['做多', 1], ['做空', -1]].forEach(([nm, d]) => add('方向 ' + nm, t => t.dir === d, taStat(all.filter(t => t.dir === d))));
+  [['FVG', 'fvg'], ['OB', 'ob']].forEach(([nm, ty]) => add('型態 ' + nm, t => t.ttype === ty, taStat(all.filter(t => t.ttype === ty))));
+  const seen = new Set();
+  for (const t of all) { const sy = symOf(t), se = taSess(t.et), k = sy + '|' + se; if (seen.has(k)) continue; seen.add(k); const a = all.filter(x => symOf(x) === sy && taSess(x.et) === se); const s = taStat(a); if (s.net < 0 && s.n >= 4) cands.push({ label: `${sy}・${TA_SESS[se]}`, pred: x => symOf(x) === sy && taSess(x.et) === se, n: s.n, net: s.net, wr: s.wr, sl: s.sl }); }
+  const uniq = []; const lb = new Set(); cands.sort((a, b) => a.net - b.net).forEach(c => { if (!lb.has(c.label)) { lb.add(c.label); uniq.push(c); } });
+  TA_RX = { all, cands: uniq.slice(0, 8), active: new Set() };
+}
+function taRxShell() {
+  if (!TA_RX || !TA_RX.cands.length) return '<p class="tasub">目前沒有明顯虧損的區域可以最佳化 — 各區表現都還行。</p>';
+  const chips = TA_RX.cands.map((c, i) => `<button type="button" class="rxchip" id="rxc${i}" onclick="taRxToggle(${i})">${esc(c.label)}<span class="rxc-d">${c.net}U・止損${c.sl}%・${c.n}筆</span></button>`).join('');
+  return `<div class="rxbox"><div class="rxleft"><div class="rxcore" id="rxCore"><div class="rxring" id="rxRing"></div><div class="rxcc"><div class="rxpct" id="rxPct">—</div><div class="rxpl" id="rxBig">點弱區看改善</div></div></div></div>
+    <div class="rxstats" id="rxStats"></div></div>
+    <div class="rxlbl">⚠️ 虧損弱區（點一下丟進反應爐＝避開它）</div><div class="rxchips">${chips}</div>`;
+}
+function taRxToggle(i) { if (!TA_RX) return; TA_RX.active.has(i) ? TA_RX.active.delete(i) : TA_RX.active.add(i); const b = $('rxc' + i); if (b) b.classList.toggle('on', TA_RX.active.has(i)); taRxRender(); }
+function taRxRender() {
+  if (!TA_RX || !$('rxStats')) return; const { all, cands, active } = TA_RX;
+  const act = [...active].map(i => cands[i]), keep = all.filter(t => !act.some(c => c.pred(t)));
+  const base = taStat(all), opt = taStat(keep);
+  const baseMdd = taMdd(all.slice().sort((a, b) => (a.exitAt || a.et) - (b.exitAt || b.et))), optMdd = taMdd(keep.slice().sort((a, b) => (a.exitAt || a.et) - (b.exitAt || b.et)));
+  const cut = all.length - keep.length, dPnl = +(opt.net - base.net).toFixed(2), pct = opt.dec ? opt.wr : 0;
+  const ring = $('rxRing'), big = $('rxBig'), pctEl = $('rxPct'), core = $('rxCore');
+  if (ring) ring.style.background = `conic-gradient(#34d399 0 ${pct}%, #26241c ${pct}% 100%)`;
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (big) { big.textContent = (cut ? (dPnl >= 0 ? '+' : '') + dPnl + 'U' : '點弱區看改善'); big.className = 'rxpl ' + (cut ? (dPnl >= 0 ? 'g' : 'r') : ''); }
+  const glow = Math.max(0, Math.min(1, dPnl / Math.max(1, Math.abs(base.net))));
+  if (core) core.style.setProperty('--rxglow', (0.25 + glow * 0.75).toFixed(2));
+  const st = (lbl, b, o, suf, better) => `<div class="rxst"><div class="rxst-l">${lbl}</div><div class="rxst-v"><span class="was">${b}${suf}</span><span class="arr">→</span><span class="now ${o === b ? '' : (better ? 'g' : 'r')}">${o}${suf}</span></div></div>`;
+  $('rxStats').innerHTML =
+    st('勝率', base.dec ? base.wr : 0, opt.dec ? opt.wr : 0, '%', opt.wr > base.wr) +
+    st('淨損益', base.net, opt.net, 'U', opt.net > base.net) +
+    st('獲利因子', base.pf, opt.pf, '', opt.pf > base.pf) +
+    st('止損率', base.dec ? base.sl : 0, opt.dec ? opt.sl : 0, '%', opt.sl < base.sl) +
+    st('最大回撤', -Math.round(baseMdd), -Math.round(optMdd), 'U', optMdd < baseMdd) +
+    `<div class="rxcut">避開 <b>${cut}</b> 筆・保留 <b>${keep.length}</b> 筆</div>`;
+}
 function taLoad() {
   const box = $('taBox'); if (!box) return;
   ['qBtArea', 'tbBox', 'swBox'].forEach(id => { if ($(id)) $(id).hidden = true; });   // 把舊的回測介面藏起來，只留歷史單分析
@@ -8503,14 +8619,14 @@ function taLoad() {
   let flags = [];
   for (const [dim, fn] of dims) for (const g of taGroup(all, fn)) if (g.n >= MINN && g.sl >= SLT) flags.push(Object.assign({ dim }, g));
   flags.sort((a, b) => b.sl - a.sl || a.net - b.net); flags = flags.slice(0, 10);
-  const flagHtml = flags.length ? flags.map(f => `<div class="taflag"><span class="pill">止損 ${f.sl}%</span><div><div class="combo">${esc(f.key)}<span class="det"> ・${f.dim}</span></div><div class="det">${f.n} 筆裡止損 ${f.loss} 筆，勝 ${f.win} 筆・淨 ${f.net >= 0 ? '+' : ''}${f.net}U・平均每筆 ${f.avg >= 0 ? '+' : ''}${f.avg}U</div></div></div>`).join('') : '<p class="tasub" style="margin:0">目前沒有特別明顯的高止損組合（標準：至少 4 筆、止損率 ≥ 60%）。資料越多越準。</p>';
+  const flagHtml = flags.length ? flags.map(f => `<div class="taflag"><span class="pill">止損 ${f.sl}%</span><div><div class="combo">${esc(f.key)}<span class="det"> ・${f.dim}</span></div><div class="det">${f.n} 筆・止損 ${f.fail}・成功 ${f.win}${f.be ? `・🛡保本 ${f.be}` : ''}・淨 ${f.net >= 0 ? '+' : ''}${f.net}U（止損率不含保本）</div></div></div>`).join('') : '<p class="tasub" style="margin:0">目前沒有特別明顯的高止損組合（標準：至少 4 筆、止損率 ≥ 60%，撞保本不算）。資料越多越準。</p>';
   // 三大盤（固定順序）
   const sessRows = ['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? taRow(`${TA_SESS[k]}（${TA_SESS_H[k]}）`, taStat(a), taStat(a).sl >= SLT) : ''; }).filter(Boolean);
   // 其他維度
-  const symRows = taGroup(all, symOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
-  const dirRows = taGroup(all, dirOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
-  const typeRows = taGroup(all, typeOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
-  const tfRows = taGroup(all, tfOf).sort((a, b) => a.net - b.net).map(g => taRow(g.key, g, g.sl >= SLT));
+  const symRows = taGroup(all, symOf).sort((a, b) => a.net - b.net);
+  const dirRows = taGroup(all, dirOf).sort((a, b) => a.net - b.net);
+  const typeRows = taGroup(all, typeOf).sort((a, b) => a.net - b.net);
+  const tfRows = taGroup(all, tfOf).sort((a, b) => a.net - b.net);
   // ── 新增維度 ──
   const H = 3600000, DAY = 24 * H, pad2 = x => String(x).padStart(2, '0');
   const wins = all.filter(t => ltNetC(t) >= 0), losses = all.filter(t => ltNetC(t) < 0);
@@ -8519,7 +8635,10 @@ function taLoad() {
   const seq = all.slice().sort((a, b) => (a.exitAt || a.et) - (b.exitAt || b.et));
   let eqc = 0, peak = 0, mdd = 0, cl = 0, ml = 0, cw = 0, mw = 0;
   for (const t of seq) { const p = ltNetC(t); eqc += p; if (eqc > peak) peak = eqc; if (peak - eqc > mdd) mdd = peak - eqc; if (p < 0) { cl++; if (cl > ml) ml = cl; cw = 0; } else { cw++; if (cw > mw) mw = cw; cl = 0; } }
-  const tiles2 = [['總筆數', ov.n + ' 筆', ''], ['勝率', ov.wr + '%', ov.wr >= 50 ? 'g' : 'r'], ['止損率', ov.sl + '%', ov.sl > 50 ? 'r' : ''], ['淨損益', (ov.net >= 0 ? '+' : '') + ov.net + 'U', ov.net >= 0 ? 'g' : 'r'], ['平均每筆（期望值）', (ov.avg >= 0 ? '+' : '') + ov.avg + 'U', ov.avg >= 0 ? 'g' : 'r'], ['獲利因子 PF', ov.pf, ov.pf >= 1 ? 'g' : 'r'], ['盈虧比（賺賠比）', rr, rr >= 1 ? 'g' : 'r'], ['最大連續止損', ml + ' 筆', ml >= 3 ? 'r' : ''], ['最大回撤', '-' + mdd.toFixed(2) + 'U', 'r']].map(([k, v, c]) => `<div class="tatile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+  const tiles2 = [['總筆數', ov.n + ' 筆', ''], ['勝率（不含保本）', ov.dec ? ov.wr + '%' : '—', ov.wr >= 50 ? 'g' : 'r'], ['止損率', ov.dec ? ov.sl + '%' : '—', ov.sl > 50 ? 'r' : ''], ['🛡 撞保本', ov.be + ' 筆', ''], ['淨損益', (ov.net >= 0 ? '+' : '') + ov.net + 'U', ov.net >= 0 ? 'g' : 'r'], ['平均每筆（期望值）', (ov.avg >= 0 ? '+' : '') + ov.avg + 'U', ov.avg >= 0 ? 'g' : 'r'], ['獲利因子 PF', ov.pf, ov.pf >= 1 ? 'g' : 'r'], ['盈虧比（賺賠比）', rr, rr >= 1 ? 'g' : 'r'], ['最大連續止損', ml + ' 筆', ml >= 3 ? 'r' : ''], ['最大回撤', '-' + mdd.toFixed(2) + 'U', 'r']].map(([k, v, c]) => `<div class="tatile"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join('');
+  taReactorBuild(all);
+  const worst = (TA_RX && TA_RX.cands[0]) || null;
+  const worstHtml = worst ? `<div class="taworst"><div class="tw-h">🔴 最差的地方：<b>${esc(worst.label)}</b></div><div class="tw-b">這塊 ${worst.n} 筆、止損率 ${worst.sl}%、淨 ${worst.net}U，是全部裡最拖累績效的。建議<b>避開或大幅減量</b>；到最下面的「最佳化反應爐」點它看避開後會改善多少。</div></div>` : '';
   const reasonRows = taGroup(all, t => TA_REASON[t.reason] || ('其他（' + (t.reason || '未標') + '）')).sort((a, b) => { const ia = TA_RORDER.indexOf(a.key), ib = TA_RORDER.indexOf(b.key); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   const reasonNotes = '<ul class="tanotes">' + reasonRows.filter(g => TA_RNOTE[g.key]).map(g => `<li><b>${esc(g.key)}</b>：${esc(TA_RNOTE[g.key])}</li>`).join('') + '</ul>';
   const FLOW_B = [['< 30 分', v => v < 30 * 60000], ['30 分–2 時', v => v >= 30 * 60000 && v < 2 * H], ['2–8 時', v => v >= 2 * H && v < 8 * H], ['8–24 時', v => v >= 8 * H && v < DAY], ['> 1 天', v => v >= DAY]];
@@ -8534,28 +8653,32 @@ function taLoad() {
   const R_B = [['≤ -1R（超額虧損）', v => v <= -1], ['-1R ~ 0', v => v > -1 && v < 0], ['0 ~ 1R', v => v >= 0 && v < 1], ['1R ~ 2R', v => v >= 1 && v < 2], ['≥ 2R', v => v >= 2]];
   const rRows = taBuckets(all, rOf, R_B);
   const monRows = taGroup(all, t => { const d = new Date(t.exitAt); return d.getFullYear() + '/' + pad2(d.getMonth() + 1); }).sort((a, b) => a.key < b.key ? -1 : 1);
+  const badFn = r => r.dec && r.sl >= SLT;
   box.innerHTML =
-    `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝＝平倉淨損益 ≥ 0、止損＝淨損益 &lt; 0。</p>` +
+    `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` +
     `<div class="tatiles">${tiles2}</div>` +
-    taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、週期、時段交叉比對，列出止損機率最高的組合（至少 4 筆才算數）。這就是「為什麼止損率高」的地方，會一直留在這裡。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
-    taSecBox('📤 出場原因細分（為什麼會賠）', '每筆單最後是怎麼出場的。<b>止損</b>＝真的碰到止損價；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二）。下面有每個原因的說明。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
-    taSecBox('⏳ 流程時間：第一步 → 進場開單', '從訊號第一步（結構 CHoCH／BOS 成立）到真正進場過了多久，看哪種時長勝率比較高。', flowHas ? taTable('流程時間', flowRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(flowRows, '流程時間')) : '<p class="tasub">還沒有流程時間資料 — 這版之後「新開」的單才會記錄第一步到進場的時間，舊單沒有。</p>') +
-    taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱了多久，哪種時長勝率比較高、哪種容易賠。', holdRows.length ? taTable('持倉時間', holdRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(holdRows, '持倉時間')) : '') +
-    taSecBox('🕐 三大盤勝率', '依每筆單的進場時間分亞洲／歐洲／美洲盤。', taTable('時段', sessRows) + taIns(taInsight(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), '三大盤'))) +
-    taSecBox('📅 依星期幾', '', taTable('星期', wdRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(wdRows, '星期'))) +
+    worstHtml +
+    taSecBox('📈 累積損益曲線', '每一筆平倉後的累積淨損益（U）。', taEquity(seq)) +
+    taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、時段交叉比對，止損率最高的組合（撞保本不算，至少 4 筆才列）。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
+    taSecBox('📤 出場原因細分（為什麼會賠）', '<b>止損</b>＝真的碰到止損；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二，不算輸）。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
+    taSecBox('⏳ 流程時間：第一步 → 進場開單', '從訊號第一步（結構 CHoCH／BOS 成立）到真正進場過了多久，哪種時長勝率較高。', flowHas ? taBars(flowRows, badFn) + taIns(taInsight(flowRows, '流程時間')) : '<p class="tasub">還沒有流程時間資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>') +
+    taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱多久，哪種時長容易賠。', holdRows.length ? taBars(holdRows, badFn) + taIns(taInsight(holdRows, '持倉時間')) : '') +
+    taSecBox('🕐 三大盤勝率', '依進場時間分亞洲／歐洲／美洲盤。', taBars(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), badFn)) +
+    taSecBox('📅 依星期幾', '', taBars(wdRows, badFn) + taIns(taInsight(wdRows, '星期'))) +
     `<details class="tagroup" open><summary>🔎 詳細分類（幣種・方向・型態・週期・槓桿）</summary>` +
-    taSecBox('🪙 依幣種', '由差到好排序，紅底是止損率 ≥ 60% 的幣。', taTable('幣種', symRows)) +
-    taSecBox('↕ 依方向', '', taTable('方向', dirRows)) +
-    (typeRows.length ? taSecBox('🎯 依進場型態（FVG／OB）', '', taTable('型態', typeRows)) : '') +
-    (tfRows.length ? taSecBox('⚙ 依週期（H4／H1）', '', taTable('週期', tfRows)) : '') +
-    (levRows.length ? taSecBox('🔧 依槓桿', '', taTable('槓桿', levRows.map(g => taRow(g.key, g, g.sl >= SLT)))) : '') +
+    taSecBox('🪙 依幣種', '由差到好排序。', taBars(symRows, badFn)) +
+    taSecBox('↕ 依方向', '', taBars(dirRows, badFn)) +
+    (typeRows.length ? taSecBox('🎯 進場型態（FVG／OB）', '', taBars(typeRows, badFn)) : '') +
+    (tfRows.length ? taSecBox('⚙ 週期（H4／H1）', '', taBars(tfRows, badFn)) : '') +
+    (levRows.length ? taSecBox('🔧 槓桿', '', taBars(levRows, badFn)) : '') +
     `</details>` +
-    taSecBox('🌊 大盤環境（順勢／逆勢）', '進場當下跟 BTC 同向＝順勢、反向＝逆勢。', btcHas.length ? taTable('大盤', btcRows.map(g => taRow(g.key, g, g.sl >= SLT))) + taIns(taInsight(btcRows, '大盤')) : '<p class="tasub">還沒有大盤環境資料 — 這版之後「新開」的單才會記錄進場當下 BTC 的方向，舊單沒有。</p>') +
-    taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 這筆止損風險（碰到止損 ≈ -1R）。`, rRows.length ? taTable('R 倍數', rRows.map(g => taRow(g.key, g, false))) : '<p class="tasub">資料不足（需要有止損價與數量才能算 R）。</p>') +
-    taSecBox('📈 月份趨勢', '每個月的勝率、淨損益變化。', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT)))) +
-    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼、哪裡要注意。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn" onclick="taAi()">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
-    taSecBox('📅 每月自動結算', '每個月跨月時，自動把上個月的單（實盤＋模擬盤一起）做一次分析，發 Discord 給你並存在下面；結算當天如果你的實盤特級是關閉的，就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`);
-  taMonthly();
+    taSecBox('🌊 大盤環境（順勢／逆勢）', '進場當下跟 BTC 同向＝順勢、反向＝逆勢。', btcHas.length ? taBars(btcRows, badFn) + taIns(taInsight(btcRows, '大盤')) : '<p class="tasub">還沒有大盤環境資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>') +
+    taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 止損風險。`, rRows.length ? taBars(rRows, null) : '<p class="tasub">資料不足（需要止損價與數量才能算 R）。</p>') +
+    taSecBox('📈 月份趨勢', '', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT)))) +
+    taSecBox('⚛️ 最佳化反應爐', '把下面的虧損弱區「點進反應爐」＝假設你以後避開這些單，上面的核心會即時算出你的勝率、淨損益、獲利因子、回撤會改善成怎樣。', taRxShell()) +
+    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn" onclick="taAi()">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
+    taSecBox('📅 每月自動結算', '每月跨月時自動把上個月的單（實盤＋模擬）做一次分析，發 Discord 給你並存在下面；結算當天實盤關閉就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`);
+  taMonthly(); taRxRender();
   // 給 AI 用的精簡統計文字
   const L = [];
   L.push(`歷史單分析（擁有者自己的特級單，共 ${ov.n} 筆，期間 ${fmtT(all[0].et)}～${fmtT(all[all.length - 1].exitAt)}）`);
