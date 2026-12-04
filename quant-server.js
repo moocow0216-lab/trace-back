@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-05c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-05d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1059,12 +1059,13 @@ function mMon() { ST.monthly = ST.monthly || { on: true, lastYM: '', reports: []
 const mYM = ts => { const d = new Date(ts + 8 * HOUR); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };   // 台北年月（m：0–11）
 const mRange = (y, m) => ({ start: Date.UTC(y, m, 1) - 8 * HOUR, end: Date.UTC(m === 11 ? y + 1 : y, (m + 1) % 12, 1) - 8 * HOUR });   // 台北某月的起訖（回 UTC 毫秒）
 const mSess = et => { const h = new Date(et).getUTCHours(); return h < 8 ? '亞洲盤' : h < 13 ? '歐洲盤' : '美洲盤'; };
-function mStat(arr) { let win = 0, net = 0, gw = 0, gl = 0; for (const t of arr) { const p = ltNet(t); if (p >= 0) { win++; gw += p; } else gl += -p; net += p; } const n = arr.length; return { n, win, loss: n - win, wr: n ? +(win / n * 100).toFixed(1) : 0, sl: n ? +((n - win) / n * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) }; }
+function mClass(t) { const net = ltNet(t); if (net > 0) return 'win'; const m = t.m0 || t.margin || 0, pct = m > 0 ? net / m * 100 : (net < 0 ? -999 : 0); return pct >= -10 ? 'be' : 'fail'; }   // 撞保本（套保後 0~-10%）不算輸
+function mStat(arr) { let win = 0, fail = 0, be = 0, net = 0, gw = 0, gl = 0; for (const t of arr) { const p = ltNet(t); net += p; const c = mClass(t); if (c === 'win') { win++; gw += p; } else if (c === 'be') be++; else { fail++; gl += -p; } } const n = arr.length, dec = win + fail; return { n, win, fail, be, loss: fail, dec, wr: dec ? +(win / dec * 100).toFixed(1) : 0, sl: dec ? +(fail / dec * 100).toFixed(1) : 0, net: +net.toFixed(2), avg: n ? +(net / n).toFixed(2) : 0, pf: gl > 0 ? +(gw / gl).toFixed(2) : (gw > 0 ? 99 : 0) }; }
 function mGroup(arr, fn) { const m = new Map(); for (const t of arr) { const k = fn(t); if (k == null || k === '') continue; if (!m.has(k)) m.set(k, []); m.get(k).push(t); } return [...m.entries()].map(([k, a]) => Object.assign({ key: k }, mStat(a))); }
 function mSectionText(label, all) {
   if (!all.length) return `── ${label} ──\n這個月沒有已平倉的單。`;
   const ov = mStat(all), symOf = t => (t.sym || '').replace(/USDT$/, ''), dirOf = t => t.dir > 0 ? '做多' : '做空';
-  const L = [`── ${label} ──`, `總覽：${ov.n} 筆・勝率 ${ov.wr}%・止損率 ${ov.sl}%・淨 ${ov.net >= 0 ? '+' : ''}${ov.net}U・平均每筆 ${ov.avg >= 0 ? '+' : ''}${ov.avg}U・獲利因子 ${ov.pf}`];
+  const L = [`── ${label} ──`, `總覽：${ov.n} 筆・勝率 ${ov.wr}%（不含保本）・止損率 ${ov.sl}%・🛡撞保本 ${ov.be} 筆・淨 ${ov.net >= 0 ? '+' : ''}${ov.net}U・平均每筆 ${ov.avg >= 0 ? '+' : ''}${ov.avg}U・獲利因子 ${ov.pf}`];
   const ss = ['亞洲盤', '歐洲盤', '美洲盤'].map(s => { const a = all.filter(t => mSess(t.et) === s); if (!a.length) return null; const x = mStat(a); return `${s} ${x.wr}%（${a.length}筆・淨${x.net >= 0 ? '+' : ''}${x.net}U）`; }).filter(Boolean);
   if (ss.length) L.push('三大盤勝率：' + ss.join('・'));
   const dims = [['幣種', symOf], ['方向', dirOf], ['型態', t => t.ttype === 'ob' ? 'OB' : t.ttype === 'fvg' ? 'FVG' : ''], ['時段', t => mSess(t.et)], ['幣×方向', t => symOf(t) + '・' + (t.dir > 0 ? '多' : '空')], ['幣×時段', t => symOf(t) + '・' + mSess(t.et)], ['方向×時段', t => (t.dir > 0 ? '多' : '空') + '・' + mSess(t.et)]];
