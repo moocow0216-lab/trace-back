@@ -1578,46 +1578,197 @@ table.tatab th,table.tatab td{border-bottom-color:var(--line) !important}
 .mnno,.mnitem .mnno,.mnitem.fire .mnno,.mnitem.fire.on .mnno{color:#7f8893 !important}
 #mnList .mnitem.on .mnno,#mnList .mnitem.hv .mnno{color:rgba(255,255,255,.75) !important}
 .mnsheethead h2,.mnhead b,.mnbtn{color:#eef1f5 !important}
+/* ===== 登入：橫式滑動卡（經典 overlay 過場動畫，玻璃黑灰） ===== */
+.authwrap[hidden]{display:none !important}
+.authwrap{position:relative;width:min(760px,96vw) !important;max-width:min(760px,96vw);min-height:560px;padding:0 !important;gap:0 !important;overflow:hidden;border-radius:22px}
+.authwrap .authpane{position:absolute;top:0;height:100%;width:50%;left:0;display:block;overflow-y:auto;transition:transform .6s ease,opacity .6s ease;background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0}
+.authwrap .authpane .authpane-in{display:flex;flex-direction:column;gap:11px;padding:34px 30px;min-height:100%;box-sizing:border-box;justify-content:safe center}
+.authwrap .authpane-in>*{flex:0 0 auto !important}
+.authwrap .authpane h1{margin:0}
+.authwrap .authpane label{font-size:13px}
+.authwrap .authpane input{width:100%;box-sizing:border-box}
+/* login = sign-in pane (left, on top by default) */
+.pane-login{z-index:2;transform:translateX(0);opacity:1}
+.authwrap.right-panel-active .pane-login{transform:translateX(100%);opacity:0;z-index:1;pointer-events:none}
+/* signup = sign-up pane (starts under login, slides out on toggle) */
+.pane-reg{z-index:1;opacity:0;pointer-events:none;transform:translateX(0)}
+.authwrap.right-panel-active .pane-reg{transform:translateX(100%);opacity:1;z-index:3;pointer-events:auto}
+/* sliding overlay */
+.authov{position:absolute;top:0;left:50%;width:50%;height:100%;overflow:hidden;transition:transform .6s ease;z-index:9}
+.authwrap.right-panel-active .authov{transform:translateX(-100%)}
+.authov-in{position:relative;left:-100%;width:200%;height:100%;transform:translateX(0);transition:transform .6s ease;
+  background:linear-gradient(135deg,rgba(58,63,72,.92),rgba(19,21,25,.97));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.authwrap.right-panel-active .authov-in{transform:translateX(50%)}
+.authov-panel{position:absolute;top:0;width:50%;height:100%;display:flex;align-items:center;justify-content:center;padding:34px 30px;box-sizing:border-box;transition:transform .6s ease;overflow:hidden}
+.authov-panel::before{content:"";position:absolute;inset:-32% -46% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.1),transparent 70%);pointer-events:none}
+.ov-left{left:0;transform:translateX(-20%)}
+.authwrap.right-panel-active .ov-left{transform:translateX(0)}
+.ov-right{right:0;transform:translateX(0)}
+.authwrap.right-panel-active .ov-right{transform:translateX(20%)}
+.auth-asideIn{position:relative;display:flex;flex-direction:column;gap:14px;max-width:250px;text-align:left}
+.auth-hello{font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.06;margin:0;letter-spacing:.5px;color:#f4f6f9}
+.auth-hellosub{color:rgba(230,234,240,.8);font-size:13.5px;line-height:1.75;margin:0}
+.auth-ghost{align-self:flex-start;background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.34) !important;color:#fff !important;border-radius:999px !important;padding:10px 20px !important;width:auto !important;flex:none !important;font-weight:600}
+.auth-ilink{color:rgba(230,234,240,.7);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.auth-steps{list-style:none;counter-reset:st;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:14px}
+.auth-steps li{counter-increment:st;position:relative;padding-left:42px;display:flex;flex-direction:column;gap:3px}
+.auth-steps li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28)}
+.auth-steps b{color:#eef1f5;font-size:14px}.auth-steps span{color:var(--muted);font-size:12.5px;line-height:1.6}
+.auth-go{display:block;text-align:center;text-decoration:none;margin-top:6px}
+.authwrap .pane-login #qg_trial,.authwrap .pane-login .qgbuy,.authwrap .pane-reg #qt_back{display:none !important}
+@media (max-width:640px){
+  .authwrap{min-height:540px;width:min(440px,96vw) !important;max-width:min(440px,96vw);border-radius:18px}
+  .authwrap .authpane .authpane-in{padding:24px 18px;gap:9px}
+  .authov-panel{padding:26px 16px}
+  .auth-asideIn{max-width:none;align-items:center;text-align:center;gap:11px}
+  .auth-ghost{align-self:center}
+}
+</style>
+<style id="glassV2">
+/* ===== 🖤 Glassy V2 全站樣式（黑色立體碎片背景＋霧面玻璃卡＋膠囊按鈕＋底線輸入框）— 只改外觀 ===== */
+:root{--shards:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g0' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(41,42,45)'/%3E%3Cstop offset='1' stop-color='rgb(13,13,15)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='rgb(48,49,52)'/%3E%3Cstop offset='1' stop-color='rgb(10,10,12)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='rgb(56,57,60)'/%3E%3Cstop offset='1' stop-color='rgb(17,17,19)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g3' x1='0' y1='0' x2='1' y2='0.6'%3E%3Cstop offset='0' stop-color='rgb(64,65,68)'/%3E%3Cstop offset='1' stop-color='rgb(11,11,13)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g4' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(50,51,54)'/%3E%3Cstop offset='1' stop-color='rgb(19,19,21)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g5' x1='0' y1='0' x2='1' y2='0.6'%3E%3Cstop offset='0' stop-color='rgb(62,63,66)'/%3E%3Cstop offset='1' stop-color='rgb(14,14,16)'/%3E%3C/linearGradient%3E%3ClinearGradient id='hl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.45' stop-color='%23fff' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='bl' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3CradialGradient id='vg' cx='.5' cy='.45' r='.75'%3E%3Cstop offset='.45' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.7'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='%23050506'/%3E%3Cpolygon points='1495,-24 1647,-23 1648,324' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1486,-36 1638,-35 1639,312' fill='url(%23g4)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1328,-24 1492,-23 1646,325 1646,349 1435,192' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1319,-36 1483,-35 1637,313 1637,337 1426,180' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1645,356 1648,646 1433,198' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1636,344 1639,634 1424,186' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1511,367 1645,648 1646,744 1464,655 1376,476' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1502,355 1636,636 1637,732 1455,643 1367,464' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1136,-25 1322,-23 1453,246 1205,114' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1127,-37 1313,-35 1444,234 1196,102' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1453,252 1506,360 1372,468 1204,120' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1444,240 1497,348 1363,456 1195,108' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1335,404 1456,656 1218,541 1204,506' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1326,392 1447,644 1209,529 1195,494' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1249,223 1331,397 1200,500 1122,296' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1240,211 1322,385 1191,488 1113,284' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1120,-23 1132,-23 1246,214 1118,288 1046,94' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1111,-35 1123,-35 1237,202 1109,276 1037,82' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='933,267 1041,98 1162,414' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='924,255 1032,86 1153,402' fill='url(%23g5)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1209,539 864,375 931,271 1160,417' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1200,527 855,363 922,259 1151,405' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1646,795 1645,1049 1332,1050 1445,891' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1637,783 1636,1037 1323,1038 1436,879' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1645,751 1644,791 1445,885 1501,808 1616,738' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1636,739 1635,779 1436,873 1492,796 1607,726' fill='url(%23g5)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1328,1047 1272,1048 1248,964 1493,813' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1319,1035 1263,1036 1239,952 1484,801' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1264,568 1614,734 1373,880' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1255,556 1605,722 1364,868' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1243,958 1111,496 1260,569 1368,881' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1234,946 1102,484 1251,557 1359,869' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='1266,1048 1256,1048 937,759 1152,651' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1257,1036 1247,1036 928,747 1143,639' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='997,442 1107,497 1149,642 1086,675' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='988,430 1098,485 1140,630 1077,663' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='863,379 993,443 1083,676 935,751' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='854,367 984,431 1074,664 926,739' fill='url(%23g5)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='931,752 735,574 859,379 861,380 933,751' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='922,740 726,562 850,367 852,368 924,739' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='639,723 732,578 1110,919' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='630,711 723,566 1101,907' fill='url(%23g4)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1254,1050 1150,1049 630,737 638,724 1110,921' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1245,1038 1141,1037 621,725 629,712 1101,909' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1150,1050 1126,1049 618,756 630,737' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1141,1038 1117,1037 609,744 621,725' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='1125,1050 989,1049 564,839 617,757' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='1116,1038 980,1037 555,827 608,745' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='988,1051 685,1047 528,895 563,841' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='979,1039 676,1035 519,883 554,829' fill='url(%23g4)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='680,1050 425,1050 524,898' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='671,1038 416,1038 515,886' fill='url(%23g5)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='807,-25 1115,-25 890,323' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='798,-37 1106,-37 881,311' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='846,162 884,326 841,394 729,348 698,251' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='837,150 875,314 832,382 720,336 689,239' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='611,-25 800,-24 844,155 695,244' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='602,-37 791,-36 835,143 686,232' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='480,-24 607,-23 722,346 554,275' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='471,-36 598,-35 713,334 545,263' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='336,-24 476,-23 550,276 385,206' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='327,-36 467,-35 541,264 376,194' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='838,400 741,548 646,493 511,265' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='829,388 732,536 637,481 502,253' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='640,494 421,368 386,214 506,266' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='631,482 412,356 377,202 497,254' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='738,552 663,668 462,566 419,374' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='729,540 654,656 453,554 410,362' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='195,-24 334,-23 455,562 446,558' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='186,-36 325,-35 446,550 437,546' fill='url(%23g5)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='65,-24 192,-23 358,358 137,141' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='56,-36 183,-35 349,346 128,129' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='356,364 444,558 268,467 135,148' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='347,352 435,546 259,455 126,136' fill='url(%23g4)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='-28,-24 60,-23 152,196 -14,101 -26,64' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='-37,-36 51,-35 143,184 -23,89 -35,52' fill='url(%23g4)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='153,204 263,468 70,368 -15,109' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='144,192 254,456 61,356 -24,97' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='65,368 -29,318 -30,69' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='56,356 -38,306 -39,57' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='662,675 525,885 437,848 410,790 525,607' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='653,663 516,873 428,836 401,778 516,595' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='405,786 255,468 521,602' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='396,774 246,456 512,590' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='-26,467 -27,326 247,466 373,726' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='-35,455 -36,314 238,454 364,714' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='-26,596 -27,469 372,728 382,749' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='-35,584 -36,457 363,716 373,737' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='430,849 -26,660 -27,598 382,751' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='421,837 -35,648 -36,586 373,739' fill='url(%23g1)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='521,889 464,976 -26,762 -27,661' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='512,877 455,964 -35,750 -36,649' fill='url(%23g0)' stroke='url(%23hl)' stroke-width='0.9' stroke-opacity='0.4'/%3E%3Cpolygon points='463,978 416,1049 237,1048 116,826' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='454,966 407,1037 228,1036 107,814' fill='url(%23g2)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Cpolygon points='229,1049 -28,1048 -28,765 110,828' fill='%23000' opacity='.55' filter='url(%23bl)'/%3E%3Cpolygon points='220,1037 -37,1036 -37,753 101,816' fill='url(%23g3)' stroke='url(%23hl)' stroke-width='2.2' stroke-opacity='1'/%3E%3Crect width='1600' height='1000' fill='url(%23vg)'/%3E%3C/svg%3E")}
+html{background:#050506}
+body{background:#050506 !important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--shards) center/cover no-repeat,#050506}
+/* 玻璃卡：更透、透出碎片、左上柔光反射 */
+.panel,.qcfg,.warc,.bc,.mnacct,.mnpw,.mnsim,.tatile,.msgcard,.tarep,.taeqwrap,.taworst,.nw,.pkask{
+  background:linear-gradient(118deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 34%,rgba(255,255,255,0) 58%),rgba(26,28,32,.46) !important;
+  backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);
+  border:1px solid rgba(255,255,255,.13) !important;border-radius:20px !important;
+  box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09) !important}
+.qgatebox{background:linear-gradient(118deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 36%,rgba(255,255,255,0) 60%),rgba(24,26,30,.5) !important;
+  backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.14) !important;border-radius:22px !important}
+.qgate{background:var(--shards) center/cover no-repeat,#050506 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+/* 膠囊按鈕 */
+.btn,.iconbtn,.mnbtn{border-radius:999px !important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)) !important;
+  border:1px solid rgba(255,255,255,.2) !important;color:#eef1f5 !important;box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12) !important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,border-color .2s,transform .15s}
+.btn:hover,.iconbtn:hover,.mnbtn:hover{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06)) !important;border-color:rgba(255,255,255,.34) !important}
+.btn:active,.iconbtn:active{transform:scale(.98)}
+.btn.primary,.btn.primary:hover,.gdbtn.pri,.qgatebox .btn.primary{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)) !important;
+  border:1px solid rgba(255,255,255,.3) !important;color:#fff !important;font-weight:600 !important;box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18) !important}
+.btn.qglink{background:transparent !important;border:0 !important;box-shadow:none !important;color:rgba(230,234,240,.6) !important;font-size:12.5px}
+/* 底線輸入框（文字/數字類） */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]){
+  background:transparent !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.22) !important;border-radius:0 !important;
+  box-shadow:none !important;color:#eef1f5 !important;padding-left:2px;transition:border-color .2s}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus{
+  border-bottom-color:rgba(255,255,255,.7) !important;outline:none !important;box-shadow:0 1px 0 rgba(255,255,255,.35) !important}
+select{background-color:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.18) !important;border-radius:999px !important;color:#eef1f5 !important}
+textarea{background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.16) !important;border-radius:14px !important;color:#eef1f5 !important}
+/* 登入：跟影片一樣用圖示＋提示字，不顯示欄位標題 */
+label.ulab{font-size:0 !important;gap:0 !important}
+label.ulab input{font-size:15px !important;padding:12px 4px 10px 32px !important}
+#qg_uid,#qt_uid{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(235,238,242,.62)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E") 2px center/18px 18px no-repeat transparent !important}
+#qg_pw,#qg_pw2,#qt_pw,#qt_pw2{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(235,238,242,.62)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") 2px center/18px 18px no-repeat transparent !important}
+#qg_key{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(235,238,242,.62)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M11 12l9-9M17 6l3 3'/%3E%3C/svg%3E") 2px center/18px 18px no-repeat transparent !important}
+#qt_email{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(235,238,242,.62)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E") 2px center/18px 18px no-repeat transparent !important}
+#qt_phone{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(235,238,242,.62)' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") 2px center/18px 18px no-repeat transparent !important}
+#qg_code{border-bottom:1px solid rgba(255,255,255,.3) !important}
+/* 登入卡：右側歡迎面板改成半透明玻璃＋斜切分隔線 */
+.authov{clip-path:polygon(0 0,100% 0,100% 100%,11% 100%);transition:transform .6s ease,clip-path .6s ease}
+.authwrap.right-panel-active .authov{clip-path:polygon(0 0,89% 0,100% 100%,0 100%)}
+.authov-in{background:linear-gradient(118deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.04) 45%,rgba(255,255,255,.015) 100%),rgba(58,60,66,.32) !important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.authov-panel::before{display:none}
+.authov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,.28),rgba(255,255,255,0) 2px)}
+/* 頂部列、選單抽屜、頁面、側欄：全部玻璃化，透出碎片背景 */
+header{background:rgba(10,11,13,.35) !important;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);border-bottom:1px solid rgba(255,255,255,.08) !important}
+.mnshade{background:rgba(0,0,0,.35) !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mndrawer{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),rgba(14,15,18,.55) !important;
+  backdrop-filter:blur(28px) saturate(1.15);-webkit-backdrop-filter:blur(28px) saturate(1.15);border-left:1px solid rgba(255,255,255,.14) !important}
+.mnhead{border-bottom:1px solid rgba(255,255,255,.1) !important}
+.mnsheet{background:var(--shards) center/cover no-repeat,#050506 !important}
+.mnsheethead{background:rgba(10,11,13,.4) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.1) !important}
+@media (min-width:761px){.mnrail{background:rgba(12,13,16,.45) !important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-left:1px solid rgba(255,255,255,.1) !important}}
+.mnpill{border-radius:999px !important}
+.mnitem,.mnitem.fire{border-radius:999px !important}
+/* 表格、分隔線淡化成玻璃線 */
+table th,table td{border-color:rgba(255,255,255,.08) !important}
+hr{border-color:rgba(255,255,255,.1) !important}
+/* 新手設定／使用說明精靈：玻璃化 */
+.gdcard{background:linear-gradient(118deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 36%,rgba(255,255,255,0) 60%),rgba(22,24,28,.62) !important;
+  backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.14) !important;border-radius:22px !important;color:#eef1f5 !important}
+.gdbox,.gdtip,.gdmock,.gdfeat{background:rgba(255,255,255,.045) !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:16px !important;color:#d7dce3}
+.gdcode,.gdth{background:rgba(0,0,0,.25) !important;border-color:rgba(255,255,255,.14) !important}
+.gdbtn{border-radius:999px !important;border:1px solid rgba(255,255,255,.22) !important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)) !important;color:#eef1f5 !important}
+.gdcheck{background:rgba(255,255,255,.06) !important;border-color:rgba(235,238,242,.7) !important;color:#eef1f5 !important}
+#gdDlg::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
 </style>
 </head>
 <body class="quant-on mn">
 <div class="qgate" id="qGate">
   <div class="qgatebox" id="qGateWait"><h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1><p class="qgsub">驗證登入中…</p></div>
-  <form class="qgatebox" id="qGateForm" autocomplete="on" onsubmit="return false" hidden>
-    <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
-    <p class="qgsub" id="qgSub">請用 Bitunix UID 和密碼登入</p>
-    <div id="qgSetup" hidden>
-      <p class="qgnote">第一次使用：請輸入伺服器的<b>管理金鑰</b>，建立第一個管理員帳號（之後就用 UID 和密碼登入，不用再輸入金鑰）。</p>
-      <label>管理金鑰<input id="qg_key" type="password" autocomplete="off"></label>
+  <div class="qgatebox authwrap" id="authWrap" hidden>
+    <form class="authpane pane-login" id="qGateForm" autocomplete="on" onsubmit="return false">
+      <div class="authpane-in">
+        <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
+        <p class="qgsub" id="qgSub">請用 Bitunix UID 和密碼登入</p>
+        <div id="qgSetup" hidden>
+          <p class="qgnote">第一次使用：請輸入伺服器的<b>管理金鑰</b>，建立第一個管理員帳號（之後就用 UID 和密碼登入，不用再輸入金鑰）。</p>
+          <label class="ulab">管理金鑰<input id="qg_key" placeholder="管理金鑰" type="password" autocomplete="off"></label>
+        </div>
+        <label class="ulab">Bitunix UID<input id="qg_uid" placeholder="Bitunix UID" inputmode="numeric" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="ulab">密碼<input id="qg_pw" placeholder="密碼" type="password" autocomplete="current-password"></label>
+        <label class="ulab" id="qgPw2" hidden>再輸入一次密碼<input id="qg_pw2" placeholder="再輸入一次密碼" type="password" autocomplete="new-password"></label>
+        <details class="qgadv"><summary>伺服器網址</summary><label><input id="qg_url" type="url" autocapitalize="off" spellcheck="false"></label></details>
+        <button class="btn primary" id="qg_go" type="submit">登入</button>
+        <button class="btn qgpk" id="qg_pk" type="button" hidden>🙂 用 Face ID 登入</button>
+        <div id="qg2fa" hidden><p class="qgnote" id="qg2faNote"></p><div id="qg2faBtn"></div>
+          <div id="qgCodeBox" hidden><label>信箱收到的 6 位數驗證碼<input id="qg_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn primary" id="qg_codeGo" type="button">確認登入</button></div></div>
+        <p class="qgerr" id="qgErr" role="alert"></p>
+        <button class="btn qglink" id="qg_forgot" type="button">忘記密碼？</button>
+        <button class="btn qgtrial" id="qg_trial" type="button">🧪 申請 7 天免費試用</button>
+        <a class="btn qgbuy" href="pay.html">🎟 免費註冊（用邀請碼）</a>
+      </div>
+    </form>
+    <form class="authpane pane-reg" id="qTrialForm" onsubmit="return false">
+      <div class="authpane-in">
+        <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
+        <p class="qgsub">免費申請帳號</p>
+        <ol class="auth-steps">
+          <li><b>用邀請碼註冊 Bitunix</b><span>選你的邀請人，用他的邀請碼開 Bitunix 帳號</span></li>
+          <li><b>填資料</b><span>UID、密碼、Google 信箱驗證、手機</span></li>
+          <li><b>等審核通過</b><span>通過後就能用 UID 和密碼登入</span></li>
+        </ol>
+        <a class="btn primary auth-go" href="pay.html">前往免費申請 →</a>
+        <div class="qt-legacy" hidden>
+        <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
+        <p class="qgsub">申請 7 天試用</p>
+        <p class="qgnote">第一次申請、信箱驗證通過就<b>馬上開通</b>。試用期間使用<b>模擬盤</b>（系統先放 1000U 模擬資金，不會動到真的錢、不用設定 API）。如果 UID、信箱或手機跟之前的帳號重複，要等擁有者或管理員審核。試用 7 天可以用模擬盤體驗所有功能，包含特級進場；到期會自動停止並刪除帳號。付費後就能用實盤。</p>
+        <label>Bitunix UID<input id="qt_uid" inputmode="numeric" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label>密碼（至少 8 個字）<input id="qt_pw" type="password" autocomplete="new-password"></label>
+        <label>再輸入一次密碼<input id="qt_pw2" type="password" autocomplete="new-password"></label>
+        <label>Google 信箱（忘記密碼時會寄到這裡）<input id="qt_email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@gmail.com"></label>
+        <button class="btn" id="qt_send" type="button">📧 寄驗證碼到信箱</button>
+        <label>信箱驗證碼（6 位數字）<input id="qt_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <label>手機號碼<input id="qt_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label>
+        <button class="btn primary" id="qt_go" type="submit">送出申請</button>
+        <p class="qgnote" id="qtMsg" role="status"></p>
+        <button class="btn qglink" id="qt_back" type="button">← 回到登入</button>
+      </div>
+      </div>
+    </form>
+    <div class="authov" aria-hidden="true">
+      <div class="authov-in">
+        <div class="authov-panel ov-left">
+          <div class="auth-asideIn">
+            <h2 class="auth-hello">WELCOME<br>BACK!</h2>
+            <p class="auth-hellosub">已經有帳號了嗎？回去用你的 Bitunix UID 和密碼登入。</p>
+            <button class="btn auth-ghost" id="auth_toLogin" type="button">← 回到登入</button>
+          </div>
+        </div>
+        <div class="authov-panel ov-right">
+          <div class="auth-asideIn">
+            <h2 class="auth-hello">HELLO,<br>FRIEND!</h2>
+            <p class="auth-hellosub">還沒有帳號嗎？用邀請碼免費申請，審核通過就能開始使用。</p>
+            <button class="btn auth-ghost" id="auth_toReg" type="button">註冊帳號 →</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <label>Bitunix UID<input id="qg_uid" inputmode="numeric" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-    <label>密碼<input id="qg_pw" type="password" autocomplete="current-password"></label>
-    <label id="qgPw2" hidden>再輸入一次密碼<input id="qg_pw2" type="password" autocomplete="new-password"></label>
-    <details class="qgadv"><summary>伺服器網址</summary><label><input id="qg_url" type="url" autocapitalize="off" spellcheck="false"></label></details>
-    <button class="btn primary" id="qg_go" type="submit">登入</button>
-    <button class="btn qgpk" id="qg_pk" type="button" hidden>🙂 用 Face ID 登入</button>
-    <div id="qg2fa" hidden><p class="qgnote" id="qg2faNote"></p><div id="qg2faBtn"></div>
-      <div id="qgCodeBox" hidden><label>信箱收到的 6 位數驗證碼<input id="qg_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn primary" id="qg_codeGo" type="button">確認登入</button></div></div>
-    <p class="qgerr" id="qgErr" role="alert"></p>
-    <button class="btn qglink" id="qg_forgot" type="button">忘記密碼？</button>
-    <button class="btn qgtrial" id="qg_trial" type="button">🧪 申請 7 天免費試用</button>
-    <a class="btn qgbuy" href="pay.html">🎟 免費註冊（用邀請碼）</a>
-  </form>
-  <form class="qgatebox" id="qTrialForm" onsubmit="return false" hidden>
-    <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
-    <p class="qgsub">申請 7 天試用</p>
-    <p class="qgnote">第一次申請、信箱驗證通過就<b>馬上開通</b>。試用期間使用<b>模擬盤</b>（系統先放 1000U 模擬資金，不會動到真的錢、不用設定 API）。如果 UID、信箱或手機跟之前的帳號重複，要等擁有者或管理員審核。試用 7 天可以用模擬盤體驗所有功能，包含特級進場；到期會自動停止並刪除帳號。付費後就能用實盤。</p>
-    <label>Bitunix UID<input id="qt_uid" inputmode="numeric" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-    <label>密碼（至少 8 個字）<input id="qt_pw" type="password" autocomplete="new-password"></label>
-    <label>再輸入一次密碼<input id="qt_pw2" type="password" autocomplete="new-password"></label>
-    <label>Google 信箱（忘記密碼時會寄到這裡）<input id="qt_email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="example@gmail.com"></label>
-    <button class="btn" id="qt_send" type="button">📧 寄驗證碼到信箱</button>
-    <label>信箱驗證碼（6 位數字）<input id="qt_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-    <label>手機號碼<input id="qt_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></label>
-    <button class="btn primary" id="qt_go" type="submit">送出申請</button>
-    <p class="qgnote" id="qtMsg" role="status"></p>
-    <button class="btn qglink" id="qt_back" type="button">← 回到登入</button>
-  </form>
+  </div>
   <form class="qgatebox" id="qForgotForm" onsubmit="return false" hidden>
     <h1><span class="qvx" role="img" aria-label="QEVRAX"></span></h1>
     <p class="qgsub">忘記密碼</p>
@@ -11652,7 +11803,7 @@ var RESET_ON = false;                                 // 從信裡的連結打�
 function gateShow(msg) {
   if (RESET_ON) return;
   if (!$('qGate').hidden && document.body.classList.contains('gated')) {   // 登入畫面已經開著：背景更新又遇到「登入過期」時只更新訊息，不切換表單、不搶游標（不然打字會一直跳到別格）
-    if (msg && !$('qGateForm').hidden) $('qgErr').textContent = msg; return;
+    if (msg && !$('authWrap').hidden && $('authWrap') && !$('authWrap').classList.contains('right-panel-active')) $('qgErr').textContent = msg; return;
   }
   document.body.classList.add('gated'); $('qGate').hidden = false; gateForm('qGateForm');
   $('qg_url').value = SRV.url || DEFAULT_SRV; $('qgErr').textContent = msg || '';
@@ -11737,12 +11888,18 @@ $('qg_go').onclick = async () => {
 };
 /* ---------- 🔑 忘記密碼：寄重設連結到綁定的信箱 ---------- */
 const gateUrl = () => (($('qg_url').value || SRV.url || DEFAULT_SRV).normalize('NFKC').trim()).replace(/\/+$/, '');
-const gateForm = id => { for (const f of ['qGateForm', 'qForgotForm', 'qResetForm', 'qRsForm', 'qBindForm', 'qGateWait', 'qTrialForm']) $(f).hidden = f !== id; };
+const gateForm = id => {                                   // 橫式滑動卡：登入/試用在同一張卡內用 class 切換，其餘表單仍用 hidden
+  const inWrap = (id === 'qGateForm' || id === 'qTrialForm');
+  const w = $('authWrap'); if (w) { w.hidden = !inWrap; w.classList.toggle('right-panel-active', id === 'qTrialForm'); }
+  for (const f of ['qForgotForm', 'qResetForm', 'qRsForm', 'qBindForm', 'qGateWait']) $(f).hidden = f !== id;
+};
 $('qg_forgot').onclick = () => { gateForm('qForgotForm'); $('qf_uid').value = $('qg_uid').value; $('qfMsg').textContent = ''; setTimeout(() => $($('qf_uid').value ? 'qf_email' : 'qf_uid').focus(), 50); };
 $('qf_back').onclick = () => { gateForm('qGateForm'); };
 /* ---------- 🧪 申請 7 天試用（不用登入）：送出後等擁有者或管理員開通 ---------- */
 $('qg_trial').onclick = () => { gateForm('qTrialForm'); $('qt_uid').value = $('qg_uid').value; $('qtMsg').textContent = ''; setTimeout(() => $('qt_uid').focus(), 50); };
 $('qt_back').onclick = () => { gateForm('qGateForm'); };
+if ($('auth_toReg')) $('auth_toReg').onclick = () => $('qg_trial').click();      // 玻璃分割卡：右面板「建立帳號」→ 走原本的試用申請
+if ($('auth_toLogin')) $('auth_toLogin').onclick = () => $('qt_back').click();   // 左面板「回到登入」→ 走原本的回登入
 $('qt_send').onclick = async () => {                  // 📧 試用申請的信箱驗證碼（跟繳費頁共用）
   const b = $('qt_send'), m = $('qtMsg'), email = $('qt_email').value.normalize('NFKC').trim().toLowerCase(); b.disabled = true;
   try { const r = await fetch(gateUrl() + '/api/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'code', email }) }); const j = await r.json().catch(() => ({}));
@@ -11842,7 +11999,7 @@ async function bindCheck() {
 }
 function bindShow(me) {
   BIND_ON = true;
-  document.body.classList.add('gated'); $('qGate').hidden = false; $('qGateWait').hidden = true; $('qGateForm').hidden = true; $('qBindForm').hidden = false;
+  document.body.classList.add('gated'); $('qGate').hidden = false; $('qGateWait').hidden = true; $('authWrap').hidden = true; $('qBindForm').hidden = false;
   const g = me && me.google;
   $('qbGoogleBox').hidden = !g; $('qbEmailBox').hidden = !!g;
   if (g) loadGsi(g);
