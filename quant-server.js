@@ -1155,8 +1155,9 @@ function usOne(uid) {
   months.reverse();   // 最新的月份排前面
   const tN = months.reduce((a, m) => a + m.n, 0), tNet = months.reduce((a, m) => a + m.net, 0), tFee = months.reduce((a, m) => a + m.fee, 0), tGross = months.reduce((a, m) => a + m.gross, 0);
   const tWin = trades.filter(t => mClass(t) === 'win').length, tDec = trades.filter(t => mClass(t) !== 'be').length;
+  const via = refVia(usr);
   return { uid, role: usr.role, owner: uid === ownerUid(), anchor, running: !!L.sp, api: !!(A.bx && A.bx.key),
-    pz: A.pz ? { t: A.pz.t, why: A.pz.why } : null, months,
+    via: via ? via.name : '', viaUid: via && via.uid || '', pz: A.pz ? { t: A.pz.t, why: A.pz.why } : null, months,
     tot: { n: tN, net: +tNet.toFixed(2), fee: +tFee.toFixed(2), gross: +tGross.toFixed(2), wr: tDec ? +(tWin / tDec * 100).toFixed(1) : 0 } };
 }
 function usReport() {
@@ -3930,6 +3931,8 @@ const CS_FAQ0 = [
 function csInit() {
   if (!ST.cs) ST.cs = { seq: 0, tickets: [], faq: null };
   if (!ST.cs.faq) { ST.cs.faq = CS_FAQ0.map(([q, kw, a, act], i) => ({ id: 'f' + (i + 1), q, kw, a, act, chip: i < 6 })); dirty = true; }
+  if (!ST.cs.settle) ST.cs.settle = [];            // 📊 用戶單期結算紀錄（只有擁有者看得到）
+  if (!ST.cs.seSeq) ST.cs.seSeq = 0;
   return ST.cs;
 }
 const csGid = k => /^[0-9a-f]{40}$/.test(String(k || '')) ? 'g' + crypto.createHash('sha256').update(String(k)).digest('hex').slice(0, 24) : '';
@@ -3963,6 +3966,37 @@ function csNotifyOwner(t, text, isNew) {               // 有新問題／新訊�
   const O = ownerUid(); if (!O || !ST.accts[O]) return;
   dcX(ctx(O), `📮 **${isNew ? '新的問題' : '問題有新訊息'} #${t.id}**・${t.uid ? 'UID ' + t.uid : '訪客'}「${mdEsc(t.title)}」\n${mdEsc(String(text || '📷 圖片').slice(0, 300))}\n到網站點小Q →「📥 收件匣」回覆`);
 }
+/* ---------------- 📊 用戶單期結算：每個用戶跨到新的一期時，自動結算上一期、通知擁有者（Discord ＋ 小Q 客服「用戶單期結算」） ---------------- */
+function usSettleTick() {
+  const C = csInit(), now = Date.now(); let ch = false;
+  for (const usr of ST.users) {
+    const A = ST.accts[usr.uid]; if (!A || !A.lt) continue; const L = A.lt;
+    const trades = (A.ltTrades || []).filter(t => t.status === 'closed' && t.exitAt && (!SP_ONLY || t.src === 'tool'));
+    const firstEt = trades.reduce((m, t) => Math.min(m, t.et || Infinity), Infinity);
+    const anchor = L.spStartAt > 0 ? L.spStartAt : (isFinite(firstEt) ? firstEt : 0);
+    if (!anchor) continue;
+    let lastEnd = 0, lastI = -1;
+    for (let i = 0; i < 600; i++) { const e = usAddMonth(anchor, i + 1); if (e > now) break; lastEnd = e; lastI = i; }
+    if (lastI < 0) continue;                           // 還沒有任何一期結束
+    if (L.spSettleAt === undefined) { L.spSettleAt = lastEnd; ch = true; continue; }   // 第一次上線：把已經過去的期數標記成「已結算」，不回頭補通知，只通知之後才結束的
+    for (let i = 0; i <= lastI; i++) {
+      const s = usAddMonth(anchor, i), e = usAddMonth(anchor, i + 1);
+      if (e <= L.spSettleAt || e > now) continue;
+      const arr = trades.filter(t => t.exitAt >= s && t.exitAt < e), st = mStat(arr);
+      let gross = 0, fee = 0; for (const t of arr) { gross += t.realized || 0; fee += Math.abs(t.fee || 0); }
+      const via = refVia(usr), rec = { id: ++C.seSeq, uid: usr.uid, owner: usr.uid === ownerUid(), i: i + 1,
+        from: usDate(s), to: usDate(e - DAYMS), at: Date.now(), via: via ? via.name : '', viaUid: via && via.uid || '',
+        n: st.n, wr: st.wr, sl: st.sl, be: st.be, gross: +gross.toFixed(2), fee: +fee.toFixed(2), net: st.net };
+      C.settle.unshift(rec); if (C.settle.length > 3000) C.settle.length = 3000;
+      L.spSettleAt = e; ch = true;
+      dcX(ctx(ownerUid()), `📊 **用戶單期結算 #${rec.id}**：UID ${mdEsc(usr.uid)}（邀請人：${via ? mdEsc(via.name) : '⚠️ 沒有選'}）\n第 ${rec.i} 期 ${rec.from}～${rec.to}\n${rec.n} 筆・勝率 ${rec.wr}%・止損率 ${rec.sl}%・淨 ${rec.net >= 0 ? '+' : ''}${rec.net}U・手續費 ${rec.fee}U\n到網站點小Q →「📊 用戶單期結算」看`);
+      log('用戶單期結算', usr.uid, `第${rec.i}期`, `淨${rec.net}U`);
+    }
+  }
+  if (ch) dirty = true;
+}
+setInterval(() => { try { usSettleTick(); } catch (e) { log('單期結算檢查失敗', e.message); } }, 10 * 60000);   // 每 10 分鐘檢查一次有沒有用戶跨期
+setTimeout(() => { try { usSettleTick(); } catch (e) {} }, 25000);   // 啟動後先跑一次（主要是把已過去的期數標記成已結算）
 setInterval(() => {                                    // 每小時：結案 90 天的問題連圖一起刪；總數最多 5000 筆
   const C = csInit(), now = Date.now(), old = C.tickets.filter(t => t.st === 'closed' && now - (t.closedAt || t.upd) > 90 * 86400000);
   if (old.length) { old.forEach(csDelImgs); C.tickets = C.tickets.filter(t => !old.includes(t)); dirty = true; }
@@ -4161,7 +4195,9 @@ http.createServer(async (req, res) => {
       const me = who(req), b = await readBody(req, 7e6), C = csInit(), op = String(b.op || 'list');
       if (!me || me.uid !== ownerUid()) return send(res, 403, { error: '只有擁有者可以使用' });
       const T = C.tickets.find(t => t.id === +b.id);
-      if (op === 'list') return send(res, 200, { list: C.tickets.slice(0, 500).map(t => csOutT(t, 'o')), unread: C.tickets.reduce((n, t) => n + csOutT(t, 'o').unread, 0), wait: C.tickets.filter(t => t.st === 'open').length });
+      if (op === 'list') return send(res, 200, { list: C.tickets.slice(0, 500).map(t => csOutT(t, 'o')), unread: C.tickets.reduce((n, t) => n + csOutT(t, 'o').unread, 0), wait: C.tickets.filter(t => t.st === 'open').length, settleUnread: (C.settle || []).filter(s => s.at > (C.settleSeen || 0)).length });
+      if (op === 'settle') { C.settleSeen = Date.now(); dirty = true; return send(res, 200, { settle: (C.settle || []).slice(0, 500) }); }   // 📊 用戶單期結算（擁有者）
+      if (op === 'settleClear') { C.settle = []; dirty = true; log('清除用戶單期結算紀錄'); return send(res, 200, { ok: true }); }
       if (op === 'get') { if (!T) return send(res, 404, { error: '找不到' }); T.oSeen = Date.now(); dirty = true; return send(res, 200, { t: csOutT(T, 'o'), msgs: csOutM(T) }); }
       if (op === 'reply') {
         if (!T) return send(res, 404, { error: '找不到' }); const text = String(b.text || '').trim().slice(0, 4000);
