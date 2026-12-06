@@ -1124,6 +1124,47 @@ function monthlyTick() {
   monthlyRun(ly, lm - 1, false).catch(e => log('月結分析失敗', e.message));
 }
 setInterval(() => { try { monthlyTick(); } catch (e) { log('月結檢查失敗', e.message); } }, 10 * 60000);   // 每 10 分鐘檢查一次是否跨月
+/* ---------------- 📈 用戶盈利狀態（擁有者＋管理員看）：每個用戶以「開始特級交易那天」為起點，一個月一期；盈虧、手續費、勝率、暫停／重啟紀錄 ---------------- */
+function usAddMonth(ts, k) {                            // 台北牆鐘往後 k 個月、保持同一天（月底不足就取當月最後一天）
+  const d = new Date(ts + 8 * HOUR); let Y = d.getUTCFullYear(), M = d.getUTCMonth() + k, D = d.getUTCDate();
+  Y += Math.floor(M / 12); M = ((M % 12) + 12) % 12;
+  const dim = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate(); if (D > dim) D = dim;
+  return Date.UTC(Y, M, D, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()) - 8 * HOUR;
+}
+const usDate = ts => { const d = new Date(ts + 8 * HOUR); return `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`; };
+function usOne(uid) {
+  const usr = ST.users.find(x => x.uid === uid), A = ST.accts[uid]; if (!usr || !A) return null;
+  const L = A.lt || {}, now = Date.now();
+  const trades = (A.ltTrades || []).filter(t => t.status === 'closed' && t.exitAt && (!SP_ONLY || t.src === 'tool'));
+  const firstEt = trades.reduce((m, t) => Math.min(m, t.et || Infinity), Infinity);
+  const anchor = L.spStartAt > 0 ? L.spStartAt : (isFinite(firstEt) ? firstEt : 0);
+  const pzl = A.pzLog || [], months = [];
+  if (anchor > 0) for (let i = 0; i < 600; i++) {
+    const s = usAddMonth(anchor, i); if (s >= now) break;
+    const e = usAddMonth(anchor, i + 1), arr = trades.filter(t => t.exitAt >= s && t.exitAt < e);
+    const st = mStat(arr); let gross = 0, fee = 0, fund = 0;
+    for (const t of arr) { gross += t.realized || 0; fee += Math.abs(t.fee || 0); fund += t.funding || 0; }
+    const pauses = [];
+    for (let k = pzl.length - 1; k >= 0; k--) { const ev = pzl[k]; if (ev.on || !(ev.t >= s && ev.t < e)) continue;   // on:false ＝暫停事件
+      let reAt = 0; for (let j = k - 1; j >= 0; j--) if (pzl[j].on && pzl[j].t >= ev.t) { reAt = pzl[j].t; break; }   // 之後第一筆 on:true ＝重啟
+      pauses.push({ at: ev.t, why: ev.why, reAt }); }
+    if (A.pz && A.pz.t >= s && A.pz.t < e && !pauses.some(p => p.at === A.pz.t)) pauses.push({ at: A.pz.t, why: A.pz.why, reAt: 0 });   // 目前還暫停著
+    months.push({ i: i + 1, from: usDate(s), to: usDate(e - DAYMS), n: st.n, wr: st.wr, sl: st.sl, be: st.be,
+      gross: +gross.toFixed(2), fee: +fee.toFixed(2), fund: +fund.toFixed(2), net: st.net, pauses });
+  }
+  months.reverse();   // 最新的月份排前面
+  const tN = months.reduce((a, m) => a + m.n, 0), tNet = months.reduce((a, m) => a + m.net, 0), tFee = months.reduce((a, m) => a + m.fee, 0), tGross = months.reduce((a, m) => a + m.gross, 0);
+  const tWin = trades.filter(t => mClass(t) === 'win').length, tDec = trades.filter(t => mClass(t) !== 'be').length;
+  return { uid, role: usr.role, owner: uid === ownerUid(), anchor, running: !!L.sp, api: !!(A.bx && A.bx.key),
+    pz: A.pz ? { t: A.pz.t, why: A.pz.why } : null, months,
+    tot: { n: tN, net: +tNet.toFixed(2), fee: +tFee.toFixed(2), gross: +tGross.toFixed(2), wr: tDec ? +(tWin / tDec * 100).toFixed(1) : 0 } };
+}
+function usReport() {
+  const own = ownerUid(), out = [];
+  for (const usr of ST.users) { try { const r = usOne(usr.uid); if (r) out.push(r); } catch (e) { log('用戶盈利狀態計算失敗', usr.uid, e.message); } }
+  out.sort((a, b) => (b.uid === own ? 1 : 0) - (a.uid === own ? 1 : 0) || b.tot.net - a.tot.net);
+  return out;
+}
 function rsFind(tok) {                                 // 用信裡的憑證找到帳號
   const h = sha(String(tok || '')); if (!/^[0-9a-f]{48}$/.test(String(tok || ''))) return null;
   for (const usr of ST.users) { const A = ST.accts[usr.uid]; if (A && A.rsTok && A.rsTok.h === h) return { usr, A }; }
@@ -4383,6 +4424,10 @@ http.createServer(async (req, res) => {
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
       return send(res, 200, { users: ST.users.map(x => { const A = ST.accts[x.uid]; return { uid: x.uid, role: x.role, created: x.created, last: x.last || 0, sessions: ST.sessions.filter(s => s.uid === x.uid && s.exp > Date.now()).length,
         api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '' }; }), google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
+    }
+    if (req.method === 'GET' && u.pathname === '/api/user-stats') {      // 📈 用戶盈利狀態（擁有者＋管理員）：每個用戶每月盈虧、手續費、勝率、暫停紀錄
+      if (!admin) return send(res, 403, { error: '只有擁有者和管理員可以看' });
+      return send(res, 200, { users: usReport(), now: Date.now() });
     }
     if (req.method === 'GET' && u.pathname === '/api/users/view') {      // 管理員查看某個帳號的狀況：只能看，沒有任何能動倉位或資金的東西，也不會給金鑰
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
