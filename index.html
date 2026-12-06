@@ -1724,6 +1724,8 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .upuh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .upuid{font-size:16px;letter-spacing:.04em}
 .uprole{font-size:12px;color:#c9d0da;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:1px 9px}
+.upvia{font-size:12px;color:#86efac;border:1px solid rgba(134,239,172,.35);background:rgba(134,239,172,.08);border-radius:999px;padding:1px 9px}
+.upvia.none{color:#9aa3ad;border-color:rgba(255,255,255,.18);background:transparent}
 .upst{font-size:12px;border-radius:999px;padding:2px 10px;font-weight:700}
 .upst.g{color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.4)}
 .upst.r{color:#fca5a5;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4)}
@@ -1743,6 +1745,17 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .uppzw{flex:1;min-width:120px}
 .uppzt{color:#9aa3ad;white-space:nowrap}
 @media (min-width:620px){.upmg{grid-template-columns:repeat(6,1fr)}}
+/* 📊 單期結算（小Q 客服） */
+.cssettle .seit{padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.seh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seh>b{font-size:13.5px}
+.sevia{font-size:11.5px;color:#86efac;border:1px solid rgba(134,239,172,.35);background:rgba(134,239,172,.08);border-radius:999px;padding:1px 8px}
+.sevia.none{color:#9aa3ad;border-color:rgba(255,255,255,.16);background:transparent}
+.setime{margin-left:auto;color:#9aa3ad;font-size:11px}
+.sesub{font-size:12px;color:#c9d0da;margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px;margin-top:7px;font-size:12px;color:#9aa3ad}
+.seg b{color:#eef1f5;font-variant-numeric:tabular-nums}
+@media (min-width:380px){.seg{grid-template-columns:repeat(4,1fr)}}
 /* 新手設定／使用說明精靈：玻璃化 */
 .gdcard{background:linear-gradient(118deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 36%,rgba(255,255,255,0) 60%),rgba(22,24,28,.62) !important;
   backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.14) !important;border-radius:22px !important;color:#eef1f5 !important}
@@ -7859,7 +7872,8 @@ function upRender() {
     const chip = u.pz ? `<span class="upst r">⏸ 暫停中</span>` : u.running ? `<span class="upst g">▶ 運作中</span>` : `<span class="upst m">⏸ 未開始</span>`;
     const role = u.owner ? '👑 擁有者' : u.role === 'admin' ? '🛡 管理員' : '用戶';
     const started = u.anchor ? upT(u.anchor).split(' ')[0] : '—';
-    html += `<div class="upu"><div class="upuh"><b class="upuid">${esc(u.uid)}</b><span class="uprole">${role}</span>${chip}<span class="tlmut upsince">開始特級 ${started}</span></div>`;
+    const via = u.via ? `<span class="upvia">🎟 邀請人 ${esc(u.via)}</span>` : `<span class="upvia none">🎟 無邀請人</span>`;
+    html += `<div class="upu"><div class="upuh"><b class="upuid">${esc(u.uid)}</b><span class="uprole">${role}</span>${via}${chip}<span class="tlmut upsince">開始特級 ${started}</span></div>`;
     if (u.pz) html += `<div class="uppznow">目前暫停原因：${esc(u.pz.why || '')}（${upT(u.pz.t)}）</div>`;
     if (!u.months.length) { html += `<p class="tlsub">還沒有已平倉的特級單。</p></div>`; continue; }
     html += `<div class="uptot">累計 <b>${u.tot.n}</b> 筆・勝率 <b>${u.tot.wr}%</b>・毛利 <b class="${upCl(u.tot.gross)}">${upMoney(u.tot.gross)}</b>・手續費 <b>${u.tot.fee.toFixed(2)}U</b>・淨 <b class="${upCl(u.tot.net)}">${upMoney(u.tot.net)}</b></div>`;
@@ -11581,7 +11595,7 @@ function i18nHooks() { const d = $('delTxt'); if (d) { d.setAttribute('data-noi1
 { const _set = i18nSet; i18nSet = function (l, sv) { _set(l, sv); i18nHooks(); }; i18nHooks(); }
 
 /* ---------- 💬 小Q 客服：可以拖曳的小頭像 → 點開聊天室（小Q 問答＝用關鍵字找常見問題；問題與反饋＝跟擁有者直接對話；擁有者多了收件匣、常見問題編輯） ---------- */
-const CS = { open: false, tab: 'bot', faq: null, bot: [], conv: null, bview: 'chat', hv: null, fb: { view: 'list', list: [], cur: null, msgs: [], imgs: [], from: '', info: {} }, ad: { view: 'list', list: [], cur: null, msgs: [], f: 'open', imgs: [] }, unread: 0, blob: {}, poll: 0, faqEdit: null };
+const CS = { open: false, tab: 'bot', faq: null, bot: [], conv: null, bview: 'chat', hv: null, fb: { view: 'list', list: [], cur: null, msgs: [], imgs: [], from: '', info: {} }, ad: { view: 'list', list: [], cur: null, msgs: [], f: 'open', imgs: [] }, settle: { list: [], err: '' }, settleUnread: 0, unread: 0, blob: {}, poll: 0, faqEdit: null };
 const csUrl = () => (SRV.url || DEFAULT_SRV).replace(/\/+$/, '');
 const csOwner = () => !!(SRV.token && SRV.owner);
 function csGuestKey(make) { let k = ''; try { k = localStorage.getItem('csGuest') || ''; } catch (e) {} if (!/^[0-9a-f]{40}$/.test(k) && make) { k = [...crypto.getRandomValues(new Uint8Array(20))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('csGuest', k); } catch (e) {} } return /^[0-9a-f]{40}$/.test(k) ? k : ''; }
@@ -11648,21 +11662,21 @@ function csToggle(force) {
   CS.bot = []; CS.conv = null; CS.bview = 'chat'; if (CS.faq) csBotHello();   // 每次打開都是新的對話；之前問過的在「🕘 歷史紀錄」
   csPos(); if (csOwner() && CS.tab === 'fb') CS.tab = 'in'; if (!csOwner() && (CS.tab === 'in' || CS.tab === 'faq')) CS.tab = 'bot';
   if (CS.unread && CS.tab === 'bot') { CS.tab = csOwner() ? 'in' : 'fb'; if (!csOwner()) CS.fb.view = 'list'; else CS.ad.view = 'list'; }   // 有新回覆：直接打開那一頁
-  csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList();
+  csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList(); if (CS.tab === 'settle') csSettleList();
 }
 
 /* 外框：標題、分頁 */
 function csDraw() {
-  const tabs = csOwner() ? [['bot', '💬 小Q 問答'], ['in', '📥 收件匣'], ['faq', '📝 常見問題']] : [['bot', '💬 小Q 問答'], ['fb', '📮 問題與反饋']];
-  const sub = CS.tab === 'bot' ? '自動回答，找不到就幫你轉給客服' : CS.tab === 'fb' ? '問題與反饋・擁有者會親自回覆' : CS.tab === 'in' ? '用戶的問題與反饋' : '小Q 用的常見問題（關鍵字用逗號隔開）';
+  const tabs = csOwner() ? [['bot', '💬 小Q 問答'], ['in', '📥 收件匣'], ['settle', '📊 單期結算'], ['faq', '📝 常見問題']] : [['bot', '💬 小Q 問答'], ['fb', '📮 問題與反饋']];
+  const sub = CS.tab === 'bot' ? '自動回答，找不到就幫你轉給客服' : CS.tab === 'fb' ? '問題與反饋・擁有者會親自回覆' : CS.tab === 'in' ? '用戶的問題與反饋' : CS.tab === 'settle' ? '用戶每跨一期自動結算（只有你看得到）' : '小Q 用的常見問題（關鍵字用逗號隔開）';
   csP.innerHTML = `<div class="grab"></div><div class="hd"><img src="${CS_AV}" alt=""><div><b>小Q</b><small>${sub}</small></div><button class="x" data-cs="close" aria-label="關閉">×</button></div>
-    <div class="tabs">${tabs.map(([k, n]) => `<button data-cs="tab" data-k="${k}" class="${CS.tab === k ? 'on' : ''}">${n}${(k === 'fb' || k === 'in') && CS.unread ? `<i>${CS.unread}</i>` : ''}</button>`).join('')}</div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button data-cs="tab" data-k="${k}" class="${CS.tab === k ? 'on' : ''}">${n}${(k === 'fb' || k === 'in') && CS.unread ? `<i>${CS.unread}</i>` : ''}${k === 'settle' && CS.settleUnread ? `<i>${CS.settleUnread}</i>` : ''}</button>`).join('')}</div>
     <div class="csbd" id="csBody"></div>`;
   csBody();
 }
 function csBody() {
   const B = $('csBody'); if (!B) return;
-  if (CS.tab === 'bot') B.innerHTML = csBotHtml(); else if (CS.tab === 'fb') B.innerHTML = csFbHtml(); else if (CS.tab === 'in') B.innerHTML = csAdHtml(); else B.innerHTML = csFaqHtml();
+  if (CS.tab === 'bot') B.innerHTML = csBotHtml(); else if (CS.tab === 'fb') B.innerHTML = csFbHtml(); else if (CS.tab === 'in') B.innerHTML = csAdHtml(); else if (CS.tab === 'settle') B.innerHTML = csSettleHtml(); else B.innerHTML = csFaqHtml();
   const ms = B.querySelector('.ms'); if (ms) ms.scrollTop = ms.scrollHeight;
   B.querySelectorAll('img[data-img]').forEach(csImgLoad);
 }
@@ -11751,7 +11765,7 @@ function csFbHtml() {
 }
 
 /* 📥 收件匣（擁有者） */
-async function csAdList() { try { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; csSetUnread(j.unread); } catch (e) { CS.ad.err = e.message; } if (CS.open && CS.tab === 'in') csBody(); }
+async function csAdList() { try { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; CS.settleUnread = j.settleUnread || 0; csSetUnread(j.unread); } catch (e) { CS.ad.err = e.message; } if (CS.open && CS.tab === 'in') csBody(); else if (CS.open && CS.tab === 'settle' && CS.settleUnread) csDraw(); }
 async function csAdOpen(id) { try { const j = await csApi('/api/cs/admin', { op: 'get', id }); CS.ad.cur = j.t; CS.ad.msgs = j.msgs; CS.ad.view = 'th'; csAdList(); } catch (e) { alert(e.message); } csBody(); }
 function csAdHtml() {
   const A = CS.ad;
@@ -11765,6 +11779,18 @@ function csAdHtml() {
     ${L.length ? L.map(t => `<button class="it" data-cs="adopen" data-id="${t.id}"><span class="dot${t.unread ? '' : ' n'}"></span><span class="c"><span class="t"><b>#${t.id}</b> ${t.uid ? 'UID ' + esc(t.uid) : '訪客'}</span><span class="p" data-noi18n>${esc(t.title)}${t.last && t.last !== t.title ? '：' + esc(t.last) : ''}</span></span><span class="r">${csPill(t.st)}<small>${csT(t.upd)}</small></span></button>`).join('') : '<p class="csempty">這裡沒有問題 🎉</p>'}</div>`;
 }
 
+/* 📊 用戶單期結算（只有擁有者） */
+async function csSettleList() { try { const j = await csApi('/api/cs/admin', { op: 'settle' }); CS.settle.list = j.settle || []; CS.settle.err = ''; CS.settleUnread = 0; } catch (e) { CS.settle.err = e.message; } if (CS.open && CS.tab === 'settle') csDraw(); }
+function csSettleHtml() {
+  const S = CS.settle, cl = v => v > 0 ? 'qg' : v < 0 ? 'qr' : '', mn = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v || 0).toFixed(2)}U`;
+  if (S.err) return `<div class="cslist"><p class="mnmsg bad">${esc(S.err)}</p></div>`;
+  if (!S.list.length) return `<div class="cslist"><p class="csnote">用戶每跨過一期（從他開始特級那天起算、一個月一期），系統就會自動結算上一期，顯示在這裡，也會發 Discord 通知你。目前還沒有結算紀錄。</p></div>`;
+  return `<div class="cslist cssettle"><p class="csnote">每個用戶跨到新的一期時自動結算上一期。只有你（擁有者）看得到。</p>
+    ${S.list.map(r => `<div class="seit"><div class="seh"><b>UID ${esc(r.uid)}</b>${r.via ? `<span class="sevia">🎟 ${esc(r.via)}</span>` : '<span class="sevia none">無邀請人</span>'}<small class="setime">${csT(r.at)}</small></div>
+      <div class="sesub">第 ${r.i} 期・${r.from} ～ ${r.to}</div>
+      <div class="seg"><span>筆數 <b>${r.n}</b></span><span>勝率 <b>${r.wr}%</b></span><span>手續費 <b>−${(+r.fee).toFixed(2)}U</b></span><span>淨盈虧 <b class="${cl(r.net)}">${mn(r.net)}</b></span></div></div>`).join('')}
+    <div class="csbar"><button data-cs="seclr" class="danger">🗑 清除全部結算紀錄</button></div></div>`;
+}
 /* 📝 常見問題編輯（擁有者） */
 function csActOpts(cur) {                               // 所有頁面都能選：照選單的分組列出來
   const G = {}; for (const [k, ic, t, , , g] of MN_ITEMS) (G[g] = G[g] || []).push([`p:${k}`, `${ic} ${t}`]);
@@ -11820,7 +11846,8 @@ csP.addEventListener('keydown', e => { if (e.target.id === 'csAR' && e.key === '
 csP.addEventListener('click', async e => {
   const b = e.target.closest('[data-cs]'); if (!b || b.dataset.cs === 'file') return; const k = b.dataset.cs;
   if (k === 'close') return csToggle(false);
-  if (k === 'tab') { CS.tab = b.dataset.k; csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList(); if (CS.tab === 'faq') { CS.faqEdit = null; csBody(); } return; }
+  if (k === 'tab') { CS.tab = b.dataset.k; csDraw(); if (CS.tab === 'bot' && !CS.faq) csLoadFaq(); if (CS.tab === 'fb') csFbList(); if (CS.tab === 'in') csAdList(); if (CS.tab === 'settle') csSettleList(); if (CS.tab === 'faq') { CS.faqEdit = null; csBody(); } return; }
+  if (k === 'seclr') { if (!confirm('清除全部用戶單期結算紀錄？這只會清掉這份列表，不影響「用戶盈利狀態」的資料。')) return; try { await csApi('/api/cs/admin', { op: 'settleClear' }); CS.settle.list = []; csBody(); } catch (e) { alert(e.message); } return; }
   if (k === 'ask') { const f = (CS.faq || []).find(x => x.id === b.dataset.id); if (f) csAsk(f.q, f); return; }
   if (k === 'hlist') { CS.bview = 'hist'; CS.hv = null; return csBody(); }
   if (k === 'hback') { CS.bview = 'chat'; CS.hv = null; return csBody(); }
@@ -11865,7 +11892,7 @@ csP.addEventListener('click', async e => {
 function csSetUnread(n) { CS.unread = n || 0; const bd = csB.querySelector('.bd'); bd.hidden = !CS.unread; bd.textContent = CS.unread > 99 ? '99+' : CS.unread; const t = csP.querySelector('.tabs i'); if (t) { t.textContent = CS.unread; t.hidden = !CS.unread; } else if (CS.unread && CS.open) { const tb = csP.querySelector(`.tabs [data-k="${csOwner() ? 'in' : 'fb'}"]`); if (tb) tb.insertAdjacentHTML('beforeend', `<i>${CS.unread}</i>`); } }
 async function csPoll() {
   try {
-    if (csOwner()) { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; csSetUnread(j.unread); if (CS.open && CS.tab === 'in' && CS.ad.view === 'list') csBody(); if (CS.open && CS.tab === 'in' && CS.ad.view === 'th' && CS.ad.cur) { const t = j.list.find(x => x.id === CS.ad.cur.id); if (t && t.unread && !document.activeElement.closest('#csPanel form')) csAdOpen(t.id); } }
+    if (csOwner()) { const j = await csApi('/api/cs/admin', { op: 'list' }); CS.ad.list = j.list; const su = CS.settleUnread; CS.settleUnread = j.settleUnread || 0; csSetUnread(j.unread); if (CS.open && CS.tab === 'in' && CS.ad.view === 'list') csBody(); if (CS.open && su !== CS.settleUnread && CS.tab !== 'settle') csDraw(); if (CS.open && CS.tab === 'in' && CS.ad.view === 'th' && CS.ad.cur) { const t = j.list.find(x => x.id === CS.ad.cur.id); if (t && t.unread && !document.activeElement.closest('#csPanel form')) csAdOpen(t.id); } }
     else if (SRV.token || csGuestKey(false)) { const j = await csApi('/api/cs', { op: 'list' }); CS.fb.list = j.list; CS.fb.info = j; csSetUnread(j.unread); if (CS.open && CS.tab === 'fb' && CS.fb.view === 'list') csBody(); if (CS.open && CS.tab === 'fb' && CS.fb.view === 'th' && CS.fb.cur) { const t = j.list.find(x => x.id === CS.fb.cur.id); if (t && t.unread) csFbOpen(t.id); } }
   } catch (e) {}
   clearTimeout(CS.poll); CS.poll = setTimeout(csPoll, CS.open ? 8000 : 30000);
