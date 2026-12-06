@@ -2366,6 +2366,7 @@ hr{border-color:rgba(255,255,255,.1) !important}
 <div id="mnpSet" class="mnacctwrap">
   <div class="mnacct"><div><span class="mnlab">登入的 Bitunix UID</span><b id="mnUid"></b> <span id="mnRole"></span></div><button class="btn" id="mnLogout">登出</button></div>
   <div class="mnsim" id="mnSim" hidden></div>
+  <div class="mnpw" id="viaBox" hidden></div>
   <div class="mnpw"><b>更改密碼</b>
     <label>目前的密碼<input id="mnPwOld" type="password" autocomplete="current-password"></label>
     <label>新密碼（至少 8 個字）<input id="mnPw1" type="password" autocomplete="new-password"></label>
@@ -9304,6 +9305,29 @@ function mnAcct() {                                   // 設定頁最上面：�
   $('mnUid').textContent = SRV.uid || '管理金鑰';
   $('mnRole').innerHTML = typeof roleBadge === 'function' ? roleBadge(SRV.role, SRV.owner) : '';
   $('mnPwMsg').textContent = ''; $('mnPwMsg').className = 'mnmsg';
+  viaRender();
+}
+async function viaRender() {                          // 🎟 補綁邀請人（一旦綁過就不能改；擁有者／管理員不用）
+  const box = $('viaBox'), r = SRV.ref; if (!box) return;
+  if (!r || r.st === 'exempt') { box.hidden = true; return; }
+  box.hidden = false;
+  if (r.viaLock) { box.innerHTML = `<b>🎟 你的邀請人</b><div class="vialock">${esc(r.via || '（已綁定）')}　<span class="tlmut">已綁定，不能更改</span></div><small>邀請人是審核你免費資格、確認 Bitunix 邀請碼的人。綁定後不能自己更改，要更改請聯絡擁有者。</small>`; return; }
+  box.innerHTML = `<b>🎟 補綁邀請人</b><small>你目前還沒有邀請人。選一位邀請你的管理員（你用誰的 Bitunix 邀請碼註冊的），綁定之後<b>就不能再更改</b>。</small><div id="viaPick" class="tlsub" style="margin-top:8px">載入邀請人清單…</div>`;
+  try {
+    const j = await srvFetch('/api/ref', { op: 'info' }), opts = (j.refs || []).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+    const pick = $('viaPick'); if (!pick) return;
+    if (!opts) { pick.innerHTML = '<p class="tlsub">目前沒有可以選的邀請人，請聯絡擁有者。</p>'; return; }
+    pick.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="viaSel"><option value="">請選擇邀請人…</option>${opts}</select><button class="btn primary" id="viaGo">補綁</button></div><p class="mnmsg" id="viaMsg" role="status"></p>`;
+    $('viaGo').onclick = async () => {
+      const id = $('viaSel').value, m = $('viaMsg');
+      if (!id) { m.className = 'mnmsg bad'; m.textContent = '請先選一位邀請人'; return; }
+      const nm = $('viaSel').options[$('viaSel').selectedIndex].text;
+      if (!confirm(`確定綁定「${nm}」當你的邀請人嗎？綁定之後就不能再更改。`)) return;
+      $('viaGo').disabled = true;
+      try { const r2 = await srvFetch('/api/ref/mybind', { via: id }); m.className = 'mnmsg ok'; m.textContent = `✅ 已綁定邀請人：${r2.via}`; SRV.ref.via = r2.via; SRV.ref.viaLock = true; setTimeout(viaRender, 900); }
+      catch (e) { m.className = 'mnmsg bad'; m.textContent = e.message; $('viaGo').disabled = false; }
+    };
+  } catch (e) { const pick = $('viaPick'); if (pick) pick.innerHTML = `<p class="mnmsg bad">${esc(e.message)}</p>`; }
 }
 $('mnBtn').onclick = () => mnDrawer($('mnDrawer').hidden);
 $('mnShade').onclick = () => mnDrawer(false);
@@ -12186,7 +12210,7 @@ $('qb_out').onclick = async () => {
   LS.set('quantSrv', Object.assign({}, SRV, { token: '', role: '', key: '' })); location.reload();
 };
 /* ---------- 後台：帳號管理 ---------- */
-const ADM_NOTE = {}; let ADM_USERS = [];                                  // 帳號備註（給編輯視窗帶入原本的內容）
+const ADM_NOTE = {}; let ADM_USERS = []; let ADM_REFS = [];                                  // 帳號備註（給編輯視窗帶入原本的內容）；ADM_REFS＝可選的邀請人清單
 const TRF = { f: 'pending' };
 async function trLoad() {                             // 🧪 試用申請：列表、比對重複
   let j; try { j = await srvFetch('/api/trial', { op: 'list' }); } catch (e) { $('trTab').innerHTML = `<tr><td>${esc(e.message)}</td></tr>`; return; }
@@ -12247,6 +12271,7 @@ async function admLoad() {
   trLoad();
   try {
     const j = await srvFetch('/api/users');
+    ADM_REFS = j.refs || [];
     $('qOwnBox').hidden = $('qAllBox').hidden = !OWN();
     $('qa_mail').innerHTML = (j.mail && j.mail.on ? `✅ 已設定，從 <b>${esc(j.mail.from)}</b> 寄出。忘記密碼、擁有者登入驗證碼、設定提醒、停著提醒都會用它。`
       : '❌ <b>還沒設定</b>：忘記密碼不能用、擁有者登入只靠密碼、提醒信也寄不出去。要在主機的 /opt/quant/.env 加上 SMTP_USER 和 SMTP_PASS（Gmail 應用程式密碼）。')
@@ -12285,13 +12310,19 @@ async function admLoad() {
         });
       }
     }
-    $('qAdmTab').innerHTML = '<thead><tr><th>UID</th><th>權限</th><th>綁定（Google／手機）</th><th>Bitunix API</th><th>自動交易</th><th>自動單持倉</th><th>備註</th><th>建立時間</th><th>最後登入</th><th>登入中裝置</th><th>操作</th></tr></thead><tbody>' +
-      (ADM_USERS = j.users || [], j.users).map(u => (ADM_NOTE[u.uid] = u.note || '', `<tr><td><b>${esc(u.uid)}</b>${u.uid === SRV.uid ? '（你）' : ''}</td><td>${roleBadge(u.role, u.owner)}</td><td>${u.bind ? `${esc(u.bind.email)}${u.bind.google ? ' ✅' : ''}<br>${esc(u.bind.phone)}` : '<span style="color:var(--muted)">還沒綁定</span>'}</td><td>${u.api ? '已設定' : '<span style="color:var(--muted)">未設定</span>'}</td><td>${SPONLY ? '' : u.auto ? '<b class="qg">運作中</b>' : '暫停'}${u.tool ? `${SPONLY ? '' : '<br>'}<span class="qspmini${u.sp ? ' on' : ''}">🗡 特級：${u.sp ? '運作中' : '暫停'}</span>` : ''}${!u.sp && u.pz ? `<br><span class="qpzwhy">⏸ ${esc(u.pz.why)}<br><small>${fmtT(u.pz.t)}</small></span>` : ''}${OWN() && !SPONLY ? `<br><button class="iconbtn" data-a="lt" data-on="${u.auto ? 0 : 1}" data-u="${esc(u.uid)}"${!u.auto && !u.api ? ' disabled title="還沒設定 Bitunix API"' : ''}>${u.auto ? '⏸ 暫停' : '▶ 開始'}</button>` : ''}${OWN() && u.tool ? `<br><button class="iconbtn" data-a="ltsp" data-on="${u.sp ? 0 : 1}" data-u="${esc(u.uid)}"${!u.sp && !u.api ? ' disabled title="還沒設定 Bitunix API"' : ''}>${u.sp ? '⏸ 暫停特級' : '▶ 開始特級'}</button>` : ''}${OWN() && (u.pzLog || []).length ? ` <button class="iconbtn" data-a="pzlog" data-u="${esc(u.uid)}" aria-label="${esc(u.uid)} 的暫停紀錄">📜</button>` : ''}</td><td>${u.open || 0} 筆</td><td class="qadmnote">${u.note ? `<span title="${u.noteAt ? `${esc(u.noteBy)} 在 ${fmtT(u.noteAt)} 寫的` : ''}">${esc(u.note)}</span>` : '<span style="color:var(--muted)">—</span>'}${u.owner && !OWN() ? '' : ` <button class="iconbtn" data-a="note" data-u="${esc(u.uid)}" aria-label="編輯 ${esc(u.uid)} 的備註">✏</button>`}</td><td>${u.created ? fmtT(u.created) : '—'}</td><td>${u.last ? fmtT(u.last) : '—'}</td><td>${u.sessions}</td>
+    $('qAdmTab').innerHTML = '<thead><tr><th>UID</th><th>權限</th><th>綁定（Google／手機）</th><th>Bitunix API</th><th>自動交易</th><th>自動單持倉</th><th>備註</th><th>邀請人</th><th>建立時間</th><th>最後登入</th><th>登入中裝置</th><th>操作</th></tr></thead><tbody>' +
+      (ADM_USERS = j.users || [], j.users).map(u => (ADM_NOTE[u.uid] = u.note || '', `<tr><td><b>${esc(u.uid)}</b>${u.uid === SRV.uid ? '（你）' : ''}</td><td>${roleBadge(u.role, u.owner)}</td><td>${u.bind ? `${esc(u.bind.email)}${u.bind.google ? ' ✅' : ''}<br>${esc(u.bind.phone)}` : '<span style="color:var(--muted)">還沒綁定</span>'}</td><td>${u.api ? '已設定' : '<span style="color:var(--muted)">未設定</span>'}</td><td>${SPONLY ? '' : u.auto ? '<b class="qg">運作中</b>' : '暫停'}${u.tool ? `${SPONLY ? '' : '<br>'}<span class="qspmini${u.sp ? ' on' : ''}">🗡 特級：${u.sp ? '運作中' : '暫停'}</span>` : ''}${!u.sp && u.pz ? `<br><span class="qpzwhy">⏸ ${esc(u.pz.why)}<br><small>${fmtT(u.pz.t)}</small></span>` : ''}${OWN() && !SPONLY ? `<br><button class="iconbtn" data-a="lt" data-on="${u.auto ? 0 : 1}" data-u="${esc(u.uid)}"${!u.auto && !u.api ? ' disabled title="還沒設定 Bitunix API"' : ''}>${u.auto ? '⏸ 暫停' : '▶ 開始'}</button>` : ''}${OWN() && u.tool ? `<br><button class="iconbtn" data-a="ltsp" data-on="${u.sp ? 0 : 1}" data-u="${esc(u.uid)}"${!u.sp && !u.api ? ' disabled title="還沒設定 Bitunix API"' : ''}>${u.sp ? '⏸ 暫停特級' : '▶ 開始特級'}</button>` : ''}${OWN() && (u.pzLog || []).length ? ` <button class="iconbtn" data-a="pzlog" data-u="${esc(u.uid)}" aria-label="${esc(u.uid)} 的暫停紀錄">📜</button>` : ''}</td><td>${u.open || 0} 筆</td><td class="qadmnote">${u.note ? `<span title="${u.noteAt ? `${esc(u.noteBy)} 在 ${fmtT(u.noteAt)} 寫的` : ''}">${esc(u.note)}</span>` : '<span style="color:var(--muted)">—</span>'}${u.owner && !OWN() ? '' : ` <button class="iconbtn" data-a="note" data-u="${esc(u.uid)}" aria-label="編輯 ${esc(u.uid)} 的備註">✏</button>`}</td><td class="qadmvia">${u.exempt ? '<span style="color:var(--muted)">—</span>' : OWN() ? `<select class="viaSel" data-u="${esc(u.uid)}"><option value="">（無邀請人）</option>${ADM_REFS.map(r => `<option value="${esc(r.id)}"${r.id === u.viaId ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select>` : (u.via ? esc(u.via) : '<span style="color:var(--muted)">—</span>')}</td><td>${u.created ? fmtT(u.created) : '—'}</td><td>${u.last ? fmtT(u.last) : '—'}</td><td>${u.sessions}</td>
         <td><button class="iconbtn" data-a="view" data-u="${esc(u.uid)}">👁 查看</button>${(OWN() || u.uid === SRV.uid) ? ` <button class="iconbtn" data-a="pw" data-u="${esc(u.uid)}">改密碼</button>` : ''}${u.owner && !OWN() ? '' : `${u.bind ? ` <button class="iconbtn" data-a="unbind" data-u="${esc(u.uid)}">重設綁定</button>` : ''}${u.owner ? '' : ` <button class="iconbtn" data-a="role" data-r="${u.role === 'admin' ? 'viewer' : 'admin'}" data-u="${esc(u.uid)}">${u.role === 'admin' ? '改成一般' : '改成管理員'}</button>`}`}${u.owner && !OWN() ? '' : ` <button class="iconbtn" data-a="kick" data-u="${esc(u.uid)}">登出所有裝置</button>`}${u.owner ? '' : ` <button class="iconbtn" data-a="del" data-u="${esc(u.uid)}">刪除</button>`}</td></tr>`)).join('') + '</tbody>';
   } catch (e) { $('qAdmTab').innerHTML = `<tbody><tr><td>${esc(e.message)}</td></tr></tbody>`; }
 }
 $('qAdmBtn').onclick = () => { $('qAdmDlg').showModal(); admLoad(); };
 $('qAdmClose').onclick = () => $('qAdmDlg').close();
+$('qAdmTab').addEventListener('change', async e => {   // 👑 擁有者在帳號管理指定／更改邀請人
+  const s = e.target.closest('.viaSel'); if (!s) return;
+  const uid = s.dataset.u, val = s.value, prev = s.dataset.prev || '';
+  if (!confirm(`把 ${uid} 的邀請人改成「${val ? s.options[s.selectedIndex].text : '（無邀請人）'}」？`)) { admLoad(); return; }
+  try { await srvFetch('/api/users', { uid, via: val }); s.dataset.prev = val; } catch (err) { alert(err.message); admLoad(); }
+});
 $('qAdmTab').addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const uid = b.dataset.u;
