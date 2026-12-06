@@ -1695,9 +1695,9 @@ hr{border-color:rgba(255,255,255,.1) !important}
 /* ⚔ 主畫面作戰室：外框透明、每一格都是霧面玻璃框（跟登入卡同款） */
 #qPanel{background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:0 !important;box-shadow:none !important}
 .wx{background:rgba(10,11,13,.16) !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:22px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;padding:12px !important;gap:12px !important}
-.wxc,.wxxh,.wxxc,.wxscene,.wxbal,.wxpanel{
-  background:linear-gradient(118deg,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 34%,rgba(255,255,255,0) 58%),rgba(26,28,32,.4) !important;
-  backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);
+.wxc,.wxxh,.wxxc,.wxscene,.wxbal,.wxpanel{   /* ⚡ 不用即時模糊（中間有一直在動的動畫，模糊會每一格都重算、電腦會卡）：改用比較濃的霧色＋柔光，看起來一樣是玻璃 */
+  background:linear-gradient(118deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.03) 34%,rgba(255,255,255,.005) 58%),rgba(24,26,30,.62) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   border:1px solid rgba(255,255,255,.13) !important;border-style:solid !important;border-radius:16px !important;
   box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.09) !important}
 .wxc{padding:12px 14px 11px !important}
@@ -1708,15 +1708,41 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .wxbar{background:rgba(255,255,255,.08) !important;border-radius:999px !important}.wxbar i{background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.8)) !important;border-radius:999px}
 .wxclock{border-radius:999px !important;border:1px solid rgba(255,255,255,.18) !important;background:rgba(255,255,255,.05) !important;color:#eef1f5 !important}
 .wxph span{color:rgba(230,234,240,.75) !important}
-.wxtick{border-radius:999px !important;background:rgba(14,15,18,.55) !important;border:1px solid rgba(255,255,255,.16) !important;color:#e9edf2 !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wxtick{border-radius:999px !important;background:rgba(14,15,18,.8) !important;border:1px solid rgba(255,255,255,.16) !important;color:#e9edf2 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 .wxscene canvas{filter:none !important}
-.wxpop{background:rgba(16,17,20,.7) !important;border:1px solid rgba(255,255,255,.22) !important;border-radius:14px !important;box-shadow:0 12px 34px rgba(0,0,0,.5) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#eef1f5 !important}
+.wxpop{background:rgba(16,17,20,.9) !important;border:1px solid rgba(255,255,255,.22) !important;border-radius:14px !important;box-shadow:0 12px 34px rgba(0,0,0,.5) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;color:#eef1f5 !important}
 .wxpoph{background:rgba(255,255,255,.05) !important;border-bottom-color:rgba(255,255,255,.1) !important}
 .wxpopc{background:rgba(0,0,0,.28) !important;border:1px solid rgba(255,255,255,.1) !important;border-radius:10px !important}
 .wxcode{background:rgba(0,0,0,.22) !important;border-radius:12px !important}
 .wxpipe span{border-radius:999px !important;border-color:rgba(255,255,255,.16) !important}
-.wxstyle{background:rgba(14,15,18,.55) !important;border-color:rgba(255,255,255,.2) !important;color:#e9edf2 !important}
+.wxstyle{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(14,15,18,.8) !important;border-color:rgba(255,255,255,.2) !important;color:#e9edf2 !important}
 .wx .btn,.wxpg{border-radius:999px !important}
+/* 💹 用戶盈利狀態 */
+.up{padding:2px}
+.upsum{margin:6px 0 2px;font-size:14px;color:#d7dce3}
+.upu{margin-top:14px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+.upuh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.upuid{font-size:16px;letter-spacing:.04em}
+.uprole{font-size:12px;color:#c9d0da;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:1px 9px}
+.upst{font-size:12px;border-radius:999px;padding:2px 10px;font-weight:700}
+.upst.g{color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.4)}
+.upst.r{color:#fca5a5;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4)}
+.upst.m{color:#cbd5e1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
+.upsince{margin-left:auto;font-size:12px}
+.uppznow{margin-top:8px;font-size:12.5px;color:#fca5a5;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:7px 10px}
+.uptot{margin-top:10px;font-size:13.5px;color:#d7dce3;border-top:1px dashed rgba(255,255,255,.14);border-bottom:1px dashed rgba(255,255,255,.14);padding:9px 0}
+.uptot b{color:#eef1f5}
+.upm{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
+.upmh{font-size:13.5px;font-weight:700;color:#eef1f5}
+.upmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin-top:9px}
+.upmg span{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted,#9aa3ad)}
+.upmg span b{font-size:14.5px;color:#eef1f5;font-variant-numeric:tabular-nums}
+.uppz{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.28)}
+.uppz>b{font-size:12.5px;color:#fcd34d}
+.uppzr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:#d7dce3}
+.uppzw{flex:1;min-width:120px}
+.uppzt{color:#9aa3ad;white-space:nowrap}
+@media (min-width:620px){.upmg{grid-template-columns:repeat(6,1fr)}}
 /* 新手設定／使用說明精靈：玻璃化 */
 .gdcard{background:linear-gradient(118deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 36%,rgba(255,255,255,0) 60%),rgba(22,24,28,.62) !important;
   backdrop-filter:blur(26px) saturate(1.15);-webkit-backdrop-filter:blur(26px) saturate(1.15);border:1px solid rgba(255,255,255,.14) !important;border-radius:22px !important;color:#eef1f5 !important}
@@ -2319,6 +2345,7 @@ hr{border-color:rgba(255,255,255,.1) !important}
   <div id="msgLog"><p class="tlsub">載入中…</p></div>
 </div>
 <div id="mnpBill" class="mnbill"></div>
+<div id="mnpUprofit" class="mnuprofit"></div>
 <div id="mnpSetup" class="mnsetup"></div>
 <div id="mnpKline" class="mnkline"></div>
 <div id="mnpEq" class="mneq"></div>
@@ -4984,7 +5011,7 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['pos', '💼', '持倉', 'qBx', '#d4af37', '交易'], ['tool', '🗡', '特級咒具', 'mnpTool', '#ef4444', '交易'], ['xent', '🔔', '額外進場', 'mnpXent', '#a78bfa', '交易'], ['cards', '📡', '訊號卡片', 'qSidePanel', '#22d3ee', '交易'],
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
-  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
 const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（登入後依身分顯示／隱藏）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
@@ -7812,6 +7839,41 @@ $('mnpBill').addEventListener('click', async e => {
 const XE = { d: null, timer: null, syms: { crt: [], o8: [], av: [], rb: [] }, dirty: false, tab: '', q: null };
 /* ---------- 💵 資金進出紀錄：伺服器每分鐘對帳（錢包變化 vs 所有倉位的盈虧＋手續費＋資金費），對不上的差額＝入金／轉出 ---------- */
 const FL = { d: null };
+/* ---------- 💹 用戶盈利狀態（擁有者＋管理員）：每個用戶以「開始特級交易那天」為起點，一個月一期 ---------- */
+const UP = { d: null, open: {} };
+function upT(ts) { const d = new Date((+ts || 0) + 8 * 3600e3), p = x => String(x).padStart(2, '0'); return `${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; }   // 台北 MM/DD HH:MM
+async function upLoad(poll) {
+  try { const d = await srvFetch('/api/user-stats'); UP.d = d; upRender(); }
+  catch (e) { if (!poll) $('mnpUprofit').innerHTML = `<div class="up"><section class="bibox"><h4>💹 用戶盈利狀態</h4><p class="mnmsg bad">${esc(e.message)}</p></section></div>`; }
+}
+function upMoney(v) { return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v || 0).toFixed(2)}U`; }
+function upCl(v) { return v > 0 ? 'qg' : v < 0 ? 'qr' : 'tlmut'; }
+function upRender() {
+  const host = $('mnpUprofit'); if (!host) return; const d = UP.d; if (!d) return;
+  const us = d.users || [];
+  const gNet = us.reduce((a, u) => a + (u.tot.net || 0), 0), gFee = us.reduce((a, u) => a + (u.tot.fee || 0), 0);
+  let html = `<div class="up"><section class="bibox"><h4>💹 用戶盈利狀態 <small class="tlmut">只有擁有者和管理員看得到</small></h4>
+    <p class="tlsub">每個用戶從<b>開始特級交易那天</b>起算，一個月一期。盈虧、手續費、勝率都跟「成功率」同一套算法（撞保本不算勝也不算敗）。暫停紀錄最多保留最近 30 筆。</p>
+    <div class="upsum">共 <b>${us.length}</b> 個帳號・全部淨損益 <b class="${upCl(gNet)}">${upMoney(gNet)}</b>・總手續費 <b>${gFee.toFixed(2)}U</b></div>`;
+  for (const u of us) {
+    const chip = u.pz ? `<span class="upst r">⏸ 暫停中</span>` : u.running ? `<span class="upst g">▶ 運作中</span>` : `<span class="upst m">⏸ 未開始</span>`;
+    const role = u.owner ? '👑 擁有者' : u.role === 'admin' ? '🛡 管理員' : '用戶';
+    const started = u.anchor ? upT(u.anchor).split(' ')[0] : '—';
+    html += `<div class="upu"><div class="upuh"><b class="upuid">${esc(u.uid)}</b><span class="uprole">${role}</span>${chip}<span class="tlmut upsince">開始特級 ${started}</span></div>`;
+    if (u.pz) html += `<div class="uppznow">目前暫停原因：${esc(u.pz.why || '')}（${upT(u.pz.t)}）</div>`;
+    if (!u.months.length) { html += `<p class="tlsub">還沒有已平倉的特級單。</p></div>`; continue; }
+    html += `<div class="uptot">累計 <b>${u.tot.n}</b> 筆・勝率 <b>${u.tot.wr}%</b>・毛利 <b class="${upCl(u.tot.gross)}">${upMoney(u.tot.gross)}</b>・手續費 <b>${u.tot.fee.toFixed(2)}U</b>・淨 <b class="${upCl(u.tot.net)}">${upMoney(u.tot.net)}</b></div>`;
+    for (const m of u.months) {
+      html += `<div class="upm"><div class="upmh">第 ${m.i} 期 <small class="tlmut">${m.from} ～ ${m.to}</small></div>
+        <div class="upmg"><span>筆數<b>${m.n}</b></span><span>勝率<b>${m.wr}%</b></span><span>止損率<b>${m.sl}%</b></span><span>毛利<b class="${upCl(m.gross)}">${upMoney(m.gross)}</b></span><span>手續費<b>−${m.fee.toFixed(2)}U</b></span><span>淨盈虧<b class="${upCl(m.net)}">${upMoney(m.net)}</b></span></div>`;
+      if (m.pauses.length) html += `<div class="uppz"><b>⏸ 這期暫停 ${m.pauses.length} 次</b>${m.pauses.map(p => `<div class="uppzr"><span class="uppzw">${esc(p.why || '')}</span><span class="uppzt">暫停 ${upT(p.at)}${p.reAt ? ` → 重啟 ${upT(p.reAt)}` : '（尚未重啟）'}</span></div>`).join('')}</div>`;
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</section></div>`;
+  host.innerHTML = html;
+}
 async function flLoad() {
   try { FL.d = await srvFetch('/api/flow', { op: 'get' }); flRender(); }
   catch (e) { $('mnpFlow').innerHTML = `<div class="fl"><section class="bibox"><h4>💵 資金進出紀錄</h4><p class="mnmsg bad">${esc(e.message)}</p></section></div>`; }
@@ -9202,6 +9264,11 @@ function mnOpen(k) {
       TL.timer = setInterval(() => { if (MN_PAGE === 'bill' && !RA.edit && !RA.txt && !(document.activeElement && document.activeElement.closest('#refAdm'))) refLoad(); }, 15000); }
   }
   else if (k === 'bill') { $('mnpBill').innerHTML = '<p class="tlsub">載入中…</p>'; biLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'bill' && !document.activeElement.closest('#mnpBill input,#mnpBill select')) biLoad(BI.d && (BI.d.orders || []).some(o => o.status === 'pending')); }, 15000); }
+  if (k === 'uprofit') {                                // 💹 用戶盈利狀態（擁有者＋管理員）
+    if (!CANW()) { $('mnpUprofit').innerHTML = '<p class="tlsub">這個頁面只有擁有者和管理員可以看。</p>'; }
+    else { if (!UP.d) $('mnpUprofit').innerHTML = '<p class="tlsub">載入中…</p>'; upLoad();
+      TL.timer = setInterval(() => { if (MN_PAGE === 'uprofit' && document.visibilityState === 'visible') upLoad(true); }, 30000); }
+  }
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
   if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
@@ -11873,6 +11940,7 @@ function gateHide(after) {                            // 驗證完：先留著�
     $('qRoleB').onclick = e => { if (e.target.closest('[data-bill]')) mnOpen('bill'); }; }
   $('qAdmBtn').hidden = !CANW();
   if (SPONLY) { const mb = document.querySelector('#mnList [data-k="bill"]'); if (mb) mb.hidden = !CANW(); }   // 🎟 審核註冊：只有擁有者和管理員看得到
+  for (const host of [$('mnList'), $('mnRail')]) { const ub = host && host.querySelector('[data-k="uprofit"]'); if (ub) ub.hidden = !CANW(); }   // 💹 用戶盈利狀態：只有擁有者和管理員看得到
   window.qWhaleFetch = (sym, a) => srvFetch(`/api/whale?sym=${encodeURIComponent(sym)}&a=${a || 0}`);   // 🐋 鯨魚大單改由伺服器收集
   window.dispatchEvent(new Event('whaleready'));
 }
