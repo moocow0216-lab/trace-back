@@ -4458,8 +4458,9 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && u.pathname === '/api/me') return send(res, 200, { uid: me ? me.uid : '管理金鑰', role: admin ? 'admin' : 'viewer', owner: !!owner, needBind: needBind(me), bind: bindOut(me), google: gClient(), trialEnd: me && me.trialEnd || 0, bill: me ? billState(me) : null });
     if (req.method === 'GET' && u.pathname === '/api/users') {
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
-      return send(res, 200, { users: ST.users.map(x => { const A = ST.accts[x.uid]; return { uid: x.uid, role: x.role, created: x.created, last: x.last || 0, sessions: ST.sessions.filter(s => s.uid === x.uid && s.exp > Date.now()).length,
-        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '' }; }), google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
+      refSync();
+      return send(res, 200, { users: ST.users.map(x => { const A = ST.accts[x.uid]; const v = refVia(x); return { uid: x.uid, role: x.role, created: x.created, last: x.last || 0, sessions: ST.sessions.filter(s => s.uid === x.uid && s.exp > Date.now()).length,
+        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '', via: v ? v.name : '', viaId: (x.ref && x.ref.via) || '', exempt: refExempt(x) }; }), refs: REF().refs.filter(refShown).map(r => ({ id: r.id, name: r.name })), refOn: !!REF().on, google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
     }
     if (req.method === 'GET' && u.pathname === '/api/user-stats') {      // 📈 用戶盈利狀態（擁有者＋管理員）：每個用戶每月盈虧、手續費、勝率、暫停紀錄
       if (!admin) return send(res, 403, { error: '只有擁有者和管理員可以看' });
@@ -4495,7 +4496,7 @@ http.createServer(async (req, res) => {
         time: Date.now(), ver: VER, spOnly: SP_ONLY, notice: ST.notice || null, cv: CV, bv: BV * 2 + (X.A.lt.btcF ? 1 : 0), set: ST.set, trade: ST.trade, canWrite: !!ADMIN_KEY,
         scan: { ...SCAN, pause: RL.pause }, bt: { at: ST.bt.at, coins: ST.bt.coins, n: btActive().length, cmp: btCompare() }, btp: BTP, bstat: { busy: BSTAT.busy, msg: BSTAT.msg, v: BSTAT.v || ST.bstat || null },
         notify: { enabled: X.A.notify.enabled, entry: X.A.notify.entry, exit: X.A.notify.exit, hasHook: !!X.A.notify.webhook, name: X.A.notify.name, last: dcStat(X.A.notify.webhook) },
-        me: { uid: me ? me.uid : '管理金鑰', admin: !!admin, owner: !!owner, ref: (() => { const R = REF(); if (!R.on || !me) return null; if (refExempt(me)) return { st: 'exempt' }; const r = me.ref || { st: 'pending' }, v = refVia(me); return { st: r.st, note: r.note || '', via: v ? v.name : '', vol: Math.round(refVol(me.uid)), minVol: R.minVol, low: !!r.low }; })() },
+        me: { uid: me ? me.uid : '管理金鑰', admin: !!admin, owner: !!owner, ref: (() => { const R = REF(); if (!R.on || !me) return null; if (refExempt(me)) return { st: 'exempt' }; const r = me.ref || { st: 'pending' }, v = refVia(me); return { st: r.st, note: r.note || '', via: v ? v.name : '', viaLock: !!(me.ref && me.ref.via), vol: Math.round(refVol(me.uid)), minVol: R.minVol, low: !!r.low }; })() },
         eq: ST.eq, rep: { ...ST.rep, busy: REP.busy, msg: REP.msg }, rv: RV,
         bx: { set: hasKey(X), notify: X.A.bx.notify, liq: X.A.bx.liq, liqPct: X.A.bx.liqPct, at: X.BX.at, err: X.BX.err, acct: X.BX.acct,
           pos: X.BX.pos.map(p => ({ ...p, px: PX.map[p.sym] || null, tp: ((X.BX.tpsl && X.BX.tpsl.get(p.id)) || {}).tp || 0, sl: ((X.BX.tpsl && X.BX.tpsl.get(p.id)) || {}).sl || 0, sig: !!ST.cards.find(c => c.sym === p.sym && c.dir === p.dir && c.et && isLive(c)), bot: !!X.A.ltTrades.find(t => t.status === 'open' && t.positionId === p.id) })) },
@@ -4513,7 +4514,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin', '/api/mail/test'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -4526,6 +4527,21 @@ http.createServer(async (req, res) => {
         catch (e) { return send(res, 502, { error: '寄出失敗：' + e.message }); }
       }
       const b = await readBody(req);
+      if (u.pathname === '/api/ref/mybind') {            // 🎟 用戶自己補綁邀請人：只能綁一次，綁過或已經有邀請人的不能改
+        if (!me) return send(res, 400, { error: '請先登入' });
+        const R = REF(); refSync();
+        if (!R.on) return send(res, 400, { error: '目前沒有開啟邀請碼制' });
+        if (refExempt(me)) return send(res, 400, { error: '你是擁有者或管理員，不需要綁定邀請人' });
+        if (me.ref && me.ref.via) return send(res, 400, { error: '你已經綁過邀請人了，不能再更改（要更改請聯絡擁有者）' });
+        const vid = String(b.via || '').trim(), r = R.refs.find(x => x.id === vid && refShown(x));
+        if (!r) return send(res, 400, { error: '請選擇一位邀請人' });
+        if (r.uid && r.uid === me.uid) return send(res, 400, { error: '不能選自己當邀請人' });
+        me.ref = { ...(me.ref || { st: 'pending', at: Date.now() }), via: vid, viaAt: Date.now(), viaBy: '本人補綁' }; dirty = true;
+        log('用戶補綁邀請人', me.uid, '→', r.name);
+        const own = ownerUid(), msg = `🎟 **用戶補綁邀請人**：UID ${mdEsc(me.uid)} 補綁了邀請人 **${mdEsc(r.name)}**`;
+        dcX(ctx(own), msg); if (r.uid && r.uid !== own && ST.users.some(x => x.uid === r.uid)) dcX(ctx(r.uid), msg);
+        return send(res, 200, { ok: true, via: r.name });
+      }
       if (u.pathname === '/api/ref/admin') {             // 🎟 邀請碼審核（擁有者＋管理員）；設定只有擁有者能改
         const R = REF(), op = String(b.op || 'list'), by = me ? me.uid : '管理金鑰'; refSync();
         if (op === 'mine') {                             // 管理員改自己在註冊頁顯示的名字、邀請碼、邀請連結
@@ -4756,6 +4772,14 @@ http.createServer(async (req, res) => {
         if (typeof b.note === 'string') {                // 📝 備註：只有管理員看得到；擁有者的備註只有擁有者能改（上面已經擋了）
           usr.note = b.note.normalize('NFC').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
           usr.noteAt = Date.now(); usr.noteBy = me ? me.uid : '管理金鑰';
+        }
+        if (typeof b.via === 'string') {                 // 👑 擁有者指定／更改邀請人（擁有者可以改，不受「綁過不能改」限制；管理員不行）
+          if (!owner) return send(res, 403, { error: '只有擁有者可以指定邀請人' });
+          const vid = b.via.trim();
+          if (vid && !REF().refs.some(x => x.id === vid)) return send(res, 400, { error: '找不到這個邀請人' });
+          usr.ref = usr.ref || { st: 'ok', at: Date.now(), by: '擁有者指定' };
+          usr.ref.via = vid; usr.ref.viaAt = Date.now(); usr.ref.viaBy = me ? me.uid : '管理金鑰';
+          log('擁有者指定邀請人', usr.uid, '→', vid || '（清除）');
         }
         dirty = true; return send(res, 200, { ok: true });
       }
