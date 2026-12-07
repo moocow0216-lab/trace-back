@@ -1793,6 +1793,7 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .tzthlbl.up{top:10px;left:40%;color:#9aa3ad}
 .tzthlbl.dn{bottom:8px;left:52%;color:#f5a942}
 /* 詳情面板 */
+.tziso:not(.sel) .tzdetail{display:none}
 .tzdetail{margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden;min-height:0}
 .tzdet{display:none;padding:14px 15px;animation:tzdin .35s ease}
 .tzdet.on{display:block}
@@ -9110,44 +9111,44 @@ function taLoad() {
   const Z_sl = taZone(t => t.reason === 'fail' || t.reason === 'sl'), Z_be = taZone(t => t._cls === 'be'), Z_lock = taZone(t => t.reason === 'lock' && t._cls !== 'be'), Z_tp = taZone(t => t.reason === 'win' || t.reason === 'tp'), Z_to = taZone(t => t.reason === 'timeout' || t.reason === 'hold'), Z_ot = taZone(t => ['flip', 'liq', 'exchange', 'manual', 'all'].includes(t.reason));
   const zGreen = Z_tp.n + Z_lock.n, zAmber = Z_be.n + Z_to.n, zRed = Z_sl.n, zOther = Z_ot.n, zTot = all.length || 1;
   const zChip = (z, good) => z && z.n ? `<span class="tzstat ${good}">${z.n}筆<small>${z.pct}%</small><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></span>` : '<span class="tzstat none">0 筆</span>';
-  // 每層：[tone, 色, icon, 區段標, 層名, 詳細說明, 出場統計(zone或null), 出場標籤, 詳情分析, 板子機制標]
+  // 每一層＝一種出場原因（有幾種就幾層）；由上到下照淨損益排（最賺在上、最賠在下），沒點之前只有動畫，點了才出現那層的分析
   const slTop = flags.length ? flags[0] : null;
   const slNote = `這層是<b>真正的虧損來源</b>，要想辦法減少的就是它——價格跌破 4H／1H FVG／OB 外緣就是真的止損。` +
     (slTop ? `<br>目前最常止損的組合：<b>${esc(slTop.key)}</b>${slTop.dim ? `・${slTop.dim}` : ''}（${slTop.n} 筆、止損率 ${slTop.sl}%）。到最下面的「最佳化反應爐」點它，可模擬避開後會改善多少。` : '');
-  const LYR = [
-    ['g', '#34d399', '🟢', '止盈區', '鎖利跟蹤區（1:1 以上）', '到 1:1 先平一部分，剩下的讓鎖利線一路往上跟；浮盈回落到鎖利線才平——這是抓大行情、賺超額的部分。', Z_lock, '套保／鎖利獲利出場', '賺大行情的<b>主力層</b>。1:1 先落袋一部分、剩下的讓鎖利線往上跟，吃到的超額報酬都在這層。這層越肥、越多越好。', '機制'],
-    ['g', '#34d399', '🎯', '止盈區', '止盈線 1:1（TP）', '價格走到「止損距離 × 1」＝ 1:1 止盈點，碰到就先平掉你設定的比例（設定裡的「到 1:1 先平 %」）。', Z_tp, '止盈出場', '<b>穩定獲利來源</b>。碰到 1:1 先落袋你設定的比例，把基本利潤鎖進口袋，剩下的交給上面的鎖利層去追。', '機制'],
-    ['a', '#f5c451', '🛡', '保護區', '套保跟蹤區（進場 → 1:1）', '價格每往有利方向走 1%，交易所止損就往前移 1%，把獲利一格一格鎖住，不會賺了又變賠。', null, '', '這不是出場點，是<b>保護機制</b>：價格每 +1%，交易所止損就往前 1%，把浮盈一格一格鎖住，避免賺了又吐回去。', '機制'],
-    ['a', '#f5c451', '⚖', '保護區', '保本線（＝進場價）', '價格 +1% 後止損第一次移到進場價，之後最差就是平手。回落到這＝🛡撞保本（0～−10%，只是滑點和手續費，不算輸、不列入勝率）。', Z_be, '撞保本', '守住本金的<b>底線</b>。撞保本只付出滑點＋手續費，<b>不算輸、不列入勝率</b>——跟真正的止損要分開看。', '機制'],
-    ['b', '#9aa3ad', '📍', '起點', '進場（FVG／OB 回踩）', '大週期 CHoCH／BOS 結構武裝後，小週期回踩 FVG／OB、收針確認就進場。', null, '', '一切的<b>起點</b>：大週期 CHoCH／BOS 結構先武裝，小週期回踩 FVG／OB、收針確認才進場。進得準，上面每一層才有意義。', '起點'],
-    ['r', '#f87171', '🔴', '止損區', '失敗線 SL（FVG／OB 外緣）', '止損放在 4H／1H FVG／OB 範圍的外緣（做多放低點、做空放高點）。價格跌破＝真的止損，是最該想辦法減少的。', Z_sl, '止損出場', slNote, '機制'],
-  ];
-  const tzc = (z, none) => z && z.n ? `<span class="tzchip2"><b class="${z.net >= 0 ? 'g' : 'r'}">${z.n}筆</b><small>${z.net >= 0 ? '+' : ''}${z.net}U</small></span>` : `<span class="tzchip2 none">${none}</span>`;
-  const tzStat = z => z ? `<div class="tzdstat"><div class="tzds"><s>出場筆數</s><b>${z.n} <span style="font-size:11px;color:#9aa3ad">筆・${z.pct}%</span></b></div><div class="tzds"><s>淨損益</s><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></div><div class="tzds"><s>平均每筆</s><b class="${z.avg >= 0 ? 'g' : 'r'}">${z.avg >= 0 ? '+' : ''}${z.avg}U</b></div></div>` : '';
+  const TZ_LOOK = { '止損': ['r', '#f87171', '🔴'], '套保': ['a', '#f5c451', '🛡'], '止盈': ['g', '#34d399', '🎯'], '到期': ['b', '#9aa3ad', '⏳'], '反手': ['b', '#60a5fa', '🔄'], '交易所/App 平倉': ['b', '#a78bfa', '📱'], '強平': ['r', '#ef4444', '💥'], '手動平倉': ['b', '#94a3b8', '🖐'], '一鍵平倉': ['b', '#cbd5e1', '⚡'] };
+  const tzReasonOf = t => TA_REASON[t.reason] || ('其他（' + (t.reason || '未標') + '）');
+  const LYR = reasonRows.slice().sort((a, b) => b.net - a.net).map(g => {
+    const [tone, hex, ic] = TZ_LOOK[g.key] || ['b', '#9aa3ad', '❔'];
+    const top = taGroup(all.filter(t => tzReasonOf(t) === g.key), symOf).sort((a, b) => b.n - a.n || a.net - b.net).slice(0, 3);
+    const topTxt = top.length ? `最常出現的幣種：${top.map(s => `<b>${esc(s.key)}</b> ${s.n} 筆（${s.net >= 0 ? '+' : ''}${s.net}U）`).join('、')}` : '';
+    const note = g.key === '止損' ? slNote + (topTxt ? '<br>' + topTxt : '') : (topTxt || '目前沒有幣種資料。');
+    return { tone, hex, ic, g, pct: all.length ? Math.round(g.n / all.length * 100) : 0, note };
+  });
+  const tzN = LYR.length, tzStep = 48, tzH = Math.round(250 + Math.max(0, tzN - 1) * tzStep * 0.83);   // 層數越多舞台越高，每層間距固定，標籤不會疊在一起
+  const tzc = L => `<span class="tzchip2"><b class="${L.g.net >= 0 ? 'g' : 'r'}">${L.g.n}筆</b><small>${L.g.net >= 0 ? '+' : ''}${L.g.net}U</small></span>`;
+  const tzStat = L => `<div class="tzdstat"><div class="tzds"><s>出場筆數</s><b>${L.g.n} <span style="font-size:11px;color:#9aa3ad">筆・${L.pct}%</span></b></div><div class="tzds"><s>淨損益</s><b class="${L.g.net >= 0 ? 'g' : 'r'}">${L.g.net >= 0 ? '+' : ''}${L.g.net}U</b></div><div class="tzds"><s>平均每筆</s><b class="${L.g.avg >= 0 ? 'g' : 'r'}">${L.g.avg >= 0 ? '+' : ''}${L.g.avg}U</b></div>${L.g.dec ? `<div class="tzds"><s>勝率</s><b class="${L.g.wr >= 50 ? 'g' : 'r'}">${L.g.wr}%</b></div>` : ''}</div>`;
   const tzDots = seed => [[24, 30], [62, 24], [38, 60], [74, 56]].map((p, k) => `<span class="tzdot" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(seed * 0.4 + k * 0.7).toFixed(1)}s"></span>`).join('');
   const taZonesHtml =
     `<div class="tzbar" title="所有已平倉單的結局比例"><span class="g" style="width:${Math.round(zGreen / zTot * 100)}%">${zGreen ? '賺 ' + Math.round(zGreen / zTot * 100) + '%' : ''}</span><span class="a" style="width:${Math.round(zAmber / zTot * 100)}%">${zAmber ? '保本/到期 ' + Math.round(zAmber / zTot * 100) + '%' : ''}</span><span class="r" style="width:${Math.round(zRed / zTot * 100)}%">${zRed ? '賠 ' + Math.round(zRed / zTot * 100) + '%' : ''}</span>${zOther ? `<span class="o" style="width:${Math.round(zOther / zTot * 100)}%"></span>` : ''}</div>
     <div class="tziso" id="tzIso">
-      <p class="tzhint">👆 點任一層看它的分析（由上到下＝價格由高到低）</p>
-      <div class="tzstage">
+      <p class="tzhint">👆 點任一層看這個出場原因的分析（共 ${tzN} 種，由上到下＝最賺到最賠）</p>
+      <div class="tzstage" style="min-height:${tzH}px">
         <div class="tzthread up"></div><div class="tzthread dn"></div>
         <div class="tzthlbl up">資料往上 ↑</div><div class="tzthlbl dn">↓ 回饋往下</div>
-        <div class="tzstack3">
-          ${LYR.map((L, i) => { const [tone, hex, ic, tag, nm, , zone, , , none] = L; const z = (5 - i) * 42; return `<div class="tzplate ${tone}" data-i="${i}" style="--c:${hex};--z:${z}px;--d:${(i * 0.12).toFixed(2)}s"><div class="tzface"></div>${tzDots(i)}<div class="tzlabel"><div class="tzln"><span class="tzlt">${tag}</span><b>${nm.replace(/（.*/, '')}</b></div>${tzc(zone, none)}</div></div>`; }).join('')}
+        <div class="tzstack3" style="top:${tzH - 118}px">
+          ${LYR.map((L, i) => `<div class="tzplate ${L.tone}" data-i="${i}" style="--c:${L.hex};--z:${(tzN - 1 - i) * tzStep}px;--d:${(i * 0.12).toFixed(2)}s"><div class="tzface"></div>${tzDots(i)}<div class="tzlabel"><div class="tzln"><span class="tzlt">${L.ic} 佔 ${L.pct}%</span><b>${esc(L.g.key)}</b></div>${tzc(L)}</div></div>`).join('')}
         </div>
       </div>
       <div class="tzdetail">
-        ${LYR.map((L, i) => { const [tone, hex, ic, tag, nm, subL, zone, exitLab, note] = L; return `<div class="tzdet ${i === 5 ? 'on' : ''}" data-i="${i}"><div class="tzdh"><span class="ic">${ic}</span><span class="tg">${tag}</span><b>${nm}</b>${exitLab ? `<span class="tzl-lab" style="font-size:11.5px;color:#9aa3ad">→ ${exitLab}</span>` : ''}</div>${tzStat(zone)}<div class="tzdsub">${subL}</div><div class="tzdnote ${tone}">${note}</div></div>`; }).join('')}
+        ${LYR.map((L, i) => `<div class="tzdet" data-i="${i}"><div class="tzdh"><span class="ic">${L.ic}</span><span class="tg">出場原因</span><b>${esc(L.g.key)}</b></div>${tzStat(L)}<div class="tzdsub">${esc(TA_RNOTE[L.g.key] || '其他原因出場')}</div><div class="tzdnote ${L.tone}">${L.note}</div></div>`).join('')}
       </div>
-    </div>
-    ${(Z_to.n || Z_ot.n) ? `<div class="tzextra">其他結局：${Z_to.n ? `⏳ 持有到期 <b>${Z_to.n}</b> 筆（${Z_to.net >= 0 ? '+' : ''}${Z_to.net}U）` : ''}${Z_to.n && Z_ot.n ? '・' : ''}${Z_ot.n ? `🔄 反手／強平／手動 <b>${Z_ot.n}</b> 筆（${Z_ot.net >= 0 ? '+' : ''}${Z_ot.net}U）` : ''}</div>` : ''}
-    <div class="tzkey"><b>看懂這張圖：</b>綠色兩層（止盈＋鎖利）是你賺錢的地方，越多越好；中間黃色是守住本金的保護區（撞保本不算輸）；最下面紅色失敗線才是真正的虧損來源——要減少的是紅色那層。`;
+    </div>`;
   const badFn = r => r.dec && r.sl >= SLT;
   box.innerHTML =
     `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` +
     `<div class="tatiles">${tiles2}</div>` +
     worstHtml +
-    taSecBox('🧭 一筆單的旅程：止損原因 × 止盈區域', '由上到下＝價格由高到低。綠＝止盈區、黃＝保護區、紅＝止損區；每層標你真實的出場筆數與淨損益。', taZonesHtml) +
+    taSecBox('🧭 一筆單的旅程：出場原因', '每一層是一種出場原因，標你真實的出場筆數與淨損益；點一層才會出現那個原因的分析。', taZonesHtml) +
     taSecBox('📈 累積損益曲線', '每一筆平倉後的累積淨損益（U）。', taEquity(seq)) +
     taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、時段交叉比對，止損率最高的組合（撞保本不算，至少 4 筆才列）。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
     taSecBox('📤 出場原因細分（為什麼會賠）', '<b>止損</b>＝真的碰到止損；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二，不算輸）。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
@@ -9177,7 +9178,7 @@ function taLoad() {
     const i = p.dataset.i, was = p.classList.contains('on');
     iso.querySelectorAll('.tzplate').forEach(x => x.classList.remove('on'));
     iso.querySelectorAll('.tzdet').forEach(x => x.classList.remove('on'));
-    if (was) { iso.classList.remove('sel'); const d0 = iso.querySelector('.tzdet[data-i="5"]'); if (d0) d0.classList.add('on'); return; }
+    if (was) { iso.classList.remove('sel'); return; }   // 再點一次＝收起分析，回到只有動畫
     iso.classList.add('sel'); p.classList.add('on');
     const d = iso.querySelector('.tzdet[data-i="' + i + '"]'); if (d) d.classList.add('on');
   });
