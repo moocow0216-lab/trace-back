@@ -4616,6 +4616,18 @@ http.createServer(async (req, res) => {
           if (owner && [5000, 10000, 20000].includes(+b.avBars)) ST.xent.avBars = +b.avBars;   // 圖表 K 棒數（全站共用，只有擁有者能改）
           dirty = true; return send(res, 200, { ok: true });
         }
+        if (op === 'rbStats') {                            // 🎗 Ribbon Trend 檢視勝率：歷史訊號達到任何 TP／停損的次數與勝率（達到 T1 以上＝贏，沒到 TP 就停損＝輸）
+          if (!rbY) return send(res, 403, { error: 'Ribbon Trend 還在實測，要先輸入密碼' });
+          const calc = arr => {
+            const n = arr.length, live = arr.filter(s => s.st === 0 || !s.done).length;
+            const flip = arr.filter(s => s.st === 2 && (s.hit || 0) === 0).length;   // 沒到任何 TP 就被反向翻轉取代（不分勝負）
+            const tp = arr.filter(s => (s.hit || 0) >= 1).length, sl = arr.filter(s => s.st === -1 && (s.hit || 0) === 0).length;
+            const hk = k => arr.filter(s => (s.hit || 0) >= k).length, dec = tp + sl;
+            return { n, live, flip, tp, sl, dec, wr: dec ? +(tp / dec * 100).toFixed(1) : 0, t1: hk(1), t2: hk(2), t3: hk(3), t4: hk(4) };
+          };
+          const rb = ST.xent.sigs.filter(s => s.type === 'rb'), ts = rb.map(s => s.t || s.bt || 0).filter(Boolean);
+          return send(res, 200, { all: calc(rb), r4: calc(rb.filter(s => s.pair === 'r4')), r1: calc(rb.filter(s => s.pair === 'r1')), total: rb.length, since: ts.length ? Math.min(...ts) : 0, cap: 600 });
+        }
         if (op === 'rbUnlock') {                           // 🎗 Ribbon Trend 實測鎖：輸入擁有者設的密碼（5 次錯就等 15 分鐘）
           const k = 'rb:' + uid, pw = String(b.pw || '');
           if (rbY) return send(res, 200, { ok: true });
