@@ -1745,36 +1745,75 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .uppzw{flex:1;min-width:120px}
 .uppzt{color:#9aa3ad;white-space:nowrap}
 @media (min-width:620px){.upmg{grid-template-columns:repeat(6,1fr)}}
-/* 🧭 一筆單的旅程：分層堆疊圖 */
-.tzbar{display:flex;height:26px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.12);margin:2px 0 14px;font-size:11px;font-weight:700}
+/* 🧭 一筆單的旅程：等距分層立體圖（動態＋可點擊） */
+.tzbar{display:flex;height:26px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.12);margin:2px 0 12px;font-size:11px;font-weight:700}
 .tzbar span{display:flex;align-items:center;justify-content:center;color:#0b0c0e;white-space:nowrap;min-width:0;overflow:hidden}
 .tzbar .g{background:linear-gradient(180deg,#6ee7b7,#34d399)}
 .tzbar .a{background:linear-gradient(180deg,#fcd34d,#f5c451)}
 .tzbar .r{background:linear-gradient(180deg,#fca5a5,#f87171)}
 .tzbar .o{background:rgba(255,255,255,.18)}
-.tzstack{display:flex;flex-direction:column;gap:7px}
-.tzlayer{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-left-width:4px;position:relative}
-.tzlayer.g{border-left-color:#34d399;background:linear-gradient(90deg,rgba(52,211,153,.1),rgba(255,255,255,.02) 40%)}
-.tzlayer.a{border-left-color:#f5c451;background:linear-gradient(90deg,rgba(245,196,81,.1),rgba(255,255,255,.02) 40%)}
-.tzlayer.r{border-left-color:#f87171;background:linear-gradient(90deg,rgba(248,113,113,.12),rgba(255,255,255,.02) 40%)}
-.tzlayer.b{border-left-color:#9aa3ad;border-style:dashed;border-left-style:solid;opacity:.92}
-.tzl-ic{font-size:20px;flex:none;width:28px;text-align:center}
-.tzl-main{flex:1;min-width:0}
-.tzl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tzl-tag{font-size:10.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 8px}
-.tzl-nm{font-size:14.5px;color:#eef1f5}
-.tzl-lab{font-size:11.5px;color:var(--muted,#9aa3ad)}
-.tzl-sub{font-size:12px;color:#aeb6c0;line-height:1.6;margin-top:4px}
-.tzl-stat{flex:none;text-align:right}
-.tzstat{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;color:#d7dce3;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;min-width:62px}
-.tzstat small{font-size:10px;color:var(--muted,#9aa3ad)}
-.tzstat b{font-size:12.5px;font-variant-numeric:tabular-nums}
-.tzstat b.g{color:#6ee7b7}.tzstat b.r{color:#fca5a5}
-.tzstat.none{color:#6b7280;background:transparent;border-style:dashed}
-.tzstat.g{box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}.tzstat.r{box-shadow:inset 0 0 0 1px rgba(248,113,113,.3)}.tzstat.a{box-shadow:inset 0 0 0 1px rgba(245,196,81,.3)}
-.tzextra{margin-top:10px;font-size:12px;color:#aeb6c0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
+/* 立體舞台 */
+.tziso{position:relative;margin:2px 0 4px}
+.tzhint{font-size:11.5px;color:#9aa3b0;text-align:center;margin:0 auto 8px;transition:opacity .3s;position:relative;z-index:20;background:rgba(10,12,16,.66);width:max-content;max-width:100%;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+.tziso.sel .tzhint{opacity:.4}
+.tzstage{position:relative;min-height:430px;perspective:1300px;perspective-origin:50% 43%;overflow:visible}
+.tzstack3{position:absolute;left:50%;top:56%;width:184px;height:108px;margin:-54px 0 0 -92px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-42deg)}
+.tzplate{position:absolute;left:0;top:0;width:184px;height:108px;transform-style:preserve-3d;cursor:pointer;
+  transform:translateZ(var(--z)) translateZ(-40px);opacity:0;animation:tzrise .72s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:var(--d)}
+@keyframes tzrise{from{opacity:0;transform:translateZ(var(--z)) translateZ(-40px)}to{opacity:1;transform:translateZ(var(--z))}}
+.tzface{position:absolute;inset:0;border-radius:12px;border:1.6px solid var(--c);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(10,12,16,.46) 70%);
+  box-shadow:0 0 26px -6px var(--c),inset 0 0 26px -10px var(--c);transition:box-shadow .3s,border-color .3s}
+.tzplate.b .tzface{border-style:dashed}
+.tzface::after{content:'';position:absolute;inset:7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 30%,transparent);opacity:.5}
+.tzdot{position:absolute;width:5px;height:5px;border-radius:50%;background:#dfe6ee;box-shadow:0 0 7px var(--c);opacity:.9;animation:tzfloat 4s ease-in-out infinite}
+@keyframes tzfloat{0%,100%{transform:translateZ(6px)}50%{transform:translateZ(16px)}}
+/* 直立標籤（反向旋轉面向螢幕，浮在板子中央） */
+.tzlabel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotateZ(42deg) rotateX(-56deg);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:none;
+  background:rgba(12,15,20,.74);border:1px solid color-mix(in srgb,var(--c) 42%,rgba(255,255,255,.12));
+  border-radius:11px;padding:5px 11px}
+.tzln{display:flex;flex-direction:column;gap:1px;line-height:1.15}
+.tzlt{font-size:9.5px;font-weight:700;color:var(--c);filter:brightness(1.25)}
+.tzln b{font-size:12.5px;color:#eef1f5}
+.tzchip2{display:inline-flex;flex-direction:column;align-items:flex-end;gap:0;font-size:11px;color:#d7dce3;background:rgba(14,17,22,.82);border:1px solid color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.14));border-radius:9px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tzchip2 b{font-size:12px}.tzchip2 b.g{color:#6ee7b7}.tzchip2 b.r{color:#fca5a5}
+.tzchip2 small{font-size:9px;color:#9aa3ad}
+.tzchip2.none{color:#6b7280;border-style:dashed;background:transparent}
+/* 選取：浮起＋發光 */
+.tzplate.on{animation:none;opacity:1;transform:translateZ(var(--z)) translateZ(22px) scale(1.09);z-index:9}
+.tzplate.on .tzface{box-shadow:0 0 42px -2px var(--c),inset 0 0 30px -6px var(--c);border-width:2.4px}
+.tziso.sel .tzplate:not(.on){opacity:.42;filter:saturate(.6)}
+.tziso.sel .tzplate:not(.on) .tzface{box-shadow:none}
+/* 貫穿線 */
+.tzthread{position:absolute;top:52px;bottom:62px;width:0;border-left:2px dashed;z-index:1;pointer-events:none;opacity:.55}
+.tzthread.up{left:46%;border-color:rgba(154,163,173,.55)}
+.tzthread.dn{left:57%;border-color:rgba(245,158,66,.6)}
+.tzthlbl{position:absolute;font-size:9.5px;letter-spacing:.03em;white-space:nowrap;pointer-events:none;opacity:.7}
+.tzthlbl.up{top:10px;left:40%;color:#9aa3ad}
+.tzthlbl.dn{bottom:8px;left:52%;color:#f5a942}
+/* 詳情面板 */
+.tzdetail{margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden;min-height:0}
+.tzdet{display:none;padding:14px 15px;animation:tzdin .35s ease}
+.tzdet.on{display:block}
+@keyframes tzdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tzdh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tzdh .ic{font-size:20px}.tzdh .tg{font-size:10.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 8px}
+.tzdh b{font-size:15.5px;color:#eef1f5}
+.tzdstat{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
+.tzds{flex:1;min-width:84px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:8px 11px}
+.tzds s{display:block;font-size:10.5px;color:#9aa3ad;text-decoration:none;margin-bottom:3px}
+.tzds b{font-size:16px;font-variant-numeric:tabular-nums;color:#eef1f5}
+.tzds b.g{color:#6ee7b7}.tzds b.r{color:#fca5a5}
+.tzdsub{font-size:12.5px;color:#aeb6c0;line-height:1.7}
+.tzdnote{margin-top:10px;font-size:12.5px;line-height:1.65;border-radius:10px;padding:9px 12px;border:1px solid}
+.tzdnote.g{color:#9df0c8;background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.28)}
+.tzdnote.a{color:#f3d89a;background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.26)}
+.tzdnote.r{color:#f6b6b6;background:rgba(248,113,113,.09);border-color:rgba(248,113,113,.3)}
+.tzdnote.b{color:#c3cad3;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.tzextra{margin-top:12px;font-size:12px;color:#aeb6c0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
 .tzkey{margin-top:10px;font-size:12.5px;color:#d7dce3;line-height:1.7;border-top:1px dashed rgba(255,255,255,.14);padding-top:10px}
-@media (max-width:560px){.tzl-stat{align-self:flex-start}.tzlayer{flex-wrap:wrap}.tzl-ic{width:24px}}
+@media (max-width:560px){.tzstage{min-height:330px}.tzstack3{width:150px;margin-left:-75px}.tzplate{width:150px}.tzlt{font-size:9px}.tzln b{font-size:11px}}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -9071,17 +9110,36 @@ function taLoad() {
   const Z_sl = taZone(t => t.reason === 'fail' || t.reason === 'sl'), Z_be = taZone(t => t._cls === 'be'), Z_lock = taZone(t => t.reason === 'lock' && t._cls !== 'be'), Z_tp = taZone(t => t.reason === 'win' || t.reason === 'tp'), Z_to = taZone(t => t.reason === 'timeout' || t.reason === 'hold'), Z_ot = taZone(t => ['flip', 'liq', 'exchange', 'manual', 'all'].includes(t.reason));
   const zGreen = Z_tp.n + Z_lock.n, zAmber = Z_be.n + Z_to.n, zRed = Z_sl.n, zOther = Z_ot.n, zTot = all.length || 1;
   const zChip = (z, good) => z && z.n ? `<span class="tzstat ${good}">${z.n}筆<small>${z.pct}%</small><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></span>` : '<span class="tzstat none">0 筆</span>';
+  // 每層：[tone, 色, icon, 區段標, 層名, 詳細說明, 出場統計(zone或null), 出場標籤, 詳情分析, 板子機制標]
+  const slTop = flags.length ? flags[0] : null;
+  const slNote = `這層是<b>真正的虧損來源</b>，要想辦法減少的就是它——價格跌破 4H／1H FVG／OB 外緣就是真的止損。` +
+    (slTop ? `<br>目前最常止損的組合：<b>${esc(slTop.key)}</b>${slTop.dim ? `・${slTop.dim}` : ''}（${slTop.n} 筆、止損率 ${slTop.sl}%）。到最下面的「最佳化反應爐」點它，可模擬避開後會改善多少。` : '');
   const LYR = [
-    ['g', '🟢', '止盈區', '鎖利跟蹤區（1:1 以上）', '到 1:1 先平一部分，剩下的讓鎖利線一路往上跟；浮盈回落到鎖利線才平——這是抓大行情、賺超額的部分。', zChip(Z_lock, 'g'), '套保／鎖利獲利出場'],
-    ['g', '🎯', '止盈區', '止盈線 1:1（TP）', '價格走到「止損距離 × 1」＝ 1:1 止盈點，碰到就先平掉你設定的比例（設定裡的「到 1:1 先平 %」）。', zChip(Z_tp, 'g'), '止盈出場'],
-    ['a', '🛡', '保護區', '套保跟蹤區（進場 → 1:1）', '價格每往有利方向走 1%，交易所止損就往前移 1%，把獲利一格一格鎖住，不會賺了又變賠。', '', ''],
-    ['a', '⚖', '保護區', '保本線（＝進場價）', '價格 +1% 後止損第一次移到進場價，之後最差就是平手。回落到這＝🛡撞保本（0～−10%，只是滑點和手續費，不算輸、不列入勝率）。', zChip(Z_be, 'a'), '撞保本'],
-    ['b', '📍', '起點', '進場（FVG／OB 回踩）', '大週期 CHoCH／BOS 結構武裝後，小週期回踩 FVG／OB、收針確認就進場。', '', ''],
-    ['r', '🔴', '止損區', '失敗線 SL（FVG／OB 外緣）', '止損放在 4H／1H FVG／OB 範圍的外緣（做多放低點、做空放高點）。價格跌破＝真的止損，是最該想辦法減少的。', zChip(Z_sl, 'r'), '止損出場'],
+    ['g', '#34d399', '🟢', '止盈區', '鎖利跟蹤區（1:1 以上）', '到 1:1 先平一部分，剩下的讓鎖利線一路往上跟；浮盈回落到鎖利線才平——這是抓大行情、賺超額的部分。', Z_lock, '套保／鎖利獲利出場', '賺大行情的<b>主力層</b>。1:1 先落袋一部分、剩下的讓鎖利線往上跟，吃到的超額報酬都在這層。這層越肥、越多越好。', '機制'],
+    ['g', '#34d399', '🎯', '止盈區', '止盈線 1:1（TP）', '價格走到「止損距離 × 1」＝ 1:1 止盈點，碰到就先平掉你設定的比例（設定裡的「到 1:1 先平 %」）。', Z_tp, '止盈出場', '<b>穩定獲利來源</b>。碰到 1:1 先落袋你設定的比例，把基本利潤鎖進口袋，剩下的交給上面的鎖利層去追。', '機制'],
+    ['a', '#f5c451', '🛡', '保護區', '套保跟蹤區（進場 → 1:1）', '價格每往有利方向走 1%，交易所止損就往前移 1%，把獲利一格一格鎖住，不會賺了又變賠。', null, '', '這不是出場點，是<b>保護機制</b>：價格每 +1%，交易所止損就往前 1%，把浮盈一格一格鎖住，避免賺了又吐回去。', '機制'],
+    ['a', '#f5c451', '⚖', '保護區', '保本線（＝進場價）', '價格 +1% 後止損第一次移到進場價，之後最差就是平手。回落到這＝🛡撞保本（0～−10%，只是滑點和手續費，不算輸、不列入勝率）。', Z_be, '撞保本', '守住本金的<b>底線</b>。撞保本只付出滑點＋手續費，<b>不算輸、不列入勝率</b>——跟真正的止損要分開看。', '機制'],
+    ['b', '#9aa3ad', '📍', '起點', '進場（FVG／OB 回踩）', '大週期 CHoCH／BOS 結構武裝後，小週期回踩 FVG／OB、收針確認就進場。', null, '', '一切的<b>起點</b>：大週期 CHoCH／BOS 結構先武裝，小週期回踩 FVG／OB、收針確認才進場。進得準，上面每一層才有意義。', '起點'],
+    ['r', '#f87171', '🔴', '止損區', '失敗線 SL（FVG／OB 外緣）', '止損放在 4H／1H FVG／OB 範圍的外緣（做多放低點、做空放高點）。價格跌破＝真的止損，是最該想辦法減少的。', Z_sl, '止損出場', slNote, '機制'],
   ];
+  const tzc = (z, none) => z && z.n ? `<span class="tzchip2"><b class="${z.net >= 0 ? 'g' : 'r'}">${z.n}筆</b><small>${z.net >= 0 ? '+' : ''}${z.net}U</small></span>` : `<span class="tzchip2 none">${none}</span>`;
+  const tzStat = z => z ? `<div class="tzdstat"><div class="tzds"><s>出場筆數</s><b>${z.n} <span style="font-size:11px;color:#9aa3ad">筆・${z.pct}%</span></b></div><div class="tzds"><s>淨損益</s><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></div><div class="tzds"><s>平均每筆</s><b class="${z.avg >= 0 ? 'g' : 'r'}">${z.avg >= 0 ? '+' : ''}${z.avg}U</b></div></div>` : '';
+  const tzDots = seed => [[24, 30], [62, 24], [38, 60], [74, 56]].map((p, k) => `<span class="tzdot" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(seed * 0.4 + k * 0.7).toFixed(1)}s"></span>`).join('');
   const taZonesHtml =
     `<div class="tzbar" title="所有已平倉單的結局比例"><span class="g" style="width:${Math.round(zGreen / zTot * 100)}%">${zGreen ? '賺 ' + Math.round(zGreen / zTot * 100) + '%' : ''}</span><span class="a" style="width:${Math.round(zAmber / zTot * 100)}%">${zAmber ? '保本/到期 ' + Math.round(zAmber / zTot * 100) + '%' : ''}</span><span class="r" style="width:${Math.round(zRed / zTot * 100)}%">${zRed ? '賠 ' + Math.round(zRed / zTot * 100) + '%' : ''}</span>${zOther ? `<span class="o" style="width:${Math.round(zOther / zTot * 100)}%"></span>` : ''}</div>
-    <div class="tzstack">${LYR.map(([tone, ic, tag, nm, sub, chip, lab]) => `<div class="tzlayer ${tone}"><div class="tzl-ic">${ic}</div><div class="tzl-main"><div class="tzl-top"><span class="tzl-tag">${tag}</span><b class="tzl-nm">${nm}</b>${lab ? `<span class="tzl-lab">→ ${lab}</span>` : ''}</div><div class="tzl-sub">${sub}</div></div><div class="tzl-stat">${chip}</div></div>`).join('')}</div>
+    <div class="tziso" id="tzIso">
+      <p class="tzhint">👆 點任一層看它的分析（由上到下＝價格由高到低）</p>
+      <div class="tzstage">
+        <div class="tzthread up"></div><div class="tzthread dn"></div>
+        <div class="tzthlbl up">資料往上 ↑</div><div class="tzthlbl dn">↓ 回饋往下</div>
+        <div class="tzstack3">
+          ${LYR.map((L, i) => { const [tone, hex, ic, tag, nm, , zone, , , none] = L; const z = (5 - i) * 42; return `<div class="tzplate ${tone}" data-i="${i}" style="--c:${hex};--z:${z}px;--d:${(i * 0.12).toFixed(2)}s"><div class="tzface"></div>${tzDots(i)}<div class="tzlabel"><div class="tzln"><span class="tzlt">${tag}</span><b>${nm.replace(/（.*/, '')}</b></div>${tzc(zone, none)}</div></div>`; }).join('')}
+        </div>
+      </div>
+      <div class="tzdetail">
+        ${LYR.map((L, i) => { const [tone, hex, ic, tag, nm, subL, zone, exitLab, note] = L; return `<div class="tzdet ${i === 5 ? 'on' : ''}" data-i="${i}"><div class="tzdh"><span class="ic">${ic}</span><span class="tg">${tag}</span><b>${nm}</b>${exitLab ? `<span class="tzl-lab" style="font-size:11.5px;color:#9aa3ad">→ ${exitLab}</span>` : ''}</div>${tzStat(zone)}<div class="tzdsub">${subL}</div><div class="tzdnote ${tone}">${note}</div></div>`; }).join('')}
+      </div>
+    </div>
     ${(Z_to.n || Z_ot.n) ? `<div class="tzextra">其他結局：${Z_to.n ? `⏳ 持有到期 <b>${Z_to.n}</b> 筆（${Z_to.net >= 0 ? '+' : ''}${Z_to.net}U）` : ''}${Z_to.n && Z_ot.n ? '・' : ''}${Z_ot.n ? `🔄 反手／強平／手動 <b>${Z_ot.n}</b> 筆（${Z_ot.net >= 0 ? '+' : ''}${Z_ot.net}U）` : ''}</div>` : ''}
     <div class="tzkey"><b>看懂這張圖：</b>綠色兩層（止盈＋鎖利）是你賺錢的地方，越多越好；中間黃色是守住本金的保護區（撞保本不算輸）；最下面紅色失敗線才是真正的虧損來源——要減少的是紅色那層。`;
   const badFn = r => r.dec && r.sl >= SLT;
@@ -9114,6 +9172,15 @@ function taLoad() {
   taMonthly(); taRxRender();
   if ($('taAiBtn')) $('taAiBtn').onclick = taAi;                                   // 用屬性綁事件（整個程式在閉包裡，inline onclick 讀不到函式）
   box.querySelectorAll('.rxchip').forEach(b => b.onclick = () => taRxToggle(+b.dataset.rx));
+  box.querySelectorAll('#tzIso .tzplate').forEach(p => p.onclick = () => {        // 點某一層：放大該層＋顯示那層的止損分析（閉包內屬性綁定）
+    const iso = box.querySelector('#tzIso'); if (!iso) return;
+    const i = p.dataset.i, was = p.classList.contains('on');
+    iso.querySelectorAll('.tzplate').forEach(x => x.classList.remove('on'));
+    iso.querySelectorAll('.tzdet').forEach(x => x.classList.remove('on'));
+    if (was) { iso.classList.remove('sel'); const d0 = iso.querySelector('.tzdet[data-i="5"]'); if (d0) d0.classList.add('on'); return; }
+    iso.classList.add('sel'); p.classList.add('on');
+    const d = iso.querySelector('.tzdet[data-i="' + i + '"]'); if (d) d.classList.add('on');
+  });
   // 給 AI 用的精簡統計文字
   const L = [];
   L.push(`歷史單分析（擁有者自己的特級單，共 ${ov.n} 筆，期間 ${fmtT(all[0].et)}～${fmtT(all[all.length - 1].exitAt)}）`);
