@@ -31,7 +31,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 /* ---------------- 狀態與存檔 ---------------- */
 const DEF_SET = { flat: 2, range: 6, minVol: 500, win: 4, sens: 1, zSum: 5, zBar: 5, minN: 2, logic: 'follow', everyS: 10, btcF: 1, btcMode: '24h', btcWith: 2, btcAgainst: 4 };   // btcF：進場前先看 BTC 方向；順勢至少 btcWith 項異常、逆勢至少 btcAgainst 項
-const DEF_TRADE = { tp: 250, sl: 250, lev: 100, hold: 24, exit: 'lock', step: 50 };   // step：達標後浮盈每多幾 %，鎖利線就往上調一格（0＝固定鎖在達標線）
+const DEF_TRADE = { tp: 250, sl: 250, lev: 100, hold: 24, exit: 'lock', step: 50, tpCut: 50 };   // step：達標後浮盈每多幾 %，鎖利線就往上調一格（0＝固定鎖在達標線）   // tpCut：到 1:1 先平幾 %，剩下的讓套保線跟（100＝到 1:1 全平＝舊行為；0＝不固定止盈，全部交給套保跟）
 // 鎖利線：最高浮盈 peak（%）→ 鎖在哪裡（%）。例：達標 250、間距 50 → 最高 260 鎖 250、最高 300 鎖 300、最高 349 鎖 300
 const lockAt = (peak, T = ST.trade) => (T.step > 0 && peak > T.tp ? T.tp + Math.floor((peak - T.tp) / T.step + 1e-9) * T.step : T.tp);
 const DEF_NOTIFY = { webhook: '', name: '', enabled: true, entry: true, exit: true };
@@ -39,7 +39,7 @@ const DEF_EQ = { mode: 'fixed', amt: 0.3, fee: 0.05, max: 0 };
 const DEF_BX = { key: '', secret: '', notify: true, liq: true, liqPct: 3 };
 const SP_ONLY = true;                                    // 🗡 特級專用版：沒有一般交易（不掃 CVD、不開一般單；所有帳號都能用特級交易）
 const RESUME = [];                                       // 🔄 重開前在跑的帳號
-const DEF_LT = { on: false, sp: false, budgetAt: 0, pool: 0, allocTol: 10, budAt: 0, spBudAt: 0, wd: 0, spWd: 0, spLev: null, spMargin: null, spBudget: 0, spStartAt: 0, spDayLoss: null, spTp: null, spStep: null, spSl: null, spHold: null, margin: 0.3, lev: 100, mode: 'CROSS', maxOpen: 0, dayLoss: 20, startCap: 0, startAt: 0, budget: 0, tp: 250, sl: 250, step: 50, hold: 168, btcF: 1 };   // tp：浮盈達到幾 % 開始鎖利（每個帳號自己設）   // btcF：自己要不要用 BTC 方向過濾（預設開）   // sl：浮虧多少 % 平倉；step：鎖利線每多幾 % 上調；hold：最長持有（小時）——每個帳號自己設定   // budget：投入資金（0＝整個合約帳戶）   // startCap＝0 代表等偵測到帳戶資金再開始算   // 自動下單（預設暫停）   // Bitunix 唯讀 API 金鑰（只存在這台伺服器）            // 資金模擬：每筆保證金、手續費、最多同時持倉
+const DEF_LT = { on: false, sp: false, budgetAt: 0, pool: 0, allocTol: 10, budAt: 0, spBudAt: 0, wd: 0, spWd: 0, spLev: null, spMargin: null, spBudget: 0, spStartAt: 0, spDayLoss: null, spTp: null, spStep: null, spSl: null, spHold: null, spTpCut: null, margin: 0.3, lev: 100, mode: 'CROSS', maxOpen: 0, dayLoss: 20, startCap: 0, startAt: 0, budget: 0, tp: 250, sl: 250, step: 50, hold: 168, btcF: 1 };   // tp：浮盈達到幾 % 開始鎖利（每個帳號自己設）   // btcF：自己要不要用 BTC 方向過濾（預設開）   // sl：浮虧多少 % 平倉；step：鎖利線每多幾 % 上調；hold：最長持有（小時）——每個帳號自己設定   // budget：投入資金（0＝整個合約帳戶）   // startCap＝0 代表等偵測到帳戶資金再開始算   // 自動下單（預設暫停）   // Bitunix 唯讀 API 金鑰（只存在這台伺服器）            // 資金模擬：每筆保證金、手續費、最多同時持倉
 const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // 雙週結算：每期本金、回測幣數、幾天一期、下次結算時間
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-07a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-05e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1201,7 +1201,7 @@ const allX = () => Object.keys(ST.accts).map(ctx);
 { if (!ST.owner && ST.users.some(u => u.uid === OWNER_UID)) ST.owner = OWNER_UID; const o = ST.users.find(u => u.uid === ownerUid()); if (o) o.role = 'admin'; }
 // 這個帳號實盤用的規則：成功線、出場方式跟大家一樣；浮虧失敗線、鎖利上調間距、最長持有用自己的設定
 const TT = X => ({ ...ST.trade, tp: X.A.lt.tp || ST.trade.tp, sl: X.A.lt.sl, step: X.A.lt.step, hold: X.A.lt.hold });
-const TS = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.spHold || L.hold, lev: L.spLev || L.lev }; };   // 🗡 特級交易自己的出場規則
+const TS = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.spHold || L.hold, lev: L.spLev || L.lev, tpCut: L.spTpCut ?? ST.trade.tpCut }; };   // 🗡 特級交易自己的出場規則（tpCut：到 1:1 先平幾 %）
 const TRule = (X, t) => (t && t.src === 'tool' ? TS(X) : TT(X));
 const hasKey = X => !!(X.A.bx.sim || (X.A.bx.key && X.A.bx.secret));
 const dcX = (X, msg) => { if (X.sim) return; dcSend(msg, X.A.notify); };   // 只傳到這個帳號自己的 Discord；模擬盤不發（訊息太多）   // 只傳到這個帳號自己的 Discord（模擬盤傳到本人的 Discord，前面加「模擬盤」）
@@ -1852,7 +1852,25 @@ async function ltManageX(X) {
         const was = t.slFail || 0, chk = !!t.slChk; t.slTry = now; ltSlPx(X, t, t.pLk).then(r => { const lv = t.pLk; if (r.api) { if (t.slNote !== 'bot') dcX(X, srvSlMsg(t, lv)); t.slNote = 'bot'; return; } if (r.ok) { if (t.slNote === 'bot' || (was > 0 && t.slNote !== 'ex')) dcX(X, hgEx(t, lv)); t.slNote = 'ex'; } else if (t.slFail === 30) { dcX(X, hgBot(t, lv, '交易所一直改不了，改由機器人出場')); t.slNote = 'bot'; } }).catch(() => {});   // 只有狀態改變才通知（機器人→交易所），不再發「重試成功」
       }
       const stop = t.pLk && t.dir * (t.pLk - t.pSl) > 0 ? t.pLk : t.pSl;
-      if (t.dir * (px - stop) <= 0) why = stop === t.pSl ? 'fail' : 'lock'; else if (t.dir * (px - t.pTp) >= 0) why = 'win';
+      if (t.dir * (px - stop) <= 0) why = stop === t.pSl ? 'fail' : 'lock';
+      else if (!t.tpDone && t.dir * (px - t.pTp) >= 0) {   // 🎯 到 1:1：照 tpCut 先平一部分，剩下讓套保線跟（tpCut=100 全平＝舊行為；0 不固定止盈）
+        const cut = T.tpCut == null ? 100 : Math.max(0, Math.min(100, +T.tpCut || 0));
+        if (cut >= 100) why = 'win';
+        else {
+          t.tpDone = true;                               // 這筆的「1:1 固定止盈」只處理一次（失敗會重設重試）
+          if (cut > 0) {
+            t.closing = true;
+            try {
+              const r = await ltClosePos(X, t.positionId, cut / 100, 'tp_part');
+              touchLT(X);
+              if (r === 'full') { t.pendReason = 'win'; dcX(X, `🎯 **止盈** ${mdEsc(t.sym)} 到 1:1（剩餘數量太小，直接全平）`); }
+              else dcX(X, `🎯 **部分止盈** ${mdEsc(t.sym)}（${t.lev}x）：到 1:1 先平 ${cut}%，剩下 ${100 - cut}% 讓套保線跟，跑回鎖利線或到期才全平`);
+            } catch (e) { t.tpDone = false; if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 部分止盈沒成功（${mdEsc(e.message)}），會再試`); } }
+            t.closing = false; continue;
+          }
+          // cut === 0：完全不固定止盈，剩下全部交給套保線跟（不設 why，讓它繼續）
+        }
+      }
     }
     else if (roe <= -T.sl) why = 'fail';
     else if (T.exit === 'fixed') { if (roe >= T.tp) why = 'win'; }
@@ -4132,7 +4150,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'GET' && u.pathname === '/api/ping') return send(res, 200, { ok: true, time: Date.now() });
     if (req.method === 'GET' && u.pathname === '/api/health') {   // 給外部監控用：掃描 10 分鐘沒成功就回 503（不需要登入，也不透露任何帳號資料）
-      const age = SP_ONLY ? 0 : Date.now() - (SCAN.okAt || BOOT);   // 🗡 特級專用版沒有 CVD 掃描：伺服器有回應就算正常（跟 healthTick 一樣）
+      const age = Date.now() - (SCAN.okAt || BOOT);
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
@@ -5010,7 +5028,8 @@ http.createServer(async (req, res) => {
         if (b.sp_set) {                                 // 🗡 特級交易自己的設定（只有有權限的人能改）
           if (!toolOkUid(X.uid)) return send(res, 403, { error: '特級交易要先解鎖特級咒具' });
           const v = b.sp_set, num0 = k => (v[k] === undefined || v[k] === '' ? undefined : +v[k]);
-          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold'), ml = num0('maxLoss');
+          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold'), ml = num0('maxLoss'), tc = num0('tpCut');
+          if (tc !== undefined && !(tc >= 0 && tc <= 100)) return send(res, 400, { error: '到 1:1 先平的比例要在 0～100 % 之間（100＝全平、0＝不固定止盈全部讓套保跟）' });
           if (ml !== undefined && !(ml === 0 || (ml >= 20 && ml <= 1000))) return send(res, 400, { error: '單筆最大虧損要在 20～1000 % 之間（填 0＝不限制）' });
           if (lev !== undefined && !(lev >= 1 && lev <= 125)) return send(res, 400, { error: '特級交易的槓桿要在 1～125 倍之間' });
           if (m !== undefined && !(m > 0)) return send(res, 400, { error: '特級交易的每筆保證金要大於 0' });
@@ -5037,7 +5056,7 @@ http.createServer(async (req, res) => {
             if (B2 > 0 && M2 * 1.2 > B2) return send(res, 400, { error: `每筆保證金 ${M2}U 太大了：投入資金只有 ${B2}U，這樣一筆都開不了（每筆要留 1.2 倍的空間）。建議設成投入資金的 1/100，大約 ${Math.max(0.1, Math.round(B2 / 100 * 10) / 10)}U` }); }
           const slChanged = sl !== undefined && sl !== C.spSl;
           if (lev !== undefined) C.spLev = Math.round(lev); if (m !== undefined) C.spMargin = m; if (dl !== undefined) C.spDayLoss = dl;
-          if (tp !== undefined) C.spTp = tp; if (st !== undefined) C.spStep = st; if (sl !== undefined) C.spSl = sl; if (hd !== undefined) C.spHold = hd; if (ml !== undefined) C.spMaxL = ml;
+          if (tp !== undefined) C.spTp = tp; if (st !== undefined) C.spStep = st; if (sl !== undefined) C.spSl = sl; if (hd !== undefined) C.spHold = hd; if (ml !== undefined) C.spMaxL = ml; if (tc !== undefined) C.spTpCut = tc;
           if (slChanged) setTimeout(() => ltSyncSL(X, 'sp').catch(e => log('改特級止損失敗', X.uid, e.message)), 500);
         }
         if (typeof b.btcF === 'boolean') {               // 🧭 自己要不要用 BTC 方向過濾
