@@ -1745,6 +1745,36 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .uppzw{flex:1;min-width:120px}
 .uppzt{color:#9aa3ad;white-space:nowrap}
 @media (min-width:620px){.upmg{grid-template-columns:repeat(6,1fr)}}
+/* 🧭 一筆單的旅程：分層堆疊圖 */
+.tzbar{display:flex;height:26px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.12);margin:2px 0 14px;font-size:11px;font-weight:700}
+.tzbar span{display:flex;align-items:center;justify-content:center;color:#0b0c0e;white-space:nowrap;min-width:0;overflow:hidden}
+.tzbar .g{background:linear-gradient(180deg,#6ee7b7,#34d399)}
+.tzbar .a{background:linear-gradient(180deg,#fcd34d,#f5c451)}
+.tzbar .r{background:linear-gradient(180deg,#fca5a5,#f87171)}
+.tzbar .o{background:rgba(255,255,255,.18)}
+.tzstack{display:flex;flex-direction:column;gap:7px}
+.tzlayer{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-left-width:4px;position:relative}
+.tzlayer.g{border-left-color:#34d399;background:linear-gradient(90deg,rgba(52,211,153,.1),rgba(255,255,255,.02) 40%)}
+.tzlayer.a{border-left-color:#f5c451;background:linear-gradient(90deg,rgba(245,196,81,.1),rgba(255,255,255,.02) 40%)}
+.tzlayer.r{border-left-color:#f87171;background:linear-gradient(90deg,rgba(248,113,113,.12),rgba(255,255,255,.02) 40%)}
+.tzlayer.b{border-left-color:#9aa3ad;border-style:dashed;border-left-style:solid;opacity:.92}
+.tzl-ic{font-size:20px;flex:none;width:28px;text-align:center}
+.tzl-main{flex:1;min-width:0}
+.tzl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tzl-tag{font-size:10.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 8px}
+.tzl-nm{font-size:14.5px;color:#eef1f5}
+.tzl-lab{font-size:11.5px;color:var(--muted,#9aa3ad)}
+.tzl-sub{font-size:12px;color:#aeb6c0;line-height:1.6;margin-top:4px}
+.tzl-stat{flex:none;text-align:right}
+.tzstat{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12px;color:#d7dce3;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;min-width:62px}
+.tzstat small{font-size:10px;color:var(--muted,#9aa3ad)}
+.tzstat b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.tzstat b.g{color:#6ee7b7}.tzstat b.r{color:#fca5a5}
+.tzstat.none{color:#6b7280;background:transparent;border-style:dashed}
+.tzstat.g{box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}.tzstat.r{box-shadow:inset 0 0 0 1px rgba(248,113,113,.3)}.tzstat.a{box-shadow:inset 0 0 0 1px rgba(245,196,81,.3)}
+.tzextra{margin-top:10px;font-size:12px;color:#aeb6c0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
+.tzkey{margin-top:10px;font-size:12.5px;color:#d7dce3;line-height:1.7;border-top:1px dashed rgba(255,255,255,.14);padding-top:10px}
+@media (max-width:560px){.tzl-stat{align-self:flex-start}.tzlayer{flex-wrap:wrap}.tzl-ic{width:24px}}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -7926,6 +7956,15 @@ function flRender() {
     if (!confirm('刪除這筆紀錄？（只刪網站上的紀錄，不影響帳戶）')) return;
     try { FL.d = await srvFetch('/api/flow', { op: 'del', t: +b.dataset.fldel }); flRender(); } catch (e) { alert(e.message); } });
 }
+function xeRbStatsHtml(d) {   // 📊 Ribbon Trend 歷史訊號勝率表
+  const row = (nm, s) => {
+    if (!s || !s.n) return `<tr><td><b>${nm}</b></td><td class="tlmut" colspan="6">還沒有資料</td></tr>`;
+    return `<tr><td><b>${nm}</b></td><td>${s.n}</td><td class="g">${s.tp}</td><td class="r">${s.sl}</td><td>${s.dec ? `<b class="${s.wr >= 50 ? 'g' : 'r'}">${s.wr}%</b>` : '—'}</td><td class="tlmut">${s.live}${s.flip ? '＋翻轉 ' + s.flip : ''}</td><td class="tlmut">T1 ${s.t1}・T2 ${s.t2}・T3 ${s.t3}・T4 ${s.t4}</td></tr>`;
+  };
+  const since = d.since ? fmtT(d.since) : '—';
+  return `<div class="tablewrap"><table class="tatab xerbtab"><thead><tr><th>週期</th><th>訊號數</th><th>達到TP</th><th>停損</th><th>勝率</th><th>進行中</th><th>各目標達成次數</th></tr></thead><tbody>${row('H4', d.r4)}${row('H1', d.r1)}${row('全部', d.all)}</tbody></table></div>
+    <p class="xedesc">勝率＝<b>達到任何止盈</b> ÷（達到止盈＋停損）。「達到 TP」＝至少碰到 T1（1R）；「停損」＝沒碰到任何 TP 就打到 SL；被反向翻轉取代、還沒有結果的（進行中）不列入勝率。系統最多保留最近 ${d.cap} 筆訊號，起算時間：${esc(since)}。資料越多越準。</p>`;
+}
 async function xeLoad() { try { XE.d = await srvFetch('/api/xent', { op: 'get' }); if (!XE.dirty) XE.syms = { crt: [...(XE.d.cfg.syms || [])], o8: [...(XE.d.cfg.syms8 || [])], av: [...(XE.d.cfg.symsAv || [])], rb: [...(XE.d.cfg.symsRb || [])] }; xeRender(); } catch (e) { $('mnpXent').innerHTML = `<p class="mnmsg bad">${esc(e.message)}</p>`; } }
 const XE_SYS = [   // 分頁：key、圖示、名稱、短名、幣種欄位、說明
   ['crt', '🕯️', 'CRT 進場', 'CRT', 'syms', 'H4／H1 掃過前一根的高低點又收回來（前一根顏色相反）→ 之後 2 根內 M15／M5 出現 CHoCH／BOS → 回踩 FVG、收回 FVG 外就進場。<br>通知寫：幣種、M15／M5、做多／做空、TP1／TP2／TP3／SL。'],
@@ -7940,6 +7979,10 @@ function xeRender() {
     const tf = (k, a, b) => `<div class="xepairs"><label class="lvck"><input type="checkbox" id="${k}A"> ${a}</label><label class="lvck"><input type="checkbox" id="${k}B"> ${b}</label></div>`;
     const rbLock = `<section class="xebox xerblock" id="xeRbLock" hidden><h4>🔒 Ribbon Trend 實測中</h4><p class="xedesc" id="xeRbLockTx">這套還在實測，要輸入密碼才能使用。</p>
           <div class="tlrow" id="xeRbLockRow"><input id="xeRbPw" type="password" autocomplete="off" placeholder="輸入密碼" aria-label="Ribbon Trend 密碼"><button class="btn primary" id="xeRbGo">解鎖</button></div><p class="mnmsg" id="xeRbMsg" role="status"></p></section>`;
+    const rbStats = `<section class="xebox xerbstats" data-rbbody id="xeRbStatsBox"><h4>📊 檢視勝率（Ribbon Trend 歷史訊號）</h4>
+          <p class="xedesc">統計系統記錄的 Ribbon Trend 歷史訊號：有多少達到任何止盈（碰到 T1／1R 以上）、多少沒到止盈就停損，以及勝率。只提醒、沒有實際下單，這是<b>指標本身的命中率</b>。</p>
+          <div class="tlrow"><button class="btn primary" id="xeRbStatsBtn">📊 載入勝率</button><span class="tlmut" id="xeRbStatsMsg"></span></div>
+          <div id="xeRbStatsOut" hidden></div></section>`;
     const rbOwn = `<section class="xebox xerbown" id="xeRbOwn" hidden><h4>🔑 實測鎖（只有你看得到）</h4><p class="xedesc" id="xeRbOwnSt"></p>
           <div class="tlrow"><input id="xeRbNewPw" type="password" autocomplete="new-password" placeholder="設定新密碼（至少 4 個字）" aria-label="Ribbon Trend 新密碼"><button class="btn primary" id="xeRbSetPw">設定密碼</button></div>
           <div class="tlrow"><button class="btn" id="xeRbOpen"></button></div><p class="tlmut xedesc">換密碼之後，之前輸入過的人都要重新輸入。全部開放＝不用密碼，所有人都能用。</p><p class="mnmsg" id="xeRbOwnMsg" role="status"></p></section>`;
@@ -7953,7 +7996,7 @@ function xeRender() {
           <div class="qsaverow"><button class="btn primary" data-save="${k}">儲存</button><span class="qltmsg" id="xeMsg_${k}" role="status"></span></div></section>
         <section class="xebox"${k === 'rb' ? ' data-rbbody' : ''}><h4>${ic} ${nm}・最近的訊號</h4>
           <div class="tlfind"><button class="btn" id="xeBack_${k}" hidden>← 返回全部</button><input id="xeQ_${k}" type="search" autocomplete="off" placeholder="🔍 查詢幣種（例：BTC）" aria-label="${nm}：查詢幣種"><span class="tlmut" id="xeQn_${k}" role="status"></span></div>
-          <div id="xeList_${k}"></div></section>${k === 'rb' ? rbOwn : ''}</div>`;
+          <div id="xeList_${k}"></div></section>${k === 'rb' ? rbStats + rbOwn : ''}</div>`;
     host.innerHTML = `<div class="xe"><div class="xehead"><div><b>🔔 額外進場</b><span>四套進場訊號分開設定、各自選幣、各自的 Discord 頻道（可以用不同的 DC 機器人）。K 線都用 Bitunix 的（跟你的 TradingView 圖表同一家）。<b>只提醒、不會自動下單。</b></span></div></div>
       <div class="xetabs" role="tablist" aria-label="進場程式">${XE_SYS.map(([k, ic, nm]) => `<button class="xetab" role="tab" id="xeTab_${k}" data-tab="${k}" aria-controls="xeP_${k}"><span>${ic}</span><b>${nm}</b><small id="xeTabN_${k}"></small></button>`).join('')}</div>
       ${XE_SYS.map(pane).join('')}
@@ -7989,6 +8032,10 @@ function xeRender() {
     $('xeRbOpen').onclick = async () => { const L = XE.d.rbLock || {}, open = !L.open;
       if (!confirm(open ? '要把 Ribbon Trend 開放給所有人嗎？開放後不用密碼就能使用。' : '要重新鎖上嗎？鎖上後只有輸入過現在這組密碼的人能用。')) return;
       try { await srvFetch('/api/xent', { op: 'rbLock', open }); rbMsg('xeRbOwnMsg', 1, open ? '✅ 已全部開放' : '✅ 已重新鎖上'); xeLoad(); } catch (e) { rbMsg('xeRbOwnMsg', 0, '❌ ' + e.message); } };
+    if ($('xeRbStatsBtn')) $('xeRbStatsBtn').onclick = async () => {   // 📊 Ribbon Trend 檢視勝率
+      const b = $('xeRbStatsBtn'), m = $('xeRbStatsMsg'); b.disabled = true; m.textContent = '載入中…';
+      try { const d = await srvFetch('/api/xent', { op: 'rbStats' }); m.textContent = ''; $('xeRbStatsOut').hidden = false; $('xeRbStatsOut').innerHTML = xeRbStatsHtml(d); }
+      catch (e) { m.textContent = '❌ ' + e.message; } b.disabled = false; };
     host.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const k = b.dataset.add; add(k, $('xeIn_' + k).value); $('xeIn_' + k).value = ''; });
     host.querySelectorAll('[data-save]').forEach(btn => btn.onclick = async () => {
       const k = btn.dataset.save, body = { op: 'set', syms: XE.syms.crt, syms8: XE.syms.o8, symsAv: XE.syms.av, crt: $('xeT_crt').checked, o8: $('xeT_o8').checked, av: $('xeT_av').checked,
@@ -9019,11 +9066,30 @@ function taLoad() {
     h += `<tr class="tacsum"><td><b>週期合計</b></td>`; for (const [, tf] of TA_TF) h += taCCell(taStat(all.filter(t => t.tpair === tf)), true); h += taCCell(taStat(all.filter(t => t.ttype && t.tpair)), true) + '</tr>';
     return h + '</tbody></table></div><p class="tacnote">每格：上＝勝率（綠≥50%紅<50%，撞保本不算），下＝筆數與淨損益。右欄、底列是合計。</p>';
   };
+  // 🧭 一筆單的旅程：由上到下＝價格由高到低，把止盈區域（上）和止損原因（下）一層一層畫出來，每層標真實出場筆數
+  const taZone = pred => { const a = all.filter(pred), net = a.reduce((s, t) => s + ltNetC(t), 0); return { n: a.length, net: +net.toFixed(2), avg: a.length ? +(net / a.length).toFixed(2) : 0, pct: all.length ? Math.round(a.length / all.length * 100) : 0 }; };
+  const Z_sl = taZone(t => t.reason === 'fail' || t.reason === 'sl'), Z_be = taZone(t => t._cls === 'be'), Z_lock = taZone(t => t.reason === 'lock' && t._cls !== 'be'), Z_tp = taZone(t => t.reason === 'win' || t.reason === 'tp'), Z_to = taZone(t => t.reason === 'timeout' || t.reason === 'hold'), Z_ot = taZone(t => ['flip', 'liq', 'exchange', 'manual', 'all'].includes(t.reason));
+  const zGreen = Z_tp.n + Z_lock.n, zAmber = Z_be.n + Z_to.n, zRed = Z_sl.n, zOther = Z_ot.n, zTot = all.length || 1;
+  const zChip = (z, good) => z && z.n ? `<span class="tzstat ${good}">${z.n}筆<small>${z.pct}%</small><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></span>` : '<span class="tzstat none">0 筆</span>';
+  const LYR = [
+    ['g', '🟢', '止盈區', '鎖利跟蹤區（1:1 以上）', '到 1:1 先平一部分，剩下的讓鎖利線一路往上跟；浮盈回落到鎖利線才平——這是抓大行情、賺超額的部分。', zChip(Z_lock, 'g'), '套保／鎖利獲利出場'],
+    ['g', '🎯', '止盈區', '止盈線 1:1（TP）', '價格走到「止損距離 × 1」＝ 1:1 止盈點，碰到就先平掉你設定的比例（設定裡的「到 1:1 先平 %」）。', zChip(Z_tp, 'g'), '止盈出場'],
+    ['a', '🛡', '保護區', '套保跟蹤區（進場 → 1:1）', '價格每往有利方向走 1%，交易所止損就往前移 1%，把獲利一格一格鎖住，不會賺了又變賠。', '', ''],
+    ['a', '⚖', '保護區', '保本線（＝進場價）', '價格 +1% 後止損第一次移到進場價，之後最差就是平手。回落到這＝🛡撞保本（0～−10%，只是滑點和手續費，不算輸、不列入勝率）。', zChip(Z_be, 'a'), '撞保本'],
+    ['b', '📍', '起點', '進場（FVG／OB 回踩）', '大週期 CHoCH／BOS 結構武裝後，小週期回踩 FVG／OB、收針確認就進場。', '', ''],
+    ['r', '🔴', '止損區', '失敗線 SL（FVG／OB 外緣）', '止損放在 4H／1H FVG／OB 範圍的外緣（做多放低點、做空放高點）。價格跌破＝真的止損，是最該想辦法減少的。', zChip(Z_sl, 'r'), '止損出場'],
+  ];
+  const taZonesHtml =
+    `<div class="tzbar" title="所有已平倉單的結局比例"><span class="g" style="width:${Math.round(zGreen / zTot * 100)}%">${zGreen ? '賺 ' + Math.round(zGreen / zTot * 100) + '%' : ''}</span><span class="a" style="width:${Math.round(zAmber / zTot * 100)}%">${zAmber ? '保本/到期 ' + Math.round(zAmber / zTot * 100) + '%' : ''}</span><span class="r" style="width:${Math.round(zRed / zTot * 100)}%">${zRed ? '賠 ' + Math.round(zRed / zTot * 100) + '%' : ''}</span>${zOther ? `<span class="o" style="width:${Math.round(zOther / zTot * 100)}%"></span>` : ''}</div>
+    <div class="tzstack">${LYR.map(([tone, ic, tag, nm, sub, chip, lab]) => `<div class="tzlayer ${tone}"><div class="tzl-ic">${ic}</div><div class="tzl-main"><div class="tzl-top"><span class="tzl-tag">${tag}</span><b class="tzl-nm">${nm}</b>${lab ? `<span class="tzl-lab">→ ${lab}</span>` : ''}</div><div class="tzl-sub">${sub}</div></div><div class="tzl-stat">${chip}</div></div>`).join('')}</div>
+    ${(Z_to.n || Z_ot.n) ? `<div class="tzextra">其他結局：${Z_to.n ? `⏳ 持有到期 <b>${Z_to.n}</b> 筆（${Z_to.net >= 0 ? '+' : ''}${Z_to.net}U）` : ''}${Z_to.n && Z_ot.n ? '・' : ''}${Z_ot.n ? `🔄 反手／強平／手動 <b>${Z_ot.n}</b> 筆（${Z_ot.net >= 0 ? '+' : ''}${Z_ot.net}U）` : ''}</div>` : ''}
+    <div class="tzkey"><b>看懂這張圖：</b>綠色兩層（止盈＋鎖利）是你賺錢的地方，越多越好；中間黃色是守住本金的保護區（撞保本不算輸）；最下面紅色失敗線才是真正的虧損來源——要減少的是紅色那層。`;
   const badFn = r => r.dec && r.sl >= SLT;
   box.innerHTML =
     `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` +
     `<div class="tatiles">${tiles2}</div>` +
     worstHtml +
+    taSecBox('🧭 一筆單的旅程：止損原因 × 止盈區域', '由上到下＝價格由高到低。綠＝止盈區、黃＝保護區、紅＝止損區；每層標你真實的出場筆數與淨損益。', taZonesHtml) +
     taSecBox('📈 累積損益曲線', '每一筆平倉後的累積淨損益（U）。', taEquity(seq)) +
     taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、時段交叉比對，止損率最高的組合（撞保本不算，至少 4 筆才列）。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
     taSecBox('📤 出場原因細分（為什麼會賠）', '<b>止損</b>＝真的碰到止損；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二，不算輸）。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
