@@ -2870,6 +2870,8 @@ const tagOf = text => { for (const [k, re] of RULES) if (re.test(text)) return k
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); };
 const clean = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 🔒 新聞連結只接受 http／https 網址（擋掉 javascript: 這類惡意連結）
+const safeUrl = u => { try { const x = new URL(String(u || ''), location.href); return /^https?:$/.test(x.protocol) ? x.href : '#'; } catch (e) { return '#'; } };
 
 async function fetchText(url) {
   let lastErr;
@@ -3170,13 +3172,13 @@ function select(i) {
     $('bcKind').textContent = '新聞'; $('bcName').textContent = n.t; $('bcEn').textContent = '';
     $('bcTags').innerHTML = [n.tag, (n.pri ? '★ ' : '') + n.src, n.snap ? n.d : fmtTime(n.ts) + '（' + fmtAgo(n.ts) + '）'].map(v => `<span>${esc(v)}</span>`).join('');
     $('bcDesc').textContent = n.s || (n.te && n.te !== n.t ? '原文標題：' + n.te : '');
-    a.href = n.u; a.textContent = n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）';
+    a.href = safeUrl(n.u); a.textContent = n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）';
     $('bcNews').innerHTML = '';
   } else {
     const mine = NODES.filter(m => m.kind === 'news' && m.src === x);
     $('bcKind').textContent = '新聞來源'; $('bcName').textContent = x.zh; $('bcEn').textContent = '';
     $('bcTags').innerHTML = `<span>加密貨幣</span><span>${mine.length} 則新聞</span>`;
-    $('bcDesc').textContent = ''; a.href = mine[0] ? mine[0].n.u : '#'; a.textContent = '開啟最新一則';
+    $('bcDesc').textContent = ''; a.href = mine[0] ? safeUrl(mine[0].n.u) : '#'; a.textContent = '開啟最新一則';
     $('bcNews').innerHTML = mine.length ? '<div class="bcnh">這個來源的新聞（點一下會在星圖上跳過去）</div>' + mine.map(m => `<button class="bcn" data-i="${m.i}"><b>${esc(m.n.t)}</b><span>${m.n.snap ? esc(m.n.d) : fmtAgo(m.n.ts)}，${esc(m.n.tag)}</span></button>`).join('') : '';
   }
   $('bcast').hidden = false; $('bcast').scrollTop = 0; kick();
@@ -3203,7 +3205,7 @@ function renderFeed() {
     <div class="ftags">${tagList().map(t => `<button class="nchip" aria-pressed="${t === ftag}" data-t="${t}">${t}</button>`).join('')}</div>
     <div class="fitems">${list.map(n => `<article class="fitem"><div class="fh"><span class="ftag">${esc(n.tag)}</span><span class="fd">${n.snap ? esc(n.d) : fmtTime(n.ts) + '・' + fmtAgo(n.ts)}</span><span class="fs">${n.pri ? '★ ' : ''}${esc(n.src)}</span></div>
       <h3>${esc(n.t)}</h3>${n.s ? `<p>${esc(n.s)}</p>` : ''}${n.te && n.te !== n.t ? `<p class="fen">${esc(n.te)}</p>` : ''}
-      <div class="fact"><button class="flocate" data-id="${n.id}">在星圖中查看</button><a href="${esc(n.u)}" target="_blank" rel="noopener">${n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）'}</a></div></article>`).join('')}</div>
+      <div class="fact"><button class="flocate" data-id="${n.id}">在星圖中查看</button><a href="${esc(safeUrl(n.u))}" target="_blank" rel="noopener">${n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）'}</a></div></article>`).join('')}</div>
     ${all.length > list.length ? `<button class="btn fmore" id="fMore">再顯示 ${Math.min(60, all.length - list.length)} 則（共 ${all.length} 則）</button>` : ''}`;
 }
 $('nfeed').addEventListener('click', e => {
