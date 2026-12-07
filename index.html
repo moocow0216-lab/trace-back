@@ -1757,9 +1757,26 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .tzhint{font-size:11.5px;color:#9aa3b0;text-align:center;margin:0 auto 8px;transition:opacity .3s;position:relative;z-index:20;background:rgba(10,12,16,.66);width:max-content;max-width:100%;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
 .tziso.sel .tzhint{opacity:.4}
 .tzstage{position:relative;min-height:430px;perspective:1300px;perspective-origin:50% 43%;overflow:visible}
-.tzstack3{position:absolute;left:50%;top:56%;width:184px;height:108px;margin:-54px 0 0 -92px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-42deg)}
-.tzplate{position:absolute;left:0;top:0;width:184px;height:108px;transform-style:preserve-3d;cursor:pointer;
-  transform:translateZ(var(--z)) translateZ(-40px);opacity:0;animation:tzrise .72s cubic-bezier(.2,.85,.25,1) forwards;animation-delay:var(--d)}
+.tzstack3{position:absolute;left:38%;top:56%;width:184px;height:108px;margin:-54px 0 0 -92px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-42deg)}
+.tzplate{position:absolute;left:0;top:0;width:184px;height:108px;transform-style:preserve-3d;cursor:pointer;transform:translateZ(var(--z));opacity:1}
+/* 🏢 還沒打開任何一層：一層一層升起，之後整棟像波浪一樣上下浮動（一直播放）；打開某層後停下來 */
+.tziso:not(.sel) .tzplate{opacity:0;animation:tzrise .72s cubic-bezier(.2,.85,.25,1) var(--d) forwards,tzbob 3.6s ease-in-out calc(var(--d) * 4 + .8s) infinite}
+@keyframes tzbob{0%,100%{transform:translateZ(var(--z))}50%{transform:translateZ(var(--z)) translateZ(9px)}}
+.tziso.sel .tzplate{animation:none}
+.tzplate:hover .tzface{box-shadow:0 0 36px -2px var(--c),inset 0 0 28px -8px var(--c)}
+.tzanc{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateZ(var(--z));visibility:hidden;pointer-events:none}
+/* 拉出來的平面標籤＋拉線 */
+.tzlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:15}
+.tzln2 polyline{fill:none;stroke:var(--c);stroke-width:1.2;opacity:.55}.tzln2 circle{fill:var(--c);opacity:.9}
+.tziso.sel .tzln2:not(.on){opacity:.25}
+.tztags{position:absolute;inset:0;z-index:16;pointer-events:none}
+.tztag{position:absolute;transform:translateY(-50%);pointer-events:auto;display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;
+  font:600 12.5px/1.2 inherit;color:#eef1f5;background:rgba(12,15,20,.88);border:1px solid color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.12));
+  border-radius:999px;padding:4px 11px 4px 5px;box-shadow:0 0 14px -6px var(--c);transition:opacity .25s,box-shadow .25s,background .25s}
+.tztag:hover,.tztag.on{background:color-mix(in srgb,var(--c) 22%,rgba(12,15,20,.92));box-shadow:0 0 18px -3px var(--c)}
+.tziso.sel .tztag:not(.on){opacity:.45}
+.tzfn{font-size:10px;font-weight:800;color:#0b0c0e;background:var(--c);border-radius:999px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.tzic{font-size:13px}
 @keyframes tzrise{from{opacity:0;transform:translateZ(var(--z)) translateZ(-40px)}to{opacity:1;transform:translateZ(var(--z))}}
 .tzface{position:absolute;inset:0;border-radius:12px;border:1.6px solid var(--c);
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(10,12,16,.46) 70%);
@@ -1787,15 +1804,15 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .tziso.sel .tzplate:not(.on) .tzface{box-shadow:none}
 /* 貫穿線 */
 .tzthread{position:absolute;top:52px;bottom:62px;width:0;border-left:2px dashed;z-index:1;pointer-events:none;opacity:.55}
-.tzthread.up{left:46%;border-color:rgba(154,163,173,.55)}
-.tzthread.dn{left:57%;border-color:rgba(245,158,66,.6)}
+.tzthread.up{left:34%;border-color:rgba(154,163,173,.55)}
+.tzthread.dn{left:43%;border-color:rgba(245,158,66,.6)}
 .tzthlbl{position:absolute;font-size:9.5px;letter-spacing:.03em;white-space:nowrap;pointer-events:none;opacity:.7}
 .tzthlbl.up{top:10px;left:40%;color:#9aa3ad}
 .tzthlbl.dn{bottom:8px;left:52%;color:#f5a942}
 /* 詳情面板 */
 .tziso:not(.sel) .tzdetail{display:none}
 .tzdetail{margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden;min-height:0}
-.tzdet{display:none;padding:14px 15px;animation:tzdin .35s ease}
+.tzdet{display:none;padding:2px 15px 14px;animation:tzdin .35s ease}
 .tzdet.on{display:block}
 @keyframes tzdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tzdh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -1814,7 +1831,7 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .tzdnote.b{color:#c3cad3;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
 .tzextra{margin-top:12px;font-size:12px;color:#aeb6c0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}
 .tzkey{margin-top:10px;font-size:12.5px;color:#d7dce3;line-height:1.7;border-top:1px dashed rgba(255,255,255,.14);padding-top:10px}
-@media (max-width:560px){.tzstage{min-height:330px}.tzstack3{width:150px;margin-left:-75px}.tzplate{width:150px}.tzlt{font-size:9px}.tzln b{font-size:11px}}
+@media (max-width:560px){.tzstage{perspective:2800px}.tzstack3{left:30%;width:116px;height:68px;margin:-34px 0 0 -58px}.tzplate,.tzanc{width:116px;height:68px}.tztag{font-size:11.5px;padding:3px 9px 3px 4px}.tzthread.up{left:22%}.tzthread.dn{left:33%}}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -9111,77 +9128,76 @@ function taLoad() {
   const Z_sl = taZone(t => t.reason === 'fail' || t.reason === 'sl'), Z_be = taZone(t => t._cls === 'be'), Z_lock = taZone(t => t.reason === 'lock' && t._cls !== 'be'), Z_tp = taZone(t => t.reason === 'win' || t.reason === 'tp'), Z_to = taZone(t => t.reason === 'timeout' || t.reason === 'hold'), Z_ot = taZone(t => ['flip', 'liq', 'exchange', 'manual', 'all'].includes(t.reason));
   const zGreen = Z_tp.n + Z_lock.n, zAmber = Z_be.n + Z_to.n, zRed = Z_sl.n, zOther = Z_ot.n, zTot = all.length || 1;
   const zChip = (z, good) => z && z.n ? `<span class="tzstat ${good}">${z.n}筆<small>${z.pct}%</small><b class="${z.net >= 0 ? 'g' : 'r'}">${z.net >= 0 ? '+' : ''}${z.net}U</b></span>` : '<span class="tzstat none">0 筆</span>';
-  // 每一層＝一種出場原因（有幾種就幾層）；由上到下照淨損益排（最賺在上、最賠在下），沒點之前只有動畫，點了才出現那層的分析
-  const slTop = flags.length ? flags[0] : null;
-  const slNote = `這層是<b>真正的虧損來源</b>，要想辦法減少的就是它——價格跌破 4H／1H FVG／OB 外緣就是真的止損。` +
-    (slTop ? `<br>目前最常止損的組合：<b>${esc(slTop.key)}</b>${slTop.dim ? `・${slTop.dim}` : ''}（${slTop.n} 筆、止損率 ${slTop.sl}%）。到最下面的「最佳化反應爐」點它，可模擬避開後會改善多少。` : '');
-  const TZ_LOOK = { '止損': ['r', '#f87171', '🔴'], '套保': ['a', '#f5c451', '🛡'], '止盈': ['g', '#34d399', '🎯'], '到期': ['b', '#9aa3ad', '⏳'], '反手': ['b', '#60a5fa', '🔄'], '交易所/App 平倉': ['b', '#a78bfa', '📱'], '強平': ['r', '#ef4444', '💥'], '手動平倉': ['b', '#94a3b8', '🖐'], '一鍵平倉': ['b', '#cbd5e1', '⚡'] };
-  const tzReasonOf = t => TA_REASON[t.reason] || ('其他（' + (t.reason || '未標') + '）');
-  const LYR = reasonRows.slice().sort((a, b) => b.net - a.net).map(g => {
-    const [tone, hex, ic] = TZ_LOOK[g.key] || ['b', '#9aa3ad', '❔'];
-    const top = taGroup(all.filter(t => tzReasonOf(t) === g.key), symOf).sort((a, b) => b.n - a.n || a.net - b.net).slice(0, 3);
-    const topTxt = top.length ? `最常出現的幣種：${top.map(s => `<b>${esc(s.key)}</b> ${s.n} 筆（${s.net >= 0 ? '+' : ''}${s.net}U）`).join('、')}` : '';
-    const note = g.key === '止損' ? slNote + (topTxt ? '<br>' + topTxt : '') : (topTxt || '目前沒有幣種資料。');
-    return { tone, hex, ic, g, pct: all.length ? Math.round(g.n / all.length * 100) : 0, note };
-  });
-  const tzN = LYR.length, tzStep = 48, tzH = Math.round(250 + Math.max(0, tzN - 1) * tzStep * 0.83);   // 層數越多舞台越高，每層間距固定，標籤不會疊在一起
-  const tzc = L => `<span class="tzchip2"><b class="${L.g.net >= 0 ? 'g' : 'r'}">${L.g.n}筆</b><small>${L.g.net >= 0 ? '+' : ''}${L.g.net}U</small></span>`;
-  const tzStat = L => `<div class="tzdstat"><div class="tzds"><s>出場筆數</s><b>${L.g.n} <span style="font-size:11px;color:#9aa3ad">筆・${L.pct}%</span></b></div><div class="tzds"><s>淨損益</s><b class="${L.g.net >= 0 ? 'g' : 'r'}">${L.g.net >= 0 ? '+' : ''}${L.g.net}U</b></div><div class="tzds"><s>平均每筆</s><b class="${L.g.avg >= 0 ? 'g' : 'r'}">${L.g.avg >= 0 ? '+' : ''}${L.g.avg}U</b></div>${L.g.dec ? `<div class="tzds"><s>勝率</s><b class="${L.g.wr >= 50 ? 'g' : 'r'}">${L.g.wr}%</b></div>` : ''}</div>`;
-  const tzDots = seed => [[24, 30], [62, 24], [38, 60], [74, 56]].map((p, k) => `<span class="tzdot" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(seed * 0.4 + k * 0.7).toFixed(1)}s"></span>`).join('');
-  const taZonesHtml =
-    `<div class="tzbar" title="所有已平倉單的結局比例"><span class="g" style="width:${Math.round(zGreen / zTot * 100)}%">${zGreen ? '賺 ' + Math.round(zGreen / zTot * 100) + '%' : ''}</span><span class="a" style="width:${Math.round(zAmber / zTot * 100)}%">${zAmber ? '保本/到期 ' + Math.round(zAmber / zTot * 100) + '%' : ''}</span><span class="r" style="width:${Math.round(zRed / zTot * 100)}%">${zRed ? '賠 ' + Math.round(zRed / zTot * 100) + '%' : ''}</span>${zOther ? `<span class="o" style="width:${Math.round(zOther / zTot * 100)}%"></span>` : ''}</div>
-    <div class="tziso" id="tzIso">
-      <p class="tzhint">👆 點任一層看這個出場原因的分析（共 ${tzN} 種，由上到下＝最賺到最賠）</p>
-      <div class="tzstage" style="min-height:${tzH}px">
-        <div class="tzthread up"></div><div class="tzthread dn"></div>
-        <div class="tzthlbl up">資料往上 ↑</div><div class="tzthlbl dn">↓ 回饋往下</div>
-        <div class="tzstack3" style="top:${tzH - 118}px">
-          ${LYR.map((L, i) => `<div class="tzplate ${L.tone}" data-i="${i}" style="--c:${L.hex};--z:${(tzN - 1 - i) * tzStep}px;--d:${(i * 0.12).toFixed(2)}s"><div class="tzface"></div>${tzDots(i)}<div class="tzlabel"><div class="tzln"><span class="tzlt">${L.ic} 佔 ${L.pct}%</span><b>${esc(L.g.key)}</b></div>${tzc(L)}</div></div>`).join('')}
-        </div>
-      </div>
-      <div class="tzdetail">
-        ${LYR.map((L, i) => `<div class="tzdet" data-i="${i}"><div class="tzdh"><span class="ic">${L.ic}</span><span class="tg">出場原因</span><b>${esc(L.g.key)}</b></div>${tzStat(L)}<div class="tzdsub">${esc(TA_RNOTE[L.g.key] || '其他原因出場')}</div><div class="tzdnote ${L.tone}">${L.note}</div></div>`).join('')}
-      </div>
-    </div>`;
+  // 🏢 一筆單的旅程：下面每一個分析分類＝一層樓（原本有幾個分類就幾層）。沒點開前只有動畫＋拉出來的標籤，數據全部藏起來；點一層才打開那個分類（反應爐照常顯示）
+  const tzBar = `<div class="tzbar" title="所有已平倉單的結局比例"><span class="g" style="width:${Math.round(zGreen / zTot * 100)}%">${zGreen ? '賺 ' + Math.round(zGreen / zTot * 100) + '%' : ''}</span><span class="a" style="width:${Math.round(zAmber / zTot * 100)}%">${zAmber ? '保本/到期 ' + Math.round(zAmber / zTot * 100) + '%' : ''}</span><span class="r" style="width:${Math.round(zRed / zTot * 100)}%">${zRed ? '賠 ' + Math.round(zRed / zTot * 100) + '%' : ''}</span>${zOther ? `<span class="o" style="width:${Math.round(zOther / zTot * 100)}%"></span>` : ''}</div>`;
   const badFn = r => r.dec && r.sl >= SLT;
+  const FL = [
+    ['📊', '總覽', '#e5e7eb', taSecBox('📊 總覽', '全部已平倉特級單的整體數字和結局比例。', `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` + tzBar + `<div class="tatiles">${tiles2}</div>` + worstHtml)],
+    ['📈', '累積損益曲線', '#34d399', taSecBox('📈 累積損益曲線', '每一筆平倉後的累積淨損益（U）。', taEquity(seq))],
+    ['🚩', '最容易止損的地方', '#f87171', taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、時段交叉比對，止損率最高的組合（撞保本不算，至少 4 筆才列）。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`)],
+    ['📤', '出場原因細分', '#f87171', taSecBox('📤 出場原因細分（為什麼會賠）', '<b>止損</b>＝真的碰到止損；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二，不算輸）。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes)],
+    ['⏳', '流程時間：第一步 → 進場開單', '#60a5fa', taSecBox('⏳ 流程時間：第一步 → 進場開單', '從訊號第一步（結構 CHoCH／BOS 成立）到真正進場過了多久，哪種時長勝率較高。', flowHas ? taBars(flowRows, badFn) + taIns(taInsight(flowRows, '流程時間')) : '<p class="tasub">還沒有流程時間資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>')],
+    ['⏱', '持倉時間 vs 勝率', '#a78bfa', taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱多久，哪種時長容易賠。', holdRows.length ? taBars(holdRows, badFn) + taIns(taInsight(holdRows, '持倉時間')) : '')],
+    ['🕐', '三大盤勝率', '#f59e0b', taSecBox('🕐 三大盤勝率', '依進場時間分亞洲／歐洲／美洲盤。', taBars(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), badFn))],
+    ['📅', '依星期幾', '#2dd4bf', taSecBox('📅 依星期幾', '', taBars(wdRows, badFn) + taIns(taInsight(wdRows, '星期')))],
+    ['🎯', '型態 × 週期 勝率比對', '#f472b6', taSecBox('🎯 型態 × 週期 勝率比對（OB／FVG × H4／H1）', 'FVG 回踩和 OB 回踩，分別在 H4（4H→15分）和 H1（1H→5分）兩個週期的勝率比較，找出哪個型態配哪個週期最穩。', taCross() + (tyTfRows.length ? taBars(tyTfRows.slice().sort((a, b) => a.net - b.net), badFn) + taIns(taInsight(tyTfRows, '型態×週期組合')) : ''))],
+    ['🪙', '依幣種', '#94a3b8', taSecBox('🪙 依幣種', '由差到好排序。', taBars(symRows, badFn))],
+    ['↕', '依方向', '#34d399', taSecBox('↕ 依方向', '', taBars(dirRows, badFn))],
+    ['🎯', '進場型態', '#f5c451', (typeRows.length ? taSecBox('🎯 進場型態（FVG／OB）', '', taBars(typeRows, badFn)) : '')],
+    ['⚙', '週期', '#fb923c', (tfRows.length ? taSecBox('⚙ 週期（H4／H1）', '', taBars(tfRows, badFn)) : '')],
+    ['🔧', '槓桿', '#60a5fa', (levRows.length ? taSecBox('🔧 槓桿', '', taBars(levRows, badFn)) : '')],
+    ['🌊', '大盤環境', '#a78bfa', taSecBox('🌊 大盤環境（順勢／逆勢）', '進場當下跟 BTC 同向＝順勢、反向＝逆勢。', btcHas.length ? taBars(btcRows, badFn) + taIns(taInsight(btcRows, '大盤')) : '<p class="tasub">還沒有大盤環境資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>')],
+    ['🎯', '盈虧比 ＆ R 倍數分布', '#f59e0b', taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 止損風險。`, rRows.length ? taBars(rRows, null) : '<p class="tasub">資料不足（需要止損價與數量才能算 R）。</p>')],
+    ['📈', '月份趨勢', '#2dd4bf', taSecBox('📈 月份趨勢', '', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT))))],
+    ['🧠', 'AI 白話總結', '#f472b6', taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`)],
+    ['📅', '每月自動結算', '#94a3b8', taSecBox('📅 每月自動結算', '每月跨月時自動把上個月的單（實盤＋模擬）做一次分析，發 Discord 給你並存在下面；結算當天實盤關閉就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`)],
+  ].filter(f => f[3]);                                   // 沒有資料的分類（例如還沒有槓桿資料）就不蓋那層
+  const tzN = FL.length, tzStep = 44, tzH = Math.round(300 + (tzN - 1) * tzStep * 0.83);
+  const tzDots = seed => [[24, 30], [62, 24], [38, 60], [74, 56]].map((p, k) => `<span class="tzdot" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(seed * 0.4 + k * 0.7).toFixed(1)}s"></span>`).join('');
+  const tzPlates = FL.map((f, i) => { const z = (tzN - 1 - i) * tzStep; return `<i class="tzanc" style="--z:${z}px"></i><div class="tzplate" data-i="${i}" title="${esc(f[1])}" style="--c:${f[2]};--z:${z}px;--d:${(i * 0.09).toFixed(2)}s"><div class="tzface"></div>${tzDots(i)}</div>`; }).join('');
+  const tzTags = FL.map((f, i) => `<button type="button" class="tztag" data-i="${i}" style="--c:${f[2]}"><span class="tzfn">${tzN - i}F</span><span class="tzic">${f[0]}</span><span class="tznm">${esc(f[1])}</span></button>`).join('');
   box.innerHTML =
-    `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` +
-    `<div class="tatiles">${tiles2}</div>` +
-    worstHtml +
-    taSecBox('🧭 一筆單的旅程：出場原因', '每一層是一種出場原因，標你真實的出場筆數與淨損益；點一層才會出現那個原因的分析。', taZonesHtml) +
-    taSecBox('📈 累積損益曲線', '每一筆平倉後的累積淨損益（U）。', taEquity(seq)) +
-    taSecBox('🚩 最容易止損的地方', '跨幣種、方向、型態、時段交叉比對，止損率最高的組合（撞保本不算，至少 4 筆才列）。', `<div class="tawarn${flags.length ? '' : ' none'}">${flagHtml}</div>`) +
-    taSecBox('📤 出場原因細分（為什麼會賠）', '<b>止損</b>＝真的碰到止損；<b>套保</b>＝到套保價、止損已移到成本附近後出場（排第二，不算輸）。', taTable('出場原因', reasonRows.map(g => taRow(g.key, g, g.key === '止損' || g.key === '強平'))) + reasonNotes) +
-    taSecBox('⏳ 流程時間：第一步 → 進場開單', '從訊號第一步（結構 CHoCH／BOS 成立）到真正進場過了多久，哪種時長勝率較高。', flowHas ? taBars(flowRows, badFn) + taIns(taInsight(flowRows, '流程時間')) : '<p class="tasub">還沒有流程時間資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>') +
-    taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱多久，哪種時長容易賠。', holdRows.length ? taBars(holdRows, badFn) + taIns(taInsight(holdRows, '持倉時間')) : '') +
-    taSecBox('🕐 三大盤勝率', '依進場時間分亞洲／歐洲／美洲盤。', taBars(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), badFn)) +
-    taSecBox('📅 依星期幾', '', taBars(wdRows, badFn) + taIns(taInsight(wdRows, '星期'))) +
-    taSecBox('🎯 型態 × 週期 勝率比對（OB／FVG × H4／H1）', 'FVG 回踩和 OB 回踩，分別在 H4（4H→15分）和 H1（1H→5分）兩個週期的勝率比較，找出哪個型態配哪個週期最穩。', taCross() + (tyTfRows.length ? taBars(tyTfRows.slice().sort((a, b) => a.net - b.net), badFn) + taIns(taInsight(tyTfRows, '型態×週期組合')) : '')) +
-    `<details class="tagroup" open><summary>🔎 詳細分類（幣種・方向・型態・週期・槓桿）</summary>` +
-    taSecBox('🪙 依幣種', '由差到好排序。', taBars(symRows, badFn)) +
-    taSecBox('↕ 依方向', '', taBars(dirRows, badFn)) +
-    (typeRows.length ? taSecBox('🎯 進場型態（FVG／OB）', '', taBars(typeRows, badFn)) : '') +
-    (tfRows.length ? taSecBox('⚙ 週期（H4／H1）', '', taBars(tfRows, badFn)) : '') +
-    (levRows.length ? taSecBox('🔧 槓桿', '', taBars(levRows, badFn)) : '') +
-    `</details>` +
-    taSecBox('🌊 大盤環境（順勢／逆勢）', '進場當下跟 BTC 同向＝順勢、反向＝逆勢。', btcHas.length ? taBars(btcRows, badFn) + taIns(taInsight(btcRows, '大盤')) : '<p class="tasub">還沒有大盤環境資料 — 這版之後「新開」的單才會記錄，舊單沒有。</p>') +
-    taSecBox('🎯 盈虧比 ＆ R 倍數分布', `平均賺 <b>${avgW.toFixed(2)}U</b>、平均賠 <b>${avgL.toFixed(2)}U</b>，盈虧比 <b>${rr}</b>。R＝這筆賺賠 ÷ 止損風險。`, rRows.length ? taBars(rRows, null) : '<p class="tasub">資料不足（需要止損價與數量才能算 R）。</p>') +
-    taSecBox('📈 月份趨勢', '', taTable('月份', monRows.map(g => taRow(g.key, g, g.sl >= SLT)))) +
-    taSecBox('⚛️ 最佳化反應爐', '把下面的虧損弱區「點進反應爐」＝假設你以後避開這些單，上面的核心會即時算出你的勝率、淨損益、獲利因子、回撤會改善成怎樣。', taRxShell()) +
-    taSecBox('🧠 AI 白話總結', '把上面全部統計丟給 Claude，用白話告訴你該少做什麼。用你在伺服器設定的 API 金鑰。', `<button class="btn primary" id="taAiBtn">🧠 產生 AI 白話總結</button><div id="taAiOut" hidden></div>`) +
-    taSecBox('📅 每月自動結算', '每月跨月時自動把上個月的單（實盤＋模擬）做一次分析，發 Discord 給你並存在下面；結算當天實盤關閉就略過那個月。', `<div id="taMonthBox"><p class="tasub">載入中…</p></div>`);
+    taSecBox('🏢 一筆單的旅程', `每一層樓是一個分析分類（共 ${tzN} 層）。<b>點一層（或右邊的標籤）才會打開</b>那個分類的止損原因和數據；再點一次收起。`,
+      `<div class="tziso" id="tzIso"><p class="tzhint">👆 點任一層樓打開分類・再點一次收起</p>
+        <div class="tzstage" style="min-height:${tzH}px"><div class="tzthread up"></div><div class="tzthread dn"></div>
+          <div class="tzstack3" style="top:${tzH - 112}px">${tzPlates}</div>
+          <svg class="tzlines" aria-hidden="true"></svg><div class="tztags">${tzTags}</div>
+        </div>
+        <div class="tzdetail">${FL.map((f, i) => `<div class="tzdet" data-i="${i}">${f[3]}</div>`).join('')}</div>
+      </div>`) +
+    taSecBox('⚛️ 最佳化反應爐', '把下面的虧損弱區「點進反應爐」＝假設你以後避開這些單，上面的核心會即時算出你的勝率、淨損益、獲利因子、回撤會改善成怎樣。', taRxShell());
   taMonthly(); taRxRender();
   if ($('taAiBtn')) $('taAiBtn').onclick = taAi;                                   // 用屬性綁事件（整個程式在閉包裡，inline onclick 讀不到函式）
   box.querySelectorAll('.rxchip').forEach(b => b.onclick = () => taRxToggle(+b.dataset.rx));
-  box.querySelectorAll('#tzIso .tzplate').forEach(p => p.onclick = () => {        // 點某一層：放大該層＋顯示那層的止損分析（閉包內屬性綁定）
-    const iso = box.querySelector('#tzIso'); if (!iso) return;
-    const i = p.dataset.i, was = p.classList.contains('on');
-    iso.querySelectorAll('.tzplate').forEach(x => x.classList.remove('on'));
-    iso.querySelectorAll('.tzdet').forEach(x => x.classList.remove('on'));
-    if (was) { iso.classList.remove('sel'); return; }   // 再點一次＝收起分析，回到只有動畫
-    iso.classList.add('sel'); p.classList.add('on');
-    const d = iso.querySelector('.tzdet[data-i="' + i + '"]'); if (d) d.classList.add('on');
-  });
+  {                                                     // 🏢 樓層：點板子或標籤都能打開；標籤用拉線接到自己那層（平面文字，不會被壓扁）
+    const iso = box.querySelector('#tzIso');
+    if (iso) {
+      const open = i => {
+        const was = iso.querySelector('.tzplate.on[data-i="' + i + '"]');
+        iso.querySelectorAll('.tzplate.on,.tztag.on,.tzdet.on').forEach(x => x.classList.remove('on'));
+        if (was) { iso.classList.remove('sel'); return; }   // 再點一次＝收起，回到動畫
+        iso.classList.add('sel');
+        iso.querySelectorAll('[data-i="' + i + '"]').forEach(x => x.classList.add('on'));
+        const d = iso.querySelector('.tzdet.on'); if (d) setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+      };
+      iso.querySelectorAll('.tzplate,.tztag').forEach(x => x.onclick = () => open(x.dataset.i));
+      iso.__lay = () => {                                // 依每層實際的位置排標籤：放在樓層右邊一欄，太擠就往下推開，再畫拉線
+        const st = iso.querySelector('.tzstage'), svg = iso.querySelector('.tzlines'); if (!st || !st.offsetWidth) return;
+        const sr = st.getBoundingClientRect(), A = [...iso.querySelectorAll('.tzanc')].map(a => a.getBoundingClientRect()), T = [...iso.querySelectorAll('.tztag')];
+        if (!A.length) return;
+        const tagW = Math.max(...T.map(t => t.offsetWidth)), tagH = T[0].offsetHeight, gap = tagH + 5;
+        let x = Math.max(...A.map(r => r.right)) - sr.left + 26; if (x + tagW > sr.width - 4) x = Math.max(0, sr.width - tagW - 4);
+        const want = A.map(r => (r.top + r.bottom) / 2 - sr.top), y = [];
+        want.forEach((v, i) => { y[i] = i ? Math.max(v, y[i - 1] + gap) : v; });
+        const lim = sr.height - tagH / 2 - 4; if (y[y.length - 1] > lim) { y[y.length - 1] = lim; for (let i = y.length - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] - gap); }   // 超出底部就整排往上推
+        T.forEach((t, i) => { t.style.left = x + 'px'; t.style.top = y[i] + 'px'; });
+        svg.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+        svg.innerHTML = A.map((r, i) => { const ax = r.left - sr.left + r.width * 0.64, ay = want[i], c = FL[i][2]; return `<g class="tzln2" data-i="${i}" style="--c:${c}"><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.6"/><polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${(x - 16).toFixed(1)},${y[i].toFixed(1)} ${(x - 2).toFixed(1)},${y[i].toFixed(1)}"/></g>`; }).join('');
+      };
+      requestAnimationFrame(() => iso.__lay()); setTimeout(() => iso.__lay && iso.__lay(), 400);
+      if (!window.__tzRs) { window.__tzRs = 1; window.addEventListener('resize', () => { const k = document.getElementById('tzIso'); if (k && k.__lay) k.__lay(); }); }
+    }
+  }
   // 給 AI 用的精簡統計文字
   const L = [];
   L.push(`歷史單分析（擁有者自己的特級單，共 ${ov.n} 筆，期間 ${fmtT(all[0].et)}～${fmtT(all[all.length - 1].exitAt)}）`);
