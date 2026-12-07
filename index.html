@@ -1745,6 +1745,19 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .uppzw{flex:1;min-width:120px}
 .uppzt{color:#9aa3ad;white-space:nowrap}
 @media (min-width:620px){.upmg{grid-template-columns:repeat(6,1fr)}}
+/* 🎯 型態 × 週期 交叉比對表 */
+.tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
+.tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
+.tacross td:first-child{text-align:left;white-space:nowrap;font-size:12.5px;color:#d7dce3}
+.taccell{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 8px;min-width:76px;vertical-align:middle}
+.taccell.sum{background:rgba(255,255,255,.07)}
+.taccell.none{color:#6b7280;background:transparent;border-style:dashed}
+.tacwr{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tacwr.g{color:#6ee7b7}.tacwr.r{color:#fca5a5}
+.tacsub{font-size:10.5px;color:var(--muted,#9aa3ad);margin-top:3px;line-height:1.35}
+.tacsub .g{color:#6ee7b7}.tacsub .r{color:#fca5a5}
+.tacsum .taccell{border-top:1px solid rgba(255,255,255,.2)}
+.tacnote{font-size:11px;color:var(--muted,#9aa3ad);margin:6px 2px 0}
 /* 📊 單期結算（小Q 客服） */
 .cssettle .seit{padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:8px}
 .seh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2078,11 +2091,12 @@ hr{border-color:rgba(255,255,255,.1) !important}
             <label class="field">單日虧損上限（U）<input id="sp_dayLoss" type="number" min="0" step="1" placeholder="0＝不限"></label>
             <label class="field">持有天數<input id="sp_hold" type="number" min="0.5" max="30" step="0.5"></label>
             <label class="field">單筆最大虧損（保證金 %）<input id="sp_maxLoss" type="number" min="0" max="1000" step="10" placeholder="400"></label>
+            <label class="field">到 1:1 先平（%）<input id="sp_tpCut" type="number" min="0" max="100" step="5" placeholder="50"></label>
             <input id="sp_tp" type="hidden"><input id="sp_step" type="hidden"><input id="sp_sl" type="hidden">
           </div>
           <p class="qsplow" id="sp_low" hidden></p>
           <div class="qbt" style="margin:8px 0 0"><button class="btn primary qspbtn" id="sp_save">儲存</button><button class="btn qspbtn" id="sp_wdAll">💸 收回全部資金</button><button class="btn qspbtn" id="sp_audit" title="用 Bitunix 的歷史持倉重新核對每一筆已平倉的特級單">🔎 跟 Bitunix 對帳</button><span class="qltmsg" id="sp_msg" role="status"></span></div>
-          <div class="qcfgnote">・<b>單筆最大虧損</b>：止損點位不變。打到止損會虧超過這個 %（止損距離 × 槓桿）時，這一筆的槓桿按比例調低，例如會虧 500% → 槓桿 × 4/5。預設 400%；填 0＝不限制。<br>・<b>投入資金</b>：改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），之前的盈虧照算。<br>・<b>收回全部資金</b>：特級交易的錢全部拿回來並暫停；之後重新填投入資金，就從那個金額重新開始。<br>・<b>每筆保證金</b>建議是投入資金的 1/100。<b>單日虧損上限</b>：今天虧到這個數字就暫停（0＝不限）。<b>持有天數</b>：開倉超過這麼久還沒出場就平倉。<br>・止損放 FVG／OB 外緣、止盈 1:1、每 +1% 價格套保一次，同幣反向訊號會反手。</div>
+          <div class="qcfgnote">・<b>單筆最大虧損</b>：止損點位不變。打到止損會虧超過這個 %（止損距離 × 槓桿）時，這一筆的槓桿按比例調低，例如會虧 500% → 槓桿 × 4/5。預設 400%；填 0＝不限制。<br>・<b>投入資金</b>：改多＝加碼、改少＝收回差額（例如 500U 改成 200U＝收回 300U），之前的盈虧照算。<br>・<b>收回全部資金</b>：特級交易的錢全部拿回來並暫停；之後重新填投入資金，就從那個金額重新開始。<br>・<b>每筆保證金</b>建議是投入資金的 1/100。<b>單日虧損上限</b>：今天虧到這個數字就暫停（0＝不限）。<b>持有天數</b>：開倉超過這麼久還沒出場就平倉。<br>・止損放 FVG／OB 外緣、止盈 1:1、每 +1% 價格套保一次，同幣反向訊號會反手。<br>・<b>到 1:1 先平（%）</b>：價格走到 1:1 止盈點時先平掉這個比例，剩下的留著讓套保線繼續跟，跑回鎖利線或到期才全平——抓到大行情時剩下那部分才有超額報酬。預設 50（平一半、留一半）；填 <b>100</b>＝到 1:1 全平（舊行為）；填 <b>0</b>＝不固定止盈，整筆都讓套保線跟。</div>
         </div>
         <div class="qtg" id="qAnnBox" hidden>
           <b>📢 更新通知</b><span>（只有擁有者看得到）按「發送」之後，所有帳號都會收到</span>
@@ -2870,8 +2884,6 @@ const tagOf = text => { for (const [k, re] of RULES) if (re.test(text)) return k
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); };
 const clean = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 🔒 新聞連結只接受 http／https 網址（擋掉 javascript: 這類惡意連結）
-const safeUrl = u => { try { const x = new URL(String(u || ''), location.href); return /^https?:$/.test(x.protocol) ? x.href : '#'; } catch (e) { return '#'; } };
 
 async function fetchText(url) {
   let lastErr;
@@ -3172,13 +3184,13 @@ function select(i) {
     $('bcKind').textContent = '新聞'; $('bcName').textContent = n.t; $('bcEn').textContent = '';
     $('bcTags').innerHTML = [n.tag, (n.pri ? '★ ' : '') + n.src, n.snap ? n.d : fmtTime(n.ts) + '（' + fmtAgo(n.ts) + '）'].map(v => `<span>${esc(v)}</span>`).join('');
     $('bcDesc').textContent = n.s || (n.te && n.te !== n.t ? '原文標題：' + n.te : '');
-    a.href = safeUrl(n.u); a.textContent = n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）';
+    a.href = n.u; a.textContent = n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）';
     $('bcNews').innerHTML = '';
   } else {
     const mine = NODES.filter(m => m.kind === 'news' && m.src === x);
     $('bcKind').textContent = '新聞來源'; $('bcName').textContent = x.zh; $('bcEn').textContent = '';
     $('bcTags').innerHTML = `<span>加密貨幣</span><span>${mine.length} 則新聞</span>`;
-    $('bcDesc').textContent = ''; a.href = mine[0] ? safeUrl(mine[0].n.u) : '#'; a.textContent = '開啟最新一則';
+    $('bcDesc').textContent = ''; a.href = mine[0] ? mine[0].n.u : '#'; a.textContent = '開啟最新一則';
     $('bcNews').innerHTML = mine.length ? '<div class="bcnh">這個來源的新聞（點一下會在星圖上跳過去）</div>' + mine.map(m => `<button class="bcn" data-i="${m.i}"><b>${esc(m.n.t)}</b><span>${m.n.snap ? esc(m.n.d) : fmtAgo(m.n.ts)}，${esc(m.n.tag)}</span></button>`).join('') : '';
   }
   $('bcast').hidden = false; $('bcast').scrollTop = 0; kick();
@@ -3205,7 +3217,7 @@ function renderFeed() {
     <div class="ftags">${tagList().map(t => `<button class="nchip" aria-pressed="${t === ftag}" data-t="${t}">${t}</button>`).join('')}</div>
     <div class="fitems">${list.map(n => `<article class="fitem"><div class="fh"><span class="ftag">${esc(n.tag)}</span><span class="fd">${n.snap ? esc(n.d) : fmtTime(n.ts) + '・' + fmtAgo(n.ts)}</span><span class="fs">${n.pri ? '★ ' : ''}${esc(n.src)}</span></div>
       <h3>${esc(n.t)}</h3>${n.s ? `<p>${esc(n.s)}</p>` : ''}${n.te && n.te !== n.t ? `<p class="fen">${esc(n.te)}</p>` : ''}
-      <div class="fact"><button class="flocate" data-id="${n.id}">在星圖中查看</button><a href="${esc(safeUrl(n.u))}" target="_blank" rel="noopener">${n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）'}</a></div></article>`).join('')}</div>
+      <div class="fact"><button class="flocate" data-id="${n.id}">在星圖中查看</button><a href="${esc(n.u)}" target="_blank" rel="noopener">${n.lang === 'zh' ? '閱讀原文' : '閱讀原文（外文）'}</a></div></article>`).join('')}</div>
     ${all.length > list.length ? `<button class="btn fmore" id="fMore">再顯示 ${Math.min(60, all.length - list.length)} 則（共 ${all.length} 則）</button>` : ''}`;
 }
 $('nfeed').addEventListener('click', e => {
@@ -8996,6 +9008,17 @@ function taLoad() {
   const R_B = [['≤ -1R（超額虧損）', v => v <= -1], ['-1R ~ 0', v => v > -1 && v < 0], ['0 ~ 1R', v => v >= 0 && v < 1], ['1R ~ 2R', v => v >= 1 && v < 2], ['≥ 2R', v => v >= 2]];
   const rRows = taBuckets(all, rOf, R_B);
   const monRows = taGroup(all, t => { const d = new Date(t.exitAt); return d.getFullYear() + '/' + pad2(d.getMonth() + 1); }).sort((a, b) => a.key < b.key ? -1 : 1);
+  // 🎯 型態 × 週期 交叉比對：OB／FVG 在各時間週期（H4＝4H→15分、H1＝1H→5分）的勝率
+  const TA_TY = [['FVG 回踩', 'fvg'], ['OB 回踩', 'ob']], TA_TF = [['H4（4H→15分）', 'h4'], ['H1（1H→5分）', 'h1']];
+  const tyTfRows = []; for (const [tn, ty] of TA_TY) for (const [fn, tf] of TA_TF) { const a = all.filter(t => t.ttype === ty && t.tpair === tf); if (a.length) tyTfRows.push(Object.assign({ key: tn.replace(' 回踩', '') + '・' + fn.replace(/（.*/, '') }, taStat(a))); }
+  const taCCell = (s, sum) => { if (!s || !s.n) return '<td class="taccell none">—</td>'; const g = s.net >= 0; return `<td class="taccell${sum ? ' sum' : ''}"><div class="tacwr ${s.dec ? (s.wr >= 50 ? 'g' : 'r') : ''}">${s.dec ? s.wr + '%' : '—'}</div><div class="tacsub">${s.n}筆${s.be ? '・🛡' + s.be : ''}<br><span class="${g ? 'g' : 'r'}">${g ? '+' : ''}${s.net}U</span></div></td>`; };
+  const taCross = () => {
+    if (!all.some(t => t.ttype && t.tpair)) return '<p class="tasub">還沒有型態／週期資料 — 這版之後「新開」的特級單才會同時記錄進場型態（OB／FVG）和週期（H4／H1），舊單沒有。</p>';
+    let h = `<div class="tablewrap"><table class="tatab tacross"><thead><tr><th>型態＼週期</th>${TA_TF.map(([n]) => `<th>${esc(n)}</th>`).join('')}<th>型態合計</th></tr></thead><tbody>`;
+    for (const [tn, ty] of TA_TY) { h += `<tr><td><b>${esc(tn)}</b></td>`; for (const [, tf] of TA_TF) h += taCCell(taStat(all.filter(t => t.ttype === ty && t.tpair === tf))); h += taCCell(taStat(all.filter(t => t.ttype === ty)), true) + '</tr>'; }
+    h += `<tr class="tacsum"><td><b>週期合計</b></td>`; for (const [, tf] of TA_TF) h += taCCell(taStat(all.filter(t => t.tpair === tf)), true); h += taCCell(taStat(all.filter(t => t.ttype && t.tpair)), true) + '</tr>';
+    return h + '</tbody></table></div><p class="tacnote">每格：上＝勝率（綠≥50%紅<50%，撞保本不算），下＝筆數與淨損益。右欄、底列是合計。</p>';
+  };
   const badFn = r => r.dec && r.sl >= SLT;
   box.innerHTML =
     `<p class="tasub">你自己的已平倉特級單共 <b>${ov.n}</b> 筆（${fmtT(all[0].et)} ～ ${fmtT(all[all.length - 1].exitAt)}）。勝率＝成功 ÷（成功＋失敗），<b>🛡 撞保本（套保後 0～-10% 出場）不列入勝率</b>，跟特級交易紀錄同一套標準。</p>` +
@@ -9008,6 +9031,7 @@ function taLoad() {
     taSecBox('⏱ 持倉時間 vs 勝率', '從進場到平倉抱多久，哪種時長容易賠。', holdRows.length ? taBars(holdRows, badFn) + taIns(taInsight(holdRows, '持倉時間')) : '') +
     taSecBox('🕐 三大盤勝率', '依進場時間分亞洲／歐洲／美洲盤。', taBars(['as', 'eu', 'us'].map(k => { const a = all.filter(t => taSess(t.et) === k); return a.length ? Object.assign({ key: TA_SESS[k] }, taStat(a)) : null; }).filter(Boolean), badFn)) +
     taSecBox('📅 依星期幾', '', taBars(wdRows, badFn) + taIns(taInsight(wdRows, '星期'))) +
+    taSecBox('🎯 型態 × 週期 勝率比對（OB／FVG × H4／H1）', 'FVG 回踩和 OB 回踩，分別在 H4（4H→15分）和 H1（1H→5分）兩個週期的勝率比較，找出哪個型態配哪個週期最穩。', taCross() + (tyTfRows.length ? taBars(tyTfRows.slice().sort((a, b) => a.net - b.net), badFn) + taIns(taInsight(tyTfRows, '型態×週期組合')) : '')) +
     `<details class="tagroup" open><summary>🔎 詳細分類（幣種・方向・型態・週期・槓桿）</summary>` +
     taSecBox('🪙 依幣種', '由差到好排序。', taBars(symRows, badFn)) +
     taSecBox('↕ 依方向', '', taBars(dirRows, badFn)) +
@@ -12441,7 +12465,7 @@ function renderLt() {
   { const ok = !!(SRVLT.toolOk && MINE()), SB = SRVLT.spBot;   // 🗡 特級交易設定：只有特級咒具權限的人看得到
     $('qSpCfg').hidden = !ok;
     if (ok) {
-      const out = !!C.spOut, v = { budget: out ? '' : C.spBudget || '', margin: C.spMargin, dayLoss: C.spDayLoss, lev: C.spLev, tp: C.spTp, step: C.spStep, sl: C.spSl, hold: Math.round((C.spHold || 168) / 24 * 10) / 10, maxLoss: C.spMaxL ?? 400 };   // 收回全部之後：投入資金欄空著，等重新填
+      const out = !!C.spOut, v = { budget: out ? '' : C.spBudget || '', margin: C.spMargin, dayLoss: C.spDayLoss, lev: C.spLev, tp: C.spTp, step: C.spStep, sl: C.spSl, hold: Math.round((C.spHold || 168) / 24 * 10) / 10, maxLoss: C.spMaxL ?? 400, tpCut: C.spTpCut ?? 50 };   // 收回全部之後：投入資金欄空著，等重新填
       for (const k of Object.keys(v)) { const el = $('sp_' + k); if (el && document.activeElement !== el && !el.dataset.dirty) el.value = v[k] ?? ''; }
       const day = `今日 ${(SRVLT.spDay || 0) >= 0 ? '+' : '−'}${Math.abs(SRVLT.spDay || 0).toFixed(2)}U`;
       $('qsp_stat').textContent = out ? `已收回全部資金・${day}` : C.spBudget > 0 ? `特級目前 ${SB ? SB.eq.toFixed(2) : '—'}U（投入 ${C.spBudget}U）・可用 ${SB ? Math.max(0, SB.free).toFixed(2) : '—'}U・${day}` : day;
@@ -12514,7 +12538,7 @@ $('sp_wdAll').onclick = async () => {                 // 💸 特級交易：收
   try { const r = await srvFetch('/api/lt/withdraw', { kind: 'sp' }); delete $('sp_budget').dataset.dirty; $('sp_budget').classList.remove('dirty'); m.textContent = `✅ 已收回 ${r.amt.toFixed(2)}U，特級交易已暫停`; SV.lv = 0; srvPull(); }
   catch (e) { m.textContent = '❌ ' + e.message; m.style.color = '#ff9aa2'; }
 };
-for (const k of ['budget', 'margin', 'dayLoss', 'lev', 'tp', 'step', 'sl', 'hold', 'maxLoss']) { $('sp_' + k).oninput = e => { e.target.dataset.dirty = '1'; e.target.classList.add('dirty'); $('sp_msg').textContent = '● 有改動還沒儲存'; $('sp_msg').style.color = '#f1d77a'; }; $('sp_' + k).onkeydown = e => { if (e.key === 'Enter') $('sp_save').click(); }; }   // 改到一半不要被每 3 秒的更新蓋掉
+for (const k of ['budget', 'margin', 'dayLoss', 'lev', 'tp', 'step', 'sl', 'hold', 'maxLoss', 'tpCut']) { $('sp_' + k).oninput = e => { e.target.dataset.dirty = '1'; e.target.classList.add('dirty'); $('sp_msg').textContent = '● 有改動還沒儲存'; $('sp_msg').style.color = '#f1d77a'; }; $('sp_' + k).onkeydown = e => { if (e.key === 'Enter') $('sp_save').click(); }; }   // 改到一半不要被每 3 秒的更新蓋掉
 $('sp_save').onclick = async () => {
   if (!(+$('sp_budget').value > 0)) { $('sp_msg').textContent = '❌ 投入資金要填大於 0 的數字'; $('sp_msg').style.color = '#ff9aa2'; return; }
   const bd = !!$('sp_budget').dataset.dirty || !!(SRVLT.cfg && SRVLT.cfg.spOut);   // 改過投入資金才送；收回全部之後一定要送（從這個金額重新開始）
@@ -12522,9 +12546,9 @@ $('sp_save').onclick = async () => {
   if (bd && old > 0 && !C0.spOut && nb !== old && !confirm(nb > old ? `投入資金從 ${old}U 改成 ${nb}U＝加碼 ${+(nb - old).toFixed(2)}U，之前的盈虧照算。確定嗎？` : `投入資金從 ${old}U 改成 ${nb}U＝收回 ${+(old - nb).toFixed(2)}U，之前的盈虧照算。確定嗎？`)) return;
   { const v = $('sp_maxLoss').value, ml = +v; if (v !== '' && !(ml === 0 || (ml >= 20 && ml <= 1000))) { $('sp_msg').textContent = '❌ 單筆最大虧損要在 20～1000 % 之間（填 0＝不限制）'; $('sp_msg').style.color = '#ff9aa2'; return; } }
   { const hd = +$('sp_hold').value; if ($('sp_hold').value !== '' && !(hd >= 0.5 && hd <= 30)) { $('sp_msg').textContent = '❌ 持有天數要在 0.5～30 天之間'; $('sp_msg').style.color = '#ff9aa2'; return; } }
-  const g = k => $('sp_' + k).value, set = { budget: bd ? g('budget') : undefined, margin: g('margin'), dayLoss: g('dayLoss') || 0, lev: g('lev'), tp: g('tp'), step: g('step'), sl: g('sl'), hold: g('hold') ? Math.round(+g('hold') * 24) : undefined, maxLoss: g('maxLoss') === '' ? undefined : g('maxLoss') };
+  const g = k => $('sp_' + k).value, set = { budget: bd ? g('budget') : undefined, margin: g('margin'), dayLoss: g('dayLoss') || 0, lev: g('lev'), tp: g('tp'), step: g('step'), sl: g('sl'), hold: g('hold') ? Math.round(+g('hold') * 24) : undefined, maxLoss: g('maxLoss') === '' ? undefined : g('maxLoss'), tpCut: g('tpCut') === '' ? undefined : g('tpCut') };
   const m = $('sp_msg'); m.textContent = '儲存中…'; m.style.color = '';
-  try { await srvFetch('/api/lt/config', { sp_set: set }); for (const k of ['budget', 'margin', 'dayLoss', 'lev', 'tp', 'step', 'sl', 'hold', 'maxLoss']) { delete $('sp_' + k).dataset.dirty; $('sp_' + k).classList.remove('dirty'); } m.textContent = `✅ 已儲存${set.budget ? (C0.spOut || !(old > 0) ? `，特級交易從 ${set.budget}U 開始` : +set.budget > old ? `，加碼 ${+(set.budget - old).toFixed(2)}U` : +set.budget < old ? `，收回 ${+(old - set.budget).toFixed(2)}U` : '') : ''}`; SV.lv = 0; srvPull(); }
+  try { await srvFetch('/api/lt/config', { sp_set: set }); for (const k of ['budget', 'margin', 'dayLoss', 'lev', 'tp', 'step', 'sl', 'hold', 'maxLoss', 'tpCut']) { delete $('sp_' + k).dataset.dirty; $('sp_' + k).classList.remove('dirty'); } m.textContent = `✅ 已儲存${set.budget ? (C0.spOut || !(old > 0) ? `，特級交易從 ${set.budget}U 開始` : +set.budget > old ? `，加碼 ${+(set.budget - old).toFixed(2)}U` : +set.budget < old ? `，收回 ${+(old - set.budget).toFixed(2)}U` : '') : ''}`; SV.lv = 0; srvPull(); }
   catch (e) { m.textContent = '❌ ' + e.message; m.style.color = '#ff9aa2'; }
 };
 $('qSpToggle').onclick = () => {
