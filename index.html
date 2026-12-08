@@ -1811,6 +1811,14 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .tzthlbl.dn{bottom:8px;left:52%;color:#f5a942}
 /* 詳情面板 */
 .tziso:not(.sel) .tzdetail{display:none}
+.tzempty{display:none}
+/* 🏢 寬螢幕：樓層在左、分析在右（右欄跟著捲動）；窄螢幕維持分析在下面 */
+@media (min-width:1000px){
+  .tzbody{display:grid;grid-template-columns:minmax(560px,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+  .tzbody .tzdetail{position:sticky;top:12px;margin-top:0;max-height:calc(100vh - 24px);overflow:auto}
+  .tziso:not(.sel) .tzdetail{display:block}
+  .tziso:not(.sel) .tzempty{display:flex;align-items:center;justify-content:center;min-height:180px;padding:18px;text-align:center;font-size:13px;color:#8b93a1}
+}
 .tzdetail{margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden;min-height:0}
 .tzdet{display:none;padding:2px 15px 14px;animation:tzdin .35s ease}
 .tzdet.on{display:block}
@@ -9159,11 +9167,11 @@ function taLoad() {
   box.innerHTML =
     taSecBox('🏢 一筆單的旅程', `每一層樓是一個分析分類（共 ${tzN} 層）。<b>點一層（或右邊的標籤）才會打開</b>那個分類的止損原因和數據；再點一次收起。`,
       `<div class="tziso" id="tzIso"><p class="tzhint">👆 點任一層樓打開分類・再點一次收起</p>
-        <div class="tzstage" style="min-height:${tzH}px"><div class="tzthread up"></div><div class="tzthread dn"></div>
+        <div class="tzbody"><div class="tzstage" style="min-height:${tzH}px"><div class="tzthread up"></div><div class="tzthread dn"></div>
           <div class="tzstack3" style="top:${tzH - 112}px">${tzPlates}</div>
           <svg class="tzlines" aria-hidden="true"></svg><div class="tztags">${tzTags}</div>
         </div>
-        <div class="tzdetail">${FL.map((f, i) => `<div class="tzdet" data-i="${i}">${f[3]}</div>`).join('')}</div>
+        <div class="tzdetail"><div class="tzempty">👈 點左邊任一層樓，分析會顯示在這裡</div>${FL.map((f, i) => `<div class="tzdet" data-i="${i}">${f[3]}</div>`).join('')}</div></div>
       </div>`) +
     taSecBox('⚛️ 最佳化反應爐', '把下面的虧損弱區「點進反應爐」＝假設你以後避開這些單，上面的核心會即時算出你的勝率、淨損益、獲利因子、回撤會改善成怎樣。', taRxShell());
   taMonthly(); taRxRender();
