@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-05e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-08a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -992,6 +992,7 @@ function rsTick() {
   for (const usr of ST.users) {
     const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt) continue;
     if (A.lt.sp) { if (A.stopAt || A.stopEco || A.rsMail) { A.stopAt = 0; A.stopEco = 0; A.rsMail = 0; dirty = true; } continue; }   // 正在跑特級交易：清掉計時，不提醒
+    if (A.lt.spDayAuto) continue;                       // 🛑 單日虧損上限暫停：隔天會自動重新開始，不寄信問
     if (!A.stopAt) { A.stopAt = (A.pz && A.pz.t) || now; A.stopEco = 0; dirty = true; }   // 剛發現停著（暫停或從沒開始）：開始數 2 小時，有暫停事件就從暫停時間算起
     if (eco) { if ((A.stopEco || 0) < eco.until) { A.stopEco = eco.until; dirty = true; } continue; }   // 📅 數據時段：這段時間不算進 2 小時，也不寄；記住時段結束時間，之後要再過 2 小時
     const due = Math.max(A.stopAt, A.stopEco || 0) + RS_WAIT;   // 例：17:00–20:00 有數據 → 20:00 恢復開單後再數 2 小時 → 22:00 才寄
@@ -1017,6 +1018,26 @@ function rsTick() {
   }
 }
 setInterval(() => { try { rsTick(); } catch (e) { log('暫停提醒失敗', e.message); } }, 5 * 60000);
+/* 🛑→▶️ 因為「特級交易超過單日虧損上限」暫停的：不寄信問，等隔天 00:00（台北時間）單日虧損歸零後自動重新開始
+   （不能當天馬上開：單日上限一天只觸發一次，當天重開等於當天沒有上限保護）
+   這段時間用戶自己開了、或之後因為別的原因暫停 → 取消自動開始；開始前的檢查沒過 → 不開，改回原本寄信問的流程 */
+function spDayResumeTick() {
+  const today = new Date(Date.now() + TZ).toISOString().slice(0, 10);
+  for (const X of allX()) {
+    const A = X.A, L = A && A.lt; if (!L || !L.spDayAuto) continue;
+    if (L.sp || !(A.pz && /單日虧損上限/.test(A.pz.why || ''))) { L.spDayAuto = ''; dirty = true; continue; }   // 已經在跑，或現在暫停的原因已經不是單日虧損
+    if (L.spDayAuto === today) continue;              // 還是同一天：等到明天
+    L.spDayAuto = ''; dirty = true;
+    const err = spStartErr(X);
+    if (err) { log('單日虧損暫停後沒辦法自動重新開始', X.uid, err); dcX(X, `⚠️ **單日虧損暫停後，特級交易沒辦法自動重新開始**：${mdEsc(err)}\n請到網站處理後手動打開`); continue; }
+    L.sp = true; L.spAllOff = false; L.rsSp = false; X.LT.pause = null; touchLT(X);
+    if (A.pzLog && A.pzLog[0] && A.pzLog[0].on) A.pzLog[0].why = '單日虧損上限暫停：隔天自動重新開始';
+    else { (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: '單日虧損上限暫停：隔天自動重新開始', on: true }); A.pzLog.length = Math.min(A.pzLog.length, 30); }
+    const EB = ecoBlockInfo(), m = `▶️ **UID：${mdEsc(X.uid)} 的特級交易已自動重新開始**（昨天超過單日虧損上限而暫停，今天單日虧損已歸零）${EB ? `\n📅 現在是數據公布前的停單時段，${tw(EB.until).slice(-11)} 之後才會開始下新單` : ''}`;
+    dcX(X, m); if (!X.uid.endsWith('~sim') && X.uid !== ownerUid()) dcX(ctx(ownerUid()), m); log('單日虧損暫停後自動重新開始', X.uid);
+  }
+}
+setInterval(() => { try { spDayResumeTick(); } catch (e) { log('單日虧損自動重新開始失敗', e.message); } }, 60000);
 /* 🧾 註冊滿 3 小時，「資金與交易設定」還沒弄好 → 提醒一次（信箱＋有設 Discord 的話也發），之後不再提醒；只提醒，不會幫他開始
    會被當成「沒設定」的：Bitunix API 金鑰、投入資金（其他欄位一開始就有預設值，會在提醒裡列出來請他確認） */
 function setupMissing(uid) {
@@ -2032,8 +2053,8 @@ async function ltReconcile(X, pos) {
   for (const t of TR) { let v = 0; for (const c of t.closes || []) if (c.t >= d0) v += c.pnl; if (t.status === 'open') v += t.upnl || 0; if (t.src === 'tool') spDay += v; else dayPnl += v; }
   LT.dayPnl = dayPnl; LT.spDayPnl = spDay;
   if (L.sp && L.spDayLoss > 0 && spDay <= -L.spDayLoss && L.spDayHit !== day) {   // 🗡 特級交易自己的單日虧損上限（今天觸發過就存檔，重開不會再觸發一次）
-    L.spDayHit = day; L.sp = false; LT.pause = { t: Date.now(), why: '特級交易超過單日虧損上限' }; ch = true;
-    dcX(X, `🛑 **🗡 特級交易今天虧損 ${spDay.toFixed(2)}U，超過上限 ${L.spDayLoss}U，特級交易已暫停**（已開的單照常管理，可以在網站重新開始）`);
+    L.spDayHit = day; L.spDayAuto = day; L.sp = false; LT.pause = { t: Date.now(), why: '特級交易超過單日虧損上限' }; ch = true;   // spDayAuto：隔天 00:00 自動重新開始（見 spDayResumeTick），不寄信問
+    dcX(X, `🛑 **🗡 特級交易今天虧損 ${spDay.toFixed(2)}U，超過上限 ${L.spDayLoss}U，特級交易已暫停**（已開的單照常管理；明天 00:00（台北時間）單日虧損歸零後會自動重新開始）`);
   }
   if (L.on && L.dayLoss > 0 && dayPnl <= -L.dayLoss && L.dayHit !== day) {   // 今天觸發過就存檔，重開不會再觸發一次
     L.dayHit = day; L.on = false; LT.pause = { t: Date.now(), why: '超過單日虧損上限' }; ch = true;
@@ -4150,7 +4171,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'GET' && u.pathname === '/api/ping') return send(res, 200, { ok: true, time: Date.now() });
     if (req.method === 'GET' && u.pathname === '/api/health') {   // 給外部監控用：掃描 10 分鐘沒成功就回 503（不需要登入，也不透露任何帳號資料）
-      const age = Date.now() - (SCAN.okAt || BOOT);
+      const age = SP_ONLY ? 0 : Date.now() - (SCAN.okAt || BOOT);   // 🗡 特級專用版沒有 CVD 掃描：伺服器有回應就算正常（跟 healthTick 一樣）
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
