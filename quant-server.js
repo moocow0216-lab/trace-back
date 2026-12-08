@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-08a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-08b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1561,6 +1561,11 @@ const API_NO_RE = /710002|not\s+currently\s+support\s+trading\s+via\s+open\s*api
 let API_NO = {}; try { API_NO = JSON.parse(fs.readFileSync(API_NO_FILE, 'utf8')) || {}; } catch (e) {}
 const apiNo = s => API_NO[s] > 0 && Date.now() - API_NO[s] < 7 * 24 * HOUR;
 function apiNoAdd(s) { API_NO[s] = Date.now(); try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} }
+// 📈 股票永續合約（例如 SNDKUSDT）：每個 Bitunix 帳號要自己在 App／網頁版簽署協議才能交易，沒簽的帳號下單會回 710003。
+//    這是「帳號」的問題，不是幣的問題（有簽的人照樣能下），所以只記在那個帳號底下：24 小時內這個帳號的這個幣自動略過，之後再試一次（簽好了就恢復）
+const STOCK_NO_RE = /710003|stock\s+perpetual\s+trading\s+permissions?\s+not\s+activated/i;
+const STOCK_HOW = '打開 Bitunix App（先更新到最新版）或 Bitunix 網頁版，進入這個幣的合約交易頁面，照畫面提示簽署「股票永續合約」協議開通權限';
+const stockNo = (X, s) => { const m = X.A.bx.stkNo; return !!(m && m[s] > 0 && Date.now() - m[s] < 24 * HOUR); };
 async function ltOpen(X, c) {
   const C = X.A.lt, K = X.A.bx, LT = X.LT, BX = X.BX, sp = c.src === 'tool';
   const M = sp ? C.spMargin || C.margin : C.margin, LV = sp ? C.spLev || C.lev : C.lev, BUD = sp ? C.spBudget : C.budget, NM = sp ? '特級交易' : '自動交易';   // 🗡 特級交易用自己的設定（先替換再插入，避免這行也被換掉）   // sp：🗡 特級交易（特級咒具的訊號）
@@ -1591,6 +1596,7 @@ async function ltOpen(X, c) {
     if (!pr) return skip(`Bitunix 沒有 ${c.sym}，略過`);
     if (pr.symbolStatus !== 'OPEN') return skip(`${c.sym} 在 Bitunix 暫停交易，略過`);
     if (apiNo(c.sym)) return skip(`${c.sym} 是 Bitunix 不開放 API 下單的幣（只能在 App 手動交易），自動交易略過`, 'api' + c.sym);
+    if (stockNo(X, c.sym)) return skip(`${c.sym} 是股票永續合約，你的 Bitunix 帳號還沒開通股票永續交易權限，這次略過（開通方法：${STOCK_HOW}）`, 'stk' + c.sym);
     const px = PX.map[c.sym] || c.last; let lev = Math.max(1, Math.min(LV, +pr.maxLeverage || LV)), levCut = '';
     if (sp && c.sl > 0 && px > 0) {                     // 🛡 單筆最大虧損（預設 400%）：止損點位不變，只按比例調低槓桿——例如打到止損會虧 500% → 槓桿 × 4/5（無條件捨去成整數）
       const ML = C.spMaxL == null ? 400 : +C.spMaxL, dist = Math.abs(px - c.sl) / px;
@@ -1647,6 +1653,7 @@ async function ltOpen(X, c) {
     X.A.ltTrades.unshift(t); X.A.ltTrades = X.A.ltTrades.slice(0, 2000); touchLT(X);
     if (exSL && t.positionId) ltOwnSl(X, t, t0).catch(() => {});   // 🔒 趁現在（你還來不及手動加單）把機器人自己的止損單編號記下來，之後套保只認這幾張
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
+    if (K.stkNo && K.stkNo[c.sym]) { delete K.stkNo[c.sym]; dirty = true; }   // 📈 股票永續權限開通了：清掉略過紀錄
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
     if (pSL) { dcX(X, `${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? '' : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
     dcX(X, `${sp ? `🗡 **特級交易開倉**（${c.tpair === 'h4' ? '4H→15 分' : '1H→5 分'}）` : '🤖 **自動開倉**'} ${c.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(c.sym)}**\n成交價 ${fpx(t.entry)}・${lev}x 全倉・數量 ${t.qty}・保證金約 ${t.margin.toFixed(2)}U\n${exSL ? `交易所止損 ${fpx(slPx)}（−${pctK(T.sl, lev / LV)}%）` : '⚠️ 交易所止損沒設成功，改由伺服器監控'}\n出場規則：浮盈 **+${pctK(T.tp, lev / LV)}%** 開始鎖利、浮虧 **−${pctK(T.sl, lev / LV)}%** 停損${lev !== LV ? `\n-# 這個幣最高 ${lev}x，你設 ${LV}x：停利停損按 ${lev}÷${LV} 縮小（你的 +${T.tp}%／−${T.sl}%），出場價格不變` : ''}`);
@@ -1654,6 +1661,14 @@ async function ltOpen(X, c) {
     if (API_NO_RE.test(e.message)) {                   // 🚫 Bitunix 不開放 API 下單的幣（美股代幣等）：記起來，之後真實帳號和模擬盤都略過
       apiNoAdd(c.sym); LT.msg = `${c.sym} 不開放 API 下單，之後自動略過`; log(X.uid, LT.msg);
       dcX(X, `⏭️ **${mdEsc(c.sym)} 不能自動下單**：Bitunix 不開放這個幣用 API 交易（只能在 App 手動下單），之後這個幣的訊號會自動略過，模擬盤也一起略過`); return;
+    }
+    if (STOCK_NO_RE.test(e.message)) {                 // 📈 這個帳號還沒開通股票永續合約：記在這個帳號底下，24 小時內這個幣略過，不會一直失敗、一直通知
+      (K.stkNo = K.stkNo || {})[c.sym] = Date.now(); dirty = true;
+      LT.msg = `${c.sym} 沒下單：你的 Bitunix 帳號還沒開通股票永續合約交易權限`; log(X.uid, LT.msg);
+      dcX(X, `📈 **${mdEsc(c.sym)} 沒下單：你的 Bitunix 帳號還沒開通「股票永續合約」交易權限**\n${STOCK_HOW}。\n開通之前，這個幣的訊號 24 小時內會自動略過；之後會再試一次，開通了就會恢復正常下單`);
+      const d = new Date(Date.now() + TZ).toISOString().slice(0, 10);   // 告訴擁有者是誰沒開通（每個帳號一天最多一次）
+      if (!X.sim && X.uid !== ownerUid() && LT.stkOwnDay !== d) { LT.stkOwnDay = d; dcX(ctx(ownerUid()), `📈 **用戶 ${mdEsc(X.uid)} 還沒開通 Bitunix 股票永續合約**，${mdEsc(c.sym)} 沒下單成功\n-# 請提醒他到 Bitunix App（更新到最新版）或網頁版簽署股票永續協議`); }
+      return;
     }
     LT.msg = `${c.sym} 自動下單失敗：${e.message}`; log(X.uid, LT.msg); dcX(X, `❗ **自動下單失敗** ${mdEsc(c.sym)}：${mdEsc(e.message)}`); }
   finally { LT.busy.delete(c.sym); }
