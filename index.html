@@ -1883,8 +1883,8 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .sxnav i{font-style:normal;margin-left:auto;font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(139,124,246,.25);color:#ddd6ff;font-variant-numeric:tabular-nums}
 .sxmain{min-width:0}.sxhead h3{margin:2px 0 4px;font-size:21px;color:#f3f0fb}.sxhead p{margin:0 0 12px;color:#a49fbd;font-size:12.5px;line-height:1.7;max-width:720px}
 .sxsplit{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.sxstage{position:relative;height:560px;border-radius:18px;overflow:hidden;border:1px solid var(--sxbd);background:#05040b;box-shadow:0 18px 50px rgba(20,10,60,.45)}
-.sxstage canvas{position:absolute;inset:0;display:block}
+.sxstage{position:relative;height:560px}
+.sxstage canvas{position:absolute;inset:0;display:block;-webkit-mask-image:radial-gradient(ellipse 60% 56% at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 60% 56% at 50% 52%,#000 58%,transparent 100%)}
 .sxkpis{position:absolute;top:14px;left:14px;right:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;pointer-events:none;transition:opacity .35s,transform .35s}
 .sxkpi{padding:11px 14px;border-radius:14px;background:rgba(14,11,28,.66);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:2px;min-width:0}
 .sxkpi small{font-size:11px;color:#a39dc0}.sxkpi b{font-size:24px;font-variant-numeric:tabular-nums;color:#fff;line-height:1.25}.sxkpi span{font-size:11px;color:#a39dc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sxkpi em{font-style:normal}
@@ -9677,7 +9677,7 @@ function srxFluxStart() {
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`; };
   const TW = { tp: '#a7f3d0', sl: '#fecdd3', exp: '#fde68a', ph: '#c7d2fe' };
   const camT = () => { const ph = W < 640, core = SRX.view === 'core';
-    return core ? { cx: .5, cy: ph ? .75 : .7, s: ph ? .6 : .44, tilt: .4, mix: 0 } : { cx: .5, cy: ph ? .57 : .6, s: ph ? .62 : .5, tilt: .48, mix: 1 }; };
+    return core ? { cx: .5, cy: ph ? .72 : .64, s: ph ? .6 : .44, tilt: .4, mix: 0 } : { cx: .5, cy: ph ? .57 : .6, s: ph ? .62 : .5, tilt: .48, mix: 1 }; };
   let CX = 0, CY = 0, SS = 1;
   const proj = (x, y, z) => { const c = Math.cos(fx.yaw), s = Math.sin(fx.yaw), X = x * c - z * s, Z = x * s + z * c, k = 1 / (1 - Z * .16); return { x: CX + X * SS * k, y: CY + (Z * fx.cam.tilt - y * (1 - fx.cam.tilt * .45)) * SS * k, k, z: Z }; };
   const ringPath = (r, y, seg = 90) => { g.beginPath(); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, p = proj(Math.cos(a) * r, y, Math.sin(a) * r); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } };
@@ -9704,9 +9704,9 @@ function srxFluxStart() {
     const cam = fx.cam, mix = cam.mix; if (!still) fx.yaw += .0011;
     CX = W * cam.cx; CY = H * cam.cy; SS = cam.s * Math.min(W, H * 2.1);
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'source-over';
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#04030a'); bg.addColorStop(1, '#0c0922'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);   // 透明底：直接透出網站背景，反應爐跟背景融在一起
     g.globalCompositeOperation = 'lighter';
-    for (const s of stars) { g.fillStyle = `rgba(220,215,255,${(.18 + .3 * (.5 + .5 * Math.sin(t * .025 + s.p))).toFixed(3)})`; g.fillRect(s.x * W, s.y * H, s.r, s.r); }
+    for (const s of stars) { g.fillStyle = `rgba(220,215,255,${(.1 + .22 * (.5 + .5 * Math.sin(t * .025 + s.p))).toFixed(3)})`; g.fillRect(s.x * W, s.y * H, s.r, s.r); }
     g.globalCompositeOperation = 'source-over';
     // 🟣 地板：紫色圓盤＋同心圓
     const o = proj(0, 0, 0); ringPath(1.02, 0, 120);
