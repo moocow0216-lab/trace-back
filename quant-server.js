@@ -39,7 +39,7 @@ const DEF_EQ = { mode: 'fixed', amt: 0.3, fee: 0.05, max: 0 };
 const DEF_BX = { key: '', secret: '', notify: true, liq: true, liqPct: 3 };
 const SP_ONLY = true;                                    // 🗡 特級專用版：沒有一般交易（不掃 CVD、不開一般單；所有帳號都能用特級交易）
 const RESUME = [];                                       // 🔄 重開前在跑的帳號
-const DEF_LT = { on: false, sp: false, budgetAt: 0, pool: 0, allocTol: 10, budAt: 0, spBudAt: 0, wd: 0, spWd: 0, spLev: null, spMargin: null, spBudget: 0, spStartAt: 0, spDayLoss: null, spTp: null, spStep: null, spSl: null, spHold: null, spTpCut: null, srxOn: false, srxMax: null, srxUnit: 'U', srxCap: 0, srxMaxOpen: 3, srxTpCut: null, srxCfg: 'B', srxHold: null, margin: 0.3, lev: 100, mode: 'CROSS', maxOpen: 0, dayLoss: 20, startCap: 0, startAt: 0, budget: 0, tp: 250, sl: 250, step: 50, hold: 168, btcF: 1 };   // tp：浮盈達到幾 % 開始鎖利（每個帳號自己設）   // btcF：自己要不要用 BTC 方向過濾（預設開）   // sl：浮虧多少 % 平倉；step：鎖利線每多幾 % 上調；hold：最長持有（小時）——每個帳號自己設定   // budget：投入資金（0＝整個合約帳戶）   // startCap＝0 代表等偵測到帳戶資金再開始算   // 自動下單（預設暫停）   // Bitunix 唯讀 API 金鑰（只存在這台伺服器）            // 資金模擬：每筆保證金、手續費、最多同時持倉
+const DEF_LT = { on: false, sp: false, budgetAt: 0, pool: 0, allocTol: 10, budAt: 0, spBudAt: 0, wd: 0, spWd: 0, spLev: null, spMargin: null, spBudget: 0, spStartAt: 0, spDayLoss: null, spTp: null, spStep: null, spSl: null, spHold: null, spTpCut: null, srxOn: false, srxMax: null, srxUnit: 'U', srxCap: 0, srxMaxOpen: 3, srxTpCut: null, srxCfg: 'B', srxA: true, srxB: true, srxHold: null, margin: 0.3, lev: 100, mode: 'CROSS', maxOpen: 0, dayLoss: 20, startCap: 0, startAt: 0, budget: 0, tp: 250, sl: 250, step: 50, hold: 168, btcF: 1 };   // tp：浮盈達到幾 % 開始鎖利（每個帳號自己設）   // btcF：自己要不要用 BTC 方向過濾（預設開）   // sl：浮虧多少 % 平倉；step：鎖利線每多幾 % 上調；hold：最長持有（小時）——每個帳號自己設定   // budget：投入資金（0＝整個合約帳戶）   // startCap＝0 代表等偵測到帳戶資金再開始算   // 自動下單（預設暫停）   // Bitunix 唯讀 API 金鑰（只存在這台伺服器）            // 資金模擬：每筆保證金、手續費、最多同時持倉
 const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // 雙週結算：每期本金、回測幣數、幾天一期、下次結算時間
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
@@ -3491,9 +3491,12 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const S = srxInit(), C = X.A.lt, hasPw = !!(S.pass && S.pass.hash);
   if (!srxUnlocked(X.uid)) return { locked: true, hasPw };
   const open = X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'open');
-  const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, cfg: C.srxCfg || 'B', hold: C.srxHold },
+  const waits = [];                                      // ⏳ 已武裝、等待小週期 K8 進場的幣
+  for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0 }); }
+  waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
+  const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, lev: t.lev, margin: t.margin, roe: t.roe || 0, et: t.et, tpair: t.tpair })),
-    sigs: S.sigs.slice(0, 40), skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
+    waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
   if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
   return v;
 }
@@ -3526,7 +3529,8 @@ function k8Hit(ltf, dir, pRef) {
 }
 // ---- 掃描編排 ----
 const SRX_DAY = 86400000, SRX_H = 3600000;
-const srxCfgActive = cfg => allX().some(X => X.A.lt.srxOn && (X.A.lt.srxCfg || 'B') === cfg && srxUnlocked(X.uid));
+const srxUserOn = (L, cfg) => !!L.srxOn && (cfg === 'A' ? L.srxA !== false : L.srxB !== false);   // 兩個模式可同時開
+const srxCfgActive = cfg => allX().some(X => srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid));
 async function srxUniverse() {
   const S = srxInit();
   await ltPair('BTCUSDT').catch(() => {});               // 確保 Bitunix 交易對已載入
@@ -3552,7 +3556,7 @@ function srxFire(sym, cfg, hit, now) {
   const S = srxInit(), id = `srx|${sym}|${cfg}|${hit.k8t}|${hit.dir}`;
   const c = { id, sym, dir: hit.dir, src: 'srx', ttype: 'k8', tpair: cfg, last: hit.entry, sl: hit.sl, abN: 0 };
   S.sigs.unshift({ id, sym, cfg, dir: hit.dir, t: hit.k8t, at: now, entry: hit.entry, sl: hit.sl }); if (S.sigs.length > 300) S.sigs.length = 300;
-  for (const X of allX()) if (X.A.lt.srxOn && (X.A.lt.srxCfg || 'B') === cfg && srxUnlocked(X.uid)) ltOpen(X, c).catch(e => log('仙人指路下單失敗', X.uid, sym, e.message));
+  for (const X of allX()) if (srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid)) ltOpen(X, c).catch(e => log('仙人指路下單失敗', X.uid, sym, e.message));
   try { dcX(ctx(ownerUid()), `🔮 **仙人指路訊號** ${hit.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(sym)}**（${cfg === 'A' ? '18D→日' : '日→3H'} K8）\n進場 ${fpx(hit.entry)}、K8 止損 ${fpx(hit.sl)}`); } catch (e) {}
   dirty = true;
 }
@@ -4845,9 +4849,11 @@ http.createServer(async (req, res) => {
           if (b.cap !== undefined) C.srxCap = Math.max(0, +b.cap || 0);
           if (b.maxOpen !== undefined) C.srxMaxOpen = Math.max(0, Math.min(50, Math.round(+b.maxOpen || 0)));
           if (b.tpCut !== undefined) C.srxTpCut = (b.tpCut === null || b.tpCut === '') ? null : Math.max(0, Math.min(100, Math.round(+b.tpCut || 0)));
-          if (b.cfg !== undefined) C.srxCfg = b.cfg === 'A' ? 'A' : 'B';
+          if (b.a !== undefined) C.srxA = !!b.a;
+          if (b.b !== undefined) C.srxB = !!b.b;
           if (b.hold !== undefined) C.srxHold = (b.hold === null || b.hold === '') ? null : Math.max(1, Math.min(2000, Math.round(+b.hold || 0)));
           if (C.srxOn && !(C.srxMax > 0)) { C.srxOn = false; touchLT(Xu); return send(res, 400, { error: '要先設定「每筆最多虧多少」才能開啟', srx: srxView(Xu, !!owner) }); }
+          if (C.srxOn && C.srxA === false && C.srxB === false) { C.srxOn = false; touchLT(Xu); return send(res, 400, { error: 'Config A／B 至少要開一個才能啟用', srx: srxView(Xu, !!owner) }); }
           touchLT(Xu); dirty = true; return send(res, 200, { ok: true, srx: srxView(Xu, !!owner) });
         }
         if (!owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
