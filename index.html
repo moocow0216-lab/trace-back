@@ -1847,16 +1847,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxup{color:#6ee7b7}.srxdn{color:#fca5a5}
 .srxscan{font-size:11.5px;color:#8b93a0;margin:10px 0 0;line-height:1.6}
 /* 🧲 磁通反應爐動畫橫幅 */
-.srxflux{position:relative;height:200px;border-radius:16px;overflow:hidden;border:1px solid rgba(167,139,250,.32);margin:0 0 14px;background:#06060a;box-shadow:inset 0 0 50px -14px rgba(167,139,250,.55)}
-.srxflux canvas{position:absolute;inset:0;display:block}
-.srxfluxhud{position:absolute;inset:0;padding:15px 18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;background:radial-gradient(130% 100% at 50% 130%,rgba(6,6,10,.55),transparent 55%)}
-.srxfluxtop{display:flex;align-items:center;gap:9px}
-.srxfluxtop b{font-size:17px;color:#f3f0fb;letter-spacing:.05em;text-shadow:0 0 14px rgba(167,139,250,.75)}
-.srxfluxen{font-size:10px;letter-spacing:.34em;color:#9b8fe0;font-weight:700}
-.srxfluxdot{width:9px;height:9px;border-radius:50%;background:#c084fc;box-shadow:0 0 12px #c084fc;animation:srxpulse 1.4s ease-in-out infinite}
 @keyframes srxpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
-.srxfluxsub{font-size:11.5px;color:#b3bbc6;max-width:60%;line-height:1.55;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.srxfluxstats{margin-top:auto;font-size:12.5px;color:#cbd5e1;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.8)}.srxfluxstats b{color:#ddd1fa;font-variant-numeric:tabular-nums;font-size:16px;margin:0 2px}
 .srxmodes{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;padding:11px 13px;border:1px solid rgba(167,139,250,.22);border-radius:11px;background:rgba(167,139,250,.05)}
 .srxmlab{font-size:12px;color:#9aa3ad;width:100%}
 .srxck{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#d7dce3;cursor:pointer}
@@ -1878,6 +1869,48 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}
 .srxexp{color:#f5b041}.srxhsum{font-size:12px;color:#aab2bd;margin:0 0 8px;line-height:1.7}.srxhint2{font-size:11px;color:#7d8590;margin:8px 0 0;line-height:1.6}
 .srxrow:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
+.srx2{--sxbd:rgba(160,140,255,.15);--sxpn:rgba(16,13,30,.84);max-width:1280px;margin:0 auto;color:#e9e6f5}
+.sxtop{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--sxbd);border-radius:16px;background:linear-gradient(180deg,rgba(24,19,44,.92),rgba(12,10,22,.92));margin-bottom:12px}
+.sxbrand{display:flex;align-items:center;gap:8px;white-space:nowrap}.sxbrand b{font-size:16px;color:#f3f0fb}.sxbrand small{font-size:9.5px;letter-spacing:.3em;color:#8f85d6;font-weight:700}
+.sxsearch{flex:1;display:flex;align-items:center;gap:8px;max-width:380px;padding:7px 12px;border-radius:11px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08);color:#8b86a3;font-size:13px}
+.sxsearch input{flex:1;min-width:0;background:none;border:none;color:#eee;font-size:13.5px;outline:none}.sxsearch:focus-within{border-color:rgba(167,139,250,.6);box-shadow:0 0 0 2px rgba(167,139,250,.18)}
+.sxtop .srxbadge{margin-left:auto}
+.sxbody{display:grid;grid-template-columns:158px minmax(0,1fr);gap:14px;align-items:start}
+.sxnav{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border:1px solid var(--sxbd);border-radius:16px;background:var(--sxpn);position:sticky;top:0}
+.sxnav button{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:10px;border:none;background:none;color:#a7a1c2;font-size:13.5px;cursor:pointer;text-align:left;font-family:inherit}
+.sxnav button:hover{background:rgba(167,139,250,.08);color:#eee}.sxnav button:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
+.sxnav button[aria-selected=true]{background:linear-gradient(90deg,rgba(139,124,246,.3),rgba(139,124,246,.06));color:#fff;box-shadow:inset 2px 0 0 #a78bfa}
+.sxnav i{font-style:normal;margin-left:auto;font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(139,124,246,.25);color:#ddd6ff;font-variant-numeric:tabular-nums}
+.sxmain{min-width:0}.sxhead h3{margin:2px 0 4px;font-size:21px;color:#f3f0fb}.sxhead p{margin:0 0 12px;color:#a49fbd;font-size:12.5px;line-height:1.7;max-width:720px}
+.sxsplit{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.sxstage{position:relative;height:560px;border-radius:18px;overflow:hidden;border:1px solid var(--sxbd);background:#05040b;box-shadow:0 18px 50px rgba(20,10,60,.45)}
+.sxstage canvas{position:absolute;inset:0;display:block}
+.sxkpis{position:absolute;top:14px;left:14px;right:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;pointer-events:none;transition:opacity .35s,transform .35s}
+.sxkpi{padding:11px 14px;border-radius:14px;background:rgba(14,11,28,.66);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:2px;min-width:0}
+.sxkpi small{font-size:11px;color:#a39dc0}.sxkpi b{font-size:24px;font-variant-numeric:tabular-nums;color:#fff;line-height:1.25}.sxkpi span{font-size:11px;color:#a39dc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sxkpi em{font-style:normal}
+.sxkpi.hot{border:1.5px solid rgba(245,176,65,.8);background:linear-gradient(160deg,rgba(84,62,176,.7),rgba(30,22,64,.78));box-shadow:0 0 24px rgba(245,176,65,.28)}
+.srx2:not([data-v=core]) .sxkpis{opacity:0;transform:translateY(-12px)}
+.sxpanel{display:none;flex-direction:column;gap:10px;min-width:0}
+.srx2[data-v=sig] .sxsplit,.srx2[data-v=pos] .sxsplit{grid-template-columns:minmax(0,1fr) 370px}
+.srx2[data-v=sig] .sxpanel,.srx2[data-v=pos] .sxpanel{display:flex}
+.srx2[data-v=set] .sxsplit,.srx2[data-v=set] .srxnote,.srx2[data-v=set] .sxhead p{display:none}
+.sxset>.srxcard>h4{display:none}.sxset{display:none}.srx2[data-v=set] .sxset{display:block}
+.sxflt{display:flex;flex-wrap:wrap;gap:6px}.sxflt button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#b9b3d3;font-size:12px;cursor:pointer;font-family:inherit}.sxflt button.on{background:rgba(139,124,246,.32);border-color:rgba(167,139,250,.6);color:#fff}
+.sxpanel .srxhsum{margin:0}
+.sxlist{display:flex;flex-direction:column;gap:2px;max-height:330px;overflow:auto;padding:6px;border:1px solid var(--sxbd);border-radius:14px;background:var(--sxpn)}
+.sxli{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;border-radius:10px;border:none;background:none;color:inherit;cursor:pointer;text-align:left;font:inherit}
+.sxli:hover{background:rgba(167,139,250,.09)}.sxli.sel{background:rgba(139,124,246,.22);box-shadow:inset 0 0 0 1px rgba(167,139,250,.5)}.sxli:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
+.sxorb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 30%,#fff 0,var(--c) 42%,rgba(10,6,24,.9) 100%);box-shadow:0 0 12px var(--c)}.sxorb.big{width:40px;height:40px}
+.sxlim{display:flex;flex-direction:column;min-width:0;flex:1}.sxlim b{font-size:13.5px;color:#f3f0fb}.sxlim small{font-size:11px;color:#9b95b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxpill{font-size:11.5px;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 42%,transparent);font-variant-numeric:tabular-nums}
+.sxdet{padding:14px;border:1px solid var(--sxbd);border-radius:14px;background:var(--sxpn)}.sxdet0{margin:0;color:#8f89aa;font-size:12.5px;text-align:center;padding:8px 0}
+.sxdh{display:flex;align-items:center;gap:11px;margin-bottom:8px}.sxdh>div{flex:1;display:flex;flex-direction:column;min-width:0}.sxdh b{font-size:16px;color:#fff}.sxdh small{font-size:11.5px;color:#9b95b8}
+.sxdet .sxchart{width:100%;margin-top:12px}
+.sxmain>.srxnote{margin:14px 0 4px}
+@media (max-width:820px){.sxbody{grid-template-columns:minmax(0,1fr)}.sxnav{flex-direction:row;position:static;padding:5px;gap:3px}.sxnav button{flex:1;justify-content:center;padding:9px 4px;font-size:12.5px;white-space:nowrap;gap:5px}.sxnav button[aria-selected=true]{box-shadow:inset 0 -2px 0 #a78bfa}.sxnav i{margin-left:0;padding:0 5px}
+ .sxkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;top:10px;left:10px;right:10px}.sxkpi{padding:8px 11px;background:rgba(14,11,28,.78)}.sxkpi b{font-size:18px}
+ .sxstage{height:540px}.sxflt,.sxpanel .srxhsum{order:-2}.sxdet{order:-1}.sxpanel .srxhint2{order:5}.sxlist{max-height:440px!important}.srx2[data-v=sig] .sxsplit,.srx2[data-v=pos] .sxsplit{grid-template-columns:minmax(0,1fr)}.srx2[data-v=sig] .sxstage,.srx2[data-v=pos] .sxstage{height:360px}
+ .sxtop{flex-wrap:wrap}.sxsearch{order:3;max-width:none;flex-basis:100%}.sxbrand small{display:none}.sxhead h3{font-size:18px}}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -9468,40 +9501,66 @@ function srxLocked() {
   $('srxUnlock').onclick = async () => { try { await srvFetch('/api/srx', { op: 'unlock', pw: $('srxPw').value }); srxLoad(); } catch (e) { srxMsg('srxUmsg', 0, e.message); } };
   $('srxPw').onkeydown = e => { if (e.key === 'Enter') $('srxUnlock').click(); };
 }
-const srxPosRows = d => (d.open || []).length ? d.open.map((t, i) => `<tr class="srxrow" data-i="${i}"><td>${esc(t.sym)}</td><td>${srxDir(t.dir)}</td><td>${srxMode(t.tpair)}</td><td>${srxPr(t.entry)}</td><td>${srxPr(t.pSl)}</td><td>${srxPr(t.pTp)}</td><td>${t.lev}x</td><td>${(t.margin || 0).toFixed(1)}U</td><td class="${(t.roe || 0) >= 0 ? 'srxup' : 'srxdn'}"><b>${(t.roe || 0) >= 0 ? '+' : ''}${(t.roe || 0).toFixed(1)}%</b></td></tr>`).join('') : '<tr><td colspan="9" class="srxempty">目前沒有仙人指路的持倉</td></tr>';
 const SRX_RES = { tp: ['🎯 止盈', 'srxup'], sl: ['❌ 止損', 'srxdn'], exp: ['⏳ 到期', 'srxexp'] };
 const srxDur = ms => { const h = Math.max(0, Math.round(ms / 3600000)); return h < 48 ? `${h} 小時` : `${Math.round(h / 24)} 天`; };
 const srxTime = t => { if (!t) return '—'; const d = new Date(t + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const srxR = r => `${r >= 0 ? '+' : ''}${(+r || 0).toFixed(2)}R`;
-const srxHistRows = d => (d.hist || []).length ? d.hist.map((s, i) => { const R = SRX_RES[s.st] || ['—', '']; return `<tr class="srxrow" data-h="${i}" tabindex="0"><td>${srxAgo(s.exitAt)}</td><td>${esc(s.sym)}</td><td>${srxDir(s.dir)}</td><td>${srxMode(s.cfg)}</td><td>${srxPr(s.entry)}</td><td>${srxPr(s.sl)}</td><td>${srxPr(s.tp)}</td><td class="${R[1]}"><b>${R[0]}</b> ${srxR(s.r)}</td><td>${srxDur((s.exitAt || 0) - (s.et || 0))}</td></tr>`; }).join('') : `<tr><td colspan="9" class="srxempty">還沒有跑完的訊號${d.runN ? `（${d.runN} 個訊號還在跑，碰到 1:1 或 K8 止損就會出現在這裡）` : ''}</td></tr>`;
 const srxHistSum = d => { const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), ex = n('exp'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
   return `已跑完 <b>${h.length}</b>　🎯 <b class="srxup">${tp}</b>　❌ <b class="srxdn">${sl}</b>　⏳ <b>${ex}</b>　勝率 <b>${tp + sl ? Math.round(tp / (tp + sl) * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
 const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl, pTp: s.tp, et: s.et, hist: s });
-const srxWaitRows = d => (d.waits || []).length ? d.waits.map(w => `<tr><td>${srxAgo(w.armT)}</td><td>${esc(w.sym)}</td><td>${srxDir(w.dir)}</td><td>${srxMode(w.cfg)}</td><td>${srxPr(w.pRef)}</td><td><span class="srxwait">⏳ 等 K8 收針</span></td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">目前沒有等待中的訊號（大週期還沒出現反色吞噬，或已進場）</td></tr>';
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
-const srxStatsTxt = d => `等待 <b>${(d.waits || []).length}</b>　持倉 <b>${(d.open || []).length}</b>　掃描 <b>${(d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0}</b> 幣`;
-function srxUpdate() {                                  // 輪詢時只換資料、不重建畫布（動畫不中斷）
-  const d = SRX.d; if (!d || d.locked) return;
-  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
-  const bg = $('srxBadge'); if (bg) { bg.className = 'srxbadge' + (d.cfg.on ? ' on' : ''); bg.textContent = d.cfg.on ? '🟢 自動交易中' : '⏸ 已暫停'; }
-  set('srxWaitBody', srxWaitRows(d)); set('srxPosBody', srxPosRows(d)); set('srxHistBody', srxHistRows(d)); set('srxHistSum', srxHistSum(d));
-  set('srxFluxStats', srxStatsTxt(d));
-  const sc = $('srxScan'); if (sc) sc.innerHTML = '掃描狀態　' + srxScanTxt(d) + (d.scan.err ? '　⚠️ ' + esc(d.scan.err) : '');
+/* 🔮 仙人指路版面：左邊選單（反應爐／訊號／持倉／設定）＋上面搜尋列＋中間 3D 場景（canvas 自己畫，不靠外部套件）
+   反應爐：每座塔＝一個跑完的訊號（高度＝R），環上的光點＝等待中的訊號和持倉，新訊號進場會打閃電進核心
+   訊號／持倉：每顆星球＝一個訊號／一筆持倉，右邊清單和星球連動，點了就開 K 線圖 */
+const srxSym = s => String(s || '').replace(/USDT$/, '');
+const SRX_COL = { tp: '#34d399', sl: '#fb7185', exp: '#fbbf24', wait: '#a78bfa', up: '#34d399', dn: '#fb7185' };
+const SRX_VIEWS = [['core', '🔮', '反應爐'], ['sig', '🪐', '訊號'], ['pos', '💼', '持倉'], ['set', '⚙️', '設定']];
+const SRX_VT = {
+  core: ['K8 反應爐', '每座塔是一個跑完的訊號：越高＝R 越大，綠＝止盈、紅＝止損、橘＝到期。環上的光點是等待中的訊號和持倉；有新訊號進場會打一道閃電進核心（點核心也可以）。點塔直接看那筆的圖表。'],
+  sig: ['訊號星系', '每顆星球是一個訊號：紫＝等待 K8、綠＝止盈、紅＝止損、橘＝到期，越大＝R 越大。點星球或右邊清單，跑完的訊號會直接開圖表。'],
+  pos: ['持倉星系', '每顆星球是一筆仙人指路持倉：越大＝保證金越多，綠＝浮盈、紅＝浮虧。點一下看 K 線圖＋進場說明。'],
+  set: ['設定', '資金風控、進場模式、自動交易開關。'] };
+function srxAll(d, v) {                                   // v：pos＝持倉；其他＝訊號（等待＋跑完）
+  if (v === 'pos') return (d.open || []).map((p, i) => ({ k: 'p' + i, kind: 'pos', st: (p.roe || 0) >= 0 ? 'up' : 'dn', sym: p.sym, cfg: p.tpair, dir: p.dir, t: p.et, p }));
+  return (d.waits || []).map((w, i) => ({ k: 'w' + i, kind: 'wait', st: 'wait', sym: w.sym, cfg: w.cfg, dir: w.dir, t: w.armT, w }))
+    .concat((d.hist || []).map((h, i) => ({ k: 'h' + i, kind: 'hist', st: h.st, sym: h.sym, cfg: h.cfg, dir: h.dir, t: h.exitAt, h })));
 }
-function srxRender() {
-  const d = SRX.d; if (!d || d.locked) return srxLocked();
+function srxList(d, v) {
+  const q = (SRX.q || '').trim().toUpperCase().replace(/USDT$/, ''); let L = srxAll(d, v);
+  if (v !== 'pos' && SRX.flt && SRX.flt !== 'all') L = L.filter(x => x.st === SRX.flt);
+  if (q) L = L.filter(x => srxSym(x.sym).includes(q));
+  return L;
+}
+const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${(SRX_RES[x.st] || ['—'])[0]} ${srxR(x.h.r)}`;
+const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
+const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
+function srxDetHtml(d) {
+  const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
+  if (!x) return `<p class="sxdet0">👆 點星球或清單看詳情${SRX.view === 'pos' ? '' : '，跑完的訊號會直接開圖表'}</p>`;
+  const up = x.dir > 0, small = x.cfg === 'A' ? '日線' : '3H', big = x.cfg === 'A' ? '18D' : '日';
+  const body = x.kind === 'hist' ? srxHistExplain(srxHistPos(x.h)) : x.kind === 'pos' ? srxChartExplain(x.p)
+    : `<div class="srxchexp"><p>大週期（${big}）已出現<b>${up ? '黑吞（反色）' : '紅吞（反色）'}</b>，方向${up ? '做多' : '做空'}。</p><p>接下來等${small}第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'}，而且開盤在參考線 P <b>${srxPr(x.w.pRef)}</b> ${up ? '上方' : '下方'} → 收盤進場。</p><p>武裝時間：${srxTime(x.w.armT)}</p></div>`;
+  return `<div class="sxdh"><span class="sxorb big" style="--c:${SRX_COL[x.st]}"></span><div><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></div><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></div>${body}${x.kind === 'wait' ? '' : `<button type="button" class="btn primary sxchart" data-k="${x.k}">📈 看 K 線圖${x.kind === 'hist' ? '＋進出場' : '＋進場說明'}</button>`}`;
+}
+function srxPanelHtml(d) {
+  const v = SRX.view, L = srxList(d, v), f = SRX.flt || 'all';
+  const flt = v === 'sig' ? `<div class="sxflt" role="group" aria-label="篩選訊號">${[['all', '全部'], ['wait', '⏳ 等待'], ['tp', '🎯 止盈'], ['sl', '❌ 止損'], ['exp', '⌛ 到期']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p>` : '';
+  const empty = SRX.q ? '找不到這個幣' : v === 'pos' ? '目前沒有仙人指路的持倉' : `還沒有訊號${d.runN ? `（${d.runN} 個訊號還在跑，碰到 1:1 或 K8 止損就會出現）` : ''}`;
+  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">訊號 K8 收盤進場後，先碰到 1:1 算止盈、先碰到 K8 止損算止損（同一根 K 都碰到算止損）；A 超過 60 天、B 超過 20 天都沒碰到算到期。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
+}
+function srxKpiHtml(d) {
+  const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
+  const op = d.open || [], fl = op.reduce((a, p) => a + (p.roe || 0) * (p.margin || 0) / 100, 0), sc = (d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0;
+  const card = (lab, val, sub, cls = '') => `<div class="sxkpi ${cls}"><small>${lab}</small><b>${val}</b><span>${sub}</span></div>`;
+  return card('勝率', tp + sl ? Math.round(tp / (tp + sl) * 100) + '%' : '—', `🎯 ${tp}　❌ ${sl}　⌛ ${n('exp')}`, 'hot')
+    + card('合計 R', `<em class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</em>`, `已跑完 ${h.length} 個訊號`)
+    + card('持倉', op.length, op.length ? `浮動 <em class="${fl >= 0 ? 'srxup' : 'srxdn'}">${fl >= 0 ? '+' : ''}${fl.toFixed(2)}U</em>` : '目前沒有持倉')
+    + card('等待 K8', (d.waits || []).length, `還在跑 ${d.runN || 0}・掃描 ${sc} 幣`);
+}
+const srxNavCnt = (d, k) => k === 'sig' ? (d.waits || []).length : k === 'pos' ? (d.open || []).length : 0;
+function srxSetHtml(d) {
   const c = d.cfg, owner = !!d.admin;
-  $('mnpSrx').innerHTML = `<div class="srx">
-    <div class="srxhead"><h3>🔮 仙人指路</h3><span class="srxbadge ${c.on ? 'on' : ''}" id="srxBadge">${c.on ? '🟢 自動交易中' : '⏸ 已暫停'}</span></div>
-    <div class="srxflux" id="srxFlux"><canvas id="srxFluxCv" aria-hidden="true"></canvas>
-      <div class="srxfluxhud">
-        <div class="srxfluxtop"><span class="srxfluxdot"></span><b>磁通反應爐</b><span class="srxfluxen">FLUX&nbsp;REACTOR</span></div>
-        <div class="srxfluxsub">即時掃描小幣 · 等待大週期反色吞噬武裝、小週期 K8 收針</div>
-        <div class="srxfluxstats" id="srxFluxStats">${srxStatsTxt(d)}</div>
-      </div>
-    </div>
-    <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、<b>K8 影線</b>防守。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場：到 1:1 先平一部分＋套保跟蹤。</p>
-    <div class="srxcard"><h4>⚙️ 設定</h4>
+  return `<div class="srxcard"><h4>⚙️ 設定</h4>
       <div class="srxgrid">
         <label class="srxfield">每筆最多虧<input id="srxMax" type="number" min="0" step="1" value="${c.max ?? ''}" placeholder="例如 10"></label>
         <label class="srxfield">單位<select id="srxUnit"><option value="U"${c.unit !== 'pct' ? ' selected' : ''}>U（金額）</option><option value="pct"${c.unit === 'pct' ? ' selected' : ''}>% 本金</option></select></label>
@@ -9525,11 +9584,9 @@ function srxRender() {
         <label class="srxfield srxwide">解鎖密碼（${d.hasPw ? '已設定，可修改' : '尚未設定'}，至少 4 個字）<input id="srxPwSet" type="password" autocomplete="new-password" placeholder="${d.hasPw ? '輸入新密碼以修改' : '設定解鎖密碼'}"></label>
         <div class="srxbtns"><button class="btn" id="srxPwSave">設定密碼</button><button class="btn" id="srxReset">讓所有人重新輸入</button><span class="mnmsg" id="srxPwMsg" role="status"></span></div>
       </div>` : ''}
-    </div>
-    <div class="srxcard"><h4>⏳ 有訊號・等待進場</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>武裝</th><th>幣</th><th>方向</th><th>模式</th><th>參考線 P</th><th>狀態</th></tr></thead><tbody id="srxWaitBody">${srxWaitRows(d)}</tbody></table></div></div>
-    <div class="srxcard"><h4>📊 目前持倉 <span class="srxhint">點一行看圖表＋進場說明</span></h4><div class="srxtw"><table class="srxpos"><thead><tr><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>槓桿</th><th>保證金</th><th>浮動</th></tr></thead><tbody id="srxPosBody">${srxPosRows(d)}</tbody></table></div></div>
-    <div class="srxcard"><h4>📜 歷史訊號（跑完的訊號） <span class="srxhint">點一行看圖表＋進出場</span></h4><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p><div class="srxtw"><table class="srxsig"><thead><tr><th>結束</th><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>結果</th><th>歷時</th></tr></thead><tbody id="srxHistBody">${srxHistRows(d)}</tbody></table></div><p class="srxhint2">訊號 K8 收盤進場後，先碰到 1:1 算止盈、先碰到 K8 止損算止損（同一根 K 都碰到算止損）；A 超過 60 天、B 超過 20 天都沒碰到算到期。看的是訊號本身，跟有沒有人下單無關。</p><p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p></div>
-  </div>`;
+    </div>`;
+}
+function srxSetBind(d) {
   $('srxSave').onclick = async () => {
     try {
       const body = { op: 'set', on: $('srxOn').checked, a: $('srxA').checked, b: $('srxB').checked, unit: $('srxUnit').value,
@@ -9538,50 +9595,182 @@ function srxRender() {
       const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = r.srx; srxMsg('srxSaveMsg', 1, '已儲存'); srxUpdate();
     } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
-  if (owner) {
+  if (d.admin) {
     $('srxAdminSave').onclick = async () => { try { await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value }); srxMsg('srxAdminMsg', 1, '已儲存'); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
     $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); SRX.d.hasPw = true; } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
     $('srxReset').onclick = async () => { if (!confirm('要讓所有已解鎖的人重新輸入密碼嗎？')) return; try { await srvFetch('/api/srx', { op: 'reset' }); srxMsg('srxPwMsg', 1, '已重設，所有人需重新輸入'); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
   }
-  const pb = $('srxPosBody'); if (pb) pb.onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr && SRX.d && SRX.d.open) { const p = SRX.d.open[+tr.dataset.i]; if (p) srxChartOpen(p); } };   // 點倉位
-  const hb = $('srxHistBody'); if (hb) { const go = e => { const tr = e.target.closest('tr[data-h]'); if (tr && SRX.d && SRX.d.hist) { const s = SRX.d.hist[+tr.dataset.h]; if (s) srxChartOpen(srxHistPos(s)); } }; hb.onclick = go; hb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; }   // 點歷史訊號 → K8 圖表＋進場說明
+}
+function srxPanelSync(keepScroll) {                       // 只換右邊清單＋詳情（保留捲動位置）
+  const d = SRX.d, pn = $('srxPanel'); if (!d || !pn || (SRX.view !== 'sig' && SRX.view !== 'pos')) return;
+  const ls = $('srxList'), top = ls ? ls.scrollTop : 0; pn.innerHTML = srxPanelHtml(d);
+  if (keepScroll && $('srxList')) $('srxList').scrollTop = top;
+}
+function srxPick(k, open) {                               // 選一個訊號／持倉：清單、星球、詳情一起亮；跑完的訊號和持倉直接開圖表
+  const d = SRX.d; if (!d) return; const x = srxAll(d, SRX.view).find(y => y.k === k); if (!x) return;
+  SRX.sel = k; srxPanelSync(true); if (SRX.fx) SRX.fx.dirty = true;
+  const row = document.querySelector(`#srxList [data-k="${k}"]`); if (row) row.scrollIntoView({ block: 'nearest' });
+  if (open && x.kind === 'hist') srxChartOpen(srxHistPos(x.h)); else if (open && x.kind === 'pos') srxChartOpen(x.p);
+}
+function srxSetView(v) {
+  SRX.view = v; SRX.sel = null; const root = $('srx2'); if (!root) return; root.dataset.v = v;
+  root.querySelectorAll('.sxnav [data-v]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+  $('srxVT').textContent = SRX_VT[v][0]; $('srxVS').textContent = SRX_VT[v][1];
+  srxPanelSync(); if (SRX.fx) { SRX.fx.dirty = true; if (v !== 'set') SRX.fx.size(); }
+}
+function srxRender() {
+  const d = SRX.d; if (!d || d.locked) return srxLocked();
+  const c = d.cfg; SRX.view = SRX.view || 'core';
+  $('mnpSrx').innerHTML = `<div class="srx2" id="srx2" data-v="${SRX.view}">
+    <div class="sxtop">
+      <div class="sxbrand"><span aria-hidden="true">🔮</span><b>仙人指路</b><small>K8&nbsp;REACTOR</small></div>
+      <label class="sxsearch"><span aria-hidden="true">🔍</span><input id="srxQ" type="search" placeholder="搜尋幣種…" aria-label="搜尋幣種" value="${esc(SRX.q || '')}" autocomplete="off"></label>
+      <span class="srxbadge ${c.on ? 'on' : ''}" id="srxBadge">${c.on ? '🟢 自動交易中' : '⏸ 已暫停'}</span>
+    </div>
+    <div class="sxbody">
+      <nav class="sxnav" role="tablist" aria-label="仙人指路">${SRX_VIEWS.map(([k, ic, nm]) => `<button type="button" role="tab" data-v="${k}" aria-selected="${SRX.view === k}"><span aria-hidden="true">${ic}</span>${nm}${k === 'sig' || k === 'pos' ? `<i id="srxCnt_${k}">${srxNavCnt(d, k)}</i>` : ''}</button>`).join('')}</nav>
+      <div class="sxmain">
+        <div class="sxhead"><h3 id="srxVT">${SRX_VT[SRX.view][0]}</h3><p id="srxVS">${SRX_VT[SRX.view][1]}</p></div>
+        <div class="sxsplit">
+          <div class="sxstage" id="srxStage"><canvas id="srxFluxCv" aria-hidden="true"></canvas><div class="sxkpis" id="srxKpi">${srxKpiHtml(d)}</div></div>
+          <aside class="sxpanel" id="srxPanel" aria-label="清單與詳情"></aside>
+        </div>
+        <div class="sxset">${srxSetHtml(d)}</div>
+        <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、<b>K8 影線</b>防守。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場：到 1:1 先平一部分＋套保跟蹤。</p>
+        <p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p>
+      </div>
+    </div>
+  </div>`;
+  srxSetBind(d);
+  $('srx2').querySelector('.sxnav').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== SRX.view) srxSetView(b.dataset.v); };
+  $('srxQ').oninput = () => { SRX.q = $('srxQ').value; if (SRX.view === 'core') srxSetView('sig'); else srxPanelSync(); if (SRX.fx) SRX.fx.dirty = true; };
+  $('srxPanel').onclick = e => {
+    const f = e.target.closest('[data-f]'); if (f) { SRX.flt = f.dataset.f; SRX.sel = null; srxPanelSync(); if (SRX.fx) SRX.fx.dirty = true; return; }
+    const r = e.target.closest('.sxli[data-k]'); if (r) return srxPick(r.dataset.k, true);
+    const ch = e.target.closest('.sxchart[data-k]'); if (ch) srxPick(ch.dataset.k, true);
+  };
+  SRX.prevKey = srxKey(d);
+  srxSetView(SRX.view);
   srxFluxStart();
 }
-/* 🧲 磁通反應爐：磁偶極場線流動動畫（科技感；只在本頁且可見時跑，離開就停，避免卡頓） */
+const srxKey = d => `${(d.hist || []).length}|${(d.open || []).length}|${(d.sigs && d.sigs[0] && d.sigs[0].id) || ''}`;
+function srxUpdate() {                                  // 輪詢時只換資料、不重建畫布（動畫不中斷）
+  const d = SRX.d; if (!d || d.locked) return;
+  const bg = $('srxBadge'); if (bg) { bg.className = 'srxbadge' + (d.cfg.on ? ' on' : ''); bg.textContent = d.cfg.on ? '🟢 自動交易中' : '⏸ 已暫停'; }
+  const kp = $('srxKpi'); if (kp) kp.innerHTML = srxKpiHtml(d);
+  for (const k of ['sig', 'pos']) { const el = $('srxCnt_' + k); if (el) el.textContent = srxNavCnt(d, k); }
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#srxPanel')) { const sel = document.activeElement.dataset.k; srxPanelSync(true); const b = sel && document.querySelector(`#srxPanel [data-k="${sel}"]`); if (b) b.focus(); } else srxPanelSync(true);
+  const sc = $('srxScan'); if (sc) sc.innerHTML = '掃描狀態　' + srxScanTxt(d) + (d.scan.err ? '　⚠️ ' + esc(d.scan.err) : '');
+  const key = srxKey(d); if (SRX.prevKey && key !== SRX.prevKey && SRX.fx) { SRX.fx.bolt(); setTimeout(() => SRX.fx && SRX.fx.bolt('#fbbf24'), 260); }   // ⚡ 有新訊號／新結果：打閃電
+  SRX.prevKey = key; if (SRX.fx) SRX.fx.dirty = true;
+}
+/* 🌌 3D 場景（2D canvas 自己算投影）：只在本頁且看得到時跑，離開就停；系統設定「減少動態效果」時只畫靜態畫面 */
 function srxFluxStop() { if (SRX.raf) { cancelAnimationFrame(SRX.raf); SRX.raf = 0; } if (SRX.ro) { try { SRX.ro.disconnect(); } catch (e) {} SRX.ro = null; } }
 function srxFluxStart() {
   srxFluxStop();
   const cv = $('srxFluxCv'); if (!cv) return; const host = cv.parentElement, g = cv.getContext('2d');
-  const DPR = Math.min(1.6, window.devicePixelRatio || 1); let W = 0, H = 0;
-  const size = () => { const r = host.getBoundingClientRect(); W = Math.max(80, Math.round(r.width)); H = Math.max(80, Math.round(r.height)); cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#06060a'; g.fillRect(0, 0, W, H); };
-  size();
-  const poles = [{ a: 0, q: 1, x: 0, y: 0 }, { a: Math.PI, q: -1, x: 0, y: 0 }];
-  const placePoles = () => { const cx = W / 2, cy = H / 2, orb = Math.min(W, H) * 0.3; for (const p of poles) { p.x = cx + Math.cos(p.a) * orb; p.y = cy + Math.sin(p.a) * orb * 0.5; } };
-  placePoles();
-  const N = Math.max(70, Math.min(240, Math.round(W * H / 2300))), P = [];
-  const spawn = p => { const s = poles[0], a = Math.random() * Math.PI * 2, rr = 3 + Math.random() * 8; p.x = s.x + Math.cos(a) * rr; p.y = s.y + Math.sin(a) * rr; p.life = 0; p.max = 60 + Math.random() * 170; };
-  for (let i = 0; i < N; i++) { const p = {}; spawn(p); P.push(p); }
-  const field = (x, y) => { let fx = 0, fy = 0; for (const pl of poles) { const dx = x - pl.x, dy = y - pl.y; let d2 = dx * dx + dy * dy; if (d2 < 40) d2 = 40; const inv = pl.q / (d2 * Math.sqrt(d2)); fx += inv * dx; fy += inv * dy; } return [fx, fy]; };
-  let tick = 0;
+  const DPR = Math.min(1.75, window.devicePixelRatio || 1), still = RMOT(); let W = 0, H = 0;
+  const fx = SRX.fx = { bolts: [], sparks: [], hits: [], flash: 0, dirty: true, hover: null, yaw: 0.4, t: 0, nextBolt: 90, cam: null };
+  fx.size = () => { const r = host.getBoundingClientRect(); if (r.width < 10) return; W = Math.round(r.width); H = Math.round(r.height); cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; fx.dirty = true; };
+  fx.size();
+  const stars = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + .25, p: Math.random() * 7 }));
+  const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`; };
+  const TW = { tp: '#a7f3d0', sl: '#fecdd3', exp: '#fde68a', ph: '#c7d2fe' };
+  const camT = () => { const ph = W < 640, core = SRX.view === 'core';
+    return core ? { cx: .5, cy: ph ? .75 : .7, s: ph ? .6 : .44, tilt: .4, mix: 0 } : { cx: .5, cy: ph ? .57 : .6, s: ph ? .62 : .5, tilt: .48, mix: 1 }; };
+  let CX = 0, CY = 0, SS = 1;
+  const proj = (x, y, z) => { const c = Math.cos(fx.yaw), s = Math.sin(fx.yaw), X = x * c - z * s, Z = x * s + z * c, k = 1 / (1 - Z * .16); return { x: CX + X * SS * k, y: CY + (Z * fx.cam.tilt - y * (1 - fx.cam.tilt * .45)) * SS * k, k, z: Z }; };
+  const ringPath = (r, y, seg = 90) => { g.beginPath(); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2, p = proj(Math.cos(a) * r, y, Math.sin(a) * r); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } };
+  const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  fx.bolt = col => { if (still) { fx.flash = 1; fx.dirty = true; return; } fx.bolts.push({ sx: W * (.12 + Math.random() * .76), col: col || (Math.random() < .55 ? '#7dd3fc' : '#fbbf24'), life: 30, pts: null }); };
+  const jag = (x1, y1, x2, y2, amp, n) => { let P = [[x1, y1], [x2, y2]]; for (let l = 0; l < n; l++) { const Q = [P[0]]; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, o = (Math.random() - .5) * amp; Q.push([(ax + bx) / 2 - dy / L * o, (ay + by) / 2 + dx / L * o], P[i]); } P = Q; amp *= .55; } return P; };
+  const items = () => { const d = SRX.d; if (!d) return { towers: [], planets: [], beads: [] };
+    const hs = (d.hist || []).slice(0, 22), towers = hs.map((h, i) => ({ k: 'h' + i, st: h.st, sym: h.sym, h: .1 + Math.min(1.6, Math.abs(+h.r || 0)) * .26 }));
+    for (let i = towers.length; i < 10; i++) towers.push({ k: null, st: 'ph', sym: '', h: .05 + (i % 3) * .025 });
+    const N = towers.length; towers.forEach((t, i) => { const a = i / N * Math.PI * 2 + .35, r = .62 + (i % 2) * .15; t.x = Math.cos(a) * r; t.z = Math.sin(a) * r; });
+    const pl = SRX.view === 'core' ? [] : srxList(d, SRX.view).slice(0, 40), mm = Math.max(1, ...(d.open || []).map(p => p.margin || 0));
+    const planets = pl.map((x, i) => { const ring = i % 4, hh = hash(x.k + x.sym); return { ...x, ring, r: .36 + ring * .16, a0: (hh % 1000) / 1000 * Math.PI * 2, spd: (.0045 / (1 + ring * .7)) * (hh % 2 ? 1 : -1), sz: x.kind === 'pos' ? .045 + Math.min(1, (x.p.margin || 0) / mm) * .045 : x.kind === 'hist' ? .038 + Math.min(2, Math.abs(+x.h.r || 0)) * .016 : .042, bob: (hh % 628) / 100 }; });
+    const beads = (d.waits || []).map((w, i) => ({ ring: 0, a0: i / Math.max(1, d.waits.length) * Math.PI * 2, col: SRX_COL.wait })).concat((d.open || []).map((p, i) => ({ ring: 2, a0: i / Math.max(1, d.open.length) * Math.PI * 2 + 1, col: (p.roe || 0) >= 0 ? SRX_COL.up : SRX_COL.dn })));
+    return { towers, planets, beads }; };
+  let IT = items(), itKey = '';
+  const CR = [{ r: 1.45, inc: 1.12, col: '#5eead4', sp: .011 }, { r: 1.7, inc: 1.32, col: '#86efac', sp: -.008 }, { r: 1.95, inc: 1.0, col: '#fb923c', sp: .006 }];   // 核心外圍的環（以核心半徑為單位）
   const frame = () => {
-    tick++;
-    poles[0].a += 0.0017; poles[1].a = poles[0].a + Math.PI; placePoles();
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,6,10,0.15)'; g.fillRect(0, 0, W, H);
+    SRX.raf = still ? 0 : requestAnimationFrame(frame);
+    if (document.hidden || !host.offsetParent || !W) return;
+    if (still && !fx.dirty) return;
+    const key = `${SRX.view}|${SRX.flt}|${SRX.q}|${SRX.prevKey}|${SRX.sel}`; if (key !== itKey) { itKey = key; IT = items(); }
+    fx.dirty = false; fx.t++; const t = fx.t, T = camT();
+    if (!fx.cam || still) fx.cam = { ...T }; else for (const k in T) fx.cam[k] += (T[k] - fx.cam[k]) * .07;
+    const cam = fx.cam, mix = cam.mix; if (!still) fx.yaw += .0011;
+    CX = W * cam.cx; CY = H * cam.cy; SS = cam.s * Math.min(W, H * 2.1);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'source-over';
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#04030a'); bg.addColorStop(1, '#0c0922'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'lighter';
-    for (const p of P) {
-      const [fx, fy] = field(p.x, p.y), m = Math.hypot(fx, fy) || 1e-9, sp = 1.7, nx = p.x + fx / m * sp, ny = p.y + fy / m * sp;
-      const s = Math.min(1, m * 7000), hue = 276 - s * 86;
-      g.strokeStyle = `hsla(${hue},92%,${56 + s * 16}%,0.5)`; g.lineWidth = 1.05 + s * 0.6;
-      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(nx, ny); g.stroke();
-      p.x = nx; p.y = ny; p.life++;
-      if (p.life > p.max || Math.hypot(p.x - poles[1].x, p.y - poles[1].y) < 9 || p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) spawn(p);
-    }
-    for (const pl of poles) { const col = pl.q > 0 ? '167,139,250' : '34,211,238', pr = 5 + Math.sin(tick * 0.07) * 1.6; const rg = g.createRadialGradient(pl.x, pl.y, 0, pl.x, pl.y, 30); rg.addColorStop(0, `rgba(${col},0.85)`); rg.addColorStop(0.4, `rgba(${col},0.28)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.beginPath(); g.arc(pl.x, pl.y, 30, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.arc(pl.x, pl.y, pr, 0, 7); g.fill(); }
-    const sy = (tick * 1.1) % (H + 60) - 30, lg = g.createLinearGradient(0, sy - 18, 0, sy + 18); lg.addColorStop(0, 'rgba(167,139,250,0)'); lg.addColorStop(0.5, 'rgba(167,139,250,0.09)'); lg.addColorStop(1, 'rgba(167,139,250,0)'); g.fillStyle = lg; g.fillRect(0, sy - 18, W, 36);
-    SRX.raf = requestAnimationFrame(frame);
+    for (const s of stars) { g.fillStyle = `rgba(220,215,255,${(.18 + .3 * (.5 + .5 * Math.sin(t * .025 + s.p))).toFixed(3)})`; g.fillRect(s.x * W, s.y * H, s.r, s.r); }
+    g.globalCompositeOperation = 'source-over';
+    // 🟣 地板：紫色圓盤＋同心圓
+    const o = proj(0, 0, 0); ringPath(1.02, 0, 120);
+    g.save(); g.translate(o.x, o.y); g.scale(1, Math.max(.2, cam.tilt)); const fg = g.createRadialGradient(0, 0, 0, 0, 0, SS * 1.12);
+    fg.addColorStop(0, 'rgba(160,132,255,.95)'); fg.addColorStop(.3, 'rgba(112,86,226,.85)'); fg.addColorStop(.7, 'rgba(70,48,168,.7)'); fg.addColorStop(1, 'rgba(36,22,96,.25)'); g.fillStyle = fg; g.fill(); g.restore();
+    for (const r of [.16, .28, .4, .53, .66, .8, .93]) { ringPath(r, 0, 80); g.strokeStyle = 'rgba(16,10,44,.6)'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = 'rgba(214,200,255,.12)'; g.lineWidth = 1; g.stroke(); }
+    g.strokeStyle = 'rgba(220,210,255,.07)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, p1 = proj(Math.cos(a) * .16, 0, Math.sin(a) * .16), p2 = proj(Math.cos(a) * 1.02, 0, Math.sin(a) * 1.02); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); } g.stroke();
+    ringPath(1.02, 0, 120); g.strokeStyle = 'rgba(190,170,255,.45)'; g.lineWidth = 1.5; g.stroke();
+    // ✨ 金色光環
+    g.globalCompositeOperation = 'lighter'; const ga = .45 + .25 * Math.sin(t * .03) + fx.flash * .5;
+    ringPath(1.24, .03, 140); g.strokeStyle = hexA('#f5b041', ga * .22); g.lineWidth = 12; g.stroke(); g.strokeStyle = hexA('#f8c471', ga); g.lineWidth = 2.6; g.stroke();
+    fx.hits = [];
+    // 🔮 核心＋外環（環分前後兩半，才會繞到核心後面）
+    const cy0 = .34 * (1 - mix) + .14 * mix, cr = .19 * (1 - mix) + .1 * mix, C = proj(0, cy0, 0), crp = cr * SS * C.k;
+    const ringPts = (R, i) => { const pts = []; const sp = t * R.sp + i * 2; for (let j = 0; j <= 96; j++) { const a = j / 96 * Math.PI * 2, x = Math.cos(a) * R.r * cr, z0 = Math.sin(a) * R.r * cr, y = -z0 * Math.sin(R.inc), z = z0 * Math.cos(R.inc), cs = Math.cos(sp), sn = Math.sin(sp); pts.push({ a, p: proj(x * cs - z * sn, cy0 + y, x * sn + z * cs) }); } return pts; };
+    const RP = CR.map(ringPts);
+    const drawRings = front => { g.globalCompositeOperation = 'lighter'; RP.forEach((pts, i) => { const R = CR[i]; g.strokeStyle = hexA(R.col, .5); g.lineWidth = 1.6; g.beginPath(); let on = false; for (const q of pts) { const f = q.p.z > C.z; if (f === front) { on ? g.lineTo(q.p.x, q.p.y) : g.moveTo(q.p.x, q.p.y); on = true; } else on = false; } g.stroke();
+      const head = (t * .02 * (i + 1)) % 1; for (let j = 0; j < 18; j++) { const q = pts[Math.floor(((head + j / 96) % 1) * 96)]; if ((q.p.z > C.z) !== front) continue; g.fillStyle = hexA(R.col, j / 18); g.beginPath(); g.arc(q.p.x, q.p.y, 1 + j / 9, 0, 7); g.fill(); } });
+      if (mix < .99) IT.beads.forEach(b => { const pts = RP[b.ring], q = pts[Math.floor((((b.a0 / (Math.PI * 2)) + t * .0012) % 1 + 1) % 1 * 96)]; if ((q.p.z > C.z) !== front) return; const rr = 4.5 * q.p.k; const gg = g.createRadialGradient(q.p.x, q.p.y, 0, q.p.x, q.p.y, rr * 3.2); gg.addColorStop(0, hexA(b.col, (1 - mix))); gg.addColorStop(1, hexA(b.col, 0)); g.fillStyle = gg; g.beginPath(); g.arc(q.p.x, q.p.y, rr * 3.2, 0, 7); g.fill(); g.fillStyle = `rgba(255,255,255,${(1 - mix).toFixed(2)})`; g.beginPath(); g.arc(q.p.x, q.p.y, rr * .6, 0, 7); g.fill(); }); };
+    const drawCore = () => { drawRings(false); g.globalCompositeOperation = 'lighter';
+      const gl = g.createRadialGradient(C.x, C.y, crp * .4, C.x, C.y, crp * (3 + fx.flash * 2)); gl.addColorStop(0, `rgba(205,190,255,${(.55 + fx.flash * .4).toFixed(2)})`); gl.addColorStop(1, 'rgba(120,90,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(C.x, C.y, crp * (3 + fx.flash * 2), 0, 7); g.fill();
+      g.globalCompositeOperation = 'source-over'; const sg = g.createRadialGradient(C.x - crp * .35, C.y - crp * .4, crp * .05, C.x, C.y, crp); sg.addColorStop(0, '#ffffff'); sg.addColorStop(.45, '#ece6ff'); sg.addColorStop(.85, '#b4a6f0'); sg.addColorStop(1, 'rgba(140,120,230,.85)'); g.fillStyle = sg; g.beginPath(); g.arc(C.x, C.y, crp, 0, 7); g.fill();
+      g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const a = i * 2.39 + t * .006, la = Math.sin(i * 1.7) * 1.2, x = Math.cos(a) * Math.cos(la), z = Math.sin(a) * Math.cos(la); if (z < 0) continue; g.fillStyle = `rgba(255,255,255,${(.25 + z * .4).toFixed(2)})`; g.beginPath(); g.arc(C.x + x * crp * .9, C.y + Math.sin(la) * crp * .9, 1.1 + z * 1.2, 0, 7); g.fill(); }
+      drawRings(true); fx.hits.push({ k: 'core', x: C.x, y: C.y, r: crp, z: 9 }); };
+    // 🏛 塔（跑完的訊號）
+    const drawTower = tw => { const al = (1 - mix) * (tw.k ? 1 : .4); if (al < .02) return; const b = proj(tw.x, 0, tw.z), tp = proj(tw.x, tw.h * (1 - mix * .7), tw.z), w = .042 * SS * b.k, col = TW[tw.st] || TW.ph, hot = SRX_COL[tw.st] || '#a5b4fc', ry = w * Math.max(.2, cam.tilt);
+      g.globalCompositeOperation = 'lighter';
+      const bgl = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, w * 3); bgl.addColorStop(0, hexA(hot, .55 * al)); bgl.addColorStop(1, hexA(hot, 0)); g.fillStyle = bgl; g.beginPath(); g.ellipse(b.x, b.y, w * 3, w * 3 * cam.tilt, 0, 0, 7); g.fill();
+      const lg = g.createLinearGradient(b.x - w, 0, b.x + w, 0); lg.addColorStop(0, hexA(col, .6 * al)); lg.addColorStop(.28, `rgba(255,255,255,${(.2 * al).toFixed(3)})`); lg.addColorStop(.55, hexA(col, .22 * al)); lg.addColorStop(.85, `rgba(255,255,255,${(.28 * al).toFixed(3)})`); lg.addColorStop(1, hexA(col, .6 * al));
+      g.fillStyle = lg; g.fillRect(b.x - w, tp.y, w * 2, Math.max(0, b.y - tp.y));
+      const tg = g.createRadialGradient(tp.x, tp.y, 0, tp.x, tp.y, w * 2.4); tg.addColorStop(0, `rgba(255,255,255,${(.9 * al).toFixed(3)})`); tg.addColorStop(.4, hexA(hot, .45 * al)); tg.addColorStop(1, hexA(hot, 0)); g.fillStyle = tg; g.beginPath(); g.arc(tp.x, tp.y, w * 2.4, 0, 7); g.fill();
+      g.fillStyle = `rgba(255,255,255,${(.85 * al).toFixed(3)})`; g.beginPath(); g.ellipse(tp.x, tp.y, w, ry, 0, 0, 7); g.fill();
+      if (tw.k && al > .5) { if (SS > 170) { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(230,222,255,${(.6 * al).toFixed(2)})`; g.font = `600 ${Math.round(10 * b.k)}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText(srxSym(tw.sym), b.x, b.y + w * 2 + 9); }
+        fx.hits.push({ k: tw.k, tower: 1, x: b.x, y: (b.y + tp.y) / 2, r: Math.max(w * 1.4, (b.y - tp.y) / 2), z: b.z }); } };
+    // 🪐 星球（訊號／持倉）
+    const drawPlanet = pl => { const al = mix; if (al < .02) return; const a = pl.a0 + (still ? 0 : t * pl.spd), p = proj(Math.cos(a) * pl.r, .05 + .025 * Math.sin(t * .02 + pl.bob), Math.sin(a) * pl.r), rad = pl.sz * 1.35 * SS * p.k * (.4 + .6 * al), col = SRX_COL[pl.st] || '#a5b4fc', sel = SRX.sel === pl.k, hov = fx.hover === pl.k;
+      g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(p.x, p.y, rad * .3, p.x, p.y, rad * 2.8); gl.addColorStop(0, hexA(col, .5 * al)); gl.addColorStop(1, hexA(col, 0)); g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, rad * 2.8, 0, 7); g.fill();
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; const sg = g.createRadialGradient(p.x - rad * .38, p.y - rad * .42, rad * .05, p.x, p.y, rad); sg.addColorStop(0, '#ffffff'); sg.addColorStop(.3, hexA(col, .95)); sg.addColorStop(.8, hexA(col, .85)); sg.addColorStop(1, 'rgba(20,12,40,.85)'); g.fillStyle = sg; g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill(); g.globalAlpha = 1;
+      if (sel || hov) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,255,255,${(sel ? .55 + .35 * Math.sin(t * .12) : .45) * al})`; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x, p.y, rad * 1.55 + (sel ? 2 * Math.sin(t * .12) : 0), 0, 7); g.stroke(); }
+      if ((sel || hov || IT.planets.length <= 14) && al > .5) { g.globalCompositeOperation = 'source-over'; g.fillStyle = sel ? '#fff' : 'rgba(225,218,255,.75)'; g.font = `${sel ? 700 : 600} ${sel ? 12 : 10.5}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText(srxSym(pl.sym), p.x, p.y - rad - 6); }
+      fx.hits.push({ k: pl.k, x: p.x, y: p.y, r: Math.max(rad, 9), z: p.z }); };
+    if (mix > .02) for (let ri = 0; ri < 4; ri++) { ringPath(.36 + ri * .16, .05, 90); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(200,185,255,${(.16 * mix).toFixed(3)})`; g.lineWidth = 1; g.stroke(); }
+    const D = []; IT.towers.forEach(tw => D.push({ z: proj(tw.x, 0, tw.z).z, f: () => drawTower(tw) })); IT.planets.forEach(pl => { const a = pl.a0 + (still ? 0 : t * pl.spd); D.push({ z: proj(Math.cos(a) * pl.r, 0, Math.sin(a) * pl.r).z, f: () => drawPlanet(pl) }); }); D.push({ z: C.z + .001, f: drawCore });
+    D.sort((a, b) => a.z - b.z).forEach(x => x.f());
+    // ⚡ 閃電＋火花
+    if (!still && --fx.nextBolt <= 0) { fx.bolt(); fx.nextBolt = (SRX.view === 'core' ? 200 : 520) + Math.random() * 260; }
+    g.globalCompositeOperation = 'lighter';
+    fx.bolts = fx.bolts.filter(b => b.life > 0); for (const b of fx.bolts) { if (!b.pts || t % 2 === 0) b.pts = jag(b.sx, -8, C.x + (Math.random() - .5) * crp * .4, C.y - crp * .2, Math.hypot(C.x - b.sx, C.y) * .32, 6); const fa = Math.min(1, b.life / 12);
+      for (const [lw, a, c] of [[9, .13, b.col], [3.2, .5, b.col], [1.3, .95, '#ffffff']]) { g.strokeStyle = hexA(c, a * fa); g.lineWidth = lw; g.beginPath(); b.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+      if (b.life === 24) { fx.flash = 1; for (let i = 0; i < 34; i++) { const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4.5; fx.sparks.push({ x: C.x, y: C.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 40 + Math.random() * 40, col: Math.random() < .5 ? b.col : '#fde68a' }); } }
+      b.life--; }
+    fx.sparks = fx.sparks.filter(s => s.life > 0); for (const s of fx.sparks) { g.strokeStyle = hexA(s.col, Math.min(1, s.life / 40)); g.lineWidth = 1.5; g.beginPath(); g.moveTo(s.x, s.y); s.x += s.vx; s.y += s.vy; s.vy += .06; s.vx *= .985; g.lineTo(s.x, s.y); g.stroke(); s.life--; }
+    fx.flash *= .93; g.globalCompositeOperation = 'source-over';
   };
-  SRX.raf = requestAnimationFrame(frame);
-  if (window.ResizeObserver) { SRX.ro = new ResizeObserver(() => size()); SRX.ro.observe(host); }
+  fx.kick = () => { if (still) { fx.dirty = true; frame(); } };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const hitAt = (x, y) => fx.hits.filter(h => Math.hypot(h.x - x, h.y - y) < h.r + 6).sort((a, b) => (a.k === 'core') - (b.k === 'core') || b.z - a.z)[0];
+  cv.onclick = e => { const [x, y] = pos(e), h = hitAt(x, y); if (!h) return; if (h.k === 'core') { fx.bolt(); fx.kick(); return; }
+    if (h.tower) { const s = SRX.d && SRX.d.hist && SRX.d.hist[+h.k.slice(1)]; if (s) srxChartOpen(srxHistPos(s)); return; } srxPick(h.k, true); fx.kick(); };
+  cv.onmousemove = e => { const [x, y] = pos(e), h = hitAt(x, y); cv.style.cursor = h ? 'pointer' : 'default'; const k = h && h.k !== 'core' ? h.k : null; if (k !== fx.hover) { fx.hover = k; fx.dirty = true; fx.kick(); } };
+  cv.onmouseleave = () => { if (fx.hover) { fx.hover = null; fx.dirty = true; fx.kick(); } };
+  if (window.ResizeObserver) { SRX.ro = new ResizeObserver(() => { fx.size(); fx.kick(); }); SRX.ro.observe(host); }
+  if (still) { let dv = true; Object.defineProperty(fx, 'dirty', { get: () => dv, set: v => { dv = v; if (v) requestAnimationFrame(() => { if (dv) frame(); }); } }); frame(); }
+  else SRX.raf = requestAnimationFrame(frame);
 }
 /* 📈 仙人指路圖表：點倉位→畫 K 線、標進場／K8 止損／1:1，並說明這筆 K8 怎麼進的（比照特級咒具的圖表） */
 const SRXCH = { ch: null, se: null, pos: null, tf: '', pl: [], raf: 0, my: 0 };
