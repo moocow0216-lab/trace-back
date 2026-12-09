@@ -3495,7 +3495,7 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0 }); }
   waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
-    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, lev: t.lev, margin: t.margin, roe: t.roe || 0, et: t.et, tpair: t.tpair })),
+    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
   if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
   return v;
