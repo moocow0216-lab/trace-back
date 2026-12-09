@@ -1820,8 +1820,8 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .srxlockic{font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 14px rgba(192,132,252,.6))}
 .srxlock h3{margin:.2em 0;font-size:21px;color:#eef1f5}
 .srxlock p{color:#9aa3ad;font-size:13.5px;line-height:1.7;margin:.4em 0 0}
-.srxrow{display:flex;gap:8px;margin-top:16px}
-.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);color:#eef1f5;font-size:14px}
+div.srxrow{display:flex;gap:8px;margin-top:16px}
+div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);color:#eef1f5;font-size:14px}
 .srxhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
 .srxhead h3{font-size:20px;margin:0;color:#eef1f5}
 .srxbadge{font-size:12px;color:#9aa3ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 11px}
@@ -1875,7 +1875,9 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .srxchul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:5px}
 .srxchul li{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .srxcd{width:10px;height:10px;border-radius:2px;flex:none}
-.srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}
+.srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}
+.srxexp{color:#f5b041}.srxhsum{font-size:12px;color:#aab2bd;margin:0 0 8px;line-height:1.7}.srxhint2{font-size:11px;color:#7d8590;margin:8px 0 0;line-height:1.6}
+.srxrow:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -9467,7 +9469,14 @@ function srxLocked() {
   $('srxPw').onkeydown = e => { if (e.key === 'Enter') $('srxUnlock').click(); };
 }
 const srxPosRows = d => (d.open || []).length ? d.open.map((t, i) => `<tr class="srxrow" data-i="${i}"><td>${esc(t.sym)}</td><td>${srxDir(t.dir)}</td><td>${srxMode(t.tpair)}</td><td>${srxPr(t.entry)}</td><td>${srxPr(t.pSl)}</td><td>${srxPr(t.pTp)}</td><td>${t.lev}x</td><td>${(t.margin || 0).toFixed(1)}U</td><td class="${(t.roe || 0) >= 0 ? 'srxup' : 'srxdn'}"><b>${(t.roe || 0) >= 0 ? '+' : ''}${(t.roe || 0).toFixed(1)}%</b></td></tr>`).join('') : '<tr><td colspan="9" class="srxempty">目前沒有仙人指路的持倉</td></tr>';
-const srxSigRows = d => (d.sigs || []).length ? d.sigs.slice(0, 15).map(s => `<tr><td>${srxAgo(s.at)}</td><td>${esc(s.sym)}</td><td>${srxDir(s.dir)}</td><td>${srxMode(s.cfg)}</td><td>${srxPr(s.entry)}</td><td>${srxPr(s.sl)}</td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">還沒有已進場訊號</td></tr>';
+const SRX_RES = { tp: ['🎯 止盈', 'srxup'], sl: ['❌ 止損', 'srxdn'], exp: ['⏳ 到期', 'srxexp'] };
+const srxDur = ms => { const h = Math.max(0, Math.round(ms / 3600000)); return h < 48 ? `${h} 小時` : `${Math.round(h / 24)} 天`; };
+const srxTime = t => { if (!t) return '—'; const d = new Date(t + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+const srxR = r => `${r >= 0 ? '+' : ''}${(+r || 0).toFixed(2)}R`;
+const srxHistRows = d => (d.hist || []).length ? d.hist.map((s, i) => { const R = SRX_RES[s.st] || ['—', '']; return `<tr class="srxrow" data-h="${i}" tabindex="0"><td>${srxAgo(s.exitAt)}</td><td>${esc(s.sym)}</td><td>${srxDir(s.dir)}</td><td>${srxMode(s.cfg)}</td><td>${srxPr(s.entry)}</td><td>${srxPr(s.sl)}</td><td>${srxPr(s.tp)}</td><td class="${R[1]}"><b>${R[0]}</b> ${srxR(s.r)}</td><td>${srxDur((s.exitAt || 0) - (s.et || 0))}</td></tr>`; }).join('') : `<tr><td colspan="9" class="srxempty">還沒有跑完的訊號${d.runN ? `（${d.runN} 個訊號還在跑，碰到 1:1 或 K8 止損就會出現在這裡）` : ''}</td></tr>`;
+const srxHistSum = d => { const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), ex = n('exp'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
+  return `已跑完 <b>${h.length}</b>　🎯 <b class="srxup">${tp}</b>　❌ <b class="srxdn">${sl}</b>　⏳ <b>${ex}</b>　勝率 <b>${tp + sl ? Math.round(tp / (tp + sl) * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
+const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl, pTp: s.tp, et: s.et, hist: s });
 const srxWaitRows = d => (d.waits || []).length ? d.waits.map(w => `<tr><td>${srxAgo(w.armT)}</td><td>${esc(w.sym)}</td><td>${srxDir(w.dir)}</td><td>${srxMode(w.cfg)}</td><td>${srxPr(w.pRef)}</td><td><span class="srxwait">⏳ 等 K8 收針</span></td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">目前沒有等待中的訊號（大週期還沒出現反色吞噬，或已進場）</td></tr>';
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
 const srxStatsTxt = d => `等待 <b>${(d.waits || []).length}</b>　持倉 <b>${(d.open || []).length}</b>　掃描 <b>${(d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0}</b> 幣`;
@@ -9475,7 +9484,7 @@ function srxUpdate() {                                  // 輪詢時只換資料
   const d = SRX.d; if (!d || d.locked) return;
   const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
   const bg = $('srxBadge'); if (bg) { bg.className = 'srxbadge' + (d.cfg.on ? ' on' : ''); bg.textContent = d.cfg.on ? '🟢 自動交易中' : '⏸ 已暫停'; }
-  set('srxWaitBody', srxWaitRows(d)); set('srxPosBody', srxPosRows(d)); set('srxSigBody', srxSigRows(d));
+  set('srxWaitBody', srxWaitRows(d)); set('srxPosBody', srxPosRows(d)); set('srxHistBody', srxHistRows(d)); set('srxHistSum', srxHistSum(d));
   set('srxFluxStats', srxStatsTxt(d));
   const sc = $('srxScan'); if (sc) sc.innerHTML = '掃描狀態　' + srxScanTxt(d) + (d.scan.err ? '　⚠️ ' + esc(d.scan.err) : '');
 }
@@ -9519,7 +9528,7 @@ function srxRender() {
     </div>
     <div class="srxcard"><h4>⏳ 有訊號・等待進場</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>武裝</th><th>幣</th><th>方向</th><th>模式</th><th>參考線 P</th><th>狀態</th></tr></thead><tbody id="srxWaitBody">${srxWaitRows(d)}</tbody></table></div></div>
     <div class="srxcard"><h4>📊 目前持倉 <span class="srxhint">點一行看圖表＋進場說明</span></h4><div class="srxtw"><table class="srxpos"><thead><tr><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>槓桿</th><th>保證金</th><th>浮動</th></tr></thead><tbody id="srxPosBody">${srxPosRows(d)}</tbody></table></div></div>
-    <div class="srxcard"><h4>🔔 最近已進場訊號</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>時間</th><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th></tr></thead><tbody id="srxSigBody">${srxSigRows(d)}</tbody></table></div><p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p></div>
+    <div class="srxcard"><h4>📜 歷史訊號（跑完的訊號） <span class="srxhint">點一行看圖表＋進出場</span></h4><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p><div class="srxtw"><table class="srxsig"><thead><tr><th>結束</th><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>結果</th><th>歷時</th></tr></thead><tbody id="srxHistBody">${srxHistRows(d)}</tbody></table></div><p class="srxhint2">訊號 K8 收盤進場後，先碰到 1:1 算止盈、先碰到 K8 止損算止損（同一根 K 都碰到算止損）；A 超過 60 天、B 超過 20 天都沒碰到算到期。看的是訊號本身，跟有沒有人下單無關。</p><p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p></div>
   </div>`;
   $('srxSave').onclick = async () => {
     try {
@@ -9534,7 +9543,8 @@ function srxRender() {
     $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); SRX.d.hasPw = true; } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
     $('srxReset').onclick = async () => { if (!confirm('要讓所有已解鎖的人重新輸入密碼嗎？')) return; try { await srvFetch('/api/srx', { op: 'reset' }); srxMsg('srxPwMsg', 1, '已重設，所有人需重新輸入'); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
   }
-  const pb = $('srxPosBody'); if (pb) pb.onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr && SRX.d && SRX.d.open) { const p = SRX.d.open[+tr.dataset.i]; if (p) srxChartOpen(p); } };   // 點倉位 → K8 圖表＋進場說明
+  const pb = $('srxPosBody'); if (pb) pb.onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr && SRX.d && SRX.d.open) { const p = SRX.d.open[+tr.dataset.i]; if (p) srxChartOpen(p); } };   // 點倉位
+  const hb = $('srxHistBody'); if (hb) { const go = e => { const tr = e.target.closest('tr[data-h]'); if (tr && SRX.d && SRX.d.hist) { const s = SRX.d.hist[+tr.dataset.h]; if (s) srxChartOpen(srxHistPos(s)); } }; hb.onclick = go; hb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }; }   // 點歷史訊號 → K8 圖表＋進場說明
   srxFluxStart();
 }
 /* 🧲 磁通反應爐：磁偶極場線流動動畫（科技感；只在本頁且可見時跑，離開就停，避免卡頓） */
@@ -9577,6 +9587,7 @@ function srxFluxStart() {
 const SRXCH = { ch: null, se: null, pos: null, tf: '', pl: [], raf: 0, my: 0 };
 const SRXCH_TF = [['15m', 15 * 60000, '15M'], ['1h', 3600000, '1H'], ['4h', 4 * 3600000, '4H'], ['1d', 86400000, '1D']];
 function srxChartExplain(p) {
+  if (p.hist) return srxHistExplain(p);
   const up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', tpCut = (SRX.d && SRX.d.cfg && SRX.d.cfg.tpCut != null) ? SRX.d.cfg.tpCut : 50;
   return `<div class="srxchexp"><p class="srxchk"><b>${srxMode(p.tpair)} K8 ${up ? '做多' : '做空'}</b>　${p.lev}x・保證金 ${(p.margin || 0).toFixed(2)}U・浮動 <b class="${(p.roe || 0) >= 0 ? 'srxup' : 'srxdn'}">${(p.roe || 0) >= 0 ? '+' : ''}${(p.roe || 0).toFixed(1)}%</b></p>
     <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>。</p>
@@ -9584,6 +9595,18 @@ function srxChartExplain(p) {
       <li><span class="srxcd wh"></span>進場 <b>${srxPr(p.entry)}</b>（K8 收盤）</li>
       <li><span class="srxcd rd"></span>K8 止損 <b>${srxPr(p.pSl)}</b>（K8 ${up ? '最低' : '最高'}影線）${p.pLk > 0 ? `　→ 已移動到 <b>${srxPr(p.pLk)}</b>` : ''}</li>
       <li><span class="srxcd gr"></span>1:1 止盈 <b>${srxPr(p.pTp)}</b>（到這先平 ${tpCut}%、剩下讓套保線往上跟）</li>
+    </ul></div>`;
+}
+function srxHistExplain(p) {
+  const s = p.hist, up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', R = SRX_RES[s.st] || ['—', ''];
+  const why = s.st === 'tp' ? `先碰到 <b>1:1</b>（${srxPr(s.tp)}）` : s.st === 'sl' ? `先碰到 <b>K8 止損</b>（${srxPr(s.sl)}）` : `${p.tpair === 'A' ? 60 : 20} 天內都沒碰到 1:1 或 K8 止損，用最後價格 ${srxPr(s.exitPx)} 結算`;
+  return `<div class="srxchexp"><p class="srxchk"><b>${srxMode(p.tpair)} K8 ${up ? '做多' : '做空'}</b>　結果 <b class="${R[1]}">${R[0]} ${srxR(s.r)}</b>（${s.chg >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%）・歷時 ${srxDur((s.exitAt || 0) - (s.et || 0))}${s.st !== 'tp' && s.mfe > 0 ? `・最多曾跑到 +${(+s.mfe).toFixed(2)}R` : ''}</p>
+    <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>，之後${why}。</p>
+    <ul class="srxchul">
+      <li><span class="srxcd wh"></span>進場 <b>${srxPr(s.entry)}</b>（K8 收盤，${srxTime(s.et)}）</li>
+      <li><span class="srxcd rd"></span>K8 止損 <b>${srxPr(s.sl)}</b>（K8 ${up ? '最低' : '最高'}影線）</li>
+      <li><span class="srxcd gr"></span>1:1 止盈 <b>${srxPr(s.tp)}</b></li>
+      <li><span class="srxcd yl"></span>出場 <b>${srxPr(s.exitPx)}</b>（${srxTime(s.exitAt)}）</li>
     </ul></div>`;
 }
 function srxChartOpen(pos) {
@@ -9598,7 +9621,7 @@ function srxChartOpen(pos) {
     $('srxChDlg').addEventListener('close', () => { cancelAnimationFrame(SRXCH.raf); SRXCH.raf = 0; });
     $('srxChDlg').addEventListener('click', e => { if (e.target === $('srxChDlg')) $('srxChDlg').close(); });
   }
-  $('srxChT').textContent = `🔮 ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)} K8`;
+  $('srxChT').textContent = `🔮 ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)} K8${pos.hist ? '・' + (SRX_RES[pos.hist.st] || [''])[0] : ''}`;
   $('srxChTf').innerHTML = SRXCH_TF.map(([k, , nm]) => `<button type="button" class="btn" data-tf="${k}" aria-pressed="false">${nm}</button>`).join('');
   $('srxChTf').querySelectorAll('[data-tf]').forEach(b => b.onclick = () => srxChartLoad(b.dataset.tf));
   $('srxChLeg').innerHTML = srxChartExplain(pos);
@@ -9612,7 +9635,7 @@ async function srxChartLoad(tf) {
   $('srxChMsg').textContent = '載入中…'; $('srxChMsg').hidden = false;
   try {
     await loadLW();
-    const now = Date.now(), to = now, from = Math.min((p.et || now) - 160 * ms, to - 480 * ms);
+    const now = Date.now(), xa = p.hist && p.hist.exitAt, to = xa ? Math.min(now, Math.max(xa, p.et) + 160 * ms) : now, from = xa ? Math.min(p.et - 160 * ms, to - 480 * ms) : Math.min((p.et || now) - 160 * ms, to - 480 * ms);
     const j = await srvFetch(`/api/kl?sym=${encodeURIComponent(p.sym)}&tf=${tf}&from=${Math.max(0, Math.round(from))}&to=${Math.round(to)}`); if (my !== SRXCH.my) return;
     const B = (j.bars || []).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
     if (!B.length) throw new Error(j.note || `抓不到 ${p.sym.replace(/USDT$/, '')} 的 K 線`);
@@ -9628,9 +9651,14 @@ async function srxChartLoad(tf) {
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
     line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', 'K8 止損'); line(p.pTp, '#22c55e', '1:1'); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
-    if (p.et) { const et = p.et / 1000; let best = null, bd = 1e18; for (const b of B) { const d = Math.abs(b.t / 1000 - et); if (d < bd) { bd = d; best = b; } } if (best) SRXCH.se.setMarkers([{ time: best.t / 1000, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.dir > 0 ? '#22c55e' : '#ef4444', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', text: 'K8 進場' }]); }
-    const ts = SRXCH.ch.timeScale(); let ei = B.findIndex(b => b.t >= (p.et || 0)); if (ei < 0) ei = B.length - 1; const vis = Math.max(60, Math.min(240, Math.round($('srxChBox').clientWidth / 5)));
-    ts.setVisibleLogicalRange({ from: Math.max(-5, ei - Math.round(vis * .55)), to: Math.min(B.length + 5, ei + Math.round(vis * .45)) });
+    const near = t => { let best = null, bd = 1e18; for (const b of B) { const d = Math.abs(b.t - t); if (d < bd) { bd = d; best = b; } } return best; }, mk = [];
+    const ent = p.et ? near(p.et) : null;
+    if (ent) mk.push({ time: ent.t / 1000, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.dir > 0 ? '#22c55e' : '#ef4444', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', text: 'K8 進場' });
+    const H = p.hist; if (H && H.exitAt) { line(H.exitPx, '#f5b041', '出場', 1); const xb = near(H.exitAt); if (xb && (!ent || xb.t !== ent.t)) mk.push({ time: xb.t / 1000, position: p.dir > 0 ? 'aboveBar' : 'belowBar', color: H.st === 'tp' ? '#22c55e' : H.st === 'sl' ? '#ef4444' : '#f5b041', shape: 'circle', text: (SRX_RES[H.st] || [''])[0] }); }
+    mk.sort((a, b) => a.time - b.time); SRXCH.se.setMarkers(mk);
+    const ts = SRXCH.ch.timeScale(), idx = t => { const i = B.findIndex(b => b.t >= t); return i < 0 ? B.length - 1 : i; }, ei = idx(p.et || 0), xi = H && H.exitAt ? idx(H.exitAt) : ei, vis = Math.max(60, Math.min(240, Math.round($('srxChBox').clientWidth / 5))), span = xi - ei;
+    if (span > vis * .7) ts.setVisibleLogicalRange({ from: Math.max(-5, ei - 15), to: Math.min(B.length + 5, xi + 15) });
+    else { const mid = (ei + xi) / 2; ts.setVisibleLogicalRange({ from: Math.max(-5, mid - Math.round(vis * .55)), to: Math.min(B.length + 5, mid + Math.round(vis * .45)) }); }
     $('srxChMsg').hidden = true;
   } catch (e) { $('srxChMsg').textContent = e.message; $('srxChMsg').hidden = false; if (SRXCH.se) { try { SRXCH.se.setData([]); SRXCH.se.setMarkers([]); } catch (x) {} } }
 }

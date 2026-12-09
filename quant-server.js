@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-05e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-09a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -992,6 +992,7 @@ function rsTick() {
   for (const usr of ST.users) {
     const uid = usr.uid, A = ST.accts[uid]; if (!A || uid === ownerUid() || !A.lt) continue;
     if (A.lt.sp) { if (A.stopAt || A.stopEco || A.rsMail) { A.stopAt = 0; A.stopEco = 0; A.rsMail = 0; dirty = true; } continue; }   // 正在跑特級交易：清掉計時，不提醒
+    if (A.lt.spDayAuto) continue;                       // 🛑 單日虧損上限暫停：隔天會自動重新開始，不寄信問
     if (!A.stopAt) { A.stopAt = (A.pz && A.pz.t) || now; A.stopEco = 0; dirty = true; }   // 剛發現停著（暫停或從沒開始）：開始數 2 小時，有暫停事件就從暫停時間算起
     if (eco) { if ((A.stopEco || 0) < eco.until) { A.stopEco = eco.until; dirty = true; } continue; }   // 📅 數據時段：這段時間不算進 2 小時，也不寄；記住時段結束時間，之後要再過 2 小時
     const due = Math.max(A.stopAt, A.stopEco || 0) + RS_WAIT;   // 例：17:00–20:00 有數據 → 20:00 恢復開單後再數 2 小時 → 22:00 才寄
@@ -1017,6 +1018,26 @@ function rsTick() {
   }
 }
 setInterval(() => { try { rsTick(); } catch (e) { log('暫停提醒失敗', e.message); } }, 5 * 60000);
+/* 🛑→▶️ 因為「特級交易超過單日虧損上限」暫停的：不寄信問，等隔天 00:00（台北時間）單日虧損歸零後自動重新開始
+   （不能當天馬上開：單日上限一天只觸發一次，當天重開等於當天沒有上限保護）
+   這段時間用戶自己開了、或之後因為別的原因暫停 → 取消自動開始；開始前的檢查沒過 → 不開，改回原本寄信問的流程 */
+function spDayResumeTick() {
+  const today = new Date(Date.now() + TZ).toISOString().slice(0, 10);
+  for (const X of allX()) {
+    const A = X.A, L = A && A.lt; if (!L || !L.spDayAuto) continue;
+    if (L.sp || !(A.pz && /單日虧損上限/.test(A.pz.why || ''))) { L.spDayAuto = ''; dirty = true; continue; }   // 已經在跑，或現在暫停的原因已經不是單日虧損
+    if (L.spDayAuto === today) continue;              // 還是同一天：等到明天
+    L.spDayAuto = ''; dirty = true;
+    const err = spStartErr(X);
+    if (err) { log('單日虧損暫停後沒辦法自動重新開始', X.uid, err); dcX(X, `⚠️ **單日虧損暫停後，特級交易沒辦法自動重新開始**：${mdEsc(err)}\n請到網站處理後手動打開`); continue; }
+    L.sp = true; L.spAllOff = false; L.rsSp = false; X.LT.pause = null; touchLT(X);
+    if (A.pzLog && A.pzLog[0] && A.pzLog[0].on) A.pzLog[0].why = '單日虧損上限暫停：隔天自動重新開始';
+    else { (A.pzLog = A.pzLog || []).unshift({ t: Date.now(), why: '單日虧損上限暫停：隔天自動重新開始', on: true }); A.pzLog.length = Math.min(A.pzLog.length, 30); }
+    const EB = ecoBlockInfo(), m = `▶️ **UID：${mdEsc(X.uid)} 的特級交易已自動重新開始**（昨天超過單日虧損上限而暫停，今天單日虧損已歸零）${EB ? `\n📅 現在是數據公布前的停單時段，${tw(EB.until).slice(-11)} 之後才會開始下新單` : ''}`;
+    dcX(X, m); if (!X.uid.endsWith('~sim') && X.uid !== ownerUid()) dcX(ctx(ownerUid()), m); log('單日虧損暫停後自動重新開始', X.uid);
+  }
+}
+setInterval(() => { try { spDayResumeTick(); } catch (e) { log('單日虧損自動重新開始失敗', e.message); } }, 60000);
 /* 🧾 註冊滿 3 小時，「資金與交易設定」還沒弄好 → 提醒一次（信箱＋有設 Discord 的話也發），之後不再提醒；只提醒，不會幫他開始
    會被當成「沒設定」的：Bitunix API 金鑰、投入資金（其他欄位一開始就有預設值，會在提醒裡列出來請他確認） */
 function setupMissing(uid) {
@@ -1542,6 +1563,11 @@ const API_NO_RE = /710002|not\s+currently\s+support\s+trading\s+via\s+open\s*api
 let API_NO = {}; try { API_NO = JSON.parse(fs.readFileSync(API_NO_FILE, 'utf8')) || {}; } catch (e) {}
 const apiNo = s => API_NO[s] > 0 && Date.now() - API_NO[s] < 7 * 24 * HOUR;
 function apiNoAdd(s) { API_NO[s] = Date.now(); try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} }
+// 📈 股票永續合約（例如 SNDKUSDT）：每個 Bitunix 帳號要自己在 App／網頁版簽署協議才能交易，沒簽的帳號下單會回 710003。
+//    這是「帳號」的問題，不是幣的問題（有簽的人照樣能下），所以只記在那個帳號底下：24 小時內這個帳號的這個幣自動略過，之後再試一次（簽好了就恢復）
+const STOCK_NO_RE = /710003|stock\s+perpetual\s+trading\s+permissions?\s+not\s+activated/i;
+const STOCK_HOW = '打開 Bitunix App（先更新到最新版）或 Bitunix 網頁版，進入這個幣的合約交易頁面，照畫面提示簽署「股票永續合約」協議開通權限';
+const stockNo = (X, s) => { const m = X.A.bx.stkNo; return !!(m && m[s] > 0 && Date.now() - m[s] < 24 * HOUR); };
 async function ltOpen(X, c) {
   const C = X.A.lt, K = X.A.bx, LT = X.LT, BX = X.BX, sp = c.src === 'tool', k8 = c.src === 'srx';   // k8：🔮 仙人指路
   let M = sp ? C.spMargin || C.margin : C.margin; const LV = k8 ? C.lev : sp ? C.spLev || C.lev : C.lev, BUD = k8 ? C.srxCap : sp ? C.spBudget : C.budget, NM = k8 ? '仙人指路' : sp ? '特級交易' : '自動交易';   // 🗡 特級交易用自己的設定（先替換再插入，避免這行也被換掉）   // sp：🗡 特級交易（特級咒具的訊號）
@@ -1574,6 +1600,7 @@ async function ltOpen(X, c) {
     if (!pr) return skip(`Bitunix 沒有 ${c.sym}，略過`);
     if (pr.symbolStatus !== 'OPEN') return skip(`${c.sym} 在 Bitunix 暫停交易，略過`);
     if (apiNo(c.sym)) return skip(`${c.sym} 是 Bitunix 不開放 API 下單的幣（只能在 App 手動交易），自動交易略過`, 'api' + c.sym);
+    if (stockNo(X, c.sym)) return skip(`${c.sym} 是股票永續合約，你的 Bitunix 帳號還沒開通股票永續交易權限，這次略過（開通方法：${STOCK_HOW}）`, 'stk' + c.sym);
     const px = PX.map[c.sym] || c.last; let lev = Math.max(1, Math.min(LV, +pr.maxLeverage || LV)), levCut = '';
     if (k8) {                                            // 🔮 仙人指路：槓桿一律下該幣種最大，改用「調低保證金」把打到 K8 止損的虧損壓到設定的最多虧 X
       lev = Math.max(1, +pr.maxLeverage || LV);
@@ -1641,6 +1668,7 @@ async function ltOpen(X, c) {
     X.A.ltTrades.unshift(t); X.A.ltTrades = X.A.ltTrades.slice(0, 2000); touchLT(X);
     if (exSL && t.positionId) ltOwnSl(X, t, t0).catch(() => {});   // 🔒 趁現在（你還來不及手動加單）把機器人自己的止損單編號記下來，之後套保只認這幾張
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
+    if (K.stkNo && K.stkNo[c.sym]) { delete K.stkNo[c.sym]; dirty = true; }   // 📈 股票永續權限開通了：清掉略過紀錄
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
     if (pSL) { dcX(X, `${k8 ? '🔮 **仙人指路開倉**（' + (c.tpair === 'A' ? '18D→日' : '日→3H') + ' K8）\n' : ''}${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? `\nK8 止損 ${fpx(t.pSl)}、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%` : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
     dcX(X, `${sp ? `🗡 **特級交易開倉**（${c.tpair === 'h4' ? '4H→15 分' : '1H→5 分'}）` : '🤖 **自動開倉**'} ${c.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(c.sym)}**\n成交價 ${fpx(t.entry)}・${lev}x 全倉・數量 ${t.qty}・保證金約 ${t.margin.toFixed(2)}U\n${exSL ? `交易所止損 ${fpx(slPx)}（−${pctK(T.sl, lev / LV)}%）` : '⚠️ 交易所止損沒設成功，改由伺服器監控'}\n出場規則：浮盈 **+${pctK(T.tp, lev / LV)}%** 開始鎖利、浮虧 **−${pctK(T.sl, lev / LV)}%** 停損${lev !== LV ? `\n-# 這個幣最高 ${lev}x，你設 ${LV}x：停利停損按 ${lev}÷${LV} 縮小（你的 +${T.tp}%／−${T.sl}%），出場價格不變` : ''}`);
@@ -1648,6 +1676,14 @@ async function ltOpen(X, c) {
     if (API_NO_RE.test(e.message)) {                   // 🚫 Bitunix 不開放 API 下單的幣（美股代幣等）：記起來，之後真實帳號和模擬盤都略過
       apiNoAdd(c.sym); LT.msg = `${c.sym} 不開放 API 下單，之後自動略過`; log(X.uid, LT.msg);
       dcX(X, `⏭️ **${mdEsc(c.sym)} 不能自動下單**：Bitunix 不開放這個幣用 API 交易（只能在 App 手動下單），之後這個幣的訊號會自動略過，模擬盤也一起略過`); return;
+    }
+    if (STOCK_NO_RE.test(e.message)) {                 // 📈 這個帳號還沒開通股票永續合約：記在這個帳號底下，24 小時內這個幣略過，不會一直失敗、一直通知
+      (K.stkNo = K.stkNo || {})[c.sym] = Date.now(); dirty = true;
+      LT.msg = `${c.sym} 沒下單：你的 Bitunix 帳號還沒開通股票永續合約交易權限`; log(X.uid, LT.msg);
+      dcX(X, `📈 **${mdEsc(c.sym)} 沒下單：你的 Bitunix 帳號還沒開通「股票永續合約」交易權限**\n${STOCK_HOW}。\n開通之前，這個幣的訊號 24 小時內會自動略過；之後會再試一次，開通了就會恢復正常下單`);
+      const d = new Date(Date.now() + TZ).toISOString().slice(0, 10);   // 告訴擁有者是誰沒開通（每個帳號一天最多一次）
+      if (!X.sim && X.uid !== ownerUid() && LT.stkOwnDay !== d) { LT.stkOwnDay = d; dcX(ctx(ownerUid()), `📈 **用戶 ${mdEsc(X.uid)} 還沒開通 Bitunix 股票永續合約**，${mdEsc(c.sym)} 沒下單成功\n-# 請提醒他到 Bitunix App（更新到最新版）或網頁版簽署股票永續協議`); }
+      return;
     }
     LT.msg = `${c.sym} 自動下單失敗：${e.message}`; log(X.uid, LT.msg); dcX(X, `❗ **自動下單失敗** ${mdEsc(c.sym)}：${mdEsc(e.message)}`); }
   finally { LT.busy.delete(c.sym); }
@@ -2047,8 +2083,8 @@ async function ltReconcile(X, pos) {
   for (const t of TR) { let v = 0; for (const c of t.closes || []) if (c.t >= d0) v += c.pnl; if (t.status === 'open') v += t.upnl || 0; if (t.src === 'tool') spDay += v; else dayPnl += v; }
   LT.dayPnl = dayPnl; LT.spDayPnl = spDay;
   if (L.sp && L.spDayLoss > 0 && spDay <= -L.spDayLoss && L.spDayHit !== day) {   // 🗡 特級交易自己的單日虧損上限（今天觸發過就存檔，重開不會再觸發一次）
-    L.spDayHit = day; L.sp = false; LT.pause = { t: Date.now(), why: '特級交易超過單日虧損上限' }; ch = true;
-    dcX(X, `🛑 **🗡 特級交易今天虧損 ${spDay.toFixed(2)}U，超過上限 ${L.spDayLoss}U，特級交易已暫停**（已開的單照常管理，可以在網站重新開始）`);
+    L.spDayHit = day; L.spDayAuto = day; L.sp = false; LT.pause = { t: Date.now(), why: '特級交易超過單日虧損上限' }; ch = true;   // spDayAuto：隔天 00:00 自動重新開始（見 spDayResumeTick），不寄信問
+    dcX(X, `🛑 **🗡 特級交易今天虧損 ${spDay.toFixed(2)}U，超過上限 ${L.spDayLoss}U，特級交易已暫停**（已開的單照常管理；明天 00:00（台北時間）單日虧損歸零後會自動重新開始）`);
   }
   if (L.on && L.dayLoss > 0 && dayPnl <= -L.dayLoss && L.dayHit !== day) {   // 今天觸發過就存檔，重開不會再觸發一次
     L.dayHit = day; L.on = false; LT.pause = { t: Date.now(), why: '超過單日虧損上限' }; ch = true;
@@ -3496,7 +3532,10 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair })),
-    waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
+    waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40),
+    hist: S.sigs.filter(s => ['tp', 'sl', 'exp'].includes(s.st)).sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 80)
+      .map(s => ({ sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, tp: s.tp, st: s.st, exitAt: s.exitAt, exitPx: s.exitPx, r: s.r, chg: s.chg, mfe: s.mfe })),
+    runN: S.sigs.filter(s => s.st === 'run').length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
   if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
   return v;
 }
@@ -3555,7 +3594,7 @@ function srxSetup(cs, cfg, htfAll, htfClosed, ma40) {
 function srxFire(sym, cfg, hit, now) {
   const S = srxInit(), id = `srx|${sym}|${cfg}|${hit.k8t}|${hit.dir}`;
   const c = { id, sym, dir: hit.dir, src: 'srx', ttype: 'k8', tpair: cfg, last: hit.entry, sl: hit.sl, abN: 0 };
-  S.sigs.unshift({ id, sym, cfg, dir: hit.dir, t: hit.k8t, at: now, entry: hit.entry, sl: hit.sl }); if (S.sigs.length > 300) S.sigs.length = 300;
+  S.sigs.unshift({ id, sym, cfg, dir: hit.dir, t: hit.k8t, at: now, entry: hit.entry, sl: hit.sl, tp: hit.entry + (hit.entry - hit.sl), et: hit.k8t + (cfg === 'A' ? SRX_DAY : 3 * SRX_H), st: 'run' }); if (S.sigs.length > 300) S.sigs.length = 300;   // st：run 追蹤中 → tp／sl／exp（見 srxTrack）
   for (const X of allX()) if (srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid)) ltOpen(X, c).catch(e => log('仙人指路下單失敗', X.uid, sym, e.message));
   try { dcX(ctx(ownerUid()), `🔮 **仙人指路訊號** ${hit.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(sym)}**（${cfg === 'A' ? '18D→日' : '日→3H'} K8）\n進場 ${fpx(hit.entry)}、K8 止損 ${fpx(hit.sl)}`); } catch (e) {}
   dirty = true;
@@ -3591,6 +3630,43 @@ async function srxScan(cfg) {
   }
   S.scan[cfg] = { at: now, n }; dirty = true;
 }
+/* 📜 仙人指路歷史訊號：每個訊號 K8 收盤進場後追蹤走勢（跟有沒有人下單無關，看的是訊號本身）
+   先碰到 1:1 算 🎯 止盈、先碰到 K8 止損算 ❌ 止損（同一根 K 兩個都碰到：分不出先後，保守算止損）；太久都沒碰到算 ⏳ 到期
+   A（18D→日）用 4H K 線看、最多追 60 天；B（日→3H）用 1H K 線看、最多追 20 天 */
+const SRX_EXP = { A: 60 * SRX_DAY, B: 20 * SRX_DAY };
+function srxJudge(s, bars, now) {                        // 純邏輯：回傳結果（還沒跑完回傳 null）
+  const up = s.dir > 0, risk = Math.abs(s.entry - s.sl); let best = 0, last = null;
+  const out = (st, px, t) => ({ st, exitPx: px, exitAt: t, r: +((up ? px - s.entry : s.entry - px) / risk).toFixed(2), chg: +((up ? px / s.entry - 1 : 1 - px / s.entry) * 100).toFixed(2), mfe: +best.toFixed(2) });
+  for (const b of bars) {
+    if (b.t < s.et) continue; last = b;
+    const hitSl = up ? b.l <= s.sl : b.h >= s.sl, hitTp = up ? b.h >= s.tp : b.l <= s.tp;
+    if (hitSl) return out('sl', s.sl, b.t);
+    best = Math.max(best, ((up ? b.h - s.entry : s.entry - b.l) / risk));   // 最多曾經跑到幾 R
+    if (hitTp) return out('tp', s.tp, b.t);
+  }
+  if (last && now - s.et > (SRX_EXP[s.cfg] || SRX_EXP.B)) return out('exp', last.c, last.t);
+  return null;
+}
+async function srxTrack() {
+  const S = srxInit(), now = Date.now();
+  const run = S.sigs.filter(s => !s.st || s.st === 'run');
+  for (const s of run) {                                  // 補齊舊訊號的欄位：1:1 價、進場時間（K8 收盤）
+    if (!(s.entry > 0 && s.sl > 0) || s.entry === s.sl) { s.st = 'bad'; dirty = true; continue; }
+    if (!s.tp) s.tp = s.entry + (s.entry - s.sl);
+    if (!s.et) s.et = s.t + (s.cfg === 'A' ? SRX_DAY : 3 * SRX_H);
+    if (!s.st) { s.st = 'run'; dirty = true; }
+  }
+  const todo = run.filter(s => s.st === 'run' && now > s.et).sort((a, b) => (a.chk || 0) - (b.chk || 0)).slice(0, 40);   // 最久沒檢查的先看，一次最多 40 筆
+  for (const s of todo) {
+    const iv = s.cfg === 'A' ? '4h' : '1h', ms = s.cfg === 'A' ? 4 * SRX_H : SRX_H;
+    let bars; try { bars = await xKl(s.sym, iv, ms, Math.min(600, Math.ceil((now - s.et) / ms) + 3)); } catch (e) { continue; }
+    const r = srxJudge(s, bars, now); if (r) Object.assign(s, r);
+    s.chk = now; dirty = true; await sleep(150);
+  }
+}
+const SRXT = { busy: false };
+const srxTrackRun = async () => { if (SRXT.busy || !ST.srx) return; SRXT.busy = true; try { await srxTrack(); } catch (e) { log('仙人指路訊號追蹤失敗', e.message); } finally { SRXT.busy = false; } };
+setTimeout(srxTrackRun, 2 * 60000); setInterval(srxTrackRun, 10 * 60000);   // 開機 2 分鐘後先跑一次，之後每 10 分鐘
 const SRXR = { A: -1, B: -1, busy: false };
 setInterval(async () => {                                // Config B：每根 3H 收盤後掃；Config A：每天收盤後掃
   if (!ST.srx || SRXR.busy) return;
@@ -4294,7 +4370,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'GET' && u.pathname === '/api/ping') return send(res, 200, { ok: true, time: Date.now() });
     if (req.method === 'GET' && u.pathname === '/api/health') {   // 給外部監控用：掃描 10 分鐘沒成功就回 503（不需要登入，也不透露任何帳號資料）
-      const age = Date.now() - (SCAN.okAt || BOOT);
+      const age = SP_ONLY ? 0 : Date.now() - (SCAN.okAt || BOOT);   // 🗡 特級專用版沒有 CVD 掃描：伺服器有回應就算正常（跟 healthTick 一樣）
       return send(res, age < 10 * 60000 ? 200 : 503, { ok: age < 10 * 60000, scanAgeS: Math.round(age / 1000), up: Math.round((Date.now() - BOOT) / 1000) });
     }
     if (req.method === 'GET' && u.pathname === '/api/auth') return send(res, 200, { needSetup: !ST.users.length });
