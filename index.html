@@ -1846,6 +1846,25 @@ hr{border-color:rgba(255,255,255,.1) !important}
 .srxempty{color:#6b7280!important;text-align:center;padding:16px!important}
 .srxup{color:#6ee7b7}.srxdn{color:#fca5a5}
 .srxscan{font-size:11.5px;color:#8b93a0;margin:10px 0 0;line-height:1.6}
+/* 🧲 磁通反應爐動畫橫幅 */
+.srxflux{position:relative;height:200px;border-radius:16px;overflow:hidden;border:1px solid rgba(167,139,250,.32);margin:0 0 14px;background:#06060a;box-shadow:inset 0 0 50px -14px rgba(167,139,250,.55)}
+.srxflux canvas{position:absolute;inset:0;display:block}
+.srxfluxhud{position:absolute;inset:0;padding:15px 18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;background:radial-gradient(130% 100% at 50% 130%,rgba(6,6,10,.55),transparent 55%)}
+.srxfluxtop{display:flex;align-items:center;gap:9px}
+.srxfluxtop b{font-size:17px;color:#f3f0fb;letter-spacing:.05em;text-shadow:0 0 14px rgba(167,139,250,.75)}
+.srxfluxen{font-size:10px;letter-spacing:.34em;color:#9b8fe0;font-weight:700}
+.srxfluxdot{width:9px;height:9px;border-radius:50%;background:#c084fc;box-shadow:0 0 12px #c084fc;animation:srxpulse 1.4s ease-in-out infinite}
+@keyframes srxpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
+.srxfluxsub{font-size:11.5px;color:#b3bbc6;max-width:60%;line-height:1.55;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.srxfluxstats{margin-top:auto;font-size:12.5px;color:#cbd5e1;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.8)}.srxfluxstats b{color:#ddd1fa;font-variant-numeric:tabular-nums;font-size:16px;margin:0 2px}
+.srxmodes{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;padding:11px 13px;border:1px solid rgba(167,139,250,.22);border-radius:11px;background:rgba(167,139,250,.05)}
+.srxmlab{font-size:12px;color:#9aa3ad;width:100%}
+.srxck{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#d7dce3;cursor:pointer}
+.srxck input{width:16px;height:16px;accent-color:#c084fc}.srxck b{color:#eef1f5;font-weight:600}
+.srxownerin{margin-top:2px}
+.srxownerh{font-size:13.5px;color:#c7bdf0;font-weight:700;margin-bottom:10px}
+.srxwait{color:#f3d89a;font-size:12px;white-space:nowrap}
+@media (max-width:560px){.srxflux{height:170px}.srxfluxsub{max-width:100%}}
 /* 🎯 型態 × 週期 交叉比對表 */
 .tacross{width:100%;border-collapse:separate;border-spacing:4px;text-align:center}
 .tacross th{font-size:11.5px;color:var(--muted,#9aa3ad);font-weight:600;padding:4px 6px;white-space:nowrap}
@@ -9419,14 +9438,14 @@ function mnDrawer(open) {
 }
 let mnGoT = 0;
 /* ---------- 🔮 仙人指路（K8 模型）：上鎖的進階策略，解鎖後可設定資金風控 ---------- */
-const SRX = { d: null };
+const SRX = { d: null, raf: 0, ro: null };
 const srxAgo = t => { if (!t) return '—'; const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? `${m} 分前` : m < 1440 ? `${Math.floor(m / 60)} 小時前` : `${Math.floor(m / 1440)} 天前`; };
 const srxPr = p => !(p > 0) ? '—' : p >= 1000 ? (+p).toFixed(1) : p >= 1 ? (+p).toFixed(4) : (+p).toPrecision(4);
 const srxDir = d => d > 0 ? '<span class="srxup">🟢 做多</span>' : '<span class="srxdn">🔴 做空</span>';
 const srxMode = c => c === 'A' ? '18D→日' : '日→3H';
 function srxMsg(id, ok, t) { const el = $(id); if (!el) return; el.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); el.textContent = t; }
 async function srxLoad(poll) {
-  try { SRX.d = await srvFetch('/api/srx', { op: 'get' }); srxRender(); }
+  try { SRX.d = await srvFetch('/api/srx', { op: 'get' }); if (poll && $('srxFluxCv') && !SRX.d.locked) srxUpdate(); else srxRender(); }
   catch (e) { if (/還沒解鎖|403|locked/.test(e.message)) srxLocked(); else if (!poll) $('mnpSrx').innerHTML = `<div class="srx"><p class="mnmsg bad">${esc(e.message)}</p></div>`; }
 }
 function srxLocked() {
@@ -9436,54 +9455,111 @@ function srxLocked() {
   $('srxUnlock').onclick = async () => { try { await srvFetch('/api/srx', { op: 'unlock', pw: $('srxPw').value }); srxLoad(); } catch (e) { srxMsg('srxUmsg', 0, e.message); } };
   $('srxPw').onkeydown = e => { if (e.key === 'Enter') $('srxUnlock').click(); };
 }
+const srxPosRows = d => (d.open || []).length ? d.open.map(t => `<tr><td>${esc(t.sym)}</td><td>${srxDir(t.dir)}</td><td>${srxMode(t.tpair)}</td><td>${srxPr(t.entry)}</td><td>${srxPr(t.pSl)}</td><td>${srxPr(t.pTp)}</td><td>${t.lev}x</td><td>${(t.margin || 0).toFixed(1)}U</td><td class="${(t.roe || 0) >= 0 ? 'srxup' : 'srxdn'}">${(t.roe || 0) >= 0 ? '+' : ''}${(t.roe || 0).toFixed(0)}%</td></tr>`).join('') : '<tr><td colspan="9" class="srxempty">目前沒有仙人指路的持倉</td></tr>';
+const srxSigRows = d => (d.sigs || []).length ? d.sigs.slice(0, 15).map(s => `<tr><td>${srxAgo(s.at)}</td><td>${esc(s.sym)}</td><td>${srxDir(s.dir)}</td><td>${srxMode(s.cfg)}</td><td>${srxPr(s.entry)}</td><td>${srxPr(s.sl)}</td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">還沒有已進場訊號</td></tr>';
+const srxWaitRows = d => (d.waits || []).length ? d.waits.map(w => `<tr><td>${srxAgo(w.armT)}</td><td>${esc(w.sym)}</td><td>${srxDir(w.dir)}</td><td>${srxMode(w.cfg)}</td><td>${srxPr(w.pRef)}</td><td><span class="srxwait">⏳ 等 K8 收針</span></td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">目前沒有等待中的訊號（大週期還沒出現反色吞噬，或已進場）</td></tr>';
+const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
+const srxStatsTxt = d => `等待 <b>${(d.waits || []).length}</b>　持倉 <b>${(d.open || []).length}</b>　掃描 <b>${(d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0}</b> 幣`;
+function srxUpdate() {                                  // 輪詢時只換資料、不重建畫布（動畫不中斷）
+  const d = SRX.d; if (!d || d.locked) return;
+  const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const bg = $('srxBadge'); if (bg) { bg.className = 'srxbadge' + (d.cfg.on ? ' on' : ''); bg.textContent = d.cfg.on ? '🟢 自動交易中' : '⏸ 已暫停'; }
+  set('srxWaitBody', srxWaitRows(d)); set('srxPosBody', srxPosRows(d)); set('srxSigBody', srxSigRows(d));
+  set('srxFluxStats', srxStatsTxt(d));
+  const sc = $('srxScan'); if (sc) sc.innerHTML = '掃描狀態　' + srxScanTxt(d) + (d.scan.err ? '　⚠️ ' + esc(d.scan.err) : '');
+}
 function srxRender() {
   const d = SRX.d; if (!d || d.locked) return srxLocked();
   const c = d.cfg, owner = !!d.admin;
-  const posRows = (d.open || []).length ? d.open.map(t => `<tr><td>${esc(t.sym)}</td><td>${srxDir(t.dir)}</td><td>${srxMode(t.tpair)}</td><td>${srxPr(t.entry)}</td><td>${srxPr(t.pSl)}</td><td>${srxPr(t.pTp)}</td><td>${t.lev}x</td><td>${(t.margin || 0).toFixed(1)}U</td><td class="${(t.roe || 0) >= 0 ? 'srxup' : 'srxdn'}">${(t.roe || 0) >= 0 ? '+' : ''}${(t.roe || 0).toFixed(0)}%</td></tr>`).join('') : '<tr><td colspan="9" class="srxempty">目前沒有仙人指路的持倉</td></tr>';
-  const sigRows = (d.sigs || []).length ? d.sigs.slice(0, 15).map(s => `<tr><td>${srxAgo(s.at)}</td><td>${esc(s.sym)}</td><td>${srxDir(s.dir)}</td><td>${srxMode(s.cfg)}</td><td>${srxPr(s.entry)}</td><td>${srxPr(s.sl)}</td></tr>`).join('') : '<tr><td colspan="6" class="srxempty">還沒有訊號</td></tr>';
-  const scanTxt = `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
   $('mnpSrx').innerHTML = `<div class="srx">
-    <div class="srxhead"><h3>🔮 仙人指路</h3><span class="srxbadge ${c.on ? 'on' : ''}">${c.on ? '🟢 自動交易中' : '⏸ 已暫停'}</span></div>
+    <div class="srxhead"><h3>🔮 仙人指路</h3><span class="srxbadge ${c.on ? 'on' : ''}" id="srxBadge">${c.on ? '🟢 自動交易中' : '⏸ 已暫停'}</span></div>
+    <div class="srxflux" id="srxFlux"><canvas id="srxFluxCv" aria-hidden="true"></canvas>
+      <div class="srxfluxhud">
+        <div class="srxfluxtop"><span class="srxfluxdot"></span><b>磁通反應爐</b><span class="srxfluxen">FLUX&nbsp;REACTOR</span></div>
+        <div class="srxfluxsub">即時掃描小幣 · 等待大週期反色吞噬武裝、小週期 K8 收針</div>
+        <div class="srxfluxstats" id="srxFluxStats">${srxStatsTxt(d)}</div>
+      </div>
+    </div>
     <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、<b>K8 影線</b>防守。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場：到 1:1 先平一部分＋套保跟蹤。</p>
-    <div class="srxcard"><h4>⚙️ 我的設定</h4>
+    <div class="srxcard"><h4>⚙️ 設定</h4>
       <div class="srxgrid">
-        <label class="srxfield">進場模式<select id="srxCfg"><option value="B"${c.cfg === 'B' ? ' selected' : ''}>Config B：日→3H（含 40MA）</option><option value="A"${c.cfg === 'A' ? ' selected' : ''}>Config A：18D→日</option></select></label>
         <label class="srxfield">每筆最多虧<input id="srxMax" type="number" min="0" step="1" value="${c.max ?? ''}" placeholder="例如 10"></label>
         <label class="srxfield">單位<select id="srxUnit"><option value="U"${c.unit !== 'pct' ? ' selected' : ''}>U（金額）</option><option value="pct"${c.unit === 'pct' ? ' selected' : ''}>% 本金</option></select></label>
         <label class="srxfield">總資金上限（U，0＝不限）<input id="srxCap" type="number" min="0" step="1" value="${c.cap || 0}"></label>
         <label class="srxfield">最大同時持倉<input id="srxMaxOpen" type="number" min="0" max="50" step="1" value="${c.maxOpen || 0}"></label>
         <label class="srxfield">到 1:1 先平（%）<input id="srxTpCut" type="number" min="0" max="100" step="5" value="${c.tpCut ?? ''}" placeholder="50"></label>
       </div>
+      <div class="srxmodes"><span class="srxmlab">進場模式（兩個可同時進行）</span>
+        <label class="srxck"><input type="checkbox" id="srxA"${c.a ? ' checked' : ''}> <b>Config A</b>　18D→日</label>
+        <label class="srxck"><input type="checkbox" id="srxB"${c.b ? ' checked' : ''}> <b>Config B</b>　日→3H（含 40MA）</label>
+      </div>
       <label class="srxtog"><input type="checkbox" id="srxOn"${c.on ? ' checked' : ''}> 開啟仙人指路自動交易</label>
       <div class="srxbtns"><button class="btn primary" id="srxSave">儲存設定</button><span class="mnmsg" id="srxSaveMsg" role="status"></span></div>
+      ${owner ? `<hr class="srxhr"><div class="srxownerin"><div class="srxownerh">🔑 擁有者設定</div>
+        <div class="srxgrid">
+          <label class="srxfield">掃描幣數上限<input id="srxUniN" type="number" min="1" max="300" value="${d.admin.uniN}"></label>
+          <label class="srxfield">最低 24h 成交額（U）<input id="srxMinQv" type="number" min="0" step="100000" value="${d.admin.minQv}"></label>
+        </div>
+        <label class="srxfield srxwide">排除的幣（市值前 10，空白或逗號分隔）<input id="srxExcl" type="text" value="${esc((d.admin.excl || []).join(' '))}"></label>
+        <div class="srxbtns"><button class="btn" id="srxAdminSave">儲存擁有者設定</button><span class="mnmsg" id="srxAdminMsg" role="status"></span></div>
+        <label class="srxfield srxwide">解鎖密碼（${d.hasPw ? '已設定，可修改' : '尚未設定'}，至少 4 個字）<input id="srxPwSet" type="password" autocomplete="new-password" placeholder="${d.hasPw ? '輸入新密碼以修改' : '設定解鎖密碼'}"></label>
+        <div class="srxbtns"><button class="btn" id="srxPwSave">設定密碼</button><button class="btn" id="srxReset">讓所有人重新輸入</button><span class="mnmsg" id="srxPwMsg" role="status"></span></div>
+      </div>` : ''}
     </div>
-    ${owner ? `<div class="srxcard srxowner"><h4>🔑 擁有者設定</h4>
-      <div class="srxgrid">
-        <label class="srxfield">掃描幣數上限<input id="srxUniN" type="number" min="1" max="300" value="${d.admin.uniN}"></label>
-        <label class="srxfield">最低 24h 成交額（U）<input id="srxMinQv" type="number" min="0" step="100000" value="${d.admin.minQv}"></label>
-      </div>
-      <label class="srxfield srxwide">排除的幣（市值前 10，空白或逗號分隔）<input id="srxExcl" type="text" value="${esc((d.admin.excl || []).join(' '))}"></label>
-      <div class="srxbtns"><button class="btn" id="srxAdminSave">儲存擁有者設定</button><span class="mnmsg" id="srxAdminMsg" role="status"></span></div>
-      <hr class="srxhr">
-      <label class="srxfield srxwide">解鎖密碼（${d.hasPw ? '已設定，可修改' : '尚未設定'}，至少 4 個字）<input id="srxPwSet" type="password" autocomplete="new-password" placeholder="${d.hasPw ? '輸入新密碼以修改' : '設定解鎖密碼'}"></label>
-      <div class="srxbtns"><button class="btn" id="srxPwSave">設定密碼</button><button class="btn" id="srxReset">讓所有人重新輸入</button><span class="mnmsg" id="srxPwMsg" role="status"></span></div>
-    </div>` : ''}
-    <div class="srxcard"><h4>📊 目前持倉</h4><div class="srxtw"><table class="srxpos"><thead><tr><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>槓桿</th><th>保證金</th><th>浮動</th></tr></thead><tbody>${posRows}</tbody></table></div></div>
-    <div class="srxcard"><h4>🔔 最近訊號</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>時間</th><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th></tr></thead><tbody>${sigRows}</tbody></table></div><p class="srxscan">掃描狀態　${scanTxt}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p></div>
+    <div class="srxcard"><h4>⏳ 有訊號・等待進場</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>武裝</th><th>幣</th><th>方向</th><th>模式</th><th>參考線 P</th><th>狀態</th></tr></thead><tbody id="srxWaitBody">${srxWaitRows(d)}</tbody></table></div></div>
+    <div class="srxcard"><h4>📊 目前持倉</h4><div class="srxtw"><table class="srxpos"><thead><tr><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th><th>1:1</th><th>槓桿</th><th>保證金</th><th>浮動</th></tr></thead><tbody id="srxPosBody">${srxPosRows(d)}</tbody></table></div></div>
+    <div class="srxcard"><h4>🔔 最近已進場訊號</h4><div class="srxtw"><table class="srxsig"><thead><tr><th>時間</th><th>幣</th><th>方向</th><th>模式</th><th>進場</th><th>K8止損</th></tr></thead><tbody id="srxSigBody">${srxSigRows(d)}</tbody></table></div><p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p></div>
   </div>`;
   $('srxSave').onclick = async () => {
     try {
-      const body = { op: 'set', on: $('srxOn').checked, cfg: $('srxCfg').value, unit: $('srxUnit').value,
+      const body = { op: 'set', on: $('srxOn').checked, a: $('srxA').checked, b: $('srxB').checked, unit: $('srxUnit').value,
         max: $('srxMax').value === '' ? null : +$('srxMax').value, cap: +$('srxCap').value || 0,
         maxOpen: +$('srxMaxOpen').value || 0, tpCut: $('srxTpCut').value === '' ? null : +$('srxTpCut').value };
-      const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = r.srx; srxMsg('srxSaveMsg', 1, '已儲存'); srxRender();
-    } catch (e) { srxMsg('srxSaveMsg', 0, e.message); if (e.srx) { SRX.d = e.srx; } }
+      const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = r.srx; srxMsg('srxSaveMsg', 1, '已儲存'); srxUpdate();
+    } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
   if (owner) {
-    $('srxAdminSave').onclick = async () => { try { await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value }); srxMsg('srxAdminMsg', 1, '已儲存'); srxLoad(); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
-    $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); srxLoad(); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
+    $('srxAdminSave').onclick = async () => { try { await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value }); srxMsg('srxAdminMsg', 1, '已儲存'); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
+    $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); SRX.d.hasPw = true; } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
     $('srxReset').onclick = async () => { if (!confirm('要讓所有已解鎖的人重新輸入密碼嗎？')) return; try { await srvFetch('/api/srx', { op: 'reset' }); srxMsg('srxPwMsg', 1, '已重設，所有人需重新輸入'); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
   }
+  srxFluxStart();
+}
+/* 🧲 磁通反應爐：磁偶極場線流動動畫（科技感；只在本頁且可見時跑，離開就停，避免卡頓） */
+function srxFluxStop() { if (SRX.raf) { cancelAnimationFrame(SRX.raf); SRX.raf = 0; } if (SRX.ro) { try { SRX.ro.disconnect(); } catch (e) {} SRX.ro = null; } }
+function srxFluxStart() {
+  srxFluxStop();
+  const cv = $('srxFluxCv'); if (!cv) return; const host = cv.parentElement, g = cv.getContext('2d');
+  const DPR = Math.min(1.6, window.devicePixelRatio || 1); let W = 0, H = 0;
+  const size = () => { const r = host.getBoundingClientRect(); W = Math.max(80, Math.round(r.width)); H = Math.max(80, Math.round(r.height)); cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#06060a'; g.fillRect(0, 0, W, H); };
+  size();
+  const poles = [{ a: 0, q: 1, x: 0, y: 0 }, { a: Math.PI, q: -1, x: 0, y: 0 }];
+  const placePoles = () => { const cx = W / 2, cy = H / 2, orb = Math.min(W, H) * 0.3; for (const p of poles) { p.x = cx + Math.cos(p.a) * orb; p.y = cy + Math.sin(p.a) * orb * 0.5; } };
+  placePoles();
+  const N = Math.max(70, Math.min(240, Math.round(W * H / 2300))), P = [];
+  const spawn = p => { const s = poles[0], a = Math.random() * Math.PI * 2, rr = 3 + Math.random() * 8; p.x = s.x + Math.cos(a) * rr; p.y = s.y + Math.sin(a) * rr; p.life = 0; p.max = 60 + Math.random() * 170; };
+  for (let i = 0; i < N; i++) { const p = {}; spawn(p); P.push(p); }
+  const field = (x, y) => { let fx = 0, fy = 0; for (const pl of poles) { const dx = x - pl.x, dy = y - pl.y; let d2 = dx * dx + dy * dy; if (d2 < 40) d2 = 40; const inv = pl.q / (d2 * Math.sqrt(d2)); fx += inv * dx; fy += inv * dy; } return [fx, fy]; };
+  let tick = 0;
+  const frame = () => {
+    tick++;
+    poles[0].a += 0.0017; poles[1].a = poles[0].a + Math.PI; placePoles();
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,6,10,0.15)'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (const p of P) {
+      const [fx, fy] = field(p.x, p.y), m = Math.hypot(fx, fy) || 1e-9, sp = 1.7, nx = p.x + fx / m * sp, ny = p.y + fy / m * sp;
+      const s = Math.min(1, m * 7000), hue = 276 - s * 86;
+      g.strokeStyle = `hsla(${hue},92%,${56 + s * 16}%,0.5)`; g.lineWidth = 1.05 + s * 0.6;
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(nx, ny); g.stroke();
+      p.x = nx; p.y = ny; p.life++;
+      if (p.life > p.max || Math.hypot(p.x - poles[1].x, p.y - poles[1].y) < 9 || p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) spawn(p);
+    }
+    for (const pl of poles) { const col = pl.q > 0 ? '167,139,250' : '34,211,238', pr = 5 + Math.sin(tick * 0.07) * 1.6; const rg = g.createRadialGradient(pl.x, pl.y, 0, pl.x, pl.y, 30); rg.addColorStop(0, `rgba(${col},0.85)`); rg.addColorStop(0.4, `rgba(${col},0.28)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.beginPath(); g.arc(pl.x, pl.y, 30, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.arc(pl.x, pl.y, pr, 0, 7); g.fill(); }
+    const sy = (tick * 1.1) % (H + 60) - 30, lg = g.createLinearGradient(0, sy - 18, 0, sy + 18); lg.addColorStop(0, 'rgba(167,139,250,0)'); lg.addColorStop(0.5, 'rgba(167,139,250,0.09)'); lg.addColorStop(1, 'rgba(167,139,250,0)'); g.fillStyle = lg; g.fillRect(0, sy - 18, W, 36);
+    SRX.raf = requestAnimationFrame(frame);
+  };
+  SRX.raf = requestAnimationFrame(frame);
+  if (window.ResizeObserver) { SRX.ro = new ResizeObserver(() => size()); SRX.ro.observe(host); }
 }
 function mnGo(k, fromDrawer) {                         // 點選單：膠囊先滑過去，再換頁（頁面已經開著就先淡出）
   if (k === 'guide' || k === 'pat') { mnOpen(k); return; }
@@ -9513,6 +9589,7 @@ function hSeg(t) {                                     // 歷史紀錄：交易�
 $('hSegTr').onclick = () => hSeg('tr'); $('hSegTl').onclick = () => hSeg('tl');
 function mnOpen(k) {
   mnDrawer(false);
+  if (k !== 'srx') srxFluxStop();                      // 🧲 離開仙人指路就停掉磁通動畫，避免背景一直跑
   if (k === 'toolh') { HSEG.tab = 'tl'; k = 'hist'; }   // 舊的「特級咒具歷史」：併進歷史紀錄
   if (k === 'guide') { gdOpen(0); return; }
   if (k === 'pat') { if (!$('mnSheet').hidden) mnClose(); if (MODE !== 'pat') setMode('pat'); return; }   // 📈 歷史走勢是一整個版面：直接切過去（左上角「✕ 關閉」回到合約量化）
