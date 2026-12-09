@@ -4832,7 +4832,7 @@ http.createServer(async (req, res) => {
         return send(res, 400, { error: '不認得的操作' });
       }
       if (u.pathname === '/api/srx') {                   // 🔮 仙人指路：解鎖、自己的資金/風控設定；擁有者設密碼、排除名單、掃描範圍
-        const S = srxInit(), uid = meU ? meU.uid : ownerUid(), Xu = ctx(uid), C = Xu.A.lt, op = String(b.op || 'get'), ip = ipOf(req), hasPw = !!(S.pass && S.pass.hash);
+        const S = srxInit(), Xu = X, uid = X.uid, C = Xu.A.lt, op = String(b.op || 'get'), ip = ipOf(req), hasPw = !!(S.pass && S.pass.hash);   // ⚠️ 用這次請求的 X（模擬盤模式會是 uid~sim）：設定要寫到正確的帳號，不能寫到實盤
         if (op === 'unlock') {
           if (srxUnlocked(uid)) return send(res, 200, { ok: true });
           if (!hasPw) return send(res, 400, { error: '擁有者還沒設定仙人指路的解鎖密碼' });
