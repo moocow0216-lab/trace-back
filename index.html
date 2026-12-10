@@ -1866,7 +1866,8 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxchul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:5px}
 .srxchul li{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .srxcd{width:10px;height:10px;border-radius:2px;flex:none}
-.srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}
+.srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}.srxcd.pu{background:#a78bfa}.srxcd.bl{background:#60a5fa}
+.srxwtf{font-size:12.5px;color:#b9b3d3;align-self:center;margin-right:auto}.srxwnote{font-size:11.5px;color:#8f89aa;margin:.6em 0 0!important}
 .srxexp{color:#f5b041}.srxhsum{font-size:12px;color:#aab2bd;margin:0 0 8px;line-height:1.7}.srxhint2{font-size:11px;color:#7d8590;margin:8px 0 0;line-height:1.6}
 .srxrow:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
 .srx2{--sxbd:rgba(160,140,255,.15);--sxpn:rgba(16,13,30,.84);max-width:1280px;margin:0 auto;color:#e9e6f5}
@@ -9517,7 +9518,7 @@ const SRX_COL = { tp: '#34d399', sl: '#fb7185', exp: '#fbbf24', wait: '#a78bfa',
 const SRX_VIEWS = [['core', '🔮', '反應爐'], ['sig', '🪐', '訊號'], ['pos', '💼', '持倉'], ['set', '⚙️', '設定']];
 const SRX_VT = {
   core: ['K8 反應爐', '每座塔是一個跑完的訊號：越高＝R 越大，綠＝止盈、紅＝止損、橘＝到期。環上的光點是等待中的訊號和持倉；有新訊號進場會打一道閃電進核心（點核心也可以）。點塔直接看那筆的圖表。'],
-  sig: ['訊號星系', '每顆星球是一個訊號：紫＝等待 K8、綠＝止盈、紅＝止損、橘＝到期，越大＝R 越大。點星球或右邊清單，跑完的訊號會直接開圖表。'],
+  sig: ['訊號星系', '每顆星球是一個訊號：紫＝等待 K8、綠＝止盈、紅＝止損、橘＝到期，越大＝R 越大。點星球或右邊清單直接開 K 線圖：等待中的會標出 K8 門檻、預計進場、止損、止盈；跑完的看進出場。'],
   pos: ['持倉星系', '每顆星球是一筆仙人指路持倉：越大＝保證金越多，綠＝浮盈、紅＝浮虧。點一下看 K 線圖＋進場說明。'],
   set: ['設定', '資金風控、進場模式、自動交易開關。'] };
 function srxAll(d, v) {                                   // v：pos＝持倉；其他＝訊號（等待＋跑完）
@@ -9536,11 +9537,11 @@ const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${
 const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
   const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
-  if (!x) return `<p class="sxdet0">👆 點星球或清單看詳情${SRX.view === 'pos' ? '' : '，跑完的訊號會直接開圖表'}</p>`;
+  if (!x) return `<p class="sxdet0">👆 點星球或清單，直接開 K 線圖＋說明</p>`;
   const up = x.dir > 0, small = x.cfg === 'A' ? '日線' : '3H', big = x.cfg === 'A' ? '18D' : '日';
   const body = x.kind === 'hist' ? srxHistExplain(srxHistPos(x.h)) : x.kind === 'pos' ? srxChartExplain(x.p)
     : `<div class="srxchexp"><p>大週期（${big}）已出現<b>${up ? '黑吞（反色）' : '紅吞（反色）'}</b>，方向${up ? '做多' : '做空'}。</p><p>接下來等${small}第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'}，而且開盤在參考線 P <b>${srxPr(x.w.pRef)}</b> ${up ? '上方' : '下方'} → 收盤進場。</p><p>武裝時間：${srxTime(x.w.armT)}</p></div>`;
-  return `<div class="sxdh"><span class="sxorb big" style="--c:${SRX_COL[x.st]}"></span><div><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></div><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></div>${body}${x.kind === 'wait' ? '' : `<button type="button" class="btn primary sxchart" data-k="${x.k}">📈 看 K 線圖${x.kind === 'hist' ? '＋進出場' : '＋進場說明'}</button>`}`;
+  return `<div class="sxdh"><span class="sxorb big" style="--c:${SRX_COL[x.st]}"></span><div><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></div><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></div>${body}<button type="button" class="btn primary sxchart" data-k="${x.k}">📈 看 K 線圖${x.kind === 'hist' ? '＋進出場' : x.kind === 'wait' ? '＋預計進場／止損／止盈' : '＋進場說明'}</button>`;
 }
 function srxPanelHtml(d) {
   const v = SRX.view, L = srxList(d, v), f = SRX.flt || 'all';
@@ -9610,7 +9611,7 @@ function srxPick(k, open) {                               // 選一個訊號／�
   const d = SRX.d; if (!d) return; const x = srxAll(d, SRX.view).find(y => y.k === k); if (!x) return;
   SRX.sel = k; srxPanelSync(true); if (SRX.fx) SRX.fx.dirty = true;
   const row = document.querySelector(`#srxList [data-k="${k}"]`); if (row) row.scrollIntoView({ block: 'nearest' });
-  if (open && x.kind === 'hist') srxChartOpen(srxHistPos(x.h)); else if (open && x.kind === 'pos') srxChartOpen(x.p);
+  if (open && x.kind === 'hist') srxChartOpen(srxHistPos(x.h)); else if (open && x.kind === 'pos') srxChartOpen(x.p); else if (open && x.kind === 'wait') srxChartOpen({ sym: x.sym, dir: x.dir, tpair: x.cfg, wait: x.w });
 }
 function srxSetView(v) {
   SRX.view = v; SRX.sel = null; const root = $('srx2'); if (!root) return; root.dataset.v = v;
@@ -9798,6 +9799,55 @@ function srxHistExplain(p) {
       <li><span class="srxcd yl"></span>出場 <b>${srxPr(s.exitPx)}</b>（${srxTime(s.exitAt)}）</li>
     </ul></div>`;
 }
+function srxChEnsure() {
+  if (SRXCH.ch) return;
+    const LW = window.LightweightCharts;
+    SRXCH.ch = LW.createChart($('srxChCh'), { autoSize: true, layout: { background: { type: 'solid', color: '#0b0a10' }, textColor: '#cfc8e0', fontSize: 12 }, grid: { vertLines: { color: 'rgba(167,139,250,.05)' }, horzLines: { color: 'rgba(167,139,250,.05)' } },
+      crosshair: { mode: 0 }, rightPriceScale: { borderColor: '#2b2740' }, timeScale: { borderColor: '#2b2740', timeVisible: true, secondsVisible: false, rightOffset: 6 },
+      localization: { locale: 'zh-TW', priceFormatter: q => tlPr(q), timeFormatter: t => { const d = new Date(t * 1000 + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } } });
+    SRXCH.ch.timeScale().applyOptions({ tickMarkFormatter: (t, type) => { const d = new Date(t * 1000 + 8 * 3600000); return type < 3 ? `${d.getUTCMonth() + 1}/${d.getUTCDate()}` : `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } });
+    SRXCH.se = SRXCH.ch.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444', priceFormat: { type: 'custom', formatter: q => tlPr(q), minMove: 1e-8 } });
+}
+function srxWaitExplain(j) {
+  const up = j.dir > 0, sm = j.cfg === 'A' ? '日線' : '3H', big = j.cfg === 'A' ? '18D' : '日', col = up ? '收紅（收盤比開盤高）' : '收黑（收盤比開盤低）', side = up ? '上方' : '下方', E = j.est;
+  const need = j.live ? j.need1 : j.need2, gap = j.px > 0 && need > 0 ? (up ? need / j.px - 1 : 1 - need / j.px) * 100 : null;
+  const closeAt = j.cur ? srxTime(j.cur.end) : '—', nextClose = j.cur ? srxTime(j.cur.end + j.ltfMs) : '—';
+  const head = j.live
+    ? `<p class="srxchk"><b>🔥 現在這根 ${sm} 開盤已經符合 K8 條件</b></p><p>開盤 ${srxPr(j.cur.o)} 已經${up ? '高於' : '低於'}門檻 <b>${srxPr(j.need1)}</b>。只要 <b>${closeAt}</b> 收盤時${col}就會進場${E.colorOk ? `（目前是${up ? '紅' : '黑'}的 ✅）` : '（目前顏色還不對 ❌，收盤前還會變）'}。</p>`
+    : `<p class="srxchk"><b>⏳ 在等下一根 ${sm} K8</b></p><p>現在這根開盤 ${srxPr(j.cur && j.cur.o)} 沒有${up ? '高於' : '低於'}門檻 ${srxPr(j.need1)}，這根不會進場。<br>下一根（<b>${closeAt}</b> 開盤、${nextClose} 收盤）開盤要${up ? '高於' : '低於'} <b>${srxPr(j.need2)}</b>，而且${col}，收盤就進場。${gap != null ? `<br>現價 ${srxPr(j.px)}，${gap > 0 ? `離門檻還差 <b>${gap.toFixed(2)}%</b>` : `已經${up ? '高於' : '低於'}門檻`}。` : ''}</p>`;
+  return `<div class="srxchexp">${head}
+    <ul class="srxchul">
+      <li><span class="srxcd yl"></span>K8 門檻 <b>${srxPr(need)}</b>（圖上 K1～K6 這 6 根實體${up ? '最高' : '最低'} ${srxPr(j.live ? j.ext1 : j.ext2)}，跟參考線 P 取較${up ? '高' : '低'}的）</li>
+      <li><span class="srxcd pu"></span>參考線 P <b>${srxPr(j.pRef)}</b>（大週期吞噬後下一根的開盤，K8 開盤要在它${side}）</li>
+      <li><span class="srxcd wh"></span>預計進場 <b>${srxPr(E.entry)}</b>（K8 收盤價${E.rough ? '；粗估＝剛好在門檻開盤、收在門檻附近' : '；用現價估，以收盤為準'}）</li>
+      <li><span class="srxcd rd"></span>止損 <b>${srxPr(E.sl)}</b>（K8 ${up ? '最低' : '最高'}影線${E.rough ? '；粗估＝最近 20 根平均振幅的 0.8 倍' : `；這根目前的${up ? '最低' : '最高'}，收盤前還可能變`}）</li>
+      <li><span class="srxcd gr"></span>止盈 1:1 <b>${srxPr(E.tp)}</b>（止損距離多少，止盈就多遠）</li>
+      ${j.ma40 ? `<li><span class="srxcd bl"></span>40MA <b>${srxPr(j.ma40)}</b>（日線收盤${up ? '跌破' : '升破'}就作廢）</li>` : ''}
+    </ul>
+    <p class="srxwnote">大週期（${big}）出現反向吞噬也會作廢。武裝時間 ${srxTime(j.armT)}。${E.rough ? '止損、止盈是估計值，' : ''}實際數字以 K8 收盤那一刻為準。</p></div>`;
+}
+async function srxWaitLoad() {
+  const p = SRXCH.pos, my = ++SRXCH.my; $('srxChMsg').textContent = '載入中…'; $('srxChMsg').hidden = false;
+  try {
+    await loadLW();
+    const j = await srvFetch('/api/srx', { op: 'wait', sym: p.sym, cfg: p.tpair }); if (my !== SRXCH.my) return;
+    if (j.gone) { $('srxChLeg').innerHTML = '<div class="srxchexp"><p>這個訊號已經不在等待中了：可能剛剛 K8 進場（看「持倉」或歷史訊號），或大週期出現反向吞噬而作廢。</p></div>'; throw new Error('這個訊號已經不在等待中'); }
+    srxChEnsure();
+    const B = j.bars || []; if (!B.length) throw new Error('抓不到 K 線');
+    SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
+    (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
+    const line = (q, color, title, style, w) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: w || 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
+    const E = j.est, need = j.live ? j.need1 : j.need2, up = j.dir > 0;
+    line(need, '#fbbf24', j.live ? 'K8 門檻' : '下一根 K8 門檻', 0, 2); line(j.pRef, '#a78bfa', '參考線 P', 1);
+    line(E.entry, '#e5e7eb', E.rough ? '預計進場≈' : '預計進場', 2); line(E.sl, '#ef4444', E.rough ? '止損≈' : '止損'); line(E.tp, '#22c55e', E.rough ? '1:1≈' : '1:1'); if (j.ma40) line(j.ma40, '#60a5fa', '40MA', 3);
+    const win = j.live ? j.win1 : j.win2, mk = win.map((t, i) => ({ time: t / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#c4b5fd', shape: 'circle', size: 0.4, text: 'K' + (i + 1) }));
+    if (j.live) { mk.push({ time: j.k7 / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#8b8b9a', shape: 'circle', size: 0.4, text: 'K7' }); if (j.cur) mk.push({ time: j.cur.t / 1000, position: up ? 'belowBar' : 'aboveBar', color: '#fbbf24', shape: up ? 'arrowUp' : 'arrowDown', text: 'K8？' }); }
+    else if (j.cur) mk.push({ time: j.cur.t / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#8b8b9a', shape: 'circle', size: 0.4, text: 'K7（現在）' });
+    SRXCH.se.setMarkers(mk.sort((a, b) => a.time - b.time));
+    SRXCH.ch.timeScale().setVisibleLogicalRange({ from: Math.max(-2, B.length - 40), to: B.length + 5 });
+    $('srxChLeg').innerHTML = srxWaitExplain(j); $('srxChMsg').hidden = true;
+  } catch (e) { if (my !== SRXCH.my) return; $('srxChMsg').textContent = e.message; $('srxChMsg').hidden = false; if (SRXCH.se) { try { SRXCH.se.setData([]); SRXCH.se.setMarkers([]); } catch (x) {} } }
+}
 function srxChartOpen(pos) {
   SRXCH.pos = pos;
   if (!$('srxChDlg')) {
@@ -9811,6 +9861,13 @@ function srxChartOpen(pos) {
     $('srxChDlg').addEventListener('click', e => { if (e.target === $('srxChDlg')) $('srxChDlg').close(); });
   }
   $('srxChT').textContent = `🔮 ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)} K8${pos.hist ? '・' + (SRX_RES[pos.hist.st] || [''])[0] : ''}`;
+  if (pos.wait) {                                        // ⏳ 等待中的訊號：用伺服器算好的 K8 門檻／預計進場畫圖
+    $('srxChT').textContent = `⏳ ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)}・等 K8`;
+    $('srxChTf').innerHTML = `<span class="srxwtf">${pos.tpair === 'A' ? '日線' : '3H'} K 線（跟掃描用的同一套）</span><button type="button" class="btn" id="srxWRe">🔄 重新整理</button>`;
+    $('srxWRe').onclick = () => srxWaitLoad(); $('srxChLeg').innerHTML = '<div class="srxchexp"><p>載入中…</p></div>';
+    if (SRXCH.se) { try { SRXCH.se.setData([]); SRXCH.se.setMarkers([]); (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = []; } catch (e) {} }
+    $('srxChDlg').showModal(); srxWaitLoad(); return;
+  }
   $('srxChTf').innerHTML = SRXCH_TF.map(([k, , nm]) => `<button type="button" class="btn" data-tf="${k}" aria-pressed="false">${nm}</button>`).join('');
   $('srxChTf').querySelectorAll('[data-tf]').forEach(b => b.onclick = () => srxChartLoad(b.dataset.tf));
   $('srxChLeg').innerHTML = srxChartExplain(pos);
@@ -9828,14 +9885,7 @@ async function srxChartLoad(tf) {
     const j = await srvFetch(`/api/kl?sym=${encodeURIComponent(p.sym)}&tf=${tf}&from=${Math.max(0, Math.round(from))}&to=${Math.round(to)}`); if (my !== SRXCH.my) return;
     const B = (j.bars || []).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
     if (!B.length) throw new Error(j.note || `抓不到 ${p.sym.replace(/USDT$/, '')} 的 K 線`);
-    if (!SRXCH.ch) {
-      const LW = window.LightweightCharts;
-      SRXCH.ch = LW.createChart($('srxChCh'), { autoSize: true, layout: { background: { type: 'solid', color: '#0b0a10' }, textColor: '#cfc8e0', fontSize: 12 }, grid: { vertLines: { color: 'rgba(167,139,250,.05)' }, horzLines: { color: 'rgba(167,139,250,.05)' } },
-        crosshair: { mode: 0 }, rightPriceScale: { borderColor: '#2b2740' }, timeScale: { borderColor: '#2b2740', timeVisible: true, secondsVisible: false, rightOffset: 6 },
-        localization: { locale: 'zh-TW', priceFormatter: q => tlPr(q), timeFormatter: t => { const d = new Date(t * 1000 + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } } });
-      SRXCH.ch.timeScale().applyOptions({ tickMarkFormatter: (t, type) => { const d = new Date(t * 1000 + 8 * 3600000); return type < 3 ? `${d.getUTCMonth() + 1}/${d.getUTCDate()}` : `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } });
-      SRXCH.se = SRXCH.ch.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444', priceFormat: { type: 'custom', formatter: q => tlPr(q), minMove: 1e-8 } });
-    }
+    srxChEnsure();
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };

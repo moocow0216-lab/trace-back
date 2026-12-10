@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-10a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-10b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3664,6 +3664,29 @@ async function srxTrack() {
     s.chk = now; dirty = true; await sleep(150);
   }
 }
+/* ⏳ 等待中的訊號：點進去看圖表＋說明「現在在等什麼、預計哪裡進場、止損止盈大概在哪」
+   用跟掃描一樣的 Bitunix K 線（B：1H 重組成 3H；A：日線），加上現在還沒收盤的那根（＝下一根 K8 候選）
+   下一根 K8：開盤要跳過前 6 根（K1～K6）實體最高／最低，而且在參考線 P 外側，收紅／收黑 → 收盤進場；止損＝K8 最低／最高影線；止盈＝1:1 */
+async function srxWaitInfo(sym, cfg, cs) {
+  const now = Date.now(), ltfMs = cfg === 'A' ? SRX_DAY : 3 * SRX_H, up = cs.dir > 0;
+  const raw = (await xKlPage(sym, cfg === 'A' ? '1d' : '1h', 0)).filter(b => b.t <= now);   // 最新 200 根（含還沒收盤那根）
+  const all = cfg === 'A' ? raw.map(b => ({ ...b, end: b.t + SRX_DAY })) : srxResample(raw, ltfMs, 0);
+  const closed = all.filter(b => b.end <= now), cur = all.find(b => b.t <= now && now < b.end) || null, n = closed.length;
+  if (n < 8) throw new Error('K 線不夠，稍後再試');
+  const lvl = w => up ? Math.max(...w.map(bodyHi)) : Math.min(...w.map(bodyLo));
+  const w1 = closed.slice(n - 7, n - 1), ext1 = lvl(w1), need1 = up ? Math.max(ext1, cs.pRef) : Math.min(ext1, cs.pRef);   // 現在這根（cur）當 K8 的條件
+  const w2 = closed.slice(n - 6, n), ext2 = lvl(w2), need2 = up ? Math.max(ext2, cs.pRef) : Math.min(ext2, cs.pRef);       // 現在這根沒過 → 下一根當 K8 的條件
+  const px = (PX.map && PX.map[sym]) || (cur && cur.c) || closed[n - 1].c;
+  const rng = closed.slice(-20).reduce((s, b) => s + (b.h - b.l), 0) / Math.min(20, n);   // 最近 20 根平均振幅（粗估止損用）
+  const live = !!(cur && (up ? cur.o > need1 : cur.o < need1));                            // 這根開盤已經符合：收盤收對顏色就進場
+  let est;
+  if (live) { const e = px, sl = up ? Math.min(cur.l, cur.o) : Math.max(cur.h, cur.o); est = { entry: e, sl, tp: e + (e - sl), rough: false, colorOk: up ? px > cur.o : px < cur.o }; }
+  else { const e = need2, sl = up ? e - rng * .8 : e + rng * .8; est = { entry: e, sl, tp: e + (e - sl), rough: true }; }
+  let ma40 = null; if (cfg === 'B') { try { const d1 = await xKl(sym, '1d', SRX_DAY, 60); ma40 = srxMa(d1, 40, d1.length - 1); if (!isFinite(ma40)) ma40 = null; } catch (e) {} }
+  const B = all.slice(-70).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
+  return { sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || 0, ltfMs, bars: B, px, ma40, live, est, rng,
+    win1: w1.map(b => b.t), k7: closed[n - 1].t, need1, ext1, win2: w2.map(b => b.t), need2, ext2, cur: cur ? { t: cur.t, o: cur.o, h: cur.h, l: cur.l, c: cur.c, end: cur.end } : null };
+}
 const SRXT = { busy: false };
 const srxTrackRun = async () => { if (SRXT.busy || !ST.srx) return; SRXT.busy = true; try { await srxTrack(); } catch (e) { log('仙人指路訊號追蹤失敗', e.message); } finally { SRXT.busy = false; } };
 setTimeout(srxTrackRun, 2 * 60000); setInterval(srxTrackRun, 10 * 60000);   // 開機 2 分鐘後先跑一次，之後每 10 分鐘
@@ -4918,6 +4941,13 @@ http.createServer(async (req, res) => {
         }
         if (!srxUnlocked(uid)) return send(res, 403, { error: '還沒解鎖仙人指路', locked: true, hasPw });
         if (op === 'get') return send(res, 200, srxView(Xu, !!owner));
+        if (op === 'wait') {                             // ⏳ 等待中的訊號：圖表＋預計進場／止損／止盈
+          const sym = String(b.sym || '').toUpperCase(), cfg = b.cfg === 'A' ? 'A' : 'B', cs = S.st && S.st[sym] && S.st[sym][cfg];
+          if (!/^[A-Z0-9]{2,20}$/.test(sym)) return send(res, 400, { error: '參數不對' });
+          if (!cs || !cs.dir || cs.done) return send(res, 200, { gone: true });
+          if (!csRate('srxw:' + uid, 40)) return send(res, 429, { error: '請求太頻繁，請稍等一下' });
+          try { return send(res, 200, await srxWaitInfo(sym, cfg, cs)); } catch (e) { return send(res, 502, { error: e.message }); }
+        }
         if (op === 'set') {                              // 自己的資金與風控
           if (b.on !== undefined) C.srxOn = !!b.on;
           if (b.max !== undefined) C.srxMax = (b.max === null || b.max === '') ? null : Math.max(0, +b.max || 0);
