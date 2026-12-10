@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-10b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-10c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1551,7 +1551,7 @@ function ecoDayTick() {                               // 有數據的日子早�
     ST.ecoDay = day; dirty = true; const W = ecoNext(now);
     dcAll(`📅 **今天（${day.slice(5).replace('-', '/')}）有美國重要數據：${mdEsc(ecoNames(ecoToday(now)))}**\n${W ? `自動交易在 **${ecoSpan(W)}** 不開新單、不反手（公布前後各 4 小時），其他時間照常。` : ''}`, N => N.enabled);
   }
-  if (B && !ST.ecoUntil) { ST.ecoUntil = B.until; dirty = true; dcAll(`📅 **數據公布前 4 小時，自動交易暫停開新單**（${mdEsc(ecoNames(B.list))}）\n**${tw(B.until).slice(-11)}** 恢復；已經開著的單照常管理。`, N => N.enabled); }
+  if (B && !ST.ecoUntil) { ST.ecoUntil = B.until; dirty = true; dcAll(`📅 **數據公布前 4 小時，自動交易暫停開新單**（${mdEsc(ecoNames(B.list))}）\n**${tw(B.until).slice(-11)}** 恢復；已經開著的單照常管理。（🔮 仙人指路不受影響，照常開單）`, N => N.enabled); }
   else if (B && ST.ecoUntil !== B.until) { ST.ecoUntil = B.until; dirty = true; }
   else if (!B && ST.ecoUntil) { ST.ecoUntil = 0; dirty = true; dcAll('📅 **數據公布已經過 4 小時，自動交易恢復開新單**', N => N.enabled); }
 }
@@ -1584,7 +1584,7 @@ async function ltOpen(X, c) {
   if (!(k8 ? C.srxOn && srxUnlocked(X.uid) : sp ? C.sp && toolOkUid(X.uid) : C.on) || !hasKey(X)) return;   // 🔮 仙人指路：要開啟且已解鎖
   if (LT.busy.has(c.sym)) return skip('同一個幣正在下單中（另一個訊號剛好同時出現），這次略過');
   if (!sp && C.btcF && c.btcPass === false) return skip(`${c.sym} 沒過 BTC 方向過濾（${c.abN} 項，需要 ${c.btcNeed} 項），不下單`);
-  { const B = ecoBlockInfo(); if (B) return skip(`美國重要數據（${ecoNames(B.list)}）前後 4 小時不開新單，${tw(B.until).slice(-11)} 恢復`, 'eco'); }
+  if (!k8) { const B = ecoBlockInfo(); if (B) return skip(`美國重要數據（${ecoNames(B.list)}）前後 4 小時不開新單，${tw(B.until).slice(-11)} 恢復`, 'eco'); }
   LT.busy.add(c.sym); (LT.opening = LT.opening || {})[c.sym] = Date.now();   // 下單中：對帳時不要把這筆當成「沒被記到的單」接回去
   try {
     if (k8) { const mo = C.srxMaxOpen || 0; if (mo && ltOpenTrades(X).filter(t => t.src === 'srx').length >= mo) return skip(`🔮 仙人指路已達最多同時持倉 ${mo} 筆，${c.sym} 這次不下單`); }
