@@ -9639,7 +9639,7 @@ function srxRender() {
           <aside class="sxpanel" id="srxPanel" aria-label="清單與詳情"></aside>
         </div>
         <div class="sxset">${srxSetHtml(d)}</div>
-        <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、<b>K8 影線</b>防守。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場（套框分批）：<b>10R 出 50%、20R 出 30%、50R 出 20%</b>，K8 止損不移動；18D 出現反向吞噬（做多看黑吞、做空看紅吞）就全數出場。<b>不受美國數據停單影響</b>。</p>
+        <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、止損守 <b>0.6</b>（0＝K8 影線、1＝進場價）。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場（套框分批）：<b>10R 出 50%、20R 出 30%、50R 出 20%</b>（R 照 K8 影線算），止損不移動；18D 出現反向吞噬（做多看黑吞、做空看紅吞）就全數出場。<b>不受美國數據停單影響</b>。</p>
         <p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p>
       </div>
     </div>
@@ -9785,9 +9785,9 @@ function srxChartExplain(p) {
     <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>。</p>
     <ul class="srxchul">
       <li><span class="srxcd wh"></span>進場 <b>${srxPr(p.entry)}</b>（K8 收盤）</li>
-      <li><span class="srxcd rd"></span>K8 止損 <b>${srxPr(p.pSl)}</b>（K8 ${up ? '最低' : '最高'}影線，不移動）</li>
-      ${srxTpLis(p.entry, p.pSl, p.tpN || 0)}
-    </ul><p class="srxwnote">18D 出現${up ? '黑吞' : '紅吞'}就全數出場${p.out ? '（已出現，正在出場）' : ''}。1R＝進場到 K8 止損的距離。</p></div>`;
+      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(p.pSl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(p.sl0 || p.pSl)}，不移動）</li>
+      ${srxTpLis(p.entry, p.sl0 || p.pSl, p.tpN || 0)}
+    </ul><p class="srxwnote">18D 出現${up ? '黑吞' : '紅吞'}就全數出場${p.out ? '（已出現，正在出場）' : ''}。1R＝進場到 K8 影線的距離（止盈照這個算）；止損守在進場和影線之間的 0.6。</p></div>`;
 }
 function srxHistExplain(p) {
   const s = p.hist, up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', R = SRX_RES[s.st] || ['—', ''];
@@ -9822,8 +9822,8 @@ function srxWaitExplain(j) {
       <li><span class="srxcd yl"></span>K8 門檻 <b>${srxPr(need)}</b>（圖上 K1～K6 這 6 根實體${up ? '最高' : '最低'} ${srxPr(j.live ? j.ext1 : j.ext2)}，跟參考線 P 取較${up ? '高' : '低'}的）</li>
       <li><span class="srxcd pu"></span>參考線 P <b>${srxPr(j.pRef)}</b>（大週期吞噬後下一根的開盤，K8 開盤要在它${side}）</li>
       <li><span class="srxcd wh"></span>預計進場 <b>${srxPr(E.entry)}</b>（K8 收盤價${E.rough ? '；粗估＝剛好在門檻開盤、收在門檻附近' : '；用現價估，以收盤為準'}）</li>
-      <li><span class="srxcd rd"></span>止損 <b>${srxPr(E.sl)}</b>（K8 ${up ? '最低' : '最高'}影線${E.rough ? '；粗估＝最近 20 根平均振幅的 0.8 倍' : `；這根目前的${up ? '最低' : '最高'}，收盤前還可能變`}）</li>
-      ${srxTpLis(E.entry, E.sl, 0)}
+      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(E.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(E.sl0 ?? E.sl)}${E.rough ? '；粗估＝最近 20 根平均振幅的 0.8 倍' : `；這根目前的${up ? '最低' : '最高'}，收盤前還可能變`}）</li>
+      ${srxTpLis(E.entry, E.sl0 ?? E.sl, 0)}
       ${j.ma40 ? `<li><span class="srxcd bl"></span>40MA <b>${srxPr(j.ma40)}</b>（日線收盤${up ? '跌破' : '升破'}就作廢）</li>` : ''}
     </ul>
     <p class="srxwnote">大週期（${big}）出現反向吞噬也會作廢。武裝時間 ${srxTime(j.armT)}。${E.rough ? '止損、止盈是估計值，' : ''}實際數字以 K8 收盤那一刻為準。</p></div>`;
@@ -9841,7 +9841,7 @@ async function srxWaitLoad() {
     const line = (q, color, title, style, w) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: w || 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
     const E = j.est, need = j.live ? j.need1 : j.need2, up = j.dir > 0;
     line(need, '#fbbf24', j.live ? 'K8 門檻' : '下一根 K8 門檻', 0, 2); line(j.pRef, '#a78bfa', '參考線 P', 1);
-    line(E.entry, '#e5e7eb', E.rough ? '預計進場≈' : '預計進場', 2); line(E.sl, '#ef4444', E.rough ? '止損≈' : '止損'); SRX_TPL.forEach(([r], i) => line(srxTpPx(E.entry, E.sl, r), '#22c55e', `止盈${i + 1} ${r}R${E.rough ? '≈' : ''}`)); if (j.ma40) line(j.ma40, '#60a5fa', '40MA', 3);
+    line(E.entry, '#e5e7eb', E.rough ? '預計進場≈' : '預計進場', 2); line(E.sl, '#ef4444', E.rough ? '止損≈' : '止損'); SRX_TPL.forEach(([r], i) => line(srxTpPx(E.entry, E.sl0 ?? E.sl, r), '#22c55e', `止盈${i + 1} ${r}R${E.rough ? '≈' : ''}`)); if (j.ma40) line(j.ma40, '#60a5fa', '40MA', 3);
     const win = j.live ? j.win1 : j.win2, mk = win.map((t, i) => ({ time: t / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#c4b5fd', shape: 'circle', size: 0.4, text: 'K' + (i + 1) }));
     if (j.live) { mk.push({ time: j.k7 / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#8b8b9a', shape: 'circle', size: 0.4, text: 'K7' }); if (j.cur) mk.push({ time: j.cur.t / 1000, position: up ? 'belowBar' : 'aboveBar', color: '#fbbf24', shape: up ? 'arrowUp' : 'arrowDown', text: 'K8？' }); }
     else if (j.cur) mk.push({ time: j.cur.t / 1000, position: up ? 'aboveBar' : 'belowBar', color: '#8b8b9a', shape: 'circle', size: 0.4, text: 'K7（現在）' });
@@ -9891,7 +9891,7 @@ async function srxChartLoad(tf) {
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
-    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', 'K8 止損'); if (p.hist) line(p.pTp, '#22c55e', '1:1'); else SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
+    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', p.hist ? 'K8 止損' : '止損 0.6'); if (!p.hist && p.sl0 && p.sl0 !== p.pSl) line(p.sl0, '#9ca3af', 'K8 影線'); if (p.hist) line(p.pTp, '#22c55e', '1:1'); else SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.sl0 || p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
     const near = t => { let best = null, bd = 1e18; for (const b of B) { const d = Math.abs(b.t - t); if (d < bd) { bd = d; best = b; } } return best; }, mk = [];
     const ent = p.et ? near(p.et) : null;
     if (ent) mk.push({ time: ent.t / 1000, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.dir > 0 ? '#22c55e' : '#ef4444', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', text: 'K8 進場' });
