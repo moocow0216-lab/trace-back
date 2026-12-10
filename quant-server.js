@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-10c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-10d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1106,7 +1106,7 @@ function mSectionText(label, all) {
   if (ty.length) L.push('型態：' + ty.join('・'));
   const tf = mGroup(all, t => t.tpair === 'h4' ? 'H4' : t.tpair === 'h1' ? 'H1' : '').sort((a, b) => a.net - b.net).map(g => `${g.key} ${g.wr}%`);
   if (tf.length) L.push('週期：' + tf.join('・'));
-  const RMAP = { sl: '止損', fail: '止損', tp: '止盈', win: '止盈', lock: '套保', hold: '到期', timeout: '到期', flip: '反手', exchange: '交易所/App', liq: '強平', manual: '手動', all: '一鍵平倉' }, RORD = ['止損', '套保', '止盈', '到期', '反手', '交易所/App', '強平', '手動', '一鍵平倉'];
+  const RMAP = { sl: '止損', fail: '止損', tp: '止盈', win: '止盈', lock: '套保', hold: '到期', timeout: '到期', htf: '18D 吞噬出場', flip: '反手', exchange: '交易所/App', liq: '強平', manual: '手動', all: '一鍵平倉' }, RORD = ['止損', '套保', '止盈', '18D 吞噬出場', '到期', '反手', '交易所/App', '強平', '手動', '一鍵平倉'];
   const rg = mGroup(all, t => RMAP[t.reason] || '其他').sort((a, b) => { const ia = RORD.indexOf(a.key), ib = RORD.indexOf(b.key); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   if (rg.length) L.push('出場原因（套保排第二）：' + rg.map(g => `${g.key} ${g.n}筆`).join('・'));
   const wins = all.filter(t => ltNet(t) >= 0), losses = all.filter(t => ltNet(t) < 0);
@@ -1224,7 +1224,9 @@ srxInit();   // 🔮 仙人指路初始化
 // 這個帳號實盤用的規則：成功線、出場方式跟大家一樣；浮虧失敗線、鎖利上調間距、最長持有用自己的設定
 const TT = X => ({ ...ST.trade, tp: X.A.lt.tp || ST.trade.tp, sl: X.A.lt.sl, step: X.A.lt.step, hold: X.A.lt.hold });
 const TS = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.spHold || L.hold, lev: L.spLev || L.lev, tpCut: L.spTpCut ?? ST.trade.tpCut }; };   // 🗡 特級交易自己的出場規則（tpCut：到 1:1 先平幾 %）
-const TSX = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.srxHold || L.spHold || L.hold, lev: L.lev, tpCut: L.srxTpCut ?? ST.trade.tpCut }; };   // 🔮 仙人指路出場規則：止損 K8 影線（pSl）＋套保＋1:1 先平 tpCut%
+const TSX = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.srxHold || 1e7, lev: L.lev, tpCut: L.srxTpCut ?? ST.trade.tpCut }; };   // 🔮 仙人指路出場規則：止損 K8 影線（pSl）＋套框分批出場（10R 出 50%、20R 出 30%、50R 出 20%，見 SRX_TPL）＋18D 吞噬全出；不套保、沒有持有期限（除非自己設 srxHold）
+const SRX_TPL = [[10, 0.5], [20, 0.3], [50, 0.2]];   // 🔮 套框分批出場：[幾 R, 原本倉位的幾成]（說明書：參數 5＝1:10 出 50%、參數 9＝1:20 出 30%、參數 21＝1:50 出 20%）
+const srxTpPx = (t, i) => t.entry + t.dir * SRX_TPL[i][0] * Math.abs(t.entry - t.pSl);
 const TRule = (X, t) => (t && t.src === 'tool' ? TS(X) : t && t.src === 'srx' ? TSX(X) : TT(X));
 const hasKey = X => !!(X.A.bx.sim || (X.A.bx.key && X.A.bx.secret));
 const dcX = (X, msg) => { if (X.sim) return; dcSend(msg, X.A.notify); };   // 只傳到這個帳號自己的 Discord；模擬盤不發（訊息太多）   // 只傳到這個帳號自己的 Discord（模擬盤傳到本人的 Discord，前面加「模擬盤」）
@@ -1662,7 +1664,7 @@ async function ltOpen(X, c) {
       positionId: p ? String(p.positionId) : '', orderId: o && o.orderId, status: 'open', ruleLev: k8 ? lev : LV, src: sp ? 'tool' : k8 ? 'srx' : '', ttype: c.ttype || '', tpair: c.tpair || '',
       flowMs: (() => { const k = ST.cards.find(x => x.id === c.id) || c; const s = k.brkAt || k.touchAt || k.t || 0; return s > 0 ? Date.now() - s : 0; })(),   // ⏳ 流程時間：第一步（結構 CHoCH/BOS）到進場
       btcUp: (() => { try { return btcNow().d; } catch (e) { return 0; } })(),   // 🌊 進場當下 BTC 方向（1 漲 / -1 跌 / 0 盤整），之後看順勢逆勢
-      ...(pSL ? { pSl: c.sl, pTp: (p ? num(p.avgOpenPrice) : px) + ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), realized: 0, fee: p ? num(p.fee) : 0, funding: 0, closes: [], locked: false, fav: 0, adv: 0, exSL, prec: +pr.basePrecision || 0, minQty: +pr.minTradeVolume || 0
+      ...(pSL ? { pSl: c.sl, pTp: (p ? num(p.avgOpenPrice) : px) + (k8 ? SRX_TPL[0][0] : 1) * ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), ...(k8 ? { tpN: 0 } : {}),   // 🔮 仙人指路：pTp＝下一批止盈價（先是 10R） realized: 0, fee: p ? num(p.fee) : 0, funding: 0, closes: [], locked: false, fav: 0, adv: 0, exSL, prec: +pr.basePrecision || 0, minQty: +pr.minTradeVolume || 0
     };
     if (t.positionId) X.A.ltTrades = X.A.ltTrades.filter(o => !(o.status === 'open' && o.found && o.positionId === t.positionId));   // 同一筆倉位如果已經被「自動接回」，以這筆開倉紀錄為準，不要變成兩筆
     X.A.ltTrades.unshift(t); X.A.ltTrades = X.A.ltTrades.slice(0, 2000); touchLT(X);
@@ -1670,7 +1672,7 @@ async function ltOpen(X, c) {
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
     if (K.stkNo && K.stkNo[c.sym]) { delete K.stkNo[c.sym]; dirty = true; }   // 📈 股票永續權限開通了：清掉略過紀錄
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
-    if (pSL) { dcX(X, `${k8 ? '🔮 **仙人指路開倉**（' + (c.tpair === 'A' ? '18D→日' : '日→3H') + ' K8）\n' : ''}${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? (k8 ? `\nK8 止損 ${fpx(t.pSl)}、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%` : `\n止損 ${fpx(t.pSl)}（訊號的 SL）、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%，價格每走 1% 套保一次（第 1 次保本）`) : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
+    if (pSL) { dcX(X, `${k8 ? '🔮 **仙人指路開倉**（' + (c.tpair === 'A' ? '18D→日' : '日→3H') + ' K8）\n' : ''}${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? (k8 ? `\nK8 止損 ${fpx(t.pSl)}\n分批止盈：${SRX_TPL.map(([r, f], i) => `${r}R（${srxTpPx(t, i) > 0 ? fpx(srxTpPx(t, i)) : '價格到不了'}）出 ${Math.round(f * 100)}%`).join('、')}\n18D 出現${c.dir > 0 ? '黑吞' : '紅吞'}就全數出場` : `\n止損 ${fpx(t.pSl)}（訊號的 SL）、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%，價格每走 1% 套保一次（第 1 次保本）`) : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
     dcX(X, `${sp ? `🗡 **特級交易開倉**（${c.tpair === 'h4' ? '4H→15 分' : '1H→5 分'}）` : '🤖 **自動開倉**'} ${c.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(c.sym)}**\n成交價 ${fpx(t.entry)}・${lev}x 全倉・數量 ${t.qty}・保證金約 ${t.margin.toFixed(2)}U\n${exSL ? `交易所止損 ${fpx(slPx)}（−${pctK(T.sl, lev / LV)}%）` : '⚠️ 交易所止損沒設成功，改由伺服器監控'}\n出場規則：浮盈 **+${pctK(T.tp, lev / LV)}%** 開始鎖利、浮虧 **−${pctK(T.sl, lev / LV)}%** 停損${lev !== LV ? `\n-# 這個幣最高 ${lev}x，你設 ${LV}x：停利停損按 ${lev}÷${LV} 縮小（你的 +${T.tp}%／−${T.sl}%），出場價格不變` : ''}`);
   } catch (e) {
     if (API_NO_RE.test(e.message)) {                   // 🚫 Bitunix 不開放 API 下單的幣（美股代幣等）：記起來，之後真實帳號和模擬盤都略過
@@ -1821,7 +1823,7 @@ function exitMsg(X, t, reason, net) {
   }
   const lk = t.pLk > 0 ? fpx(t.pLk) : '';
   const head = { lock: `🛡 ${S} 價格抵達套保價 ${lk}・${by}`, win: `🎯 ${S} 已止盈・${by === '交易所已出場' ? '交易所自動出場' : by}`, fail: `❌ ${S} 已止損・${by === '交易所已出場' ? '交易所自動出場' : by}`,
-    timeout: `⏱ ${S} 持有到期・機器人已出場`, manual: `🖐 ${S} 手動平倉`, all: `🛑 ${S} 一鍵平倉`, flip: `🔄 ${S} 反手平倉`, liq: `💥 ${S} 被強平`, exchange: `📤 ${S} 交易所平倉（或你在 App 平倉）` }[why] || `📤 ${S} 已出場`;
+    timeout: `⏱ ${S} 持有到期・機器人已出場`, htf: `🔮 ${S} 18D 出現${t.dir > 0 ? '黑吞' : '紅吞'}・仙人指路全數出場`, manual: `🖐 ${S} 手動平倉`, all: `🛑 ${S} 一鍵平倉`, flip: `🔄 ${S} 反手平倉`, liq: `💥 ${S} 被強平`, exchange: `📤 ${S} 交易所平倉（或你在 App 平倉）` }[why] || `📤 ${S} 已出場`;
   return `${head}・${U}`;
 }
 async function ltClosePos(X, positionId, pct, reason) {
@@ -1871,7 +1873,7 @@ async function ltCatchUp() {
     let B; try { B = await bxKl1m(t.sym, from); } catch (e) { continue; }
     t.cuAt = now; if (!B.length) continue;
     for (const b of B) {                                 // 照時間順序，先碰到哪個算哪個
-      const hit = (t.dir > 0 ? b.l <= stop : b.h >= stop), win = t.pTp > 0 && (t.dir > 0 ? b.h >= t.pTp : b.l <= t.pTp);
+      const hit = (t.dir > 0 ? b.l <= stop : b.h >= stop), win = t.src !== 'srx' && t.pTp > 0 && (t.dir > 0 ? b.h >= t.pTp : b.l <= t.pTp);   // 🔮 仙人指路是分批出場，不能在這裡一次全平
       if (watchStop && hit) { t.cuWhy = stop === t.pSl ? 'fail' : 'lock'; break; }
       if (win) { t.cuWhy = 'win'; break; }
     }
@@ -1890,7 +1892,26 @@ async function ltManageX(X) {
     const roe = t.dir * (px / t.entry - 1) * rl * 100;
     t.cur = px; t.roe = roe; t.fav = Math.max(t.fav || 0, roe); t.adv = Math.min(t.adv || 0, roe);
     let why = '';
-    if (t.pSl > 0) {                                    // 🗡 FVG／OB 策略：照價格止損、止盈 1:1；🛡 價格每往有利方向走 1%（100x＝+100%）就套保一次
+    if (t.pSl > 0 && t.src === 'srx') {                 // 🔮 仙人指路：K8 止損不動（不套保），套框分批出場 10R／20R／50R，18D 吞噬全出（t.srxOut）
+      const N = t.tpN || 0;
+      if (t.dir * (px - t.pSl) <= 0) why = 'fail';
+      else if (t.srxOut) why = 'htf';
+      else if (N < SRX_TPL.length && t.dir * (px - srxTpPx(t, N)) >= 0) {
+        const left = SRX_TPL.slice(N).reduce((s, x) => s + x[1], 0), frac = N === SRX_TPL.length - 1 ? 1 : SRX_TPL[N][1] / left;   // 這一批佔「剩下倉位」的比例
+        if (frac >= 0.999) why = 'win';
+        else {
+          t.closing = true;
+          try {
+            const r = await ltClosePos(X, t.positionId, frac, 'tp_part'); t.tpN = N + 1; t.pTp = srxTpPx(t, N + 1); touchLT(X);
+            const [R, f] = SRX_TPL[N], nx = SRX_TPL[N + 1];
+            if (r === 'full') { t.pendReason = 'win'; dcX(X, `🎯 **🔮 仙人指路止盈** ${mdEsc(t.sym)} 到 ${R}R（剩餘數量太小，直接全平）`); }
+            else dcX(X, `🎯 **🔮 仙人指路分批止盈** ${mdEsc(t.sym)}（${t.lev}x）：到 ${R}R（${fpx(srxTpPx(t, N))}）出 ${Math.round(f * 100)}%，下一批 ${nx[0]}R（${fpx(srxTpPx(t, N + 1))}）出 ${Math.round(nx[1] * 100)}%`);
+          } catch (e) { if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 分批止盈沒成功（${mdEsc(e.message)}），會再試`); } }
+          t.closing = false; continue;
+        }
+      }
+    }
+    else if (t.pSl > 0) {                               // 🗡 FVG／OB 策略：照價格止損、止盈 1:1；🛡 價格每往有利方向走 1%（100x＝+100%）就套保一次
       const k = Math.floor(t.dir * (px / t.entry - 1) * 100 + 1e-9);
       if (k >= 1) { const lv = t.entry * (1 + t.dir * (k - 1) / 100);
         if (!t.pLk || t.dir * (lv - t.pLk) > 0) { const first = !t.pLk; t.pLk = lv; t.lockLv = +((k - 1) * t.lev).toFixed(0); touchLT(X);
@@ -3531,7 +3552,7 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0 }); }
   waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
-    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair })),
+    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40),
     hist: S.sigs.filter(s => ['tp', 'sl', 'exp'].includes(s.st)).sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 80)
       .map(s => ({ sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, tp: s.tp, st: s.st, exitAt: s.exitAt, exitPx: s.exitPx, r: s.r, chg: s.chg, mfe: s.mfe })),
@@ -3680,13 +3701,30 @@ async function srxWaitInfo(sym, cfg, cs) {
   const rng = closed.slice(-20).reduce((s, b) => s + (b.h - b.l), 0) / Math.min(20, n);   // 最近 20 根平均振幅（粗估止損用）
   const live = !!(cur && (up ? cur.o > need1 : cur.o < need1));                            // 這根開盤已經符合：收盤收對顏色就進場
   let est;
-  if (live) { const e = px, sl = up ? Math.min(cur.l, cur.o) : Math.max(cur.h, cur.o); est = { entry: e, sl, tp: e + (e - sl), rough: false, colorOk: up ? px > cur.o : px < cur.o }; }
-  else { const e = need2, sl = up ? e - rng * .8 : e + rng * .8; est = { entry: e, sl, tp: e + (e - sl), rough: true }; }
+  if (live) { const e = px, sl = up ? Math.min(cur.l, cur.o) : Math.max(cur.h, cur.o); est = { entry: e, sl, rough: false, colorOk: up ? px > cur.o : px < cur.o }; }
+  else { const e = need2, sl = up ? e - rng * .8 : e + rng * .8; est = { entry: e, sl, rough: true }; }
+  est.tps = SRX_TPL.map(([r]) => est.entry + r * (est.entry - est.sl)); est.tp = est.tps[0];   // 🔮 套框分批出場：10R／20R／50R
   let ma40 = null; if (cfg === 'B') { try { const d1 = await xKl(sym, '1d', SRX_DAY, 60); ma40 = srxMa(d1, 40, d1.length - 1); if (!isFinite(ma40)) ma40 = null; } catch (e) {} }
   const B = all.slice(-70).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
   return { sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || 0, ltfMs, bars: B, px, ma40, live, est, rng,
     win1: w1.map(b => b.t), k7: closed[n - 1].t, need1, ext1, win2: w2.map(b => b.t), need2, ext2, cur: cur ? { t: cur.t, o: cur.o, h: cur.h, l: cur.l, c: cur.c, end: cur.end } : null };
 }
+/* 🔮 套框出場：持倉期間 18D 出現黑吞（做多）／紅吞（做空）→ 全數出場（說明書：後續 18D 黑吞，全數出場，重新找條件）
+   用跟掃描同一套 18D（日線重組），只看「進場之後才收盤」的那根 18D；每 15 分鐘檢查一次，標記 t.srxOut，交給 ltManageX 平倉 */
+async function srxHtfExitTick() {
+  const open = []; for (const X of allX()) for (const t of ltOpenTrades(X)) if (t.src === 'srx' && !t.srxOut) open.push(t);
+  if (!open.length) return;
+  const now = Date.now();
+  for (const sym of [...new Set(open.map(t => t.sym))]) {
+    try {
+      const d1 = await xKl(sym, '1d', SRX_DAY, 420), H = srxClosed(srxResample(d1, 18 * SRX_DAY, 0), now), n = H.length; if (n < 2) continue;
+      const prev = H[n - 2], last = H[n - 1], be = bearEngulf(prev, last), bu = bullEngulf(prev, last);
+      for (const t of open) if (t.sym === sym && last.end > t.et && (t.dir > 0 ? be : bu)) { t.srxOut = last.t; dirty = true; log('仙人指路 18D 吞噬出場', t.sym, t.dir > 0 ? '做多' : '做空'); }
+    } catch (e) {}
+    await sleep(150);
+  }
+}
+setInterval(() => { srxHtfExitTick().catch(e => log('仙人指路 18D 出場檢查失敗', e.message)); }, 15 * 60000);
 const SRXT = { busy: false };
 const srxTrackRun = async () => { if (SRXT.busy || !ST.srx) return; SRXT.busy = true; try { await srxTrack(); } catch (e) { log('仙人指路訊號追蹤失敗', e.message); } finally { SRXT.busy = false; } };
 setTimeout(srxTrackRun, 2 * 60000); setInterval(srxTrackRun, 10 * 60000);   // 開機 2 分鐘後先跑一次，之後每 10 分鐘
