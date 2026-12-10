@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-10e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3558,8 +3558,8 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40),
-    hist: S.sigs.filter(s => ['tp', 'sl', 'exp'].includes(s.st)).sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 80)
-      .map(s => ({ sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, tp: s.tp, st: s.st, exitAt: s.exitAt, exitPx: s.exitPx, r: s.r, chg: s.chg, mfe: s.mfe })),
+    hist: S.sigs.filter(s => ['win', 'sl', 'htf', 'exp', 'tp'].includes(s.st) && s.v === 2).sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 120)
+      .map(s => ({ sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: s.sl6, tp: s.tp, st: s.st, exitAt: s.exitAt, exitPx: s.exitPx, r: s.r, chg: s.chg, mfe: s.mfe, tpN: s.tpN || 0, exits: s.exits || [] })),
     runN: S.sigs.filter(s => s.st === 'run').length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
   if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
   return v;
@@ -3658,22 +3658,37 @@ async function srxScan(cfg) {
 /* 📜 仙人指路歷史訊號：每個訊號 K8 收盤進場後追蹤走勢（跟有沒有人下單無關，看的是訊號本身）
    先碰到 1:1 算 🎯 止盈、先碰到 K8 止損算 ❌ 止損（同一根 K 兩個都碰到：分不出先後，保守算止損）；太久都沒碰到算 ⏳ 到期
    A（18D→日）用 4H K 線看、最多追 60 天；B（日→3H）用 1H K 線看、最多追 20 天 */
-const SRX_EXP = { A: 60 * SRX_DAY, B: 20 * SRX_DAY };
-function srxJudge(s, bars, now) {                        // 純邏輯：回傳結果（還沒跑完回傳 null）
-  const up = s.dir > 0, risk = Math.abs(s.entry - s.sl); let best = 0, last = null;
-  const out = (st, px, t) => ({ st, exitPx: px, exitAt: t, r: +((up ? px - s.entry : s.entry - px) / risk).toFixed(2), chg: +((up ? px / s.entry - 1 : 1 - px / s.entry) * 100).toFixed(2), mfe: +best.toFixed(2) });
+/* 2026-12-11 起照實際出場規則判（v:2）：止損守 0.6、套框分批 10R 出 50%／20R 出 30%／50R 出 20%（R＝進場到 K8 影線）、進場後 18D 出現反向吞噬剩下全出；
+   同一根 K 碰到止損和止盈：保守先算止損。結果：win 三批都出完、sl 打到 0.6（可能已經先出過幾批）、htf 18D 吞噬出場、exp 追太久用最後價格結算（A 180 天、B 60 天） */
+const SRX_EXP = { A: 180 * SRX_DAY, B: 60 * SRX_DAY };
+function srxJudge(s, bars, now, h18) {                   // 純邏輯：回傳結果（還沒跑完回傳 null）；h18＝18D K 線（用來找吞噬出場，可不給）
+  const up = s.dir > 0, d = up ? 1 : -1, risk = Math.abs(s.entry - s.sl), sl = srxSl6(s.entry, s.sl), tps = SRX_TPL.map(([r]) => s.entry + d * r * risk);
+  let hx = null;
+  if (h18) for (let i = 1; i < h18.length; i++) { const b = h18[i]; if (b.end > s.et && b.end <= now && (up ? bearEngulf(h18[i - 1], b) : bullEngulf(h18[i - 1], b))) { hx = b; break; } }
+  let best = 0, last = null, rem = 1, got = 0, n = 0; const ex = [];
+  const out = (st, px, t) => {
+    if (rem > 1e-9) { got += rem * d * (px - s.entry) / risk; ex.push({ t, px, f: +rem.toFixed(2), why: st }); }
+    const r = +got.toFixed(2);
+    return { st, exitPx: px, exitAt: t, r, chg: +(r * risk / s.entry * 100).toFixed(2), mfe: +best.toFixed(2), tpN: n, exits: ex, sl6: sl, v: 2 };
+  };
   for (const b of bars) {
-    if (b.t < s.et) continue; last = b;
-    const hitSl = up ? b.l <= s.sl : b.h >= s.sl, hitTp = up ? b.h >= s.tp : b.l <= s.tp;
-    if (hitSl) return out('sl', s.sl, b.t);
-    best = Math.max(best, ((up ? b.h - s.entry : s.entry - b.l) / risk));   // 最多曾經跑到幾 R
-    if (hitTp) return out('tp', s.tp, b.t);
+    if (b.t < s.et) continue;
+    if (hx && b.t >= hx.end) return out('htf', hx.c, hx.end);
+    last = b;
+    if (up ? b.l <= sl : b.h >= sl) return out('sl', sl, b.t);
+    best = Math.max(best, d * ((up ? b.h : b.l) - s.entry) / risk);   // 最多曾經跑到幾 R
+    while (n < tps.length && tps[n] > 0 && (up ? b.h >= tps[n] : b.l <= tps[n])) { const [R, f] = SRX_TPL[n]; got += f * R; rem -= f; ex.push({ t: b.t, px: tps[n], f, why: 'tp' }); n++; }
+    if (n >= tps.length) { rem = 0; return out('win', tps[n - 1], b.t); }
   }
+  if (hx && now >= hx.end) return out('htf', hx.c, hx.end);
   if (last && now - s.et > (SRX_EXP[s.cfg] || SRX_EXP.B)) return out('exp', last.c, last.t);
-  return null;
+  return s.tpN === n && s.mfe === +best.toFixed(2) ? null : { prog: true, tpN: n, mfe: +best.toFixed(2), exits: ex, sl6: sl };   // 還在跑：記一下目前出了幾批
 }
 async function srxTrack() {
   const S = srxInit(), now = Date.now();
+  for (const s of S.sigs) if (['tp', 'sl', 'exp'].includes(s.st) && s.v !== 2) {   // 舊的 1:1 判法：重新照分批出場判一次
+    s.st = 'run'; s.chk = 0; for (const k of ['exitPx', 'exitAt', 'r', 'chg', 'mfe', 'tpN', 'exits']) delete s[k]; dirty = true;
+  }
   const run = S.sigs.filter(s => !s.st || s.st === 'run');
   for (const s of run) {                                  // 補齊舊訊號的欄位：1:1 價、進場時間（K8 收盤）
     if (!(s.entry > 0 && s.sl > 0) || s.entry === s.sl) { s.st = 'bad'; dirty = true; continue; }
@@ -3683,9 +3698,10 @@ async function srxTrack() {
   }
   const todo = run.filter(s => s.st === 'run' && now > s.et).sort((a, b) => (a.chk || 0) - (b.chk || 0)).slice(0, 40);   // 最久沒檢查的先看，一次最多 40 筆
   for (const s of todo) {
-    const iv = s.cfg === 'A' ? '4h' : '1h', ms = s.cfg === 'A' ? 4 * SRX_H : SRX_H;
-    let bars; try { bars = await xKl(s.sym, iv, ms, Math.min(600, Math.ceil((now - s.et) / ms) + 3)); } catch (e) { continue; }
-    const r = srxJudge(s, bars, now); if (r) Object.assign(s, r);
+    const age = now - s.et, A = s.cfg === 'A', iv = A ? (age < 95 * SRX_DAY ? '4h' : '1d') : (age < 24 * SRX_DAY ? '1h' : '4h'), ms = { '1h': SRX_H, '4h': 4 * SRX_H, '1d': SRX_DAY }[iv];
+    let bars, h18 = null; try { bars = await xKl(s.sym, iv, ms, Math.min(600, Math.ceil(age / ms) + 3)); } catch (e) { continue; }
+    try { const d1 = await xKl(s.sym, '1d', SRX_DAY, 420); h18 = srxClosed(srxResample(d1, 18 * SRX_DAY, 0), now); } catch (e) {}
+    const r = srxJudge(s, bars, now, h18); if (r) { if (r.prog) { delete r.prog; Object.assign(s, r); } else Object.assign(s, r); }
     s.chk = now; dirty = true; await sleep(150);
   }
 }

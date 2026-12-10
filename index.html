@@ -1424,6 +1424,10 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--g1)}
 .wxclock{border-color:#2f2b23;color:var(--g2)}
 .qspbox{background:linear-gradient(#111317,#0b0d10) padding-box,linear-gradient(120deg,#0a0a0a 0%,#3a3f47 20%,#c9d0da 40%,#ffffff 50%,#c9d0da 60%,#3a3f47 80%,#0a0a0a 100%) border-box;background-size:100% 100%,300% 300%;animation:fireflow 4s linear infinite}
 .qsph{color:var(--g2)}
+.qxbox{background:linear-gradient(#0c1310,#090e0b) padding-box,linear-gradient(120deg,#02140b 0%,#065f46 20%,#34d399 40%,#d1fae5 50%,#34d399 60%,#065f46 80%,#02140b 100%) border-box;background-size:100% 100%,300% 300%;animation:fireflow 4s linear infinite}
+.qxbox .qsph{color:#6ee7b7}.qxtag{color:#34d399;font-weight:700}
+@media (prefers-reduced-motion:reduce){.qxbox{animation:none}}
+.hsrx .srxhsum{margin:4px 0 10px;font-size:13px;color:var(--muted);line-height:1.8}.hsrx .stat tr{cursor:pointer}
 /* 頁面（選單打開的全螢幕頁） */
 .mnsheet{background:#060606}
 .mnsheethead{background:rgba(7,7,7,.92);border-bottom:1px solid #24211c;backdrop-filter:blur(10px)}
@@ -2355,6 +2359,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
         <div class="qbxsum" id="qBxSum"></div>
         <div class="tablewrap"><table class="stat qbxtab" id="qBxTab"></table></div>
           <div class="qspbox" id="qSpBx" hidden><div class="qsph">🗡 特級持倉<span>特級咒具的訊號開的單</span></div><div class="qbxsum" id="qSpBxSum"></div><div class="tablewrap"><table class="stat qbxtab" id="qSpBxTab"></table></div><details class="qspskip" id="qSpSkip" hidden><summary></summary><div id="qSpSkipList"></div></details></div>
+          <div class="qspbox qxbox" id="qXBx" hidden><div class="qsph">🔮 仙人指路持倉<span>仙人指路（K8）的訊號開的單</span></div><div class="qbxsum" id="qXBxSum"></div><div class="tablewrap"><table class="stat qbxtab" id="qXBxTab"></table></div></div>
       </div>
       <div class="tabs" role="tablist">
         <button role="tab" id="qTabCards" aria-selected="true">訊號卡片</button>
@@ -2366,6 +2371,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
         <div class="qdsrc"><label class="tzsel">資料 <select id="qDataSrc"><option value="real">🤖 實盤（Bitunix 真實下單）</option><option value="sim">模擬（訊號＋回測）</option></select></label><button class="iconbtn" id="qLtReset">從現在重新開始計算</button><span class="qltmsg" id="qDataNote"></span></div>
         <div id="qPnl"></div>
         <div class="qspbox" id="qSpBox" hidden><div class="qsph">🗡 特級交易<span>特級咒具的訊號真實下單的成績</span></div><div id="qSpPnl"></div><div class="qkpi" id="qSpKpi"></div></div>
+        <div class="qspbox qxbox" id="qXBox" hidden><div class="qsph">🔮 仙人指路<span>仙人指路的訊號真實下單的成績</span></div><div id="qXPnl"></div><div class="qkpi" id="qXKpi"></div></div>
         <div id="qRecon" hidden></div>
         <div class="qeq">
           <div class="qeqh"><b>資金曲線</b><span id="qEqTitle"></span><label class="tzsel qeqper" id="qePerWrap" hidden>範圍 <select id="qe_per" aria-label="資金曲線的範圍"><option value="cur">本期（跟持倉區的特級交易權益一致）</option><option value="all">全部特級交易紀錄</option></select></label></div>
@@ -2449,7 +2455,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
   <section class="col right">
     <div class="panel qside" id="qTabPanel" hidden>
       <div class="qsideh"><h2>歷史紀錄</h2><span>點一行開啟圖表</span></div>
-      <div class="hseg" id="hSeg" role="tablist" aria-label="歷史紀錄種類"><button class="btn" role="tab" id="hSegTr" aria-selected="true">📋 交易紀錄</button><button class="btn" role="tab" id="hSegTl" aria-selected="false" hidden>📜 特級咒具歷史</button></div>
+      <div class="hseg" id="hSeg" role="tablist" aria-label="歷史紀錄種類"><button class="btn" role="tab" id="hSegTr" aria-selected="true">📋 交易紀錄</button><button class="btn" role="tab" id="hSegTl" aria-selected="false" hidden>📜 特級咒具歷史</button><button class="btn" role="tab" id="hSegX" aria-selected="false" hidden>🔮 仙人指路歷史</button></div>
     </div>
     <div class="panel" id="statPanel">
       <h2>數據框（15 分鐘，全部歷史）</h2>
@@ -2545,6 +2551,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 <div id="mnpKline" class="mnkline"></div>
 <div id="mnpEq" class="mneq"></div>
 <div id="mnpToolH" class="tlwrap" hidden></div>
+<div id="hSrxH" class="tlwrap hsrx" hidden></div>
 <div id="mnpSet" class="mnacctwrap">
   <div class="mnacct"><div><span class="mnlab">登入的 Bitunix UID</span><b id="mnUid"></b> <span id="mnRole"></span></div><button class="btn" id="mnLogout">登出</button></div>
   <div class="mnsim" id="mnSim" hidden></div>
@@ -8347,21 +8354,25 @@ function warRender() {
 // ---------- 資金曲線 ----------
 function warBalance(D) {                                // 資金曲線：先算好資料，畫的部分在動畫迴圈裡（線會流動）
   const since = SPONLY && SRVLT.cfg ? SRVLT.cfg.spBudAt || SRVLT.cfg.spStartAt || 0 : 0;   // 🗡 跟「特級交易權益」同一個起點：按「重新開始」後曲線也從頭畫
-  const cl = D.trades.filter(t => t.status !== 'open' && t.exitAt && (!since || eqInPer(t, since))).slice().sort((a, b) => a.exitAt - b.exitAt).slice(-80);
-  const start = D.eq - cl.reduce((a, t) => a + wNet(t), 0); let v = start; const pts = [start, ...cl.map(t => (v += wNet(t)))];
-  if (D.open.length || pts.length < 2) pts.push(D.eq);
-  $('wxBalV').textContent = D.eq.toFixed(2) + 'U'; const ch = D.eq - start; $('wxBalD').innerHTML = `<b class="${ch >= 0 ? 'qg' : 'qr'}">${wU(ch)}</b>・${since ? `${fmtT(since).slice(0, 5)} 起 ` : '最近 '}${cl.length} 筆`;
-  $('wxBalSub').textContent = `${D.sim ? '模擬盤' : '實盤'}・${SPONLY ? '🗡 特級' : '一般＋特級'}`;
-  const key = pts.map(x => x.toFixed(4)).join(','); if (!WAR.bal || WAR.bal.key !== key) WAR.bal = { key, pts, cl, up: ch >= 0, at: performance.now() };
+  const XT = SPONLY ? (SRVLT.trades || []).filter(t => t.src === 'srx' && (!since || eqInPer(t, since))) : [], hasX = XT.length > 0;   // 🔮 仙人指路：一起算進總和，另外畫一條綠線
+  const xun = XT.filter(t => t.status === 'open').reduce((a, t) => a + (+t.upnl || 0) - Math.abs(+t.fee || 0) + (+t.funding || 0), 0), xOpen = XT.some(t => t.status === 'open');
+  const xAll = XT.filter(t => t.status !== 'open' && t.exitAt), E = D.eq + xAll.reduce((a, t) => a + wNet(t), 0) + xun;
+  const cl = D.trades.filter(t => t.status !== 'open' && t.exitAt && (!since || eqInPer(t, since))).concat(xAll).sort((a, b) => a.exitAt - b.exitAt).slice(-80);
+  const start = E - xun - cl.reduce((a, t) => a + wNet(t), 0); let v = start, vs = start, vx = start; const pts = [start, ...cl.map(t => (v += wNet(t)))];
+  const sP = [start, ...cl.map(t => (t.src === 'srx' ? vs : (vs += wNet(t))))], xP = [start, ...cl.map(t => (t.src === 'srx' ? (vx += wNet(t)) : vx))];
+  if (D.open.length || xOpen || pts.length < 2) { pts.push(E); xP.push(vx + xun); sP.push(E - (vx + xun - start)); }
+  $('wxBalV').textContent = E.toFixed(2) + 'U'; const ch = E - start; $('wxBalD').innerHTML = `<b class="${ch >= 0 ? 'qg' : 'qr'}">${wU(ch)}</b>・${since ? `${fmtT(since).slice(0, 5)} 起 ` : '最近 '}${cl.length} 筆`;
+  $('wxBalSub').textContent = `${D.sim ? '模擬盤' : '實盤'}・${SPONLY ? (hasX ? '🗡 特級＋🔮 仙人' : '🗡 特級') : '一般＋特級'}`;
+  const key = pts.map(x => x.toFixed(4)).join(',') + (hasX ? '|' + xP.map(x => x.toFixed(4)).join(',') : ''); if (!WAR.bal || WAR.bal.key !== key) WAR.bal = { key, pts, cl, sP: hasX ? sP : null, xP: hasX ? xP : null, up: ch >= 0, at: performance.now() };
 }
 function warBalDraw(now, reduce) {                       // 📈 動態資金曲線：從左畫到右、亮光沿著線跑、最後一點在呼吸
   const cv = $('wxBal'), B = WAR.bal; if (!cv || !B) return; const r = cv.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const pts = B.pts, cl = B.cl, col = B.up ? '#34d399' : '#f87171', rgb = B.up ? '52,211,153' : '248,113,113', barH = cl.length ? 34 : 0, top = 10, bot = h - barH - 12;
+  const pts = B.pts, cl = B.cl, col = B.xP ? '#c084fc' : B.up ? '#34d399' : '#f87171', rgb = B.xP ? '192,132,252' : B.up ? '52,211,153' : '248,113,113',   /* 🔮 有仙人指路：總和用紫色（跟資金曲線頁一樣），綠色留給仙人指路 */ barH = cl.length ? 34 : 0, top = 10, bot = h - barH - 12;
   g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { const y = top + i * (bot - top) / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   for (let i = 0; i < 8; i++) { const x = (i + 1) * w / 9; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); }
-  let lo = Math.min(...pts), hi = Math.max(...pts); if (hi - lo < Math.abs(hi) * 0.002 + 1e-9) { const m = (hi + lo) / 2, e = Math.max(Math.abs(m) * 0.004, 0.5); lo = m - e; hi = m + e; }
+  const ext = B.xP ? pts.concat(B.xP, B.sP) : pts; let lo = Math.min(...ext), hi = Math.max(...ext); if (hi - lo < Math.abs(hi) * 0.002 + 1e-9) { const m = (hi + lo) / 2, e = Math.max(Math.abs(m) * 0.004, 0.5); lo = m - e; hi = m + e; }
   const X = i => 10 + i / Math.max(1, pts.length - 1) * (w - 20), wave = cl.length ? 0 : 1;
   const Y = (p, i) => top + 6 + (1 - (p - lo) / (hi - lo)) * (bot - top - 12) + (wave && !reduce ? Math.sin(now / 500 + i * 0.9) * 2 : 0);
   const prog = reduce ? 1 : Math.min(1, (now - B.at) / 1400), ease = 1 - Math.pow(1 - prog, 3), N = pts.length;
@@ -8372,6 +8383,11 @@ function warBalDraw(now, reduce) {                       // 📈 動態資金曲
   const grd = g.createLinearGradient(0, top, 0, bot); grd.addColorStop(0, `rgba(${rgb},.38)`); grd.addColorStop(1, `rgba(${rgb},0)`);
   path(); g.lineTo(tip[0], bot); g.lineTo(P[0][0], bot); g.closePath(); g.fillStyle = grd; g.fill();
   if (!reduce) { const sx = ((now / 3200) % 1.4 - 0.2) * w, sg = g.createLinearGradient(sx - 60, 0, sx + 60, 0); sg.addColorStop(0, `rgba(${rgb},0)`); sg.addColorStop(0.5, `rgba(255,255,255,.10)`); sg.addColorStop(1, `rgba(${rgb},0)`); g.save(); path(); g.lineTo(tip[0], bot); g.lineTo(P[0][0], bot); g.closePath(); g.clip(); g.fillStyle = sg; g.fillRect(sx - 60, top, 120, bot - top); g.restore(); }   // 漸層上的亮光掃過去
+  if (B.xP && !wave) {                                  // 🔮 總和之外，再畫 🗡 特級（紅）、🔮 仙人指路（綠）兩條細線（跟著一起長出來）
+    const sub = (L, c) => { g.save(); g.beginPath(); L.forEach((p, i) => { if (i > lenTo + 1e-6) return; const x = X(i), y = Y(p, i); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.strokeStyle = c; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.globalAlpha = .9; g.stroke(); g.restore(); };
+    sub(B.sP, '#f87171'); sub(B.xP, '#22c55e');
+    g.font = '10px sans-serif'; let lx = 70; [['總和', col], ['特級', '#f87171'], ['仙人', '#22c55e']].forEach(([t, c]) => { g.fillStyle = c; g.fillRect(lx, top + 3, 9, 3); g.fillStyle = '#9aa3b5'; g.fillText(t, lx + 12, top + 8); lx += 12 + g.measureText(t).width + 10; });
+  }
   g.save(); path(); g.strokeStyle = col; g.lineWidth = 2.4; g.lineJoin = 'round'; g.shadowColor = col; g.shadowBlur = 10; g.stroke(); g.restore();
   if (!reduce && prog >= 1) { const q = (now / 2600) % 1, k = q * (P.length - 1), i0 = Math.floor(k), f = k - i0, a = P[i0], b = P[Math.min(P.length - 1, i0 + 1)], x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;   // 一顆亮光沿著線跑
     const rg = g.createRadialGradient(x, y, 0, x, y, 14); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.3, `rgba(${rgb},.7)`); rg.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = rg; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
@@ -9427,9 +9443,9 @@ function mnInit() {
   if ($('msgAnnHost') && $('qAnnBox')) { $('msgAnnHost').appendChild($('qAnnBox')); $('qAnnBox').hidden = false; }   // 📨 把「更新通知」發送區從設定搬到「發送訊息」頁（整頁本來就只有擁有者看得到）
   // 主畫面原本的區塊搬進選單：成功率（資料來源、統計）、資金曲線、歷史紀錄（查幣種＋特級咒具歷史）
   const H = $('qHist'), ST = $('mnpStats');
-  for (const el of [H.querySelector('.qdsrc'), $('qPnl'), $('qSpBox'), $('qRecon'), $('qKpi')]) if (el) ST.appendChild(el);
+  for (const el of [H.querySelector('.qdsrc'), $('qPnl'), $('qSpBox'), $('qXBox'), $('qRecon'), $('qKpi')]) if (el) ST.appendChild(el);
   $('mnpEq').appendChild(H.querySelector('.qeq'));
-  const TP = $('qTabPanel'); $('hSeg').after($('qFind').parentElement); TP.appendChild($('mnpToolH'));
+  const TP = $('qTabPanel'); $('hSeg').after($('qFind').parentElement); TP.appendChild($('mnpToolH')); TP.appendChild($('hSrxH'));
   $('qTabCards').parentElement.hidden = true; H.hidden = false;   // 主畫面不再有分頁；統計照樣在背景計算
   let n = 0, grp = '';
   $('mnList').innerHTML = '<i class="mnpill" aria-hidden="true"></i>' + MN_ITEMS.map(([k, ic, t, , col, g]) => `${g !== grp ? `<div class="mngrp">${(grp = g)}</div>` : ''}<button class="mnitem${k === 'tool' ? ' fire' : ''}" data-k="${k}" style="--mc:${col}"><span class="mnno">${String(++n).padStart(2, '0')}</span><span class="mnic" aria-hidden="true">${ic}</span>${t}</button>`).join('');
@@ -9492,7 +9508,7 @@ const srxDir = d => d > 0 ? '<span class="srxup">🟢 做多</span>' : '<span cl
 const srxMode = c => c === 'A' ? '18D→日' : '日→3H';
 function srxMsg(id, ok, t) { const el = $(id); if (!el) return; el.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); el.textContent = t; }
 async function srxLoad(poll) {
-  try { SRX.d = await srvFetch('/api/srx', { op: 'get' }); if (poll && $('srxFluxCv') && !SRX.d.locked) srxUpdate(); else srxRender(); }
+  try { SRX.d = srxNorm(await srvFetch('/api/srx', { op: 'get' })); if (poll && $('srxFluxCv') && !SRX.d.locked) srxUpdate(); else srxRender(); }
   catch (e) { if (/還沒解鎖|403|locked/.test(e.message)) srxLocked(); else if (!poll) $('mnpSrx').innerHTML = `<div class="srx"><p class="mnmsg bad">${esc(e.message)}</p></div>`; }
 }
 function srxLocked() {
@@ -9502,13 +9518,15 @@ function srxLocked() {
   $('srxUnlock').onclick = async () => { try { await srvFetch('/api/srx', { op: 'unlock', pw: $('srxPw').value }); srxLoad(); } catch (e) { srxMsg('srxUmsg', 0, e.message); } };
   $('srxPw').onkeydown = e => { if (e.key === 'Enter') $('srxUnlock').click(); };
 }
-const SRX_RES = { tp: ['🎯 止盈', 'srxup'], sl: ['❌ 止損', 'srxdn'], exp: ['⏳ 到期', 'srxexp'] };
+const SRX_RES = { win: ['🎯 全部止盈', 'srxup'], tp: ['🎯 止盈', 'srxup'], sl: ['❌ 止損', 'srxdn'], htf: ['🔮 18D 吞噬出場', 'srxexp'], exp: ['⏳ 到期', 'srxexp'] };
+const srxNorm = d => { (d && d.hist || []).forEach(h => { if (!h.st0) { h.st0 = h.st; h.st = (+h.r || 0) > 0 ? 'tp' : h.st === 'exp' ? 'exp' : 'sl'; } }); return d; };   // 畫面上的顏色／篩選：賺錢＝🎯、虧錢＝❌（st0 是伺服器給的實際出場方式）
+const srxResOf = s0 => { const s = { ...s0, st: s0.st0 || s0.st }; return s.st === 'sl' && (s.tpN || 0) > 0 ? [`🎯 出 ${s.tpN} 批後止損`, (+s.r || 0) >= 0 ? 'srxup' : 'srxdn'] : s.st === 'htf' ? ['🔮 18D 吞噬出場', (+s.r || 0) >= 0 ? 'srxup' : 'srxdn'] : SRX_RES[s.st] || ['—', '']; };
 const srxDur = ms => { const h = Math.max(0, Math.round(ms / 3600000)); return h < 48 ? `${h} 小時` : `${Math.round(h / 24)} 天`; };
 const srxTime = t => { if (!t) return '—'; const d = new Date(t + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const srxR = r => `${r >= 0 ? '+' : ''}${(+r || 0).toFixed(2)}R`;
-const srxHistSum = d => { const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), ex = n('exp'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
-  return `已跑完 <b>${h.length}</b>　🎯 <b class="srxup">${tp}</b>　❌ <b class="srxdn">${sl}</b>　⏳ <b>${ex}</b>　勝率 <b>${tp + sl ? Math.round(tp / (tp + sl) * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
-const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl, pTp: s.tp, et: s.et, hist: s });
+const srxHistSum = d => { const h = d.hist || [], w = h.filter(s => (+s.r || 0) > 0).length, l = h.filter(s => (+s.r || 0) <= 0).length, R = h.reduce((a, s) => a + (+s.r || 0), 0);
+  return `已跑完 <b>${h.length}</b>　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>　勝率 <b>${h.length ? Math.round(w / h.length * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
+const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl6 || s.sl, sl0: s.sl, et: s.et, tpN: s.tpN || 0, hist: s });
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
 /* 🔮 仙人指路版面：左邊選單（反應爐／訊號／持倉／設定）＋上面搜尋列＋中間 3D 場景（canvas 自己畫，不靠外部套件）
    反應爐：每座塔＝一個跑完的訊號（高度＝R），環上的光點＝等待中的訊號和持倉，新訊號進場會打閃電進核心
@@ -9535,7 +9553,7 @@ function srxList(d, v) {
   if (q) L = L.filter(x => srxSym(x.sym).includes(q));
   return L;
 }
-const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${(SRX_RES[x.st] || ['—'])[0]} ${srxR(x.h.r)}`;
+const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${srxResOf(x.h)[0]} ${srxR(x.h.r)}`;
 const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
 const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
@@ -9548,9 +9566,9 @@ function srxDetHtml(d) {
 }
 function srxPanelHtml(d) {
   const v = SRX.view, L = srxList(d, v), f = SRX.flt || 'all';
-  const flt = v === 'sig' ? `<div class="sxflt" role="group" aria-label="篩選訊號">${[['all', '全部'], ['wait', '⏳ 等待'], ['tp', '🎯 止盈'], ['sl', '❌ 止損'], ['exp', '⌛ 到期']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p>` : '';
-  const empty = SRX.q ? '找不到這個幣' : v === 'pos' ? '目前沒有仙人指路的持倉' : `還沒有訊號${d.runN ? `（${d.runN} 個訊號還在跑，碰到 1:1 或 K8 止損就會出現）` : ''}`;
-  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">訊號 K8 收盤進場後，先碰到 1:1 算止盈、先碰到 K8 止損算止損（同一根 K 都碰到算止損）；A 超過 60 天、B 超過 20 天都沒碰到算到期。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
+  const flt = v === 'sig' ? `<div class="sxflt" role="group" aria-label="篩選訊號">${[['all', '全部'], ['wait', '⏳ 等待'], ['tp', '🎯 賺'], ['sl', '❌ 賠'], ['exp', '⌛ 到期']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p>` : '';
+  const empty = SRX.q ? '找不到這個幣' : v === 'pos' ? '目前沒有仙人指路的持倉' : `還沒有訊號${d.runN ? `（${d.runN} 個訊號還在跑，出場完就會出現）` : ''}`;
+  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、止損守 0.6、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來，賺錢算 🎯、虧錢算 ❌。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
 }
 function srxKpiHtml(d) {
   const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
@@ -9595,7 +9613,7 @@ function srxSetBind(d) {
       const body = { op: 'set', on: $('srxOn').checked, a: $('srxA').checked, b: $('srxB').checked, unit: $('srxUnit').value,
         max: $('srxMax').value === '' ? null : +$('srxMax').value, cap: +$('srxCap').value || 0,
         maxOpen: +$('srxMaxOpen').value || 0 };
-      const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = r.srx; srxMsg('srxSaveMsg', 1, '已儲存'); srxUpdate();
+      const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = srxNorm(r.srx); srxMsg('srxSaveMsg', 1, '已儲存'); srxUpdate();
     } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
   if (d.admin) {
@@ -9790,16 +9808,17 @@ function srxChartExplain(p) {
     </ul><p class="srxwnote">18D 出現${up ? '黑吞' : '紅吞'}就全數出場${p.out ? '（已出現，正在出場）' : ''}。1R＝進場到 K8 影線的距離（止盈照這個算）；止損守在進場和影線之間的 0.6。</p></div>`;
 }
 function srxHistExplain(p) {
-  const s = p.hist, up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', R = SRX_RES[s.st] || ['—', ''];
-  const why = s.st === 'tp' ? `先碰到 <b>1:1</b>（${srxPr(s.tp)}）` : s.st === 'sl' ? `先碰到 <b>K8 止損</b>（${srxPr(s.sl)}）` : `${p.tpair === 'A' ? 60 : 20} 天內都沒碰到 1:1 或 K8 止損，用最後價格 ${srxPr(s.exitPx)} 結算`;
-  return `<div class="srxchexp"><p class="srxchk"><b>${srxMode(p.tpair)} K8 ${up ? '做多' : '做空'}</b>　結果 <b class="${R[1]}">${R[0]} ${srxR(s.r)}</b>（${s.chg >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%）・歷時 ${srxDur((s.exitAt || 0) - (s.et || 0))}${s.st !== 'tp' && s.mfe > 0 ? `・最多曾跑到 +${(+s.mfe).toFixed(2)}R` : ''}</p>
+  const s = { ...p.hist, st: p.hist.st0 || p.hist.st }, up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', R = srxResOf(s), n = s.tpN || 0;
+  const tpTxt = n ? `先分批止盈 ${n} 次（${SRX_TPL.slice(0, n).map(([r, f]) => `${r}R 出 ${Math.round(f * 100)}%`).join('、')}），` : '';
+  const why = s.st === 'win' ? `<b>10R／20R／50R 三批都出完</b>` : s.st === 'sl' ? `${tpTxt}${n ? '剩下的' : ''}打到 <b>0.6 止損</b>（${srxPr(s.sl6 || s.sl)}）` : s.st === 'htf' ? `${tpTxt}18D 出現${up ? '黑吞' : '紅吞'}，剩下的<b>全數出場</b>（${srxPr(s.exitPx)}）` : `${tpTxt}追蹤 ${p.tpair === 'A' ? 180 : 60} 天還沒出場完，剩下的用最後價格 ${srxPr(s.exitPx)} 結算`;
+  return `<div class="srxchexp"><p class="srxchk"><b>${srxMode(p.tpair)} K8 ${up ? '做多' : '做空'}</b>　結果 <b class="${R[1]}">${R[0]} ${srxR(s.r)}</b>（${s.chg >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%）・歷時 ${srxDur((s.exitAt || 0) - (s.et || 0))}${s.st !== 'win' && s.mfe > 0 ? `・最多曾跑到 +${(+s.mfe).toFixed(2)}R` : ''}</p>
     <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>，之後${why}。</p>
     <ul class="srxchul">
       <li><span class="srxcd wh"></span>進場 <b>${srxPr(s.entry)}</b>（K8 收盤，${srxTime(s.et)}）</li>
-      <li><span class="srxcd rd"></span>K8 止損 <b>${srxPr(s.sl)}</b>（K8 ${up ? '最低' : '最高'}影線）</li>
-      <li><span class="srxcd gr"></span>1:1 止盈 <b>${srxPr(s.tp)}</b></li>
-      <li><span class="srxcd yl"></span>出場 <b>${srxPr(s.exitPx)}</b>（${srxTime(s.exitAt)}）</li>
-    </ul></div>`;
+      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(s.sl6 || s.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(s.sl)}）</li>
+      ${srxTpLis(s.entry, s.sl, n)}
+      <li><span class="srxcd yl"></span>最後出場 <b>${srxPr(s.exitPx)}</b>（${srxTime(s.exitAt)}）</li>
+    </ul><p class="srxwnote">結果 ${srxR(s.r)} 是各批加起來（1R＝進場到 K8 影線的距離）。</p></div>`;
 }
 function srxChEnsure() {
   if (SRXCH.ch) return;
@@ -9862,7 +9881,7 @@ function srxChartOpen(pos) {
     $('srxChDlg').addEventListener('close', () => { cancelAnimationFrame(SRXCH.raf); SRXCH.raf = 0; });
     $('srxChDlg').addEventListener('click', e => { if (e.target === $('srxChDlg')) $('srxChDlg').close(); });
   }
-  $('srxChT').textContent = `🔮 ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)} K8${pos.hist ? '・' + (SRX_RES[pos.hist.st] || [''])[0] : ''}`;
+  $('srxChT').textContent = `🔮 ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)} K8${pos.hist ? '・' + srxResOf(pos.hist)[0] : ''}`;
   if (pos.wait) {                                        // ⏳ 等待中的訊號：用伺服器算好的 K8 門檻／預計進場畫圖
     $('srxChT').textContent = `⏳ ${pos.sym.replace(/USDT$/, '')}・${pos.dir > 0 ? '做多' : '做空'}・${srxMode(pos.tpair)}・等 K8`;
     $('srxChTf').innerHTML = `<span class="srxwtf">${pos.tpair === 'A' ? '日線' : '3H'} K 線（跟掃描用的同一套）</span><button type="button" class="btn" id="srxWRe">🔄 重新整理</button>`;
@@ -9891,11 +9910,11 @@ async function srxChartLoad(tf) {
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
-    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', p.hist ? 'K8 止損' : '止損 0.6'); if (!p.hist && p.sl0 && p.sl0 !== p.pSl) line(p.sl0, '#9ca3af', 'K8 影線'); if (p.hist) line(p.pTp, '#22c55e', '1:1'); else SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.sl0 || p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
+    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', '止損 0.6'); if (p.sl0 && p.sl0 !== p.pSl) line(p.sl0, '#9ca3af', 'K8 影線'); SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.sl0 || p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
     const near = t => { let best = null, bd = 1e18; for (const b of B) { const d = Math.abs(b.t - t); if (d < bd) { bd = d; best = b; } } return best; }, mk = [];
     const ent = p.et ? near(p.et) : null;
     if (ent) mk.push({ time: ent.t / 1000, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.dir > 0 ? '#22c55e' : '#ef4444', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', text: 'K8 進場' });
-    const H = p.hist; if (H && H.exitAt) { line(H.exitPx, '#f5b041', '出場', 1); const xb = near(H.exitAt); if (xb && (!ent || xb.t !== ent.t)) mk.push({ time: xb.t / 1000, position: p.dir > 0 ? 'aboveBar' : 'belowBar', color: H.st === 'tp' ? '#22c55e' : H.st === 'sl' ? '#ef4444' : '#f5b041', shape: 'circle', text: (SRX_RES[H.st] || [''])[0] }); }
+    const H = p.hist; if (H && H.exitAt) { line(H.exitPx, '#f5b041', '出場', 1); const ex = (H.exits && H.exits.length ? H.exits : [{ t: H.exitAt, why: H.st, f: 1 }]); ex.forEach(e => { const xb = near(e.t); if (xb && (!ent || xb.t !== ent.t)) mk.push({ time: xb.t / 1000, position: p.dir > 0 ? 'aboveBar' : 'belowBar', color: e.why === 'tp' || e.why === 'win' ? '#22c55e' : e.why === 'sl' ? '#ef4444' : '#f5b041', shape: 'circle', text: e.why === 'tp' ? `止盈 出${Math.round(e.f * 100)}%` : e.why === 'sl' ? `止損 ${Math.round(e.f * 100)}%` : e.why === 'htf' ? `18D 吞噬 ${Math.round(e.f * 100)}%` : `到期 ${Math.round(e.f * 100)}%` }); }); }
     mk.sort((a, b) => a.time - b.time); SRXCH.se.setMarkers(mk);
     const ts = SRXCH.ch.timeScale(), idx = t => { const i = B.findIndex(b => b.t >= t); return i < 0 ? B.length - 1 : i; }, ei = idx(p.et || 0), xi = H && H.exitAt ? idx(H.exitAt) : ei, vis = Math.max(60, Math.min(240, Math.round($('srxChBox').clientWidth / 5))), span = xi - ei;
     if (span > vis * .7) ts.setVisibleLogicalRange({ from: Math.max(-5, ei - 15), to: Math.min(B.length + 5, xi + 15) });
@@ -9919,16 +9938,30 @@ function pgAnim(k) {                                   // 新頁面：標題從�
   kids.forEach((c, i) => { c.classList.remove('pgin'); c.style.setProperty('--i', i); void c.offsetWidth; c.classList.add('pgin'); c.addEventListener('animationend', () => c.classList.remove('pgin'), { once: true }); });
 }
 const HSEG = { tab: 'tr' };
-function hSeg(t) {                                     // 歷史紀錄：交易紀錄／特級咒具歷史
-  HSEG.tab = t === 'tl' && SRVLT.toolOk ? 'tl' : 'tr'; const tl = HSEG.tab === 'tl';
-  $('hSegTl').hidden = !SRVLT.toolOk; $('hSegTr').setAttribute('aria-selected', String(!tl)); $('hSegTl').setAttribute('aria-selected', String(tl));
-  $('hSegTr').classList.toggle('primary', !tl); $('hSegTl').classList.toggle('primary', tl);
-  $('qTabWrap').hidden = tl; $('qFind').parentElement.hidden = tl; $('mnpToolH').hidden = !tl;
+const srxHistOk = () => !!(MINE() && ((SRVLT.cfg && SRVLT.cfg.srxOn) || (SRVLT.trades || []).some(t => t.src === 'srx') || (SRX.d && !SRX.d.locked)));
+function hSrxRender() {                                // 📋 歷史紀錄 →「🔮 仙人指路歷史」：跑完的仙人指路訊號（照實際出場規則算），點一行看圖表
+  const el = $('hSrxH'), d = SRX.d; if (!el || el.hidden) return;
+  if (!d) { el.innerHTML = '<p class="tlsub">載入中…</p>'; return; }
+  if (d.locked) { el.innerHTML = '<p class="tlsub">仙人指路還沒解鎖：到「☰ 選單 → 仙人指路」輸入密碼後才看得到。</p>'; return; }
+  const h = d.hist || [], tr = (s, i) => { const R = srxResOf(s), r = +s.r || 0; return `<tr data-i="${i}" title="點一下開啟圖表"><td>${srxTime(s.et)}</td><td><b>${esc(srxSym(s.sym))}</b></td><td>${s.cfg === 'A' ? '18D→日' : '日→3H'}</td><td><span class="chip ${s.dir > 0 ? 'long' : 'short'}">${s.dir > 0 ? '做多' : '做空'}</span></td><td>${srxPr(s.entry)}</td><td class="${R[1]}">${R[0]}</td><td class="${r > 0 ? 'qg' : r < 0 ? 'qr' : ''}"><b>${srxR(r)}</b></td><td>${(+s.chg || 0) >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%</td><td>${srxDur((s.exitAt || 0) - (s.et || 0))}</td></tr>`; };
+  el.innerHTML = `<div class="tlhead"><div><b>🔮 仙人指路歷史</b><span class="tlsub">跑完的仙人指路訊號，照實際出場規則算（止損守 0.6、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出），看的是訊號本身，跟有沒有下單無關。點一行看圖表。</span></div></div>
+    <p class="srxhsum">${srxHistSum(d)}</p>
+    <div class="tablewrap"><table class="stat" id="hSrxTab"><thead><tr><th>進場（台北）</th><th>幣種</th><th>模式</th><th>方向</th><th>進場價</th><th>結果</th><th>R</th><th>漲跌</th><th>歷時</th></tr></thead><tbody>${h.length ? h.map(tr).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px">還沒有跑完的訊號（剛更新時舊訊號要照新規則重新判，約一小時內會陸續出現）</td></tr>'}</tbody></table></div>`;
+  $('hSrxTab').onclick = e => { const r = e.target.closest('tr[data-i]'); const s = r && h[+r.dataset.i]; if (s) srxChartOpen(srxHistPos(s)); };
+}
+async function hSrxLoad() { try { SRX.d = srxNorm(await srvFetch('/api/srx', { op: 'get' })); } catch (e) { if (!SRX.d) { $('hSrxH').innerHTML = `<p class="tlsub">讀取失敗：${esc(e.message)}</p>`; return; } } hSrxRender(); }
+function hSeg(t) {                                     // 歷史紀錄：交易紀錄／特級咒具歷史／🔮 仙人指路歷史
+  const xok = srxHistOk();
+  HSEG.tab = t === 'tl' && SRVLT.toolOk ? 'tl' : t === 'x' && xok ? 'x' : 'tr'; const tl = HSEG.tab === 'tl', hx = HSEG.tab === 'x', trv = !tl && !hx;
+  $('hSegTl').hidden = !SRVLT.toolOk; $('hSegX').hidden = !xok;
+  [['hSegTr', trv], ['hSegTl', tl], ['hSegX', hx]].forEach(([id, on]) => { $(id).setAttribute('aria-selected', String(on)); $(id).classList.toggle('primary', on); });
+  $('qTabWrap').hidden = !trv; $('qFind').parentElement.hidden = !trv; $('mnpToolH').hidden = !tl; $('hSrxH').hidden = !hx;
   clearInterval(TL.timer);
-  if (tl) { $('mnpToolH').innerHTML = '<p class="tlsub">載入中…</p>'; tlLoad('toolh'); TL.timer = setInterval(() => { if (MN_PAGE === 'hist' && HSEG.tab === 'tl' && TL.d && document.activeElement !== $('tlHf')) tlLoad('toolh'); }, 30000); }
+  if (hx) { hSrxRender(); hSrxLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'hist' && HSEG.tab === 'x' && !($('srxChDlg') && $('srxChDlg').open)) hSrxLoad(); }, 60000); }
+  else if (tl) { $('mnpToolH').innerHTML = '<p class="tlsub">載入中…</p>'; tlLoad('toolh'); TL.timer = setInterval(() => { if (MN_PAGE === 'hist' && HSEG.tab === 'tl' && TL.d && document.activeElement !== $('tlHf')) tlLoad('toolh'); }, 30000); }
   else renderHist();
 }
-$('hSegTr').onclick = () => hSeg('tr'); $('hSegTl').onclick = () => hSeg('tl');
+$('hSegTr').onclick = () => hSeg('tr'); $('hSegTl').onclick = () => hSeg('tl'); $('hSegX').onclick = () => hSeg('x');
 function mnOpen(k) {
   mnDrawer(false);
   if (k !== 'srx') srxFluxStop();                      // 🧲 離開仙人指路就停掉磁通動畫，避免背景一直跑
@@ -11771,10 +11804,10 @@ function kpi(name, list) {
   return `<div><span>${name}</span><b>${Number.isFinite(R.r) ? R.r.toFixed(1) + '%' : '—'}</b><em>成功 ${R.w}／失敗 ${R.f}${R.be ? `／🛡 撞保本 ${R.be}（不算勝率）` : ''}${R.to ? `／逾時 ${R.to}` : ''}${R.op ? `／進行中 ${R.op}` : ''}</em>${bar}<em class="qsum">總和 <b class="${R.net >= 0 ? 'pos' : 'neg'}">${pnlS(R.net)}</b></em></div>`;
 }
 const pnlS = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '%';
-function pnlBox(list, title, view) {
+function pnlBox(list, title, view, desc) {
   const R = rate(list), n = R.d, V = rate(view || list), filtered = view && view.length !== list.length;
   const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-  return `<div class="qpnl"><div class="qpnlh">${title}<em>共 ${R.cnt} 筆，持有中的單用現價的浮動損益一起算（藍字），每 3 秒更新。${SPONLY ? '特級交易：止損＝4H／1H FVG／OB 的低點（做空＝高點），止盈 1:1，或持有到期出場。' : `成功單${T.exit === 'lock' ? (T.step > 0 ? `跑回鎖利線出場（+${T.tp}% 起，每多 ${T.step}% 上調一次）` : `跑回 +${T.tp}% 就以 +${T.tp}% 出場`) : `一律 +${T.tp}%`}，失敗單一律 −${T.sl}%，逾時用到期價格。`}單位是單筆保證金的 %，100% 就是一份保證金。沒扣手續費。</em></div>
+  return `<div class="qpnl"><div class="qpnlh">${title}<em>共 ${R.cnt} 筆，持有中的單用現價的浮動損益一起算（藍字），每 3 秒更新。${desc ? desc : SPONLY ? '特級交易：止損＝4H／1H FVG／OB 的低點（做空＝高點），止盈 1:1，或持有到期出場。' : `成功單${T.exit === 'lock' ? (T.step > 0 ? `跑回鎖利線出場（+${T.tp}% 起，每多 ${T.step}% 上調一次）` : `跑回 +${T.tp}% 就以 +${T.tp}% 出場`) : `一律 +${T.tp}%`}，失敗單一律 −${T.sl}%，逾時用到期價格。`}單位是單筆保證金的 %，100% 就是一份保證金。沒扣手續費。</em></div>
     <div class="qpnlg"><div><span>累積浮盈</span><b class="pos">${pnlS(R.gain)}</b><em>＝ ${(R.gain / 100).toFixed(1)} 份保證金</em></div>
     <div><span>累積虧損</span><b class="neg">${pnlS(R.loss)}</b><em>＝ ${(Math.abs(R.loss) / 100).toFixed(1)} 份保證金</em></div>
     <div><span>總和</span><b class="${R.net >= 0 ? 'pos' : 'neg'}">${pnlS(R.net)}</b><em>${R.cnt ? `${R.cnt} 筆平均 ${pnlS(R.net / R.cnt)}` : '—'}</em></div></div>
@@ -11804,9 +11837,9 @@ function renderHist() {
     const w = '<div class="qempty">正在讀取伺服器的紀錄和最新價格…</div>';
     $('qPnl').innerHTML = w; $('qKpi').innerHTML = ''; $('qEqKpi').innerHTML = ''; return;
   }
-  const isT = x => !!(x.t && x.t.src === 'tool'), all = allTrades().filter(x => qfOk(x.c.sym) && (!SPONLY || isT(x)));   // 🗡 特級專用版：只算特級交易的單
+  const isT = x => !!(x.t && x.t.src === 'tool'), isX = x => !!(x.t && x.t.src === 'srx'), all = allTrades().filter(x => qfOk(x.c.sym) && (!SPONLY || isT(x) || isX(x)));   // 🗡 特級專用版：只算特級交易＋🔮 仙人指路的單
   const RL = DATA === 'real' && SRV.on && SRVLT.cfg, SP = !!(RL && SRVLT.toolOk);   // 🗡 有特級交易：一般、特級分開算
-  const allN = SP ? all.filter(x => !isT(x)) : all, allS = SP ? all.filter(isT) : [];
+  const allN = all.filter(x => !isX(x) && !(SP && isT(x))), allS = SP ? all.filter(isT) : [], allX = all.filter(isX);
   $('qKpi').innerHTML = kpi(RL ? `${SP ? '🤖 一般交易・' : ''}整體成功率（實盤：結單賺錢就算成功）` : `整體成功率（${T.lev}x，+${T.tp}%／−${T.sl}%）`, allN) + kpi('做多', allN.filter(x => x.c.dir > 0)) + kpi('做空', allN.filter(x => x.c.dir < 0));
   $('qSpBox').hidden = !SP;
   if (SP) $('qSpKpi').innerHTML = kpi('🗡 特級交易・整體成功率（結單賺錢就算成功）', allS) + kpi('做多', allS.filter(x => x.c.dir > 0)) + kpi('做空', allS.filter(x => x.c.dir < 0));
@@ -11817,6 +11850,9 @@ function renderHist() {
     $('qRecon').innerHTML = R.length ? '計算用到的持倉：' + R.map(x => `${esc(x.c.sym)} <b class="${x.E.pnl >= 0 ? 'pos' : 'neg'}">${spct(x.E.pnl, 1)}</b>${x.linked ? '' : '（⚠ 找不到對應的交易所倉位）'}${Math.abs(x.partU) > 1e-9 ? `（含部分平倉 ${x.partU >= 0 ? '+' : '−'}${Math.abs(x.partU).toFixed(2)}U）` : ''}`).join('、') : ''; }
   $('qPnl').innerHTML = pnlBox(allN, `${SP ? '🤖 一般交易紀錄' : '全部紀錄'}（${T.lev}x，+${T.tp}%／−${T.sl}%）`, SP ? HROWS.filter(x => !isT(x)) : HROWS);
   if (SP) { const C = SRVLT.cfg; $('qSpPnl').innerHTML = pnlBox(allS, `🗡 特級交易紀錄（${C.spLev}x，FVG 止損・1:1 止盈）`, HROWS.filter(isT)); }
+  { const XC = SRVLT.cfg || {}; $('qXBox').hidden = !(RL && (allX.length || XC.srxOn));
+    if (!$('qXBox').hidden) { $('qXKpi').innerHTML = kpi('🔮 仙人指路・整體成功率（結單賺錢就算成功）', allX) + kpi('做多', allX.filter(x => x.c.dir > 0)) + kpi('做空', allX.filter(x => x.c.dir < 0));
+      $('qXPnl').innerHTML = pnlBox(allX, '🔮 仙人指路紀錄（最大槓桿・止損守 0.6・套框分批）', HROWS.filter(isX), '仙人指路：K8 收盤進場，止損守 0.6（0＝K8 影線、1＝進場價），10R 出 50%、20R 出 30%、50R 出 20%，18D 出現反向吞噬剩下全出。'); } }
   renderEquity(HROWS, fs || fd || fr);
   const rows = HROWS.slice(0, hMore);
   const FR = rate(HROWS);
@@ -11824,7 +11860,7 @@ function renderHist() {
   $('qTab').innerHTML = `<thead><tr><th>進場時間（${tzName()}）</th><th>幣種</th><th>方向</th><th>來源</th><th>異常項</th><th>進場價</th><th>結果</th><th>損益（藍＝現價）</th><th>最大浮盈</th><th>最大浮虧</th><th>用時／出場</th></tr></thead><tbody>` +
     (rows.length ? rows.map((x, i) => { const c = x.c, L = x.E.real && x.E.st === 'fail' ? ['失敗', 'lose'] : resLabel(x.E.st); return `<tr data-i="${i}" title="點一下開啟圖表">
       <td>${fmtT(c.et)}</td><td>${esc(c.sym)}</td><td><span class="chip ${c.dir > 0 ? 'long' : 'short'}">${c.dir > 0 ? '做多' : '做空'}</span></td>
-      <td>${x.t && x.t.src === 'tool' ? '<span class="qsptag">🗡 特級</span>' : x.live ? '即時' : '回測'}</td><td>${c.abN || '—'}／5</td><td>${fp(c.entry)}</td><td><span class="chip ${L[1]}">${L[0]}</span></td>
+      <td>${x.t && x.t.src === 'tool' ? '<span class="qsptag">🗡 特級</span>' : x.t && x.t.src === 'srx' ? '<span class="qxtag">🔮 仙人</span>' : x.live ? '即時' : '回測'}</td><td>${c.abN || '—'}／5</td><td>${fp(c.entry)}</td><td><span class="chip ${L[1]}">${L[0]}</span></td>
       <td class="${x.E.live ? 'qb' : x.E.pnl > 0 ? 'qg' : x.E.pnl < 0 ? 'qr' : ''}"${x.E.live ? ' title="持有中，跟著現價變動"' : x.E.noPx ? ' title="舊紀錄沒有逾時當下的價格，暫以 0 計"' : ''}>${x.E.pnl === null || x.E.pnl === undefined ? '—' : pnlS(x.E.pnl)}</td>
       <td class="qg">${spct(roe(x.E.peak || x.E.fav), 1)}</td><td class="qr">${spct(-roe(x.E.adv), 1)}</td><td>${holdTxt(x.E, c)}</td></tr>`; }).join('')
       : `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:16px">沒有紀錄。按「回測過去約 14 天」可以先看歷史成功率；即時訊號出現後也會自動記錄在這裡。</td></tr>`) +
@@ -12057,10 +12093,11 @@ function renderBx(b) {
   $('qBxInfo').textContent = b.err ? '⚠ ' + b.err : b.at ? `每 10 秒更新・上次 ${hm(b.at)}（${tzName()}）・現價用幣安` : '讀取中…';
   // 上面的數字只算自動下單的倉位；手動單（含「符合訊號」）照樣列在表格裡，但不計入。🗡 有特級交易時，特級的單另外放在下面的紅框
   const SPV = !!(SRVLT.toolOk && MINE()), TRS = SRVLT.trades || [], isSp = p => p.bot && TRS.some(t => t.status === 'open' && t.positionId === p.id && t.src === 'tool');
-  const spPos = SPV ? b.pos.filter(isSp) : [], mainPos = SPV ? b.pos.filter(p => !isSp(p)) : b.pos;
+  const isXp = p => p.bot && TRS.some(t => t.status === 'open' && t.positionId === p.id && t.src === 'srx'), XV = !!(MINE() && (TRS.some(t => t.src === 'srx') || (SRVLT.cfg && SRVLT.cfg.srxOn)));   // 🔮 仙人指路的單另外放在綠框
+  const spPos = SPV ? b.pos.filter(isSp) : [], xPos = XV ? b.pos.filter(isXp) : [], mainPos = b.pos.filter(p => !(SPV && isSp(p)) && !(XV && isXp(p)));
   const bot = mainPos.filter(p => p.bot), nMan = mainPos.length - bot.length, B = SRVLT.bot;
   const up = bot.reduce((a, p) => a + p.upnl, 0), mg = bot.reduce((a, p) => a + p.margin, 0), A = b.acct;
-  const C0 = SRVLT.cfg || {}, feeSum = TRS.filter(t => inStatC(t, C0.startAt) && !(SPV && t.src === 'tool')).reduce((a, t) => a + Math.abs(t.fee || 0), 0);
+  const C0 = SRVLT.cfg || {}, feeSum = TRS.filter(t => inStatC(t, C0.startAt) && !(SPV && t.src === 'tool') && t.src !== 'srx').reduce((a, t) => a + Math.abs(t.fee || 0), 0);
   const sub = t => `<em style="font-style:normal;font-size:11.5px;color:var(--muted)">${t}</em>`;
   $('qBxSum').innerHTML = `<div><span>持倉數（自動）</span><b>${bot.length} 筆</b>${nMan ? sub(`另有 ${nMan} 筆非自動單，不計入`) : ''}</div>
     <div><span>未實現損益（自動）</span><b class="${up >= 0 ? 'pos' : 'neg'}">${u2(up)}U</b></div>
@@ -12070,7 +12107,7 @@ function renderBx(b) {
   renderLt();
   { const all = b.pos.reduce((a, p) => a + p.upnl, 0), nB = b.pos.filter(p => p.bot).length;   // 📊 全部倉位合計：跟 Bitunix App 的「盈虧」同一個算法
     $('qBxAll').hidden = !b.pos.length;
-    if (b.pos.length) $('qBxAll').innerHTML = `📊 <b>全部倉位的未實現損益</b>（${SPONLY ? '特級＋手動' : SPV ? '一般＋特級＋手動' : '自動＋手動'}，共 ${b.pos.length} 筆，跟 Bitunix App 的「盈虧」對照）：<b class="${all >= 0 ? 'qg' : 'qr'}">${all >= 0 ? '+' : '−'}${Math.abs(all).toFixed(2)}U</b><span>數字是 Bitunix 算的，每 10 秒讀一次，App 是即時跳動的，所以會差一點。「現價」那一欄是幣安的價格，只是參考。</span>`; }
+    if (b.pos.length) $('qBxAll').innerHTML = `📊 <b>全部倉位的未實現損益</b>（${SPONLY ? (XV ? '特級＋仙人＋手動' : '特級＋手動') : SPV ? '一般＋特級＋手動' : '自動＋手動'}，共 ${b.pos.length} 筆，跟 Bitunix App 的「盈虧」對照）：<b class="${all >= 0 ? 'qg' : 'qr'}">${all >= 0 ? '+' : '−'}${Math.abs(all).toFixed(2)}U</b><span>數字是 Bitunix 算的，每 10 秒讀一次，App 是即時跳動的，所以會差一點。「現價」那一欄是幣安的價格，只是參考。</span>`; }
   $('qSpBx').hidden = !SPV;
   if (SPV) {                                           // 🗡 特級持倉：一樣的數字卡
     const sup = spPos.reduce((a, p) => a + p.upnl, 0), smg = spPos.reduce((a, p) => a + p.margin, 0), SB = SRVLT.spBot, SC = SRVLT.cfg || {};
@@ -12082,6 +12119,17 @@ function renderBx(b) {
       <div><span>特級交易權益</span><b>${SB.eq.toFixed(2)}U</b>${sub(SC.spWd > 0 ? `已收回 ${(+SC.spWd).toFixed(2)}U` : '特級投入資金＋特級單損益')}</div>` : ''}
       <div><span>手續費合計（特級）</span><b>${sfee.toFixed(2)}U</b>${sub('特級交易的單')}</div>`;
   }
+  $('qXBx').hidden = !XV;
+  if (XV) {                                            // 🔮 仙人指路持倉：一樣的數字卡
+    const xup = xPos.reduce((a, p) => a + p.upnl, 0), xmg = xPos.reduce((a, p) => a + p.margin, 0), XT = TRS.filter(t => t.src === 'srx'), XC = SRVLT.cfg || {};
+    const xdone = XT.filter(t => t.status !== 'open'), xreal = xdone.reduce((a, t) => a + ltNetC(t), 0), xfee = XT.reduce((a, t) => a + Math.abs(t.fee || 0), 0), xw = xdone.filter(t => ltNetC(t) > 0).length;
+    $('qXBxSum').innerHTML = `<div><span>持倉數（仙人）</span><b>${xPos.length} 筆</b>${sub(XC.srxOn ? '仙人指路開啟中' : '仙人指路目前關閉')}</div>
+      <div><span>未實現損益（仙人）</span><b class="${xup >= 0 ? 'pos' : 'neg'}">${u2(xup)}U</b></div>
+      <div><span>已用保證金（仙人）</span><b>${xmg.toFixed(2)}U</b>${sub(XC.srxCap > 0 ? `資金上限 ${XC.srxCap}U` : '沒有設資金上限')}</div>
+      <div><span>已實現損益（仙人）</span><b class="${xreal >= 0 ? 'pos' : 'neg'}">${u2(xreal)}U</b>${sub(`已出場 ${xdone.length} 筆・賺錢 ${xw} 筆（已扣手續費、資金費）`)}</div>
+      <div><span>每筆最多虧</span><b>${XC.srxMax ? (XC.srxUnit === 'pct' ? XC.srxMax + '% 本金' : XC.srxMax + 'U') : '—'}</b>${sub('最大槓桿・止損守 0.6・10R／20R／50R 分批出場')}</div>
+      <div><span>手續費合計（仙人）</span><b>${xfee.toFixed(2)}U</b>${sub('仙人指路的單')}</div>`;
+  }
   const bk = `animation-delay:-${Date.now() % 1600}ms`;   // 每 10 秒重畫表格時接著同一個節拍閃，不會跳一下
   const head = `<thead><tr><th>幣種</th><th>方向</th><th>槓桿</th><th>數量</th><th>開倉價</th><th>現價</th><th>未實現損益</th><th>報酬率</th><th>保證金</th><th>強平價</th><th>距離強平</th><th>開倉時間</th><th>來源</th><th>操作</th></tr></thead><tbody>`, none = t => `<tbody><tr><td style="text-align:center;color:var(--muted);padding:14px">${t}</td></tr></tbody>`;
   const rowOf = p => {
@@ -12090,11 +12138,12 @@ function renderBx(b) {
         <td>${p.lev}x ${p.mode === 'CROSS' ? '全倉' : '逐倉'}</td><td>${p.qty}</td><td>${fpx(p.entry)}</td><td>${p.px ? fpx(p.px) : '—'}</td>
         <td class="qblink ${p.upnl >= 0 ? 'qg' : 'qr'}" style="${bk}">${u2(p.upnl)}U</td><td class="qblink ${roe >= 0 ? 'qg' : 'qr'}" style="${bk}">${roe === null ? '—' : spct(roe, 1)}</td><td>${p.margin.toFixed(2)}U</td>
         <td>${p.liq > 0 ? fpx(p.liq) : '低風險'}</td><td class="${d !== null && d <= b.liqPct ? 'qr' : ''}">${d === null ? '—' : d.toFixed(2) + '%'}</td>
-        <td>${p.ctime ? fmtT(p.ctime) : '—'}</td><td>${p.bot && SPV && isSp(p) ? '<span class="chip qsptag" style="border-color:#ef4444">🗡 特級</span>' : p.bot ? '<span class="chip win">🤖 自動</span>' : p.sig ? '<span class="chip open">符合訊號</span>' : '<span style="color:var(--muted)">手動</span>'}</td>
+        <td>${p.ctime ? fmtT(p.ctime) : '—'}</td><td>${p.bot && SPV && isSp(p) ? '<span class="chip qsptag" style="border-color:#ef4444">🗡 特級</span>' : p.bot && XV && isXp(p) ? '<span class="chip qxtag" style="border-color:#34d399">🔮 仙人</span>' : p.bot ? '<span class="chip win">🤖 自動</span>' : p.sig ? '<span class="chip open">符合訊號</span>' : '<span style="color:var(--muted)">手動</span>'}</td>
         <td>${MINE() ? `<button class="iconbtn" data-cl="1" data-id="${esc(p.id)}" data-s="${esc(p.sym)}">全部平倉</button> <button class="iconbtn" data-cl="part" data-id="${esc(p.id)}" data-s="${esc(p.sym)}">部分平倉</button>${p.bot ? '' : ` <button class="iconbtn" data-adopt="${esc(p.id)}" data-s="${esc(p.sym)}" data-dir="${p.dir}" data-lev="${p.lev}" data-ct="${p.ctime || 0}">🤖 改成自動單</button>`}` : '—'}</td></tr>`;
     };
   $('qBxTab').innerHTML = mainPos.length ? head + mainPos.map(rowOf).join('') + '</tbody>' : none('目前沒有持倉');
   if (SPV) $('qSpBxTab').innerHTML = spPos.length ? head + spPos.map(rowOf).join('') + '</tbody>' : none('目前沒有特級持倉');
+  if (XV) $('qXBxTab').innerHTML = xPos.length ? head + xPos.map(rowOf).join('') + '</tbody>' : none('目前沒有仙人指路持倉');
   { const K = SPV ? SRVLT.spSkip || [] : [], TY = { zh: '莊家', crt: 'CRT', hunt: '獵殺', fvg: 'FVG／OB' };   // ⏭️ 最近沒下單的特級訊號（為什麼沒開）
     $('qSpSkip').hidden = !K.length;
     if (K.length) { $('qSpSkip').querySelector('summary').textContent = `⏭️ 最近沒下單的特級訊號（${K.length} 筆，最新：${fmtT(K[0].t).slice(-5)} ${K[0].sym}）`;
@@ -13274,7 +13323,7 @@ const bxTabClick = e => {
   ltCall('/api/lt/close', { positionId: b.dataset.id, pct }, pct >= 1 ? '已送出全部平倉。' : `已送出平倉 ${Math.round(pct * 100)}%。`);
 };
 $('qBxTab').addEventListener('click', bxTabClick);
-$('qSpBxTab').addEventListener('click', bxTabClick);   // 🗡 特級持倉的表格一樣能平倉
+$('qSpBxTab').addEventListener('click', bxTabClick); $('qXBxTab').addEventListener('click', bxTabClick);   // 🔮 仙人指路持倉一樣能平倉   // 🗡 特級持倉的表格一樣能平倉
 
 /* ---------- 實盤資料：成功率、累積損益、資金曲線、歷史紀錄都改用真實成交 ---------- */
 let DATA = SPONLY ? 'real' : LS.get('quantData', 'real');   // 🗡 特級專用版：只有實盤（沒有 CVD 訊號模擬）
@@ -13301,7 +13350,7 @@ function realRows() {
     const up = P ? P.upnl : (t.upnl || 0), imNow = P && P.entry > 0 && P.qty > 0 && P.lev > 0 ? P.entry * P.qty / P.lev : (t.entry > 0 && t.qty > 0 && t.lev > 0 ? t.entry * t.qty / t.lev : im0);
     const roePct = open ? (partU / im0 + up / imNow) * 100 : (t.realized || 0) / im0 * 100;
     const reason = t.reason || '', st = open ? 'open' : roePct > 0 ? 'win' : isBE(t, roePct, reason) ? 'be' : 'fail';   // 結單賺錢＝成功；套保後撞回開倉價（0%～−10%，只是滑點和手續費）＝保本，不算勝率；其他虧錢＝失敗
-    const reasonZh = ({ win: '達標出場', lock: '保本鎖利', fail: '失敗線', timeout: '持有到期', manual: '手動平倉', all: '一鍵全平', liq: '強平', exchange: '交易所／App 平倉', flip: '反手平倉' }[reason] || '') +
+    const reasonZh = ({ win: t.src === 'srx' ? '分批止盈出完' : '達標出場', lock: '保本鎖利', fail: t.src === 'srx' ? '止損 0.6' : '失敗線', timeout: '持有到期', manual: '手動平倉', all: '一鍵全平', liq: '強平', exchange: '交易所／App 平倉', flip: '反手平倉', htf: '18D 吞噬出場' }[reason] || '') +
       (t.ruleLev && t.lev && t.ruleLev !== t.lev && reason ? `（${t.lev}x，停利停損 ×${+(t.lev / t.ruleLev).toFixed(2)}）` : '');   // 這個幣開不到你設定的槓桿：規則照設定槓桿換算價格，實際報酬率會等比例變小
     const E = { st, real: true, reasonZh, pnl: roePct, pnlU: netU, live: open, fav: Math.max(0, (t.fav || 0)) / 100 / (t.ruleLev || t.lev || T.lev) * (t.lev || T.lev) / T.lev, adv: Math.max(0, -(t.adv || 0)) / 100 / (t.ruleLev || t.lev || T.lev) * (t.lev || T.lev) / T.lev, /* 伺服器記的是「規則槓桿」的浮盈，換回實際槓桿，跟損益同單位 */ at: open ? 0 : t.exitAt, exitAt: open ? 0 : t.exitAt, exitHow: open ? 'open' : '' };
     return { c: { id: t.id, sym: t.sym, pid: t.sym, src: 'binance', spot: null, dir: t.dir, et: t.et, entry: t.entry, abN: t.abN, real: true }, live: true, E, t, linked: !open || !!P, partU };
@@ -13311,8 +13360,8 @@ function renderEq3(list, box, col, LWC, CAP) {          // 🗡 三條資金曲�
   const K = eqCaps(), isT = x => !!(x.t && x.t.src === 'tool'), Rn = simEquityReal(list.filter(x => !isT(x)), K.n), Rs = eqMan(simEquityReal(list.filter(isT), K.s, EQP && EQP.since)), Ra = simEquityReal(list, K.a);
   CAP = K.a;
   $('qEqNote').textContent = SPONLY ? (EQP ? '「本期」跟持倉區的「特級交易權益」用同一個起點，數字一樣（加碼／減碼會記在投入資金下面，手動單虧損分攤、收回的資金也算進去）；之前的單在「全部特級交易紀錄」、成功率、歷史紀錄都還看得到。' : '「全部」把所有特級單都算進來，但本金用的是「目前」的投入資金，中間重新設定過投入資金的話，會跟持倉區的「特級交易權益」對不上。') + '用「報酬率」畫，從 0% 開始，虛線 0% 就是本金：紅線＝🗡 特級交易（盈虧 ÷ 特級投入資金）。每一筆結單時用 Bitunix 的實際損益（扣手續費、加減資金費），最後一點把持有中的單用現價算進去。' : '三條線都用「報酬率」畫，從 0% 開始，虛線 0% 就是本金：藍線＝一般交易（盈虧 ÷ 一般投入資金）、紅線＝🗡 特級交易（盈虧 ÷ 特級投入資金）、紫線＝綜合（兩邊盈虧加起來 ÷ 兩個投入資金加起來）。上面的數字卡是兩邊合計的金額。每一筆結單時用 Bitunix 的實際損益（扣手續費、加減資金費），最後一點把持有中的單用現價算進去。';
-  if (!EQC || !box.contains(EQC.el) || EQC.mode !== 3) {
-    box.innerHTML = SPONLY ? `<div class="qeqleg"><span><i style="background:#3b82f6"></i>🖐 手動合約</span><span><i style="background:#ef4444"></i>🗡 特級交易</span><span><i style="background:#a855f7"></i>總和</span><span><i style="background:${col('--muted')}"></i>0（沒賺沒賠）</span></div>` : `<div class="qeqleg"><span><i style="background:#3b82f6"></i>一般交易</span><span><i style="background:#ef4444"></i>🗡 特級交易</span><span><i style="background:#a855f7"></i>綜合</span><span><i style="background:${col('--muted')}"></i>本金（0%）</span></div>`;
+  if (!EQC || !box.contains(EQC.el) || EQC.mode !== 3 || !EQC.x) {
+    box.innerHTML = SPONLY ? `<div class="qeqleg"><span><i style="background:#3b82f6"></i>🖐 手動合約</span><span><i style="background:#ef4444"></i>🗡 特級交易</span><span><i style="background:#22c55e"></i>🔮 仙人</span><span><i style="background:#a855f7"></i>總和</span><span><i style="background:${col('--muted')}"></i>0（沒賺沒賠）</span></div>` : `<div class="qeqleg"><span><i style="background:#3b82f6"></i>一般交易</span><span><i style="background:#ef4444"></i>🗡 特級交易</span><span><i style="background:#a855f7"></i>綜合</span><span><i style="background:${col('--muted')}"></i>本金（0%）</span></div>`;
     const el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0'; box.appendChild(el);
     const ch = LWC.createChart(el, {
       layout: { background: { type: 'solid', color: col('--paper') }, textColor: col('--muted'), fontSize: 11, fontFamily: '"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif' },
@@ -13322,49 +13371,52 @@ function renderEq3(list, box, col, LWC, CAP) {          // 🗡 三條資金曲�
       localization: LW_TIME.localization
     });
     const fmt = { type: 'custom', minMove: 0.01, formatter: v => (v > 0 ? '+' : '') + v.toFixed(2) + (SPONLY ? 'U' : '%') }, mk = (c, w) => ch.addLineSeries({ color: c, lineWidth: w, lineType: 0, priceFormat: fmt, lastValueVisible: true, priceLineVisible: false });
-    const n = mk('#3b82f6', 2), sp = mk('#ef4444', 2), a = mk('#a855f7', 3);
+    const n = mk('#3b82f6', 2), sp = mk('#ef4444', 2), x = mk('#22c55e', 2), a = mk('#a855f7', 3);
     new ResizeObserver(() => { if (el.clientWidth && el.clientHeight) ch.resize(el.clientWidth, el.clientHeight); }).observe(el);
     a.applyOptions({ autoscaleInfoProvider: o => { const r = o(); if (!r || !r.priceRange) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, 0), maxValue: Math.max(r.priceRange.maxValue, 0) }, margins: r.margins }; } });   // 一定看得到 0%（本金）
-    EQC = { el, ch, n, sp, a, line: null, fitKey: '', mode: 3 };
+    EQC = { el, ch, n, sp, x, a, line: null, fitKey: '', mode: 3 };
   }
   const sec = t => Math.floor((t + tzOff(t)) / 1000), now = Date.now();
   const data = R => { const m = new Map(), c0 = R.cap > 0 ? R.cap : 1; R.pts.concat([{ t: now, v: R.eq + R.unreal }]).forEach(p => { const c = R.capAt ? Math.max(1e-9, R.capAt(p.t)) : c0; m.set(sec(p.t), (p.v / c - 1) * 100); }); return [...m].sort((x, y) => x[0] - y[0]).map(([time, value]) => ({ time, value: Math.round(value * 100) / 100 })); };   // 報酬率：各自的盈虧 ÷ 各自的本金
   if (SPONLY) return eqSp3(Rs, sec, now, col);       // 🗡 特級專用版：手動合約、特級、總和三條線（單位 U）
-  const dA = data(Ra); EQC.n.setData(data(Rn)); EQC.sp.setData(data(Rs)); EQC.a.setData(dA);
+  const dA = data(Ra); EQC.n.setData(data(Rn)); EQC.sp.setData(data(Rs)); EQC.x.setData([]); EQC.a.setData(dA);
   const L0 = EQC.a;
   if (EQC.line) L0.removePriceLine(EQC.line);
   EQC.line = L0.createPriceLine({ price: 0, color: col('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '本金' });
   const dK = SPONLY ? data(Rs) : dA, key = dK.length + ':' + (dK[0] ? dK[0].time : 0);
   if (EQC.fitKey !== key) { EQC.ch.timeScale().fitContent(); EQC.fitKey = key; }
 }
-function eqSp3(Rs, sec, now, col) {                   // 🖐 手動合約（藍）／🗡 特級（紅）／總和（紫）：從起點開始累計的盈虧（U），最後一點含持有中的浮動盈虧
+function eqSp3(Rs, sec, now, col) {                   // 🖐 手動合約（藍）／🗡 特級（紅）／🔮 仙人指路（綠）／總和（紫）：從起點開始累計的盈虧（U），最後一點含持有中的浮動盈虧
   const cAt = t => Rs.capAt ? Rs.capAt(t) : Rs.cap;
   const sp = Rs.pts.map(p => ({ t: p.t, v: p.v - cAt(p.t) })).concat([{ t: now, v: Rs.eq + Rs.unreal - Rs.cap }]);
-  const t0 = EQP ? EQP.since : Math.min(sp[0] ? sp[0].t : now, ...(SRVLT.man || []).map(m => m.at));
+  const RX = simEquityReal(EQX || [], 0, EQP ? EQP.since : 0), hasX = (EQX || []).length > 0;   // 🔮 仙人指路：沒有自己的投入資金，直接畫累計盈虧（U）
+  const xs = hasX ? RX.pts.concat([{ t: now, v: RX.eq + RX.unreal }]) : [];
+  const t0 = EQP ? EQP.since : Math.min(sp[0] ? sp[0].t : now, ...(hasX ? [xs[0].t] : []), ...(SRVLT.man || []).map(m => m.at));
   let cum = 0; const man = [{ t: t0, v: 0 }];
   for (const m of (SRVLT.man || []).filter(m => m.at >= t0).sort((a, b) => a.at - b.at)) man.push({ t: m.at, v: (cum += +m.pnl || 0) });
   const mOpen = ((SRVBX && SRVBX.pos) || []).filter(p => !p.bot).reduce((a, p) => a + (+p.upnl || 0), 0);
   man.push({ t: now, v: cum + mOpen });
   const valAt = (L, t) => { let v = 0; for (const p of L) { if (p.t <= t) v = p.v; else break; } return v; };
-  const ts = [...new Set([t0, ...sp.map(p => p.t), ...man.map(p => p.t)])].filter(t => t >= t0).sort((a, b) => a - b);
-  const tot = ts.map(t => ({ t, v: valAt(sp, t) + valAt(man, t) }));
+  const ts = [...new Set([t0, ...sp.map(p => p.t), ...man.map(p => p.t), ...xs.map(p => p.t)])].filter(t => t >= t0).sort((a, b) => a - b);
+  const tot = ts.map(t => ({ t, v: valAt(sp, t) + valAt(man, t) + valAt(xs, t) }));
   const D = L => { const m = new Map(); L.filter(p => p.t >= t0).forEach(p => m.set(sec(p.t), Math.round(p.v * 100) / 100)); return [...m].sort((x, y) => x[0] - y[0]).map(([time, value]) => ({ time, value })); };
-  EQC.n.setData(D(man)); EQC.sp.setData(D(sp)); EQC.a.setData(D(tot));
+  EQC.n.setData(D(man)); EQC.sp.setData(D(sp)); EQC.x.setData(hasX ? D([{ t: t0, v: 0 }, ...xs]) : []); EQC.a.setData(D(tot));
   if (EQC.line) EQC.a.removePriceLine(EQC.line);
   EQC.line = EQC.a.createPriceLine({ price: 0, color: col('--muted'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '0' });
   const dK = D(tot), key = dK.length + ':' + (dK[0] ? dK[0].time : 0); if (EQC.fitKey !== key) { EQC.ch.timeScale().fitContent(); EQC.fitKey = key; }
   const last = L => L.length ? L[L.length - 1].v : 0, f = v => `<b class="${v >= 0 ? 'qg' : 'qr'}">${v >= 0 ? '+' : ''}${v.toFixed(2)}U</b>`;
   {                                                    // 💰 上面的數字卡：資金要把手動合約的盈虧一起算進去；最大回撤只看自動單（特級交易）
     const K = $('qEqKpi').children, C0 = SRVLT.cfg || {}, WD = +C0.spWd || 0, CAP = Rs.cap, sg = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}U`;
-    const spR = Rs.eq - CAP, spT = Rs.eq + Rs.unreal - CAP, real = CAP + spR + cum - WD, all = CAP + spT + cum + mOpen - WD, rt = v => spct(((v + WD) / CAP - 1) * 100, 1), cl = v => v + WD >= CAP ? 'pos' : 'neg';
+    const xR = hasX ? RX.eq : 0, xT = hasX ? RX.eq + RX.unreal : 0, xTag = v => hasX ? `・🔮 仙人 ${sg(v)}` : '';
+    const spR = Rs.eq - CAP, spT = Rs.eq + Rs.unreal - CAP, real = CAP + spR + cum + xR - WD, all = CAP + spT + cum + mOpen + xT - WD, rt = v => spct(((v + WD) / CAP - 1) * 100, 1), cl = v => v + WD >= CAP ? 'pos' : 'neg';
     const manOpenN = ((SRVBX && SRVBX.pos) || []).filter(p => !p.bot).length;
     if (K.length >= 4 && CAP > 0) {
-      K[1].innerHTML = `<span>已實現資金（含手動）</span><b class="${cl(real)}">${real.toFixed(2)}U</b><em>${rt(real)}・🗡 特級 ${sg(spR)}・🖐 手動 ${sg(cum)}</em>`;
-      K[2].innerHTML = `<span>含持有中（現價）</span><b class="qb">${all.toFixed(2)}U</b><em>${rt(all)}・🗡 特級 ${sg(spT)}（持有 ${Rs.liveN} 筆）・🖐 手動 ${sg(cum + mOpen)}${manOpenN ? `（持有 ${manOpenN} 筆）` : ''}</em>`;
+      K[1].innerHTML = `<span>已實現資金（含手動${hasX ? '、仙人' : ''}）</span><b class="${cl(real)}">${real.toFixed(2)}U</b><em>${rt(real)}・🗡 特級 ${sg(spR)}${xTag(xR)}・🖐 手動 ${sg(cum)}</em>`;
+      K[2].innerHTML = `<span>含持有中（現價）</span><b class="qb">${all.toFixed(2)}U</b><em>${rt(all)}・🗡 特級 ${sg(spT)}（持有 ${Rs.liveN} 筆）${hasX ? `・🔮 仙人 ${sg(xT)}（持有 ${RX.liveN} 筆）` : ''}・🖐 手動 ${sg(cum + mOpen)}${manOpenN ? `（持有 ${manOpenN} 筆）` : ''}</em>`;
       K[3].innerHTML = `<span>最大回撤（自動單）</span><b class="neg">${(Rs.mdd * 100).toFixed(1)}%</b><em>只算 🗡 特級交易・最低曾到 ${Rs.low.toFixed(2)}U</em>`;
     }
   }
-  $('qEqNote').innerHTML = `從 ${fmtT(t0)} 起累計：🖐 手動合約 ${f(last(man))}・🗡 特級 ${f(last(sp))}・總和 ${f(last(tot))}（都已扣手續費、加減資金費；最後一點含持有中的浮動盈虧）。手動合約是你自己在 Bitunix 下的單，不會扣特級交易的資金；${EQP ? '「本期」跟持倉區的「特級交易權益」同一個起點，按「↺ 從投入資金重新開始」後三條線都從 0 重新畫。' : '「全部」從第一筆紀錄開始算。'}`;
+  $('qEqNote').innerHTML = `從 ${fmtT(t0)} 起累計：🖐 手動合約 ${f(last(man))}・🗡 特級 ${f(last(sp))}${hasX ? `・🔮 仙人指路 ${f(last(xs))}` : ''}・總和 ${f(last(tot))}（都已扣手續費、加減資金費；最後一點含持有中的浮動盈虧）。手動合約是你自己在 Bitunix 下的單，不會扣特級交易的資金；${EQP ? '「本期」跟持倉區的「特級交易權益」同一個起點，按「↺ 從投入資金重新開始」後每條線都從 0 重新畫。' : '「全部」從第一筆紀錄開始算。'}`;
 }
 var EQP = null;                                       // 🗡 資金曲線「本期」：{ since, man }，null＝全部
 function eqPeriod() {
@@ -13548,11 +13600,11 @@ const LW_TIME = {
     return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;                // 時間
   }
 };
-let EQC = null;
+let EQC = null, EQX = [];
 async function renderEquity(list, filtered) {
   if ($('qHist').hidden || !SRVREADY) return;
-  if (SPONLY) list = list.filter(x => x.t && x.t.src === 'tool');   // 🗡 特級專用版：只有特級交易
-  EQP = eqPeriod(); if (EQP) list = list.filter(x => eqInPer(x.t, EQP.since));   // 「本期」：跟持倉區的「特級交易權益」用同一個起點
+  if (SPONLY) { EQX = list.filter(x => x.t && x.t.src === 'srx'); list = list.filter(x => x.t && x.t.src === 'tool'); }   // 🗡 特級專用版：數字卡只算特級交易；🔮 仙人指路另外畫一條綠線
+  EQP = eqPeriod(); if (EQP) { list = list.filter(x => eqInPer(x.t, EQP.since)); EQX = EQX.filter(x => eqInPer(x.t, EQP.since)); }   // 「本期」：跟持倉區的「特級交易權益」用同一個起點
   const REAL = DATA === 'real' && SRV.on && SRVLT.cfg, R = REAL ? eqMan(simEquityReal(list, SRVLT.toolOk ? (SPONLY ? eqCaps().s : eqCaps().a) : undefined, EQP && EQP.since)) : simEquity(list),   /* 🗡 有特級交易：數字卡用合計的起始本金（跟紫線一致） */ CAP = REAL ? R.cap : EQ.cap, now = Date.now(), tot = R.eq + R.unreal, ret = v => spct((v / CAP - 1) * 100, 1);
   document.querySelector('.qeqset').hidden = !!REAL;
   if (REAL && !(R.cap > 0)) {                         // 帳戶還沒入金：不要假設 100U
