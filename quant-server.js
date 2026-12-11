@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3633,8 +3633,17 @@ function srxFire(sym, cfg, hit, now) {
   const c = { id, sym, dir: hit.dir, src: 'srx', ttype: 'k8', tpair: cfg, last: hit.entry, sl: hit.sl, abN: 0 };
   S.sigs.unshift({ id, sym, cfg, dir: hit.dir, t: hit.k8t, at: now, entry: hit.entry, sl: hit.sl, tp: hit.entry + (hit.entry - hit.sl), et: hit.k8t + (cfg === 'A' ? SRX_DAY : 3 * SRX_H), st: 'run' }); if (S.sigs.length > 300) S.sigs.length = 300;   // st：run 追蹤中 → tp／sl／exp（見 srxTrack）
   for (const X of allX()) if (srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid)) ltOpen(X, c).catch(e => log('仙人指路下單失敗', X.uid, sym, e.message));
-  try { dcX(ctx(ownerUid()), `🔮 **仙人指路訊號** ${hit.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(sym)}**（${cfg === 'A' ? '18D→日' : '日→3H'} K8）\n進場 ${fpx(hit.entry)}、止損守 0.6 ${fpx(srxSl6(hit.entry, hit.sl))}（K8 影線 ${fpx(hit.sl)}）`); } catch (e) {}
+  try { dcX(ctx(ownerUid()), srxSigEmb(sym, cfg, hit, srxSlmOf((ctx(ownerUid()).A || {}).lt))); } catch (e) {}   // 🔮 卡片（紫色邊框），樣式跟特級咒具一樣
   dirty = true;
+}
+function srxSigEmb(sym, cfg, hit, slm) {                 // 🔮 仙人指路訊號卡片：方向、進場、兩種止損、三批止盈
+  const d = hit.dir > 0, R = Math.abs(hit.entry - hit.sl), pct = x => `${(Math.abs(x / hit.entry - 1) * 100).toFixed(2)}%`, s6 = srxSl6(hit.entry, hit.sl);
+  const tp = ([r, f], i) => { const px = hit.entry + hit.dir * r * R; return xF(`TP${i + 1}（${r}R 出 ${Math.round(f * 100)}%）`, px > 0 ? `${fpx(px)}（${pct(px)}）` : '到不了（價格會低於 0）'); };
+  return xEmb(`🔮 ${sym.replace(/USDT$/, '')}・${cfg === 'A' ? '18D→日' : '日→3H'} K8・${d ? '做多' : '做空'}`, 0xa855f7,
+    [xF('方向', d ? '🟢 做多' : '🔴 做空'), xF('進場（K8 收盤）', fpx(hit.entry)),
+      xF(`SL 守 0.6${slm === '06' ? '（你用這個）' : ''}`, `${fpx(s6)}（${pct(s6)}）`), xF(`SL K8 ${d ? '最低' : '最高'}影線${slm === 'k8' ? '（你用這個）' : ''}`, `${fpx(hit.sl)}（${pct(hit.sl)}）`),
+      ...SRX_TPL.map(tp), xF('大週期', `${cfg === 'A' ? '18D' : '日線'} ${d ? '黑吞（反色）→ 做多' : '紅吞（反色）→ 做空'}`)],
+    `1R＝進場到 K8 影線 ${pct(hit.sl)}・止損不移動・18D 出現反向吞噬剩下全出・最大槓桿、每筆虧損固定`, hit.k8t || Date.now());
 }
 async function srxScan(cfg) {
   const S = srxInit(); if (!srxCfgActive(cfg)) return;
