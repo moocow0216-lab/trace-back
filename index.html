@@ -1830,6 +1830,8 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxhead h3{font-size:20px;margin:0;color:#eef1f5}
 .srxbadge{font-size:12px;color:#9aa3ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 11px}
 .srxbadge.on{color:#9df0c8;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+.srxrad{display:flex;align-items:flex-start;width:100%}.srxrad input{margin-top:2px;flex:none}.srxrad span{display:flex;flex-direction:column;gap:2px}.srxrad small{font-size:11.5px;color:#8b93a1}.srxcmp td,.srxcmp th{white-space:nowrap}
+.srxcmp{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 2px}.srxcmp th,.srxcmp td{padding:5px 6px;text-align:left;border-bottom:1px solid #2a2f3a}.srxcmp th{color:#8b93a1;font-weight:500}.srxcmp tr.on td{background:#1f2a1f}.srxcmp .up{color:#22c55e}.srxcmp .dn{color:#ef4444}.srxcmpna{color:#8b93a1}.srxcmpn{font-size:11.5px;color:#8b93a1;margin:4px 0;line-height:1.6;width:100%}
 .srxnote{font-size:12.5px;color:#aeb6c0;line-height:1.75;margin:4px 0 14px}.srxnote b{color:#d7cdf5}
 .srxcard{border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.035);padding:14px 16px;margin:0 0 14px}
 .srxcard h4{margin:0 0 12px;font-size:15px;color:#eef1f5}
@@ -8303,7 +8305,7 @@ function warCards(D) {                                 // 8 張角色卡：[狀�
         sk && Date.now() - sk.t < 3600000 ? `${wSym(sk.sym)} 沒下單：${esc(sk.why).slice(0, 18)}` : lt ? `${wSym(lt.sym)} ${lt.dir > 0 ? '多' : '空'}${lt.status === 'open' ? ' 持倉中' : ' 已出場'}` : '等訊號下單'],
       risk: [hit || (near && near[1] < 5) ? 'bad' : 'ok', '今日', wU(D.spDay), C.spDayLoss > 0 ? Math.min(1, Math.max(0, -D.spDay) / C.spDayLoss) : 0,
         hit ? '今天虧到上限，先停下來' : near ? `${wSym(near[0].sym)} 離強平 ${near[1].toFixed(1)}%` : '止損、套保、避險待命'],
-      crawl: [sc.err || (SRVBX && SRVBX.err) ? 'bad' : 'ok', '上次掃描', wAgo(sc.at), sc.at ? Math.max(0, 1 - (Date.now() - sc.at) / 1200000) : 0, sc.err ? esc(sc.err).slice(0, 22) : `${sc.coins || 0} 個幣掃完了`] };
+      crawl: [sc.err || (SRVBX && SRVBX.err) ? 'bad' : 'ok', '上次掃描', wAgo(sc.at), sc.at ? Math.max(0, 1 - (Date.now() - sc.at) / 1200000) : 0, sc.err ? esc(sc.err).slice(0, 22) : SRVBX && SRVBX.err ? esc('Bitunix：' + SRVBX.err).slice(0, 26) : `${sc.coins || 0} 個幣掃完了`] };
   }
   return {
     chief: [blk ? 'wait' : C.on || (T && C.sp) ? 'ok' : 'off', D.sim ? '模擬盤' : '實盤', `${C.on ? '一般 ▶' : '一般 ⏸'}${T ? `　${C.sp ? '特級 ▶' : '特級 ⏸'}` : ''}`, (C.on ? 0.5 : 0) + (T && C.sp ? 0.5 : 0),
@@ -8321,7 +8323,7 @@ function warCards(D) {                                 // 8 張角色卡：[狀�
     risk: [hit || (near && near[1] < 5) ? 'bad' : 'ok', '今日', wU(D.day + (T ? D.spDay : 0)), C.dayLoss > 0 ? Math.min(1, Math.max(0, -D.day) / C.dayLoss) : 0,
       hit ? '今天虧到上限，先停下來' : near ? `${wSym(near[0].sym)} 離強平 ${near[1].toFixed(1)}%` : '止損、套保、避險待命'],
     crawl: [Q.err || (SRVBX && SRVBX.err) ? 'bad' : 'ok', '上次掃描', wAgo(Q.last), Q.last ? Math.max(0, 1 - (Date.now() - Q.last) / 300000) : 0,
-      Q.err ? esc(Q.err).slice(0, 22) : `${Q.total || 0} 個幣掃完了${TD && TD.scan && TD.scan.at ? `・特級 ${wAgo(TD.scan.at)}` : ''}`] };
+      Q.err ? esc(Q.err).slice(0, 22) : SRVBX && SRVBX.err ? esc('Bitunix：' + SRVBX.err).slice(0, 26) : `${Q.total || 0} 個幣掃完了${TD && TD.scan && TD.scan.at ? `・特級 ${wAgo(TD.scan.at)}` : ''}`] };
 }
 function warRender() {
   const box = $('qWar'); if (!box) return;
@@ -9527,7 +9529,7 @@ const srxTime = t => { if (!t) return '—'; const d = new Date(t + 8 * 3600000)
 const srxR = r => `${r >= 0 ? '+' : ''}${(+r || 0).toFixed(2)}R`;
 const srxHistSum = d => { const h = d.hist || [], w = h.filter(s => (+s.r || 0) > 0).length, l = h.filter(s => (+s.r || 0) <= 0).length, R = h.reduce((a, s) => a + (+s.r || 0), 0);
   return `已跑完 <b>${h.length}</b>　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>　勝率 <b>${h.length ? Math.round(w / h.length * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
-const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl6 || s.sl, sl0: s.sl, et: s.et, tpN: s.tpN || 0, hist: s });
+const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl6 || s.sl, sl0: s.sl, slm: s.slm, et: s.et, tpN: s.tpN || 0, hist: s });
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
 /* 🔮 仙人指路版面：左邊選單（反應爐／訊號／持倉／設定）＋上面搜尋列＋中間 3D 場景（canvas 自己畫，不靠外部套件）
    反應爐：每座塔＝一個跑完的訊號（高度＝R），環上的光點＝等待中的訊號和持倉，新訊號進場會打閃電進核心
@@ -9569,7 +9571,7 @@ function srxPanelHtml(d) {
   const v = SRX.view, L = srxList(d, v), f = SRX.flt || 'all';
   const flt = v === 'sig' ? `<div class="sxflt" role="group" aria-label="篩選訊號">${[['all', '全部'], ['wait', '⏳ 等待'], ['tp', '🎯 賺'], ['sl', '❌ 賠'], ['exp', '⌛ 到期']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p>` : '';
   const empty = SRX.q ? '找不到這個幣' : v === 'pos' ? '目前沒有仙人指路的持倉' : `還沒有訊號${d.runN ? `（${d.runN} 個訊號還在跑，出場完就會出現）` : ''}`;
-  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、止損守 0.6、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來，賺錢算 🎯、虧錢算 ❌。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
+  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、照你選的止損（守 0.6 或 K8 影線）、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來，賺錢算 🎯、虧錢算 ❌。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
 }
 function srxKpiHtml(d) {
   const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
@@ -9581,6 +9583,14 @@ function srxKpiHtml(d) {
     + card('等待 K8', (d.waits || []).length, `還在跑 ${d.runN || 0}・掃描 ${sc} 幣`);
 }
 const srxNavCnt = (d, k) => k === 'sig' ? (d.waits || []).length : k === 'pos' ? (d.open || []).length : 0;
+const srxSlmL = m => m === 'k8' ? 'K8 影線止損' : '止損守 0.6';   // 🔮 止損方式名稱
+const srxSlmOf = x => x && x.slm ? x.slm : (x && x.sl6 && x.sl6 !== x.sl ? '06' : (SRX.d && SRX.d.cfg && SRX.d.cfg.slm) || '06');
+function srxCmpHtml(d) {                                  // 兩種止損：歷史訊號照實際出場規則算出來的比較
+  const C = d.cmp || {}, row = (k, t) => { const x = C[k]; if (!x || !x.n) return `<tr><td>${t}</td><td colspan="3" class="srxcmpna">還在算…</td></tr>`;
+    const u = x.u, cl = u > 0 ? 'up' : u < 0 ? 'dn' : ''; return `<tr${(d.cfg.slm || '06') === k ? ' class="on"' : ''}><td>${t}</td><td>${x.n} 筆</td><td>${(x.w / x.n * 100).toFixed(0)}%</td><td class="${cl}">${u > 0 ? '+' : ''}${u.toFixed(1)} 倍</td></tr>`; };
+  return `<table class="srxcmp"><thead><tr><th>歷史訊號</th><th>跑完</th><th>勝率</th><th>合計</th></tr></thead><tbody>${row('06', '止損守 0.6')}${row('k8', 'K8 影線')}</tbody></table>
+    <p class="srxcmpn">「合計」用「每筆最多虧」當單位：例如每筆最多虧 10U、合計 +5 倍＝約賺 50U。同一批訊號兩種止損各算一次，方便比較。</p>`;
+}
 function srxSetHtml(d) {
   const c = d.cfg, owner = !!d.admin;
   return `<div class="srxcard"><h4>⚙️ 設定</h4>
@@ -9593,6 +9603,12 @@ function srxSetHtml(d) {
       <div class="srxmodes"><span class="srxmlab">進場模式（兩個可同時進行）</span>
         <label class="srxck"><input type="checkbox" id="srxA"${c.a ? ' checked' : ''}> <b>Config A</b>　18D→日</label>
         <label class="srxck"><input type="checkbox" id="srxB"${c.b ? ' checked' : ''}> <b>Config B</b>　日→3H（含 40MA）</label>
+      </div>
+      <div class="srxmodes"><span class="srxmlab">止損方式（只影響之後新開的單）</span>
+        <label class="srxck srxrad"><input type="radio" name="srxSlm" value="06"${c.slm !== 'k8' ? ' checked' : ''}><span><b>止損守 0.6</b><small>0＝K8 影線、1＝進場價，止損比較近</small></span></label>
+        <label class="srxck srxrad"><input type="radio" name="srxSlm" value="k8"${c.slm === 'k8' ? ' checked' : ''}><span><b>K8 影線</b><small>止損放在 K8 最低點（做空看最高點），比較不容易被掃</small></span></label>
+        <p class="srxcmpn">兩種的<b>虧損金額一樣</b>，都是你設定的「每筆最多虧」：止損遠，倉位就自動開小；止損近，倉位就開大。只差在止損的價位。</p>
+        ${srxCmpHtml(d)}
       </div>
       <label class="srxtog"><input type="checkbox" id="srxOn"${c.on ? ' checked' : ''}> 開啟仙人指路自動交易</label>
       <div class="srxbtns"><button class="btn primary" id="srxSave">儲存設定</button><span class="mnmsg" id="srxSaveMsg" role="status"></span></div>
@@ -9613,7 +9629,7 @@ function srxSetBind(d) {
     try {
       const body = { op: 'set', on: $('srxOn').checked, a: $('srxA').checked, b: $('srxB').checked, unit: $('srxUnit').value,
         max: $('srxMax').value === '' ? null : +$('srxMax').value, cap: +$('srxCap').value || 0,
-        maxOpen: +$('srxMaxOpen').value || 0 };
+        maxOpen: +$('srxMaxOpen').value || 0, slm: (document.querySelector('input[name=srxSlm]:checked') || {}).value || '06' };
       const r = await srvFetch('/api/srx', body); if (r.srx) SRX.d = srxNorm(r.srx); srxMsg('srxSaveMsg', 1, '已儲存'); srxUpdate();
     } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
@@ -9658,7 +9674,7 @@ function srxRender() {
           <aside class="sxpanel" id="srxPanel" aria-label="清單與詳情"></aside>
         </div>
         <div class="sxset">${srxSetHtml(d)}</div>
-        <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、止損守 <b>0.6</b>（0＝K8 影線、1＝進場價）。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場（套框分批）：<b>10R 出 50%、20R 出 30%、50R 出 20%</b>（R 照 K8 影線算），止損不移動；18D 出現反向吞噬（做多看黑吞、做空看紅吞）就全數出場。<b>不受美國數據停單影響</b>。</p>
+        <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、止損可選守 <b>0.6</b>（0＝K8 影線、1＝進場價）或 <b>K8 影線</b>，兩種虧損金額一樣，只差價位。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場（套框分批）：<b>10R 出 50%、20R 出 30%、50R 出 20%</b>（R 照 K8 影線算），止損不移動；18D 出現反向吞噬（做多看黑吞、做空看紅吞）就全數出場。<b>不受美國數據停單影響</b>。</p>
         <p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p>
       </div>
     </div>
@@ -9804,19 +9820,19 @@ function srxChartExplain(p) {
     <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>。</p>
     <ul class="srxchul">
       <li><span class="srxcd wh"></span>進場 <b>${srxPr(p.entry)}</b>（K8 收盤）</li>
-      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(p.pSl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(p.sl0 || p.pSl)}，不移動）</li>
+      <li><span class="srxcd rd"></span>${srxSlmL(srxSlmOf(p))} <b>${srxPr(p.pSl)}</b>（${p.sl0 && p.sl0 !== p.pSl ? `K8 ${up ? '最低' : '最高'}影線 ${srxPr(p.sl0)}` : `就是 K8 ${up ? '最低' : '最高'}影線`}，不移動）</li>
       ${srxTpLis(p.entry, p.sl0 || p.pSl, p.tpN || 0)}
-    </ul><p class="srxwnote">18D 出現${up ? '黑吞' : '紅吞'}就全數出場${p.out ? '（已出現，正在出場）' : ''}。1R＝進場到 K8 影線的距離（止盈照這個算）；止損守在進場和影線之間的 0.6。</p></div>`;
+    </ul><p class="srxwnote">18D 出現${up ? '黑吞' : '紅吞'}就全數出場${p.out ? '（已出現，正在出場）' : ''}。1R＝進場到 K8 影線的距離（止盈照這個算）${srxSlmOf(p) === 'k8' ? '；止損就放在 K8 影線' : '；止損守在進場和影線之間的 0.6'}。</p></div>`;
 }
 function srxHistExplain(p) {
   const s = { ...p.hist, st: p.hist.st0 || p.hist.st }, up = p.dir > 0, big = p.tpair === 'A' ? '18D' : '日', small = p.tpair === 'A' ? '日線' : '3H', eng = up ? '黑吞（反色）' : '紅吞（反色）', R = srxResOf(s), n = s.tpN || 0;
   const tpTxt = n ? `先分批止盈 ${n} 次（${SRX_TPL.slice(0, n).map(([r, f]) => `${r}R 出 ${Math.round(f * 100)}%`).join('、')}），` : '';
-  const why = s.st === 'win' ? `<b>10R／20R／50R 三批都出完</b>` : s.st === 'sl' ? `${tpTxt}${n ? '剩下的' : ''}打到 <b>0.6 止損</b>（${srxPr(s.sl6 || s.sl)}）` : s.st === 'htf' ? `${tpTxt}18D 出現${up ? '黑吞' : '紅吞'}，剩下的<b>全數出場</b>（${srxPr(s.exitPx)}）` : `${tpTxt}追蹤 ${p.tpair === 'A' ? 180 : 60} 天還沒出場完，剩下的用最後價格 ${srxPr(s.exitPx)} 結算`;
+  const why = s.st === 'win' ? `<b>10R／20R／50R 三批都出完</b>` : s.st === 'sl' ? `${tpTxt}${n ? '剩下的' : ''}打到 <b>${s.slm === 'k8' ? 'K8 影線止損' : '0.6 止損'}</b>（${srxPr(s.sl6 || s.sl)}）` : s.st === 'htf' ? `${tpTxt}18D 出現${up ? '黑吞' : '紅吞'}，剩下的<b>全數出場</b>（${srxPr(s.exitPx)}）` : `${tpTxt}追蹤 ${p.tpair === 'A' ? 180 : 60} 天還沒出場完，剩下的用最後價格 ${srxPr(s.exitPx)} 結算`;
   return `<div class="srxchexp"><p class="srxchk"><b>${srxMode(p.tpair)} K8 ${up ? '做多' : '做空'}</b>　結果 <b class="${R[1]}">${R[0]} ${srxR(s.r)}</b>（${s.chg >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%）・歷時 ${srxDur((s.exitAt || 0) - (s.et || 0))}${s.st !== 'win' && s.mfe > 0 ? `・最多曾跑到 +${(+s.mfe).toFixed(2)}R` : ''}</p>
     <p>大週期（${big}）出現<b>${eng}</b>定方向 → 切到${small}，第一根 <b>K8</b> ${up ? '開盤跳過前 6 根實體最高、收紅' : '開盤跌破前 6 根實體最低、收黑'} → <b>收盤進場</b>，之後${why}。</p>
     <ul class="srxchul">
       <li><span class="srxcd wh"></span>進場 <b>${srxPr(s.entry)}</b>（K8 收盤，${srxTime(s.et)}）</li>
-      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(s.sl6 || s.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(s.sl)}）</li>
+      <li><span class="srxcd rd"></span>${srxSlmL(s.slm || '06')} <b>${srxPr(s.sl6 || s.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(s.sl)}）</li>
       ${srxTpLis(s.entry, s.sl, n)}
       <li><span class="srxcd yl"></span>最後出場 <b>${srxPr(s.exitPx)}</b>（${srxTime(s.exitAt)}）</li>
     </ul><p class="srxwnote">結果 ${srxR(s.r)} 是各批加起來（1R＝進場到 K8 影線的距離）。</p></div>`;
@@ -9842,7 +9858,7 @@ function srxWaitExplain(j) {
       <li><span class="srxcd yl"></span>K8 門檻 <b>${srxPr(need)}</b>（圖上 K1～K6 這 6 根實體${up ? '最高' : '最低'} ${srxPr(j.live ? j.ext1 : j.ext2)}，跟參考線 P 取較${up ? '高' : '低'}的）</li>
       <li><span class="srxcd pu"></span>參考線 P <b>${srxPr(j.pRef)}</b>（大週期吞噬後下一根的開盤，K8 開盤要在它${side}）</li>
       <li><span class="srxcd wh"></span>預計進場 <b>${srxPr(E.entry)}</b>（K8 收盤價${E.rough ? '；粗估＝剛好在門檻開盤、收在門檻附近' : '；用現價估，以收盤為準'}）</li>
-      <li><span class="srxcd rd"></span>止損守 0.6 <b>${srxPr(E.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(E.sl0 ?? E.sl)}${E.rough ? '；粗估＝最近 20 根平均振幅的 0.8 倍' : `；這根目前的${up ? '最低' : '最高'}，收盤前還可能變`}）</li>
+      <li><span class="srxcd rd"></span>${srxSlmL(E.slm || '06')} <b>${srxPr(E.sl)}</b>（K8 ${up ? '最低' : '最高'}影線 ${srxPr(E.sl0 ?? E.sl)}${E.rough ? '；粗估＝最近 20 根平均振幅的 0.8 倍' : `；這根目前的${up ? '最低' : '最高'}，收盤前還可能變`}）</li>
       ${srxTpLis(E.entry, E.sl0 ?? E.sl, 0)}
       ${j.ma40 ? `<li><span class="srxcd bl"></span>40MA <b>${srxPr(j.ma40)}</b>（日線收盤${up ? '跌破' : '升破'}就作廢）</li>` : ''}
     </ul>
@@ -9913,7 +9929,7 @@ async function srxChartLoad(tf) {
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
-    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', '止損 0.6'); if (p.sl0 && p.sl0 !== p.pSl) line(p.sl0, '#9ca3af', 'K8 影線'); SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.sl0 || p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
+    line(p.entry, '#e5e7eb', '進場', 0); line(p.pSl, '#ef4444', srxSlmOf(p) === 'k8' ? '止損 K8' : '止損 0.6'); if (p.sl0 && p.sl0 !== p.pSl) line(p.sl0, '#9ca3af', 'K8 影線'); SRX_TPL.forEach(([r], i) => line(srxTpPx(p.entry, p.sl0 || p.pSl, r), '#22c55e', `止盈${i + 1} ${r}R`)); if (p.pLk > 0) line(p.pLk, '#f5b041', '套保');
     const near = t => { let best = null, bd = 1e18; for (const b of B) { const d = Math.abs(b.t - t); if (d < bd) { bd = d; best = b; } } return best; }, mk = [];
     const ent = p.et ? near(p.et) : null;
     if (ent) mk.push({ time: ent.t / 1000, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.dir > 0 ? '#22c55e' : '#ef4444', shape: p.dir > 0 ? 'arrowUp' : 'arrowDown', text: 'K8 進場' });
@@ -9947,7 +9963,7 @@ function hSrxRender() {                                // 📋 歷史紀錄 →�
   if (!d) { el.innerHTML = '<p class="tlsub">載入中…</p>'; return; }
   if (d.locked) { el.innerHTML = '<p class="tlsub">仙人指路還沒解鎖：到「☰ 選單 → 仙人指路」輸入密碼後才看得到。</p>'; return; }
   const h = d.hist || [], tr = (s, i) => { const R = srxResOf(s), r = +s.r || 0; return `<tr data-i="${i}" title="點一下開啟圖表"><td>${srxTime(s.et)}</td><td><b>${esc(srxSym(s.sym))}</b></td><td>${s.cfg === 'A' ? '18D→日' : '日→3H'}</td><td><span class="chip ${s.dir > 0 ? 'long' : 'short'}">${s.dir > 0 ? '做多' : '做空'}</span></td><td>${srxPr(s.entry)}</td><td class="${R[1]}">${R[0]}</td><td class="${r > 0 ? 'qg' : r < 0 ? 'qr' : ''}"><b>${srxR(r)}</b></td><td>${(+s.chg || 0) >= 0 ? '+' : ''}${(+s.chg || 0).toFixed(2)}%</td><td>${srxDur((s.exitAt || 0) - (s.et || 0))}</td></tr>`; };
-  el.innerHTML = `<div class="tlhead"><div><b>🔮 仙人指路歷史</b><span class="tlsub">跑完的仙人指路訊號，照實際出場規則算（止損守 0.6、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出），看的是訊號本身，跟有沒有下單無關。點一行看圖表。</span></div></div>
+  el.innerHTML = `<div class="tlhead"><div><b>🔮 仙人指路歷史</b><span class="tlsub">跑完的仙人指路訊號，照實際出場規則算（照你選的止損：守 0.6 或 K8 影線、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出），看的是訊號本身，跟有沒有下單無關。點一行看圖表。</span></div></div>
     <p class="srxhsum">${srxHistSum(d)}</p>
     <div class="tablewrap"><table class="stat" id="hSrxTab"><thead><tr><th>進場（台北）</th><th>幣種</th><th>模式</th><th>方向</th><th>進場價</th><th>結果</th><th>R</th><th>漲跌</th><th>歷時</th></tr></thead><tbody>${h.length ? h.map(tr).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px">還沒有跑完的訊號（剛更新時舊訊號要照新規則重新判，約一小時內會陸續出現）</td></tr>'}</tbody></table></div>`;
   $('hSrxTab').onclick = e => { const r = e.target.closest('tr[data-i]'); const s = r && h[+r.dataset.i]; if (s) srxChartOpen(srxHistPos(s)); };
@@ -11855,7 +11871,7 @@ function renderHist() {
   if (SP) { const C = SRVLT.cfg; $('qSpPnl').innerHTML = pnlBox(allS, `🗡 特級交易紀錄（${C.spLev}x，FVG 止損・1:1 止盈）`, HROWS.filter(isT)); }
   { const XC = SRVLT.cfg || {}; $('qXBox').hidden = !(RL && (allX.length || XC.srxOn));
     if (!$('qXBox').hidden) { $('qXKpi').innerHTML = kpi('🔮 仙人指路・整體成功率（結單賺錢就算成功）', allX) + kpi('做多', allX.filter(x => x.c.dir > 0)) + kpi('做空', allX.filter(x => x.c.dir < 0));
-      $('qXPnl').innerHTML = pnlBox(allX, '🔮 仙人指路紀錄（最大槓桿・止損守 0.6・套框分批）', HROWS.filter(isX), '仙人指路：K8 收盤進場，止損守 0.6（0＝K8 影線、1＝進場價），10R 出 50%、20R 出 30%、50R 出 20%，18D 出現反向吞噬剩下全出。'); } }
+      $('qXPnl').innerHTML = pnlBox(allX, '🔮 仙人指路紀錄（最大槓桿・固定虧損額・套框分批）', HROWS.filter(isX), '仙人指路：K8 收盤進場，止損可選守 0.6（0＝K8 影線、1＝進場價）或 K8 影線（虧損金額一樣，只差價位），10R 出 50%、20R 出 30%、50R 出 20%，18D 出現反向吞噬剩下全出。'); } }
   renderEquity(HROWS, fs || fd || fr);
   const rows = HROWS.slice(0, hMore);
   const FR = rate(HROWS);
@@ -12130,7 +12146,7 @@ function renderBx(b) {
       <div><span>未實現損益（仙人）</span><b class="${xup >= 0 ? 'pos' : 'neg'}">${u2(xup)}U</b></div>
       <div><span>已用保證金（仙人）</span><b>${xmg.toFixed(2)}U</b>${sub(XC.srxCap > 0 ? `資金上限 ${XC.srxCap}U` : '沒有設資金上限')}</div>
       <div><span>已實現損益（仙人）</span><b class="${xreal >= 0 ? 'pos' : 'neg'}">${u2(xreal)}U</b>${sub(`已出場 ${xdone.length} 筆・賺錢 ${xw} 筆（已扣手續費、資金費）`)}</div>
-      <div><span>每筆最多虧</span><b>${XC.srxMax ? (XC.srxUnit === 'pct' ? XC.srxMax + '% 本金' : XC.srxMax + 'U') : '—'}</b>${sub('最大槓桿・止損守 0.6・10R／20R／50R 分批出場')}</div>
+      <div><span>每筆最多虧</span><b>${XC.srxMax ? (XC.srxUnit === 'pct' ? XC.srxMax + '% 本金' : XC.srxMax + 'U') : '—'}</b>${sub(`最大槓桿・${srxSlmL(XC.srxSlm)}・10R／20R／50R 分批出場`)}</div>
       <div><span>手續費合計（仙人）</span><b>${xfee.toFixed(2)}U</b>${sub('仙人指路的單')}</div>`;
   }
   const bk = `animation-delay:-${Date.now() % 1600}ms`;   // 每 10 秒重畫表格時接著同一個節拍閃，不會跳一下
@@ -13353,7 +13369,7 @@ function realRows() {
     const up = P ? P.upnl : (t.upnl || 0), imNow = P && P.entry > 0 && P.qty > 0 && P.lev > 0 ? P.entry * P.qty / P.lev : (t.entry > 0 && t.qty > 0 && t.lev > 0 ? t.entry * t.qty / t.lev : im0);
     const roePct = open ? (partU / im0 + up / imNow) * 100 : (t.realized || 0) / im0 * 100;
     const reason = t.reason || '', st = open ? 'open' : roePct > 0 ? 'win' : isBE(t, roePct, reason) ? 'be' : 'fail';   // 結單賺錢＝成功；套保後撞回開倉價（0%～−10%，只是滑點和手續費）＝保本，不算勝率；其他虧錢＝失敗
-    const reasonZh = ({ win: t.src === 'srx' ? '分批止盈出完' : '達標出場', lock: '保本鎖利', fail: t.src === 'srx' ? '止損 0.6' : '失敗線', timeout: '持有到期', manual: '手動平倉', all: '一鍵全平', liq: '強平', exchange: '交易所／App 平倉', flip: '反手平倉', htf: '18D 吞噬出場' }[reason] || '') +
+    const reasonZh = ({ win: t.src === 'srx' ? '分批止盈出完' : '達標出場', lock: '保本鎖利', fail: t.src === 'srx' ? (t.slm === 'k8' || (!t.slm && !t.sl6) ? '止損（K8 影線）' : '止損 0.6') : '失敗線', timeout: '持有到期', manual: '手動平倉', all: '一鍵全平', liq: '強平', exchange: '交易所／App 平倉', flip: '反手平倉', htf: '18D 吞噬出場' }[reason] || '') +
       (t.ruleLev && t.lev && t.ruleLev !== t.lev && reason ? `（${t.lev}x，停利停損 ×${+(t.lev / t.ruleLev).toFixed(2)}）` : '');   // 這個幣開不到你設定的槓桿：規則照設定槓桿換算價格，實際報酬率會等比例變小
     const E = { st, real: true, reasonZh, pnl: roePct, pnlU: netU, live: open, fav: Math.max(0, (t.fav || 0)) / 100 / (t.ruleLev || t.lev || T.lev) * (t.lev || T.lev) / T.lev, adv: Math.max(0, -(t.adv || 0)) / 100 / (t.ruleLev || t.lev || T.lev) * (t.lev || T.lev) / T.lev, /* 伺服器記的是「規則槓桿」的浮盈，換回實際槓桿，跟損益同單位 */ at: open ? 0 : t.exitAt, exitAt: open ? 0 : t.exitAt, exitHow: open ? 'open' : '' };
     return { c: { id: t.id, sym: t.sym, pid: t.sym, src: 'binance', spot: null, dir: t.dir, et: t.et, entry: t.entry, abN: t.abN, real: true }, live: true, E, t, linked: !open || !!P, partU };

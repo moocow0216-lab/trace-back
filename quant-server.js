@@ -957,7 +957,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1229,6 +1229,9 @@ const SRX_TPL = [[10, 0.5], [20, 0.3], [50, 0.2]];   // 🔮 套框分批出場�
 const srxTpPx = (t, i) => t.entry + t.dir * SRX_TPL[i][0] * Math.abs(t.entry - (t.sl0 || t.pSl));   // 止盈還是照 K8 影線（sl0）算 R，止損改守 0.6 不影響止盈價位
 const SRX_SL6 = 0.6;   // 🔮 止損守 0.6：0＝K8 影線（原本的止損）、1＝進場價 → 止損＝進場 −（1−0.6）×（進場−K8 影線）
 const srxSl6 = (entry, sl0) => entry - (1 - SRX_SL6) * (entry - sl0);
+const srxSlmOf = C => C && C.srxSlm === 'k8' ? 'k8' : '06';   // 🔮 每個人自己選的止損：'06' 守 0.6（預設）／'k8' K8 影線
+const srxSlPx = (m, entry, sl0) => m === 'k8' ? sl0 : srxSl6(entry, sl0);
+const srxSlName = m => m === 'k8' ? 'K8 影線止損' : '止損守 0.6';
 const TRule = (X, t) => (t && t.src === 'tool' ? TS(X) : t && t.src === 'srx' ? TSX(X) : TT(X));
 const hasKey = X => !!(X.A.bx.sim || (X.A.bx.key && X.A.bx.secret));
 const dcX = (X, msg) => { if (X.sim) return; dcSend(msg, X.A.notify); };   // 只傳到這個帳號自己的 Discord；模擬盤不發（訊息太多）   // 只傳到這個帳號自己的 Discord（模擬盤傳到本人的 Discord，前面加「模擬盤」）
@@ -1377,7 +1380,7 @@ async function bxPoll(X) {
       }
       BX.tpsl = m;
     }
-    await ltReconcile(X, pos);
+    await ltReconcile(X, pos).catch(e => { BX.err = '對帳出錯：' + e.message; log('對帳出錯', X.uid, e.message); });   // 對帳的程式錯誤不要擋住後面的帳戶資金更新（CRAWLER 卡片會顯示這個錯誤）
     if (acct) { const a = Array.isArray(acct) ? acct[0] : acct; BX.acct = a ? { avail: num(a.available), frozen: num(a.frozen), margin: num(a.margin), cross: num(a.crossUnrealizedPNL), iso: num(a.isolationUnrealizedPNL), bonus: num(a.bonus) } : null; }
     if (acct && BX.acct) await flowCheck(X, pos).catch(e => log('資金進出對帳失敗', X.uid, e.message));   // 💵 每分鐘對一次：錢包變化 vs 倉位盈虧＋手續費＋資金費
     const L = X.A.lt, eqNow = bxEquity(X);
@@ -1606,13 +1609,14 @@ async function ltOpen(X, c) {
     if (apiNo(c.sym)) return skip(`${c.sym} 是 Bitunix 不開放 API 下單的幣（只能在 App 手動交易），自動交易略過`, 'api' + c.sym);
     if (stockNo(X, c.sym)) return skip(`${c.sym} 是股票永續合約，你的 Bitunix 帳號還沒開通股票永續交易權限，這次略過（開通方法：${STOCK_HOW}）`, 'stk' + c.sym);
     const px = PX.map[c.sym] || c.last; let lev = Math.max(1, Math.min(LV, +pr.maxLeverage || LV)), levCut = '';
-    if (k8) {                                            // 🔮 仙人指路：槓桿一律下該幣種最大，改用「調低保證金」把打到 K8 止損的虧損壓到設定的最多虧 X
+    const slm = k8 ? srxSlmOf(C) : '06';                 // 🔮 自己選的止損：守 0.6／K8 影線
+    if (k8) {                                            // 🔮 仙人指路：槓桿一律下該幣種最大，改用「調低保證金」把打到止損的虧損壓到設定的最多虧 X（止損金額固定，只有點位跟著選的止損變）
       lev = Math.max(1, +pr.maxLeverage || LV);
       if (!(px > 0) || !(c.sl > 0) || c.dir * (px - c.sl) <= 0) return skip(`${c.sym} 現價 ${fpx(px)} 已經超過 K8 止損 ${fpx(c.sl)}，不下單`);
       const eqBase = C.srxCap > 0 ? C.srxCap : bxEquity(X), maxLossU = C.srxUnit === 'pct' ? eqBase * (+C.srxMax || 0) / 100 : (+C.srxMax || 0);
       if (!(maxLossU > 0)) return skip('還沒設定「每筆最多虧多少」，先到設定填好再開仙人指路');
-      const dist = Math.abs(px - c.sl) / px; M = maxLossU / (lev * dist);
-      levCut = `🔮 ${mdEsc(c.sym)} K8 止損離現價 ${(dist * 100).toFixed(2)}%，用最大 ${lev}x、保證金約 ${M.toFixed(2)}U，打到止損最多虧約 ${maxLossU.toFixed(2)}U`;
+      const dist = Math.abs(px - srxSlPx(slm, px, c.sl)) / px; M = maxLossU / (lev * dist);   // 用「實際止損」的距離算倉位：0.6 比較近 → 倉位比較大，打到止損一樣虧 maxLossU
+      levCut = `🔮 ${mdEsc(c.sym)} ${srxSlName(slm)}離現價 ${(dist * 100).toFixed(2)}%，用最大 ${lev}x、保證金約 ${M.toFixed(2)}U，打到止損最多虧約 ${maxLossU.toFixed(2)}U`;
     }
     if (sp && c.sl > 0 && px > 0) {                     // 🛡 單筆最大虧損（預設 400%）：止損點位不變，只按比例調低槓桿——例如打到止損會虧 500% → 槓桿 × 4/5（無條件捨去成整數）
       const ML = C.spMaxL == null ? 400 : +C.spMaxL, dist = Math.abs(px - c.sl) / px;
@@ -1644,7 +1648,7 @@ async function ltOpen(X, c) {
     // 失敗線用「設定的槓桿」換算價格（例如 100x、−250% ＝ 價格反向 2.5%）；幣只支援 50x 時實際虧損是 −125%，但跟訊號模擬同一個價格出場
     const T = sp ? TS(X) : k8 ? TSX(X) : TT(X), pSL = (sp || k8) && c.sl > 0, qp = +pr.quotePrecision || 4;   // 🗡 FVG／OB、🔮 仙人指路 K8：止損＝影線價格，止盈 1:1＋套保跟蹤
     if (pSL && c.dir * (px - c.sl) <= 0) return skip(`${c.sym} 現價 ${fpx(px)} 已經超過止損 ${fpx(c.sl)}，不下單`);
-    const slPx = pSL ? (k8 ? srxSl6(px, c.sl) : c.sl) : px * (1 - c.dir * T.sl / 100 / LV);   // 🔮 仙人指路：交易所止損直接掛 0.6
+    const slPx = pSL ? (k8 ? srxSlPx(slm, px, c.sl) : c.sl) : px * (1 - c.dir * T.sl / 100 / LV);   // 🔮 仙人指路：交易所止損直接掛選的止損（0.6 或 K8 影線）
     const base = { symbol: c.sym, qty: String(qty), side: c.dir > 0 ? 'BUY' : 'SELL', tradeSide: 'OPEN', orderType: 'MARKET', clientId: 'q' + Date.now().toString(36) }, t0 = Date.now();
     let o, exSL = true;
     try { o = await bxPost('/api/v1/futures/trade/place_order', { ...base, slPrice: pxStr(slPx, qp), slStopType: 'MARK_PRICE', slOrderType: 'MARKET' }, K); }
@@ -1666,7 +1670,7 @@ async function ltOpen(X, c) {
       positionId: p ? String(p.positionId) : '', orderId: o && o.orderId, status: 'open', ruleLev: k8 ? lev : LV, src: sp ? 'tool' : k8 ? 'srx' : '', ttype: c.ttype || '', tpair: c.tpair || '',
       flowMs: (() => { const k = ST.cards.find(x => x.id === c.id) || c; const s = k.brkAt || k.touchAt || k.t || 0; return s > 0 ? Date.now() - s : 0; })(),   // ⏳ 流程時間：第一步（結構 CHoCH/BOS）到進場
       btcUp: (() => { try { return btcNow().d; } catch (e) { return 0; } })(),   // 🌊 進場當下 BTC 方向（1 漲 / -1 跌 / 0 盤整），之後看順勢逆勢
-      ...(pSL ? { pSl: k8 ? slPx : c.sl, ...(k8 ? { sl0: c.sl, sl6: 1 } : {}), pTp: (p ? num(p.avgOpenPrice) : px) + (k8 ? SRX_TPL[0][0] : 1) * ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), ...(k8 ? { tpN: 0 } : {}),   // 🔮 仙人指路：pTp＝下一批止盈價（先是 10R）
+      ...(pSL ? { pSl: k8 ? slPx : c.sl, ...(k8 ? { sl0: c.sl, sl6: slm === '06' ? 1 : 0, slm } : {}), pTp: (p ? num(p.avgOpenPrice) : px) + (k8 ? SRX_TPL[0][0] : 1) * ((p ? num(p.avgOpenPrice) : px) - c.sl) } : {}), ...(k8 ? { tpN: 0 } : {}),   // 🔮 仙人指路：pTp＝下一批止盈價（先是 10R）
       realized: 0, fee: p ? num(p.fee) : 0, funding: 0, closes: [], locked: false, fav: 0, adv: 0, exSL, prec: +pr.basePrecision || 0, minQty: +pr.minTradeVolume || 0
     };
     if (t.positionId) X.A.ltTrades = X.A.ltTrades.filter(o => !(o.status === 'open' && o.found && o.positionId === t.positionId));   // 同一筆倉位如果已經被「自動接回」，以這筆開倉紀錄為準，不要變成兩筆
@@ -1675,7 +1679,7 @@ async function ltOpen(X, c) {
     if (API_NO[c.sym]) { delete API_NO[c.sym]; try { fs.writeFileSync(API_NO_FILE, JSON.stringify(API_NO)); } catch (e) {} log('解除 API 封鎖', c.sym); }   // 之前被擋、現在開得了 → 不用等 7 天
     if (K.stkNo && K.stkNo[c.sym]) { delete K.stkNo[c.sym]; dirty = true; }   // 📈 股票永續權限開通了：清掉略過紀錄
     log('自動開倉', X.uid, c.sym, c.dir > 0 ? '做多' : '做空', qty, '@', t.entry);
-    if (pSL) { dcX(X, `${k8 ? '🔮 **仙人指路開倉**（' + (c.tpair === 'A' ? '18D→日' : '日→3H') + ' K8）\n' : ''}${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? (k8 ? `\n止損守 0.6：${fpx(t.pSl)}（K8 ${c.dir > 0 ? '最低' : '最高'} ${fpx(t.sl0)}）\n分批止盈：${SRX_TPL.map(([r, f], i) => `${r}R（${srxTpPx(t, i) > 0 ? fpx(srxTpPx(t, i)) : '價格到不了'}）出 ${Math.round(f * 100)}%`).join('、')}\n18D 出現${c.dir > 0 ? '黑吞' : '紅吞'}就全數出場` : `\n止損 ${fpx(t.pSl)}（訊號的 SL）、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%，價格每走 1% 套保一次（第 1 次保本）`) : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
+    if (pSL) { dcX(X, `${k8 ? '🔮 **仙人指路開倉**（' + (c.tpair === 'A' ? '18D→日' : '日→3H') + ' K8）\n' : ''}${c.dir > 0 ? '🟢' : '🔴'} **${mdEsc(c.sym)}** 已下單・${c.dir > 0 ? '做多' : '做空'}・${lev}x${levCut ? '\n' + levCut : ''}${exSL ? (k8 ? `\n${slm === 'k8' ? `K8 影線止損：${fpx(t.pSl)}` : `止損守 0.6：${fpx(t.pSl)}（K8 ${c.dir > 0 ? '最低' : '最高'} ${fpx(t.sl0)}）`}\n分批止盈：${SRX_TPL.map(([r, f], i) => `${r}R（${srxTpPx(t, i) > 0 ? fpx(srxTpPx(t, i)) : '價格到不了'}）出 ${Math.round(f * 100)}%`).join('、')}\n18D 出現${c.dir > 0 ? '黑吞' : '紅吞'}就全數出場` : `\n止損 ${fpx(t.pSl)}（訊號的 SL）、到 1:1（${fpx(t.pTp)}）先平 ${T.tpCut == null ? 100 : T.tpCut}%，價格每走 1% 套保一次（第 1 次保本）`) : `\n🚨 交易所止損沒掛上，改由機器人到 ${fpx(t.pSl)} 出場`}`); return; }
     dcX(X, `${sp ? `🗡 **特級交易開倉**（${c.tpair === 'h4' ? '4H→15 分' : '1H→5 分'}）` : '🤖 **自動開倉**'} ${c.dir > 0 ? '🟢 做多' : '🔴 做空'} **${mdEsc(c.sym)}**\n成交價 ${fpx(t.entry)}・${lev}x 全倉・數量 ${t.qty}・保證金約 ${t.margin.toFixed(2)}U\n${exSL ? `交易所止損 ${fpx(slPx)}（−${pctK(T.sl, lev / LV)}%）` : '⚠️ 交易所止損沒設成功，改由伺服器監控'}\n出場規則：浮盈 **+${pctK(T.tp, lev / LV)}%** 開始鎖利、浮虧 **−${pctK(T.sl, lev / LV)}%** 停損${lev !== LV ? `\n-# 這個幣最高 ${lev}x，你設 ${LV}x：停利停損按 ${lev}÷${LV} 縮小（你的 +${T.tp}%／−${T.sl}%），出場價格不變` : ''}`);
   } catch (e) {
     if (API_NO_RE.test(e.message)) {                   // 🚫 Bitunix 不開放 API 下單的幣（美股代幣等）：記起來，之後真實帳號和模擬盤都略過
@@ -3560,12 +3564,15 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const waits = [];                                      // ⏳ 已武裝、等待小週期 K8 進場的幣
   for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0 }); }
   waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
-  const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold },
-    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
-    waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40),
-    hist: S.sigs.filter(s => ['win', 'sl', 'htf', 'exp', 'tp'].includes(s.st) && s.v === 2).sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 120)
-      .map(s => ({ sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: s.sl6, tp: s.tp, st: s.st, exitAt: s.exitAt, exitPx: s.exitPx, r: s.r, chg: s.chg, mfe: s.mfe, tpN: s.tpN || 0, exits: s.exits || [] })),
-    runN: S.sigs.filter(s => s.st === 'run').length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
+  const m = srxSlmOf(C), fin = (s, k) => s.v === 3 && s.j && s.j[k] && !s.j[k].prog;   // 📜 歷史訊號：照你選的止損（0.6／K8 影線）那一套結果
+  const cmp = {}; for (const k of ['06', 'k8']) { const L = S.sigs.filter(s => fin(s, k)), rf = k === '06' ? 1 - SRX_SL6 : 1, R = L.reduce((a, s) => a + (+s.j[k].r || 0), 0);   // 兩種止損的比較：u＝換算成「每筆最多虧」的倍數（止損金額固定）
+    cmp[k] = { n: L.length, w: L.filter(s => (+s.j[k].r || 0) > 0).length, R: +R.toFixed(2), u: +(R / rf).toFixed(2) }; }
+  const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold, slm: m },
+    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
+    waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), cmp,
+    hist: S.sigs.filter(s => fin(s, m)).sort((a, b) => (b.j[m].exitAt || 0) - (a.j[m].exitAt || 0)).slice(0, 120)
+      .map(s => { const J = s.j[m]; return { sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: J.sl6, slm: m, tp: s.tp, st: J.st, exitAt: J.exitAt, exitPx: J.exitPx, r: J.r, chg: J.chg, mfe: J.mfe, tpN: J.tpN || 0, exits: J.exits || [] }; }),
+    runN: S.sigs.filter(s => s.st === 'run' && !fin(s, m)).length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
   if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
   return v;
 }
@@ -3666,15 +3673,15 @@ async function srxScan(cfg) {
 /* 2026-12-11 起照實際出場規則判（v:2）：止損守 0.6、套框分批 10R 出 50%／20R 出 30%／50R 出 20%（R＝進場到 K8 影線）、進場後 18D 出現反向吞噬剩下全出；
    同一根 K 碰到止損和止盈：保守先算止損。結果：win 三批都出完、sl 打到 0.6（可能已經先出過幾批）、htf 18D 吞噬出場、exp 追太久用最後價格結算（A 180 天、B 60 天） */
 const SRX_EXP = { A: 180 * SRX_DAY, B: 60 * SRX_DAY };
-function srxJudge(s, bars, now, h18) {                   // 純邏輯：回傳結果（還沒跑完回傳 null）；h18＝18D K 線（用來找吞噬出場，可不給）
-  const up = s.dir > 0, d = up ? 1 : -1, risk = Math.abs(s.entry - s.sl), sl = srxSl6(s.entry, s.sl), tps = SRX_TPL.map(([r]) => s.entry + d * r * risk);
+function srxJudge(s, bars, now, h18, m) {                // 純邏輯：回傳結果（還沒跑完回傳 { prog }）；h18＝18D K 線（用來找吞噬出場，可不給）；m＝止損 '06' 守 0.6／'k8' K8 影線
+  const up = s.dir > 0, d = up ? 1 : -1, risk = Math.abs(s.entry - s.sl), sl = srxSlPx(m || '06', s.entry, s.sl), tps = SRX_TPL.map(([r]) => s.entry + d * r * risk);
   let hx = null;
   if (h18) for (let i = 1; i < h18.length; i++) { const b = h18[i]; if (b.end > s.et && b.end <= now && (up ? bearEngulf(h18[i - 1], b) : bullEngulf(h18[i - 1], b))) { hx = b; break; } }
   let best = 0, last = null, rem = 1, got = 0, n = 0; const ex = [];
   const out = (st, px, t) => {
     if (rem > 1e-9) { got += rem * d * (px - s.entry) / risk; ex.push({ t, px, f: +rem.toFixed(2), why: st }); }
     const r = +got.toFixed(2);
-    return { st, exitPx: px, exitAt: t, r, chg: +(r * risk / s.entry * 100).toFixed(2), mfe: +best.toFixed(2), tpN: n, exits: ex, sl6: sl, v: 2 };
+    return { st, exitPx: px, exitAt: t, r, chg: +(r * risk / s.entry * 100).toFixed(2), mfe: +best.toFixed(2), tpN: n, exits: ex, sl6: sl };
   };
   for (const b of bars) {
     if (b.t < s.et) continue;
@@ -3687,12 +3694,12 @@ function srxJudge(s, bars, now, h18) {                   // 純邏輯：回傳�
   }
   if (hx && now >= hx.end) return out('htf', hx.c, hx.end);
   if (last && now - s.et > (SRX_EXP[s.cfg] || SRX_EXP.B)) return out('exp', last.c, last.t);
-  return s.tpN === n && s.mfe === +best.toFixed(2) ? null : { prog: true, tpN: n, mfe: +best.toFixed(2), exits: ex, sl6: sl };   // 還在跑：記一下目前出了幾批
+  return { prog: true, tpN: n, mfe: +best.toFixed(2), exits: ex, sl6: sl };   // 還在跑：記一下目前出了幾批
 }
 async function srxTrack() {
   const S = srxInit(), now = Date.now();
-  for (const s of S.sigs) if (['tp', 'sl', 'exp'].includes(s.st) && s.v !== 2) {   // 舊的 1:1 判法：重新照分批出場判一次
-    s.st = 'run'; s.chk = 0; for (const k of ['exitPx', 'exitAt', 'r', 'chg', 'mfe', 'tpN', 'exits']) delete s[k]; dirty = true;
+  for (const s of S.sigs) if (s.v !== 3 && s.st !== 'bad') {   // v3：兩種止損（守 0.6／K8 影線）各判一次，結果放 s.j['06']／s.j.k8；舊的判法全部重判
+    s.st = 'run'; s.chk = 0; s.j = {}; s.v = 3; for (const k of ['exitPx', 'exitAt', 'r', 'chg', 'mfe', 'tpN', 'exits', 'sl6']) delete s[k]; dirty = true;
   }
   const run = S.sigs.filter(s => !s.st || s.st === 'run');
   for (const s of run) {                                  // 補齊舊訊號的欄位：1:1 價、進場時間（K8 收盤）
@@ -3706,14 +3713,15 @@ async function srxTrack() {
     const age = now - s.et, A = s.cfg === 'A', iv = A ? (age < 95 * SRX_DAY ? '4h' : '1d') : (age < 24 * SRX_DAY ? '1h' : '4h'), ms = { '1h': SRX_H, '4h': 4 * SRX_H, '1d': SRX_DAY }[iv];
     let bars, h18 = null; try { bars = await xKl(s.sym, iv, ms, Math.min(600, Math.ceil(age / ms) + 3)); } catch (e) { continue; }
     try { const d1 = await xKl(s.sym, '1d', SRX_DAY, 420); h18 = srxClosed(srxResample(d1, 18 * SRX_DAY, 0), now); } catch (e) {}
-    const r = srxJudge(s, bars, now, h18); if (r) { if (r.prog) { delete r.prog; Object.assign(s, r); } else Object.assign(s, r); }
+    s.j = s.j || {}; for (const m of ['06', 'k8']) if (!s.j[m] || s.j[m].prog) s.j[m] = srxJudge(s, bars, now, h18, m);
+    if (!s.j['06'].prog && !s.j.k8.prog) s.st = 'done';
     s.chk = now; dirty = true; await sleep(150);
   }
 }
 /* ⏳ 等待中的訊號：點進去看圖表＋說明「現在在等什麼、預計哪裡進場、止損止盈大概在哪」
    用跟掃描一樣的 Bitunix K 線（B：1H 重組成 3H；A：日線），加上現在還沒收盤的那根（＝下一根 K8 候選）
    下一根 K8：開盤要跳過前 6 根（K1～K6）實體最高／最低，而且在參考線 P 外側，收紅／收黑 → 收盤進場；止損＝K8 最低／最高影線；止盈＝1:1 */
-async function srxWaitInfo(sym, cfg, cs) {
+async function srxWaitInfo(sym, cfg, cs, slm) {
   const now = Date.now(), ltfMs = cfg === 'A' ? SRX_DAY : 3 * SRX_H, up = cs.dir > 0;
   const raw = (await xKlPage(sym, cfg === 'A' ? '1d' : '1h', 0)).filter(b => b.t <= now);   // 最新 200 根（含還沒收盤那根）
   const all = cfg === 'A' ? raw.map(b => ({ ...b, end: b.t + SRX_DAY })) : srxResample(raw, ltfMs, 0);
@@ -3728,7 +3736,7 @@ async function srxWaitInfo(sym, cfg, cs) {
   let est;
   if (live) { const e = px, sl = up ? Math.min(cur.l, cur.o) : Math.max(cur.h, cur.o); est = { entry: e, sl0: sl, rough: false, colorOk: up ? px > cur.o : px < cur.o }; }
   else { const e = need2, sl = up ? e - rng * .8 : e + rng * .8; est = { entry: e, sl0: sl, rough: true }; }
-  est.sl = srxSl6(est.entry, est.sl0);   // 🔮 止損守 0.6
+  est.sl = srxSlPx(slm, est.entry, est.sl0); est.slm = slm || '06';   // 🔮 照自己選的止損（0.6／K8 影線）
   est.tps = SRX_TPL.map(([r]) => est.entry + r * (est.entry - est.sl0)); est.tp = est.tps[0];   // 套框分批出場 10R／20R／50R（R 照 K8 影線算）
   let ma40 = null; if (cfg === 'B') { try { const d1 = await xKl(sym, '1d', SRX_DAY, 60); ma40 = srxMa(d1, 40, d1.length - 1); if (!isFinite(ma40)) ma40 = null; } catch (e) {} }
   const B = all.slice(-70).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
@@ -3755,7 +3763,8 @@ setInterval(() => { srxHtfExitTick().catch(e => log('仙人指路 18D 出場檢�
    交易所上的止損一起改；每個帳號發一則 DC 列出改了哪些單。之後新開的單開倉時就直接掛 0.6，不另外通知 */
 async function srxSl6Migrate() {
   for (const X of allX()) {
-    const L = ltOpenTrades(X).filter(t => t.src === 'srx' && t.pSl > 0 && t.entry > 0 && !t.sl6 && !t.closing);
+    if (srxSlmOf(X.A.lt) === 'k8') continue;            // 選了 K8 影線止損的人不改
+    const L = ltOpenTrades(X).filter(t => t.src === 'srx' && t.pSl > 0 && t.entry > 0 && !t.sl6 && !t.slm && !t.closing);
     if (!L.length) continue;
     const lines = [];
     for (const t of L) {
@@ -5033,7 +5042,7 @@ http.createServer(async (req, res) => {
           if (!/^[A-Z0-9]{2,20}$/.test(sym)) return send(res, 400, { error: '參數不對' });
           if (!cs || !cs.dir || cs.done) return send(res, 200, { gone: true });
           if (!csRate('srxw:' + uid, 40)) return send(res, 429, { error: '請求太頻繁，請稍等一下' });
-          try { return send(res, 200, await srxWaitInfo(sym, cfg, cs)); } catch (e) { return send(res, 502, { error: e.message }); }
+          try { return send(res, 200, await srxWaitInfo(sym, cfg, cs, srxSlmOf(C))); } catch (e) { return send(res, 502, { error: e.message }); }
         }
         if (op === 'set') {                              // 自己的資金與風控
           if (b.on !== undefined) C.srxOn = !!b.on;
@@ -5044,6 +5053,7 @@ http.createServer(async (req, res) => {
           if (b.tpCut !== undefined) C.srxTpCut = (b.tpCut === null || b.tpCut === '') ? null : Math.max(0, Math.min(100, Math.round(+b.tpCut || 0)));
           if (b.a !== undefined) C.srxA = !!b.a;
           if (b.b !== undefined) C.srxB = !!b.b;
+          if (b.slm !== undefined) C.srxSlm = b.slm === 'k8' ? 'k8' : '06';   // 🔮 止損：守 0.6／K8 影線（只影響之後新開的單）
           if (b.hold !== undefined) C.srxHold = (b.hold === null || b.hold === '') ? null : Math.max(1, Math.min(2000, Math.round(+b.hold || 0)));
           if (C.srxOn && !(C.srxMax > 0)) { C.srxOn = false; touchLT(Xu); return send(res, 400, { error: '要先設定「每筆最多虧多少」才能開啟', srx: srxView(Xu, !!owner) }); }
           if (C.srxOn && C.srxA === false && C.srxB === false) { C.srxOn = false; touchLT(Xu); return send(res, 400, { error: 'Config A／B 至少要開一個才能啟用', srx: srxView(Xu, !!owner) }); }
