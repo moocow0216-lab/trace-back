@@ -5383,6 +5383,7 @@ async function tcLoad(tf) {
       TC.ch.timeScale().applyOptions({ tickMarkFormatter: (t, type) => { const d = new Date(t * 1000 + 8 * 3600000); return type < 3 ? `${d.getUTCMonth() + 1}/${d.getUTCDate()}` : `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } });   // 台北時間
       TC.se = TC.ch.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444', priceFormat: { type: 'custom', formatter: p => tlPr(p), minMove: 1e-8 } });
     }
+    TC.ch.priceScale('right').applyOptions({ autoScale: true });   // 換幣種時重新自動縮放（之前拖過價格軸會停在舊的價格區間）
     TC.se.setData(TC.B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (TC.pl || []).forEach(l => TC.se.removePriceLine(l)); TC.pl = [];
     const line = (p, color, title, style) => { if (p > 0) TC.pl.push(TC.se.createPriceLine({ price: p, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
@@ -9855,6 +9856,7 @@ async function srxWaitLoad() {
     if (j.gone) { $('srxChLeg').innerHTML = '<div class="srxchexp"><p>這個訊號已經不在等待中了：可能剛剛 K8 進場（看「持倉」或歷史訊號），或大週期出現反向吞噬而作廢。</p></div>'; throw new Error('這個訊號已經不在等待中'); }
     srxChEnsure();
     const B = j.bars || []; if (!B.length) throw new Error('抓不到 K 線');
+    SRXCH.ch.priceScale('right').applyOptions({ autoScale: true });   // 換幣種時重新自動縮放：之前在別的幣拖過價格軸（autoScale 會被關掉），新的幣會停在舊的價格區間，K 線整個看不到
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style, w) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: w || 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
@@ -9907,6 +9909,7 @@ async function srxChartLoad(tf) {
     const B = (j.bars || []).map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
     if (!B.length) throw new Error(j.note || `抓不到 ${p.sym.replace(/USDT$/, '')} 的 K 線`);
     srxChEnsure();
+    SRXCH.ch.priceScale('right').applyOptions({ autoScale: true });   // 換幣種時重新自動縮放：之前在別的幣拖過價格軸（autoScale 會被關掉），新的幣會停在舊的價格區間，K 線整個看不到
     SRXCH.se.setData(B.map(b => ({ time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c })));
     (SRXCH.pl || []).forEach(l => SRXCH.se.removePriceLine(l)); SRXCH.pl = [];
     const line = (q, color, title, style) => { if (q > 0) SRXCH.pl.push(SRXCH.se.createPriceLine({ price: q, color, lineWidth: 1, lineStyle: style ?? 2, axisLabelVisible: true, title })); };
