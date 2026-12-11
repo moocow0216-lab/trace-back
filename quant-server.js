@@ -655,10 +655,21 @@ async function trackAll() {
 }
 // 每 3 秒抓一次全市場最新價，記下還沒被 1 分鐘 K 線涵蓋的極值點
 const PX = { at: 0, map: {} };
+const BXT = { at: 0, list: [], px: {} };                 // Bitunix 全市場行情：只在 Bitunix 上架的幣（Binance 沒有）用這裡的價格
+async function bxTickers(force) {
+  if (!force && Date.now() - BXT.at < 4000) return BXT.list;
+  const r = await fetch(BXAPI + '/api/v1/futures/market/tickers', { signal: AbortSignal.timeout(10000) }).then(x => x.json());
+  if (!r || r.code !== 0 || !Array.isArray(r.data)) throw new Error(`Bitunix 行情讀取失敗（${(r && (r.msg || r.code)) || '沒有回應'}）`);
+  const px = {}, list = r.data.map(x => { const sym = String(x.symbol || ''), last = +(x.lastPrice ?? x.last ?? x.markPrice) || 0, qv = +(x.quoteVol ?? x.quoteVolume) || (+(x.baseVol ?? x.volume) || 0) * last; if (sym && last > 0) px[sym] = last; return { sym, last, qv }; }).filter(u => u.sym && u.last > 0);
+  BXT.at = Date.now(); BXT.list = list; BXT.px = px; return list;
+}
+const bxOnlyUsed = () => !!(ST.srx && ST.srx.bxOnly !== false);
+setInterval(() => { if (bxOnlyUsed()) bxTickers().catch(() => {}); }, 5000);   // 每 5 秒更新一次 Bitunix 價格（只補 Binance 沒有的幣）
 async function pollPx() {
   try {
     const list = await getJSON(BF + '/fapi/v1/ticker/price');
     const t = Date.now(), m = {}; list.forEach(x => { m[x.symbol] = +x.price; });
+    if (Date.now() - BXT.at < 60000) for (const s in BXT.px) if (!(m[s] > 0)) m[s] = BXT.px[s];   // ➕ 只在 Bitunix 上架的幣：補上 Bitunix 的價格（止盈、止損、模擬盤才算得到）
     PX.at = t; PX.map = m;
     let ch = false;
     for (const c of ST.cards) {
@@ -957,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3573,7 +3584,7 @@ function srxView(X, owner) {                             // 🔮 回給前端：
     hist: S.sigs.filter(s => fin(s, m)).sort((a, b) => (b.j[m].exitAt || 0) - (a.j[m].exitAt || 0)).slice(0, 120)
       .map(s => { const J = s.j[m]; return { sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: J.sl6, slm: m, tp: s.tp, st: J.st, exitAt: J.exitAt, exitPx: J.exitPx, r: J.r, chg: J.chg, mfe: J.mfe, tpN: J.tpN || 0, exits: J.exits || [] }; }),
     runN: S.sigs.filter(s => s.st === 'run' && !fin(s, m)).length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
-  if (owner) v.admin = { excl: S.excl, uniN: S.uniN, minQv: S.minQv };
+  if (owner) v.admin = srxAdminView(S);
   return v;
 }
 // ---- 純邏輯（已獨立單元測試，26/26 通過）----
@@ -3607,12 +3618,22 @@ function k8Hit(ltf, dir, pRef) {
 const SRX_DAY = 86400000, SRX_H = 3600000;
 const srxUserOn = (L, cfg) => !!L.srxOn && (cfg === 'A' ? L.srxA !== false : L.srxB !== false);   // 兩個模式可同時開
 const srxCfgActive = cfg => allX().some(X => srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid));
+const srxAdminView = S => ({ excl: S.excl, uniN: S.uniN, minQv: S.minQv, bxOnly: S.bxOnly !== false, uni: { at: SRXU.at, bn: SRXU.bn, extra: SRXU.extra, err: SRXU.err } });
+const SRXU = { at: 0, bn: 0, extra: [], err: '' };    // 上一次掃描的幣：Binance 排名幾個＋只在 Bitunix 上架的幾個（給擁有者設定看）
 async function srxUniverse() {
   const S = srxInit();
   await ltPair('BTCUSDT').catch(() => {});               // 確保 Bitunix 交易對已載入
   const uni = await BN.universe().catch(() => []), bx = LTP.pairs, excl = new Set((S.excl || []).map(x => String(x).toUpperCase()));
-  return uni.filter(u => u.qv >= S.minQv && bx.has(u.sym) && (bx.get(u.sym).symbolStatus === 'OPEN') && !excl.has(u.sym.replace(/USDT$/, '').toUpperCase()))
-    .sort((a, b) => b.qv - a.qv).slice(0, Math.max(1, S.uniN)).map(u => u.sym);
+  const ok = sym => /USDT$/.test(sym) && bx.has(sym) && bx.get(sym).symbolStatus === 'OPEN' && !excl.has(sym.replace(/USDT$/, '').toUpperCase()) && !apiNo(sym);
+  const main = uni.filter(u => u.qv >= S.minQv && ok(u.sym)).sort((a, b) => b.qv - a.qv).slice(0, Math.max(1, S.uniN)).map(u => u.sym);
+  let extra = [];
+  if (S.bxOnly !== false) {                              // ➕ 只在 Bitunix 上架、Binance 沒有的幣：用 Bitunix 自己的 24h 成交額排，一樣要過最低成交額，最多再加「掃描幣數上限」個
+    const onBn = new Set(uni.map(u => u.sym));
+    try { const L = await bxTickers(true); extra = L.filter(u => !onBn.has(u.sym) && u.qv >= S.minQv && ok(u.sym)).sort((a, b) => b.qv - a.qv).slice(0, Math.max(1, S.uniN)).map(u => u.sym); SRXU.err = ''; }
+    catch (e) { SRXU.err = e.message; log('仙人指路：Bitunix 行情抓不到，這輪只掃 Binance 有的幣', e.message); }
+  }
+  Object.assign(SRXU, { at: Date.now(), bn: main.length, extra });
+  return [...main, ...extra];
 }
 // 大週期 setup 狀態機：反色吞噬定方向、反向吞噬／(B)跌破 40MA 作廢、同向吞噬刷新 P_ref、只打第一個
 function srxSetup(cs, cfg, htfAll, htfClosed, ma40) {
@@ -5071,10 +5092,11 @@ http.createServer(async (req, res) => {
         if (!owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
         if (op === 'setpw') { const pw = String(b.pw || ''); if (pw.length < 4) return send(res, 400, { error: '密碼至少 4 個字' }); S.pass = hashPw(pw); dirty = true; return send(res, 200, { ok: true, hasPw: true }); }
         if (op === 'excl') {
-          if (Array.isArray(b.excl)) S.excl = [...new Set(b.excl.map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, '')).filter(Boolean))].slice(0, 50);
+          if (Array.isArray(b.excl)) S.excl = [...new Set(b.excl.map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, '')).filter(Boolean))].slice(0, 200);
           if (b.uniN !== undefined) S.uniN = Math.max(1, Math.min(300, Math.round(+b.uniN || 60)));
           if (b.minQv !== undefined) S.minQv = Math.max(0, +b.minQv || 0);
-          dirty = true; return send(res, 200, { ok: true, admin: { excl: S.excl, uniN: S.uniN, minQv: S.minQv } });
+          if (b.bxOnly !== undefined) S.bxOnly = !!b.bxOnly;   // ➕ 加入只在 Bitunix 上架的幣
+          dirty = true; return send(res, 200, { ok: true, admin: srxAdminView(S) });
         }
         if (op === 'reset') { S.unlock = {}; dirty = true; return send(res, 200, { ok: true }); }   // 讓所有人重新輸入密碼
         return send(res, 400, { error: '不認得的操作' });

@@ -9626,7 +9626,9 @@ function srxSetHtml(d) {
           <label class="srxfield">掃描幣數上限<input id="srxUniN" type="number" min="1" max="300" value="${d.admin.uniN}"></label>
           <label class="srxfield">最低 24h 成交額（U）<input id="srxMinQv" type="number" min="0" step="100000" value="${d.admin.minQv}"></label>
         </div>
-        <label class="srxfield srxwide">排除的幣（市值前 10，空白或逗號分隔）<input id="srxExcl" type="text" value="${esc((d.admin.excl || []).join(' '))}"></label>
+        <label class="srxck srxrad"><input type="checkbox" id="srxBxOnly"${d.admin.bxOnly !== false ? ' checked' : ''}><span><b>加入只在 Bitunix 上架的幣</b><small>Binance 沒有、只有 Bitunix 有的幣，用 Bitunix 的 24h 成交額排名，一樣要過最低成交額，最多再加「掃描幣數上限」個</small></span></label>
+        ${(u => u && u.at ? `<p class="srxcmpn">上一輪掃描：Binance 排名 <b>${u.bn}</b> 個${d.admin.bxOnly !== false ? `＋只在 Bitunix 的 <b>${(u.extra || []).length}</b> 個${(u.extra || []).length ? `：${esc(u.extra.map(x => x.replace(/USDT$/, '')).join('、'))}` : ''}` : ''}${u.err ? `<br>⚠️ ${esc(u.err)}` : ''}<br>裡面如果有不想做的（例如美股代幣），加到下面的排除清單就好。</p>` : '')(d.admin.uni)}
+        <label class="srxfield srxwide">排除的幣（市值前 10、不想做的幣，空白或逗號分隔）<input id="srxExcl" type="text" value="${esc((d.admin.excl || []).join(' '))}"></label>
         <div class="srxbtns"><button class="btn" id="srxAdminSave">儲存擁有者設定</button><span class="mnmsg" id="srxAdminMsg" role="status"></span></div>
         <label class="srxfield srxwide">解鎖密碼（${d.hasPw ? '已設定，可修改' : '尚未設定'}，至少 4 個字）<input id="srxPwSet" type="password" autocomplete="new-password" placeholder="${d.hasPw ? '輸入新密碼以修改' : '設定解鎖密碼'}"></label>
         <div class="srxbtns"><button class="btn" id="srxPwSave">設定密碼</button><button class="btn" id="srxReset">讓所有人重新輸入</button><span class="mnmsg" id="srxPwMsg" role="status"></span></div>
@@ -9643,7 +9645,7 @@ function srxSetBind(d) {
     } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
   if (d.admin) {
-    $('srxAdminSave').onclick = async () => { try { await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value }); srxMsg('srxAdminMsg', 1, '已儲存'); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
+    $('srxAdminSave').onclick = async () => { try { const r = await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value, bxOnly: $('srxBxOnly').checked }); if (r && r.admin && SRX.d) SRX.d.admin = r.admin; srxMsg('srxAdminMsg', 1, '已儲存'); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
     $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); SRX.d.hasPw = true; } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
     $('srxReset').onclick = async () => { if (!confirm('要讓所有已解鎖的人重新輸入密碼嗎？')) return; try { await srvFetch('/api/srx', { op: 'reset' }); srxMsg('srxPwMsg', 1, '已重設，所有人需重新輸入'); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
   }
