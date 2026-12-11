@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11g';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -4865,7 +4865,11 @@ http.createServer(async (req, res) => {
         ...out, api: hasKey(V), err: V.BX.err, at: V.BX.at, acctEq: bxEquity(V), bot: ltBotEq(V), dayPnl: V.LT.dayPnl || 0, msg: V.LT.msg, hook: !!V.A.notify.webhook,
         lt: { on: L.on, tp: L.tp || ST.trade.tp, budget: L.budget, margin: L.margin, lev: L.lev, dayLoss: L.dayLoss, sl: L.sl, step: L.step, hold: L.hold, startCap: L.startCap, startAt: L.startAt, sp: L.sp, spBudget: L.spBudget, spMargin: L.spMargin, spLev: L.spLev, spDayLoss: L.spDayLoss, spHold: L.spHold },
         spBot: ltSpEq(V), spDay: V.LT.spDayPnl || 0, firstTrade: V.A.ltTrades.reduce((m, t) => t.et > 0 && (!m || t.et < m) ? t.et : m, 0),   // 第一筆自動單的時間（算「使用機器人天數」）
-        pos: V.BX.pos.map(p => ({ id: p.id, sym: p.sym, dir: p.dir, lev: p.lev, qty: p.qty, entry: p.entry, px: PX.map[p.sym] || null, upnl: p.upnl, margin: p.margin, liq: p.liq, ctime: p.ctime, bot: !!V.A.ltTrades.find(t => t.status === 'open' && t.positionId === p.id) })),
+        pos: V.BX.pos.map(p => { const bt = V.A.ltTrades.find(t => t.status === 'open' && t.positionId === p.id); return { id: p.id, sym: p.sym, dir: p.dir, lev: p.lev, qty: p.qty, entry: p.entry, px: PX.map[p.sym] || null, upnl: p.upnl, margin: p.margin, liq: p.liq, ctime: p.ctime, bot: !!bt, src: bt ? bt.src || '' : '' }; }),
+        srx: (() => { const XT = V.A.ltTrades.filter(t => t.src === 'srx'), xd = XT.filter(t => t.status === 'closed'), xo = XT.filter(t => t.status === 'open');   // 🔮 仙人指路：狀態、設定、統計、最近 30 筆
+          return { st: srxUnlocked(usr.uid) ? (L.srxOn ? 2 : 1) : 0, max: L.srxMax, unit: L.srxUnit || 'U', cap: L.srxCap || 0, maxOpen: L.srxMaxOpen || 0, slm: srxSlmOf(L), a: L.srxA !== false, b: L.srxB !== false,
+            n: xd.length, win: xd.filter(t => ltNet(t) > 0).length, net: xd.reduce((a, t) => a + ltNet(t), 0), fee: XT.reduce((a, t) => a + Math.abs(t.fee || 0), 0), open: xo.length, upnl: xo.reduce((a, t) => a + (t.upnl || 0), 0), mg: xo.reduce((a, t) => a + (t.margin || 0), 0),
+            trades: XT.slice(0, 30).map(t => ({ sym: t.sym, dir: t.dir, lev: t.lev, et: t.et, exitAt: t.exitAt || 0, status: t.status, reason: t.reason || '', net: ltNet(t), upnl: t.upnl || 0, tpN: t.tpN || 0, tpair: t.tpair || '' })) }; })(),
         stats: (() => { const roe = t => { const im = t.entry > 0 && (t.qty0 || t.qty) > 0 && t.lev > 0 ? t.entry * (t.qty0 || t.qty) / t.lev : 0; return im ? (t.realized || 0) / im * 100 : 0; };
           const be = done.filter(t => roe(t) <= 0 && roe(t) >= -10 && (t.pLk > 0 || t.reason === 'lock'));   // 🛡 套保後撞回開倉價：不算勝率（跟網頁同一套）
           return { n: done.length - be.length, win: done.filter(t => roe(t) > 0).length, be: be.length, net, fee: TR.reduce((a, t) => a + Math.abs(t.fee || 0), 0) }; })(),
