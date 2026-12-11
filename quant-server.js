@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11j';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11k';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3570,6 +3570,15 @@ function srxInit() {
   return S;
 }
 const srxUnlocked = uid => { uid = String(uid || '').replace(/~sim$/, ''); return uid === ownerUid() || !!(ST.srx && ST.srx.unlock && ST.srx.unlock[uid]); };
+// ✋ 仙人指路的單是不是「自己平的」：網站平倉、一鍵全平；交易所平倉但平倉價不在止損附近（差 0.4% 以上）＝在 Bitunix App 自己平的；強平另外算
+function srxManKind(t) {
+  if (t.reason === 'manual' || t.reason === 'all') return 'man';
+  if (t.reason === 'liq') return 'liq';
+  if (t.reason !== 'exchange') return '';
+  const px = +t.closePx || 0, sl = +t.pSl || 0;
+  if (!(px > 0 && sl > 0)) return '';                    // 還查不到平倉價：分不出來，先照訊號結果算
+  return Math.abs(px - sl) / sl < 0.004 ? '' : 'man';   // 平在止損價附近＝交易所止損觸發，照訊號結果算
+}
 function srxView(X, owner) {                             // 🔮 回給前端：沒解鎖只給鎖畫面，解鎖才給設定與訊號
   const S = srxInit(), C = X.A.lt, hasPw = !!(S.pass && S.pass.hash);
   if (!srxUnlocked(X.uid)) return { locked: true, hasPw };
@@ -3583,9 +3592,9 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold, slm: m },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), cmp,
-    man: X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'closed' && (t.reason === 'manual' || t.reason === 'all')).slice(0, 200).map(t => {   // ✋ 自己手動平倉的仙人指路單：用實際成交算 R（1R＝進場到 K8 影線），勝率、合計要算進去
+    man: X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'closed' && srxManKind(t)).slice(0, 200).map(t => {   // ✋ 自己手動平倉（網站／一鍵／App）、💥 強平的仙人指路單：用實際成交算 R（1R＝進場到 K8 影線），勝率、合計要算進去
       const sl0 = t.sl0 || t.pSl, q = t.qty0 || t.qty, risk = q > 0 && sl0 > 0 ? q * Math.abs(t.entry - sl0) : 0;
-      return { card: t.card || '', sym: t.sym, dir: t.dir, cfg: t.tpair || '', et: t.et, exitAt: t.exitAt || 0, r: risk ? +((+t.realized || 0) / risk).toFixed(2) : 0, net: +ltNet(t).toFixed(2), tpN: t.tpN || 0 }; }),
+      return { card: t.card || '', k: srxManKind(t), sym: t.sym, dir: t.dir, cfg: t.tpair || '', et: t.et, exitAt: t.exitAt || 0, r: risk ? +((+t.realized || 0) / risk).toFixed(2) : 0, net: +ltNet(t).toFixed(2), tpN: t.tpN || 0 }; }),
     hist: S.sigs.filter(s => fin(s, m)).sort((a, b) => (b.j[m].exitAt || 0) - (a.j[m].exitAt || 0)).slice(0, 120)
       .map(s => { const J = s.j[m]; return { sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: J.sl6, slm: m, tp: s.tp, st: J.st, exitAt: J.exitAt, exitPx: J.exitPx, r: J.r, chg: J.chg, mfe: J.mfe, tpN: J.tpN || 0, exits: J.exits || [] }; }),
     runN: S.sigs.filter(s => s.st === 'run' && !fin(s, m)).length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };
@@ -4885,7 +4894,7 @@ http.createServer(async (req, res) => {
         srx: (() => { const XT = V.A.ltTrades.filter(t => t.src === 'srx'), xd = XT.filter(t => t.status === 'closed'), xo = XT.filter(t => t.status === 'open');   // 🔮 仙人指路：狀態、設定、統計、最近 30 筆
           return { st: srxUnlocked(usr.uid) ? (L.srxOn ? 2 : 1) : 0, max: L.srxMax, unit: L.srxUnit || 'U', cap: L.srxCap || 0, maxOpen: L.srxMaxOpen || 0, slm: srxSlmOf(L), a: L.srxA !== false, b: L.srxB !== false,
             n: xd.length, win: xd.filter(t => ltNet(t) > 0).length, net: xd.reduce((a, t) => a + ltNet(t), 0), fee: XT.reduce((a, t) => a + Math.abs(t.fee || 0), 0), open: xo.length, upnl: xo.reduce((a, t) => a + (t.upnl || 0), 0), mg: xo.reduce((a, t) => a + (t.margin || 0), 0),
-            trades: XT.slice(0, 30).map(t => ({ sym: t.sym, dir: t.dir, lev: t.lev, et: t.et, exitAt: t.exitAt || 0, status: t.status, reason: t.reason || '', net: ltNet(t), upnl: t.upnl || 0, tpN: t.tpN || 0, tpair: t.tpair || '' })) }; })(),
+            trades: XT.slice(0, 30).map(t => ({ sym: t.sym, dir: t.dir, lev: t.lev, et: t.et, exitAt: t.exitAt || 0, status: t.status, reason: t.reason === 'exchange' && t.status === 'closed' ? (srxManKind(t) ? 'appman' : +t.closePx > 0 && +t.pSl > 0 ? 'appsl' : 'exchange') : t.reason || '', net: ltNet(t), upnl: t.upnl || 0, tpN: t.tpN || 0, tpair: t.tpair || '' })) }; })(),
         stats: (() => { const roe = t => { const im = t.entry > 0 && (t.qty0 || t.qty) > 0 && t.lev > 0 ? t.entry * (t.qty0 || t.qty) / t.lev : 0; return im ? (t.realized || 0) / im * 100 : 0; };
           const be = done.filter(t => roe(t) <= 0 && roe(t) >= -10 && (t.pLk > 0 || t.reason === 'lock'));   // 🛡 套保後撞回開倉價：不算勝率（跟網頁同一套）
           return { n: done.length - be.length, win: done.filter(t => roe(t) > 0).length, be: be.length, net, fee: TR.reduce((a, t) => a + Math.abs(t.fee || 0), 0) }; })(),
