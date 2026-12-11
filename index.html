@@ -1833,6 +1833,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxbadge{font-size:12px;color:#9aa3ad;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 11px}
 .srxbadge.on{color:#9df0c8;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
 .srxrad{display:flex;align-items:flex-start;width:100%}.srxrad input{margin-top:2px;flex:none}.srxrad span{display:flex;flex-direction:column;gap:2px}.srxrad small{font-size:11.5px;color:#8b93a1}.srxcmp td,.srxcmp th{white-space:nowrap}
+.srxex{width:100%;margin:8px 0}.srxexh{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}.srxexh span{font-size:12px;color:#fca5a5}.srxexq{width:100%;margin:6px 0;padding:7px 10px;border-radius:8px;border:1px solid #3a3550;background:#15131f;color:#eee;font-size:13px}.srxexgh{font-size:12px;color:#b8b0d8;margin:10px 0 5px}.srxexgh small{margin-left:6px;color:#8b93a1}.srxexg{display:flex;flex-wrap:wrap;gap:6px}.srxchip{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;border:1px solid #3a3550;background:#1b1828;font-size:12.5px;color:#e5e7eb;cursor:pointer;user-select:none}.srxchip input{display:none}.srxchip.on{border-color:#ef4444;background:#3b1517;color:#fca5a5;text-decoration:line-through}.srxchip[hidden]{display:none}
 .srxcmp{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 2px}.srxcmp th,.srxcmp td{padding:5px 6px;text-align:left;border-bottom:1px solid #2a2f3a}.srxcmp th{color:#8b93a1;font-weight:500}.srxcmp tr.on td{background:#1f2a1f}.srxcmp .up{color:#22c55e}.srxcmp .dn{color:#ef4444}.srxcmpna{color:#8b93a1}.srxcmpn{font-size:11.5px;color:#8b93a1;margin:4px 0;line-height:1.6;width:100%}
 .srxnote{font-size:12.5px;color:#aeb6c0;line-height:1.75;margin:4px 0 14px}.srxnote b{color:#d7cdf5}
 .srxcard{border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.035);padding:14px 16px;margin:0 0 14px}
@@ -9601,6 +9602,18 @@ function srxCmpHtml(d) {                                  // 兩種止損：歷�
   return `<table class="srxcmp"><thead><tr><th>歷史訊號</th><th>跑完</th><th>勝率</th><th>合計</th></tr></thead><tbody>${row('06', '止損守 0.6')}${row('k8', 'K8 影線')}</tbody></table>
     <p class="srxcmpn">「合計」用「每筆最多虧」當單位：例如每筆最多虧 10U、合計 +5 倍＝約賺 50U。同一批訊號兩種止損各算一次，方便比較。</p>`;
 }
+function srxExHtml(A) {                                  // 🚫 不交易的幣：把目前會交易的幣全部列出來，勾選＝不交易
+  const u = A.uni || {}, ex = new Set((A.excl || []).map(x => String(x).toUpperCase())), b = s => s.replace(/USDT$/, '');
+  const main = (u.main || []).map(b), extra = A.bxOnly !== false ? (u.extra || []).map(b) : [], seen = new Set([...main, ...extra]), other = [...ex].filter(x => !seen.has(x));
+  const chip = x => `<label class="srxchip${ex.has(x) ? ' on' : ''}"><input type="checkbox" value="${esc(x)}"${ex.has(x) ? ' checked' : ''}>${esc(x)}</label>`;
+  const grp = (t, list, note) => list.length ? `<div class="srxexgh">${t}（${list.length}）${note ? `<small>${note}</small>` : ''}</div><div class="srxexg">${list.map(chip).join('')}</div>` : '';
+  return `<div class="srxex"><div class="srxexh"><b>🚫 不交易的幣</b><span id="srxExN">已排除 ${ex.size} 個</span></div>
+    <p class="srxcmpn">下面是目前會掃描、會交易的幣，<b>點一下變紅＝不交易</b>，再點一下取消。選好按「儲存擁有者設定」，下一輪掃描就生效。${u.at ? `（名單是 ${fmtT(u.at).slice(-11)} 那輪掃描的）` : ''}</p>
+    <input id="srxExQ" class="srxexq" type="search" placeholder="🔍 搜尋幣種" autocomplete="off">
+    ${u.at ? '' : '<p class="srxcmpn">⏳ 伺服器還沒掃描完第一輪，過幾分鐘重新打開這頁，就會列出全部的幣。</p>'}
+    ${grp('加密幣（Binance 成交額排名）', main.filter(x => !ex.has(x)), '')}${grp('只在 Bitunix 上架（美股、黃金、原油等）', extra.filter(x => !ex.has(x)), '美國假日不開單')}${grp('已排除（不交易）', [...main, ...extra].filter(x => ex.has(x)).concat(other), '取消勾選就會恢復交易')}
+    ${u.err ? `<p class="srxcmpn">⚠️ ${esc(u.err)}</p>` : ''}</div>`;
+}
 function srxSetHtml(d) {
   const c = d.cfg, owner = !!d.admin;
   return `<div class="srxcard"><h4>⚙️ 設定</h4>
@@ -9628,8 +9641,7 @@ function srxSetHtml(d) {
           <label class="srxfield">最低 24h 成交額（U）<input id="srxMinQv" type="number" min="0" step="100000" value="${d.admin.minQv}"></label>
         </div>
         <label class="srxck srxrad"><input type="checkbox" id="srxBxOnly"${d.admin.bxOnly !== false ? ' checked' : ''}><span><b>加入只在 Bitunix 上架的幣</b><small>Binance 沒有、只有 Bitunix 有的幣，用 Bitunix 的 24h 成交額排名，一樣要過最低成交額，最多再加「掃描幣數上限」個</small></span></label>
-        ${(u => u && u.at ? `<p class="srxcmpn">上一輪掃描：Binance 排名 <b>${u.bn}</b> 個${d.admin.bxOnly !== false ? `＋只在 Bitunix 的 <b>${(u.extra || []).length}</b> 個${(u.extra || []).length ? `：${esc(u.extra.map(x => x.replace(/USDT$/, '')).join('、'))}` : ''}` : ''}${u.err ? `<br>⚠️ ${esc(u.err)}` : ''}<br>裡面如果有不想做的（例如美股代幣），加到下面的排除清單就好。</p>` : '')(d.admin.uni)}
-        <label class="srxfield srxwide">排除的幣（市值前 10、不想做的幣，空白或逗號分隔）<input id="srxExcl" type="text" value="${esc((d.admin.excl || []).join(' '))}"></label>
+        ${srxExHtml(d.admin)}
         <div class="srxbtns"><button class="btn" id="srxAdminSave">儲存擁有者設定</button><span class="mnmsg" id="srxAdminMsg" role="status"></span></div>
         <label class="srxfield srxwide">解鎖密碼（${d.hasPw ? '已設定，可修改' : '尚未設定'}，至少 4 個字）<input id="srxPwSet" type="password" autocomplete="new-password" placeholder="${d.hasPw ? '輸入新密碼以修改' : '設定解鎖密碼'}"></label>
         <div class="srxbtns"><button class="btn" id="srxPwSave">設定密碼</button><button class="btn" id="srxReset">讓所有人重新輸入</button><span class="mnmsg" id="srxPwMsg" role="status"></span></div>
@@ -9646,7 +9658,10 @@ function srxSetBind(d) {
     } catch (e) { srxMsg('srxSaveMsg', 0, e.message); }
   };
   if (d.admin) {
-    $('srxAdminSave').onclick = async () => { try { const r = await srvFetch('/api/srx', { op: 'excl', excl: $('srxExcl').value.split(/[\s,]+/).filter(Boolean), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value, bxOnly: $('srxBxOnly').checked }); if (r && r.admin && SRX.d) SRX.d.admin = r.admin; srxMsg('srxAdminMsg', 1, '已儲存'); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
+    const ex = document.querySelector('.srxex');
+    if (ex) { ex.addEventListener('change', e => { const c = e.target.closest('.srxchip input'); if (!c) return; c.parentElement.classList.toggle('on', c.checked); $('srxExN').textContent = `已排除 ${ex.querySelectorAll('.srxchip input:checked').length} 個`; });
+      $('srxExQ').oninput = () => { const q = $('srxExQ').value.trim().toUpperCase(); ex.querySelectorAll('.srxchip').forEach(l => { l.hidden = !!q && !l.textContent.toUpperCase().includes(q); }); }; }
+    $('srxAdminSave').onclick = async () => { try { const r = await srvFetch('/api/srx', { op: 'excl', excl: [...document.querySelectorAll('.srxex input[type=checkbox]:checked')].map(x => x.value), uniN: +$('srxUniN').value, minQv: +$('srxMinQv').value, bxOnly: $('srxBxOnly').checked }); if (r && r.admin && SRX.d) SRX.d.admin = r.admin; srxMsg('srxAdminMsg', 1, `已儲存：排除 ${(r.admin && r.admin.excl || []).length} 個，下一輪掃描生效`); } catch (e) { srxMsg('srxAdminMsg', 0, e.message); } };
     $('srxPwSave').onclick = async () => { const pw = $('srxPwSet').value; if (pw.length < 4) return srxMsg('srxPwMsg', 0, '密碼至少 4 個字'); try { await srvFetch('/api/srx', { op: 'setpw', pw }); $('srxPwSet').value = ''; srxMsg('srxPwMsg', 1, '密碼已設定'); SRX.d.hasPw = true; } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
     $('srxReset').onclick = async () => { if (!confirm('要讓所有已解鎖的人重新輸入密碼嗎？')) return; try { await srvFetch('/api/srx', { op: 'reset' }); srxMsg('srxPwMsg', 1, '已重設，所有人需重新輸入'); } catch (e) { srxMsg('srxPwMsg', 0, e.message); } };
   }

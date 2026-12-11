@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11h';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11i';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3620,7 +3620,7 @@ function k8Hit(ltf, dir, pRef) {
 const SRX_DAY = 86400000, SRX_H = 3600000;
 const srxUserOn = (L, cfg) => !!L.srxOn && (cfg === 'A' ? L.srxA !== false : L.srxB !== false);   // 兩個模式可同時開
 const srxCfgActive = cfg => allX().some(X => srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid));
-const srxAdminView = S => ({ excl: S.excl, uniN: S.uniN, minQv: S.minQv, bxOnly: S.bxOnly !== false, uni: { at: SRXU.at, bn: SRXU.bn, extra: SRXU.extra, err: SRXU.err } });
+const srxAdminView = S => ({ excl: S.excl, uniN: S.uniN, minQv: S.minQv, bxOnly: S.bxOnly !== false, uni: { at: SRXU.at, bn: SRXU.bn, main: SRXU.main || [], extra: SRXU.extra, err: SRXU.err } });
 const SRXU = { at: 0, bn: 0, extra: [], err: '' };
 // 📈 美股、ETF、黃金、原油這類非加密幣：只在 Bitunix 上架的一律算，再加上 Binance 也有上的常見代號
 const SRX_TF = new Set(('XAU XAG XPT XPD CL BZ WTI BRENT NATGAS NG COPPER HG SPY QQQ TQQQ SQQQ SOXL SOXS IWM DIA EWY EWJ KORU ' +
@@ -3645,7 +3645,7 @@ async function srxUniverse() {
     try { const L = await bxTickers(true); extra = L.filter(u => !onBn.has(u.sym) && u.qv >= S.minQv && ok(u.sym)).sort((a, b) => b.qv - a.qv).slice(0, Math.max(1, S.uniN)).map(u => u.sym); SRXU.err = ''; }
     catch (e) { SRXU.err = e.message; log('仙人指路：Bitunix 行情抓不到，這輪只掃 Binance 有的幣', e.message); }
   }
-  Object.assign(SRXU, { at: Date.now(), bn: main.length, extra });
+  Object.assign(SRXU, { at: Date.now(), bn: main.length, main, extra });
   return [...main, ...extra];
 }
 // 大週期 setup 狀態機：反色吞噬定方向、反向吞噬／(B)跌破 40MA 作廢、同向吞噬刷新 P_ref、只打第一個
