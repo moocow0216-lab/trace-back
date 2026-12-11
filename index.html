@@ -1904,6 +1904,9 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srx2[data-v=sig] .sxsplit,.srx2[data-v=pos] .sxsplit{grid-template-columns:minmax(0,1fr) 370px}
 .srx2[data-v=sig] .sxpanel,.srx2[data-v=pos] .sxpanel{display:flex}
 .srx2[data-v=set] .sxsplit,.srx2[data-v=set] .srxnote,.srx2[data-v=set] .sxhead p{display:none}
+.sxhis{display:none}.srx2[data-v=his] .sxhis{display:block}.srx2[data-v=his] .sxsplit,.srx2[data-v=his] .srxnote{display:none}
+.sxhist td{vertical-align:top;white-space:nowrap}.sxhist td small{display:block;font-size:11px;color:#9b95b8;margin-top:2px}.srxmut{color:#8b93a1}
+.sxbtc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}.sxbtc.na{--c:#8b93a1;font-weight:400}.sxbtcw{margin-top:4px}
 .sxset>.srxcard>h4{display:none}.sxset{display:none}.srx2[data-v=set] .sxset{display:block}
 .sxflt{display:flex;flex-wrap:wrap;gap:6px}.sxflt button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#b9b3d3;font-size:12px;cursor:pointer;font-family:inherit}.sxflt button.on{background:rgba(139,124,246,.32);border-color:rgba(167,139,250,.6);color:#fff}
 .sxpanel .srxhsum{margin:0}
@@ -9556,12 +9559,29 @@ function srxNextHtml(p) {                                 // 🔮 持倉的下�
 const srxTpLis = (e, sl, n) => SRX_TPL.map(([r, f], i) => `<li><span class="srxcd gr"></span>止盈 ${i + 1}：${r}R <b>${srxTpPx(e, sl, r) > 0 ? srxPr(srxTpPx(e, sl, r)) : '價格到不了'}</b>（出 ${Math.round(f * 100)}%）${n > i ? '　✅ 已出' : ''}</li>`).join('');
 const srxSym = s => String(s || '').replace(/USDT$/, '');
 const SRX_COL = { tp: '#34d399', sl: '#fb7185', exp: '#fbbf24', wait: '#a78bfa', up: '#34d399', dn: '#fb7185' };
-const SRX_VIEWS = [['core', '🔮', '反應爐'], ['sig', '🪐', '訊號'], ['pos', '💼', '持倉'], ['set', '⚙️', '設定']];
+const SRX_VIEWS = [['core', '🔮', '反應爐'], ['sig', '🪐', '訊號'], ['pos', '💼', '持倉'], ['his', '📜', '歷史訊號'], ['set', '⚙️', '設定']];
 const SRX_VT = {
   core: ['K8 反應爐', '每座塔是一個跑完的訊號：越高＝R 越大，綠＝止盈、紅＝止損、橘＝到期。環上的光點是等待中的訊號和持倉；有新訊號進場會打一道閃電進核心（點核心也可以）。點塔直接看那筆的圖表。'],
   sig: ['訊號星系', '每顆星球是一個訊號：紫＝等待 K8、綠＝止盈、紅＝止損、橘＝到期，越大＝R 越大。點星球或右邊清單直接開 K 線圖：等待中的會標出 K8 門檻、預計進場、止損、止盈；跑完的看進出場。'],
   pos: ['持倉星系', '每顆星球是一筆仙人指路持倉：越大＝保證金越多，綠＝浮盈、紅＝浮虧。點一下看 K 線圖＋進場說明。'],
+  his: ['歷史訊號', '你開過的仙人指路單：進場前 24 小時跟 BTC 的走勢相似度、開倉／平倉時間、盈利 %（淨損益÷開倉保證金）、持有期間最大浮虧 %。相似度越高（紅）越跟著 BTC 走，越低（綠）越獨立。'],
   set: ['設定', '資金風控、進場模式、自動交易開關。'] };
+const srxBtcCol = v => `hsl(${Math.round(120 - Math.max(0, Math.min(100, v)) * 1.2)} 75% 55%)`;   // BTC 相似度：低＝綠、高＝紅
+const srxBtcChip = (v, pre = 'BTC ') => v == null ? '<span class="sxbtc na" title="資料不夠，算不出來（或還在算）">BTC —</span>' : `<span class="sxbtc" style="--c:${srxBtcCol(v)}" title="最近 24 小時跟 BTC 的走勢相似度">${pre}${v}%</span>`;
+function srxHisHtml(d) {                                  // 📜 歷史訊號：開過的單
+  const q = (SRX.q || '').trim().toUpperCase(), L = (d.trades || []).filter(t => !q || t.sym.includes(q));
+  if (!L.length) return `<p class="srxempty">${q ? '找不到這個幣' : '還沒有開過仙人指路的單'}</p>`;
+  const RZ = { win: '分批止盈出完', fail: '止損', htf: '18D 吞噬出場', manual: '手動平倉', all: '一鍵平倉', appman: '手動平倉（App）', liq: '強平', exchange: '交易所平倉', timeout: '到期', flip: '反手' };
+  const pc = v => v == null ? '—' : `<b class="${v >= 0 ? 'srxup' : 'srxdn'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</b>`;
+  const done = L.filter(t => !t.open), w = done.filter(t => (t.pct || 0) > 0).length;
+  return `<p class="srxhsum">共 <b>${L.length}</b> 筆・持有中 <b>${L.length - done.length}</b>・已出場 <b>${done.length}</b>（賺 <b class="srxup">${w}</b>・賠 <b class="srxdn">${done.length - w}</b>）</p>
+    <div class="tablewrap"><table class="stat sxhist"><thead><tr><th>幣種</th><th>BTC 相似度</th><th>開倉</th><th>平倉</th><th>盈利</th><th>最大浮虧</th><th>結果</th></tr></thead><tbody>${L.map(t => `<tr>
+      <td><b>${esc(srxSym(t.sym))}</b><small>${srxMode(t.cfg)}・${t.dir > 0 ? '做多' : '做空'}・${t.lev}x</small></td><td>${srxBtcChip(t.btc, '')}</td>
+      <td>${srxTime(t.et)}</td><td>${t.open ? '<span class="srxup">持有中</span>' : srxTime(t.exitAt)}${t.exitAt ? `<small>${srxDur(t.exitAt - t.et)}</small>` : `<small>${srxDur(Date.now() - t.et)}</small>`}</td>
+      <td>${pc(t.pct)}<small>${t.net >= 0 ? '+' : ''}${(+t.net || 0).toFixed(2)}U</small></td><td>${t.adv < 0 ? `<b class="srxdn">${t.adv.toFixed(1)}%</b>` : '<span class="srxmut">0%</span>'}${t.fav > 0 ? `<small>最多浮盈 +${t.fav.toFixed(1)}%</small>` : ''}</td>
+      <td>${t.open ? (t.tpN ? `已出 ${t.tpN} 批` : '—') : esc((t.reason === 'fail' && t.tpN ? `出 ${t.tpN} 批後止損` : RZ[t.reason]) || t.reason || '—')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="srxcmpn">盈利、浮虧都是照槓桿算的報酬率（跟持倉的 % 一樣）。BTC 相似度是進場前 24 根 1 小時 K 的報酬率相關係數，新開的單幾分鐘內會算好。</p>`;
+}
 function srxAll(d, v) {                                   // v：pos＝持倉；其他＝訊號（等待＋跑完）
   if (v === 'pos') return (d.open || []).map((p, i) => ({ k: 'p' + i, kind: 'pos', st: (p.roe || 0) >= 0 ? 'up' : 'dn', sym: p.sym, cfg: p.tpair, dir: p.dir, t: p.et, p }));
   return (d.waits || []).map((w, i) => ({ k: 'w' + i, kind: 'wait', st: 'wait', sym: w.sym, cfg: w.cfg, dir: w.dir, t: w.armT, w }))
@@ -9575,7 +9595,7 @@ function srxList(d, v) {
 }
 const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${srxResOf(x.h)[0]} ${srxR(x.h.r)}`;
 const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
-const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
+const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}${x.kind === 'wait' ? `<span class="sxbtcw">${srxBtcChip(x.w.btc, 'BTC 相似 ')}</span>` : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
   const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
   if (!x) return `<p class="sxdet0">👆 點星球或清單，直接開 K 線圖＋說明</p>`;
@@ -9687,7 +9707,7 @@ function srxSetView(v) {
   SRX.view = v; SRX.sel = null; const root = $('srx2'); if (!root) return; root.dataset.v = v;
   root.querySelectorAll('.sxnav [data-v]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
   $('srxVT').textContent = SRX_VT[v][0]; $('srxVS').textContent = SRX_VT[v][1];
-  srxPanelSync(); if (SRX.fx) { SRX.fx.dirty = true; if (v !== 'set') SRX.fx.size(); }
+  srxPanelSync(); if (SRX.fx) { SRX.fx.dirty = true; if (v !== 'set' && v !== 'his') SRX.fx.size(); }
 }
 function srxRender() {
   const d = SRX.d; if (!d || d.locked) return srxLocked();
@@ -9706,6 +9726,7 @@ function srxRender() {
           <div class="sxstage" id="srxStage"><canvas id="srxFluxCv" aria-hidden="true"></canvas><div class="sxkpis" id="srxKpi">${srxKpiHtml(d)}</div></div>
           <aside class="sxpanel" id="srxPanel" aria-label="清單與詳情"></aside>
         </div>
+        <div class="sxhis" id="srxHis">${srxHisHtml(d)}</div>
         <div class="sxset">${srxSetHtml(d)}</div>
         <p class="srxnote">大週期反色吞噬定方向 → 切小週期找 <b>K8</b>（開盤跳過前 6 根實體極值＋收盤同向＋在參考線外側）→ 收盤進場、止損可選守 <b>0.6</b>（0＝K8 影線、1＝進場價）或 <b>K8 影線</b>，兩種虧損金額一樣，只差價位。槓桿一律該幣最大、用保證金把每筆最多虧損壓到你設定的值。<b>只做小幣</b>（排除市值前 10）。出場（套框分批）：<b>10R 出 50%、20R 出 30%、50R 出 20%</b>（R 照 K8 影線算），止損不移動；18D 出現反向吞噬（做多看黑吞、做空看紅吞）就全數出場。<b>不受美國數據停單影響</b>。</p>
         <p class="srxscan" id="srxScan">掃描狀態　${srxScanTxt(d)}${d.scan.err ? '　⚠️ ' + esc(d.scan.err) : ''}</p>
@@ -9714,7 +9735,7 @@ function srxRender() {
   </div>`;
   srxSetBind(d);
   $('srx2').querySelector('.sxnav').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== SRX.view) srxSetView(b.dataset.v); };
-  $('srxQ').oninput = () => { SRX.q = $('srxQ').value; if (SRX.view === 'core') srxSetView('sig'); else srxPanelSync(); if (SRX.fx) SRX.fx.dirty = true; };
+  $('srxQ').oninput = () => { SRX.q = $('srxQ').value; if (SRX.view === 'core') srxSetView('sig'); else if (SRX.view === 'his') $('srxHis').innerHTML = srxHisHtml(SRX.d); else srxPanelSync(); if (SRX.fx) SRX.fx.dirty = true; };
   $('srxPanel').onclick = e => {
     const f = e.target.closest('[data-f]'); if (f) { SRX.flt = f.dataset.f; SRX.sel = null; srxPanelSync(); if (SRX.fx) SRX.fx.dirty = true; return; }
     const r = e.target.closest('.sxli[data-k]'); if (r) return srxPick(r.dataset.k, true);
@@ -9729,6 +9750,7 @@ function srxUpdate() {                                  // 輪詢時只換資料
   const d = SRX.d; if (!d || d.locked) return;
   const bg = $('srxBadge'); if (bg) { bg.className = 'srxbadge' + (d.cfg.on ? ' on' : ''); bg.textContent = d.cfg.on ? '🟢 自動交易中' : '⏸ 已暫停'; }
   const kp = $('srxKpi'); if (kp) kp.innerHTML = srxKpiHtml(d);
+  const hs = $('srxHis'); if (hs) { const y = hs.querySelector('.tablewrap'), sx = y ? y.scrollLeft : 0; hs.innerHTML = srxHisHtml(d); const y2 = hs.querySelector('.tablewrap'); if (y2) y2.scrollLeft = sx; }
   for (const k of ['sig', 'pos']) { const el = $('srxCnt_' + k); if (el) el.textContent = srxNavCnt(d, k); }
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#srxPanel')) { const sel = document.activeElement.dataset.k; srxPanelSync(true); const b = sel && document.querySelector(`#srxPanel [data-k="${sel}"]`); if (b) b.focus(); } else srxPanelSync(true);
   const sc = $('srxScan'); if (sc) sc.innerHTML = '掃描狀態　' + srxScanTxt(d) + (d.scan.err ? '　⚠️ ' + esc(d.scan.err) : '');

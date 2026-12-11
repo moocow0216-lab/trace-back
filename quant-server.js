@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11k';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11l';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3570,6 +3570,33 @@ function srxInit() {
   return S;
 }
 const srxUnlocked = uid => { uid = String(uid || '').replace(/~sim$/, ''); return uid === ownerUid() || !!(ST.srx && ST.srx.unlock && ST.srx.unlock[uid]); };
+// 📈 跟 BTC 的走勢相似度：24 根 1 小時 K 的報酬率相關係數 ×100（−100～100，越高越跟著 BTC 走）
+function btcSim(bars, btc) {
+  const rb = new Map(); for (let i = 1; i < btc.length; i++) if (btc[i - 1].c > 0) rb.set(btc[i].t, btc[i].c / btc[i - 1].c - 1);
+  const x = [], y = []; for (let i = 1; i < bars.length; i++) { const b = rb.get(bars[i].t); if (b != null && bars[i - 1].c > 0) { x.push(bars[i].c / bars[i - 1].c - 1); y.push(b); } }
+  const n = Math.min(24, x.length); if (n < 12) return null;
+  const X = x.slice(-n), Y = y.slice(-n), mx = X.reduce((a, v) => a + v, 0) / n, my = Y.reduce((a, v) => a + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { const a = X[i] - mx, b = Y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx > 0 && syy > 0 ? Math.round(sxy / Math.sqrt(sxx * syy) * 100) : null;
+}
+const SRXC = new Map();                                  // 等待中的幣：現在（最近 24 小時）的 BTC 相似度 { v, at }
+async function srxCorrTick() {
+  try {
+    const S = srxInit(), now = Date.now(), want = new Set();
+    for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) want.add(sym); }
+    const todo = [...want].filter(s => !SRXC.has(s) || now - SRXC.get(s).at > 30 * 60000).slice(0, 30);
+    if (todo.length) { const btc = await xKl('BTCUSDT', '1h', HOUR, 30);
+      for (const sym of todo) { try { SRXC.set(sym, { v: btcSim(await xKl(sym, '1h', HOUR, 30), btc), at: now }); } catch (e) {} await new Promise(f => setTimeout(f, 150)); } }
+    let n = 0;                                           // 開過的單：進場前 24 小時的 BTC 相似度（算一次就存在單上）
+    for (const X of allX()) for (const t of X.A.ltTrades) {
+      if (t.src !== 'srx' || t.btcC !== undefined || !(t.et > 0) || n >= 10) continue; n++;
+      try { const end = Math.floor(t.et / HOUR) * HOUR, [a, b] = await Promise.all([xKlPage(t.sym, '1h', end), xKlPage('BTCUSDT', '1h', end)]);
+        const v = btcSim(a.filter(k => k.t < end), b.filter(k => k.t < end)); t.btcC = v; dirty = true; } catch (e) {}
+      await new Promise(f => setTimeout(f, 250));
+    }
+  } catch (e) { log('BTC 相似度計算失敗', e.message); }
+}
+setTimeout(() => { srxCorrTick(); setInterval(srxCorrTick, 3 * 60000); }, 60000);
 // ✋ 仙人指路的單是不是「自己平的」：網站平倉、一鍵全平；交易所平倉但平倉價不在止損附近（差 0.4% 以上）＝在 Bitunix App 自己平的；強平另外算
 function srxManKind(t) {
   if (t.reason === 'manual' || t.reason === 'all') return 'man';
@@ -3584,7 +3611,7 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   if (!srxUnlocked(X.uid)) return { locked: true, hasPw };
   const open = X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'open');
   const waits = [];                                      // ⏳ 已武裝、等待小週期 K8 進場的幣
-  for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0 }); }
+  for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) waits.push({ sym, cfg, dir: cs.dir, pRef: cs.pRef, armT: cs.armT || cs.htfT || 0, btc: SRXC.has(sym) ? SRXC.get(sym).v : null }); }
   waits.sort((a, b) => (b.armT || 0) - (a.armT || 0));
   const m = srxSlmOf(C), fin = (s, k) => s.v === 3 && s.j && s.j[k] && !s.j[k].prog;   // 📜 歷史訊號：照你選的止損（0.6／K8 影線）那一套結果
   const cmp = {}; for (const k of ['06', 'k8']) { const L = S.sigs.filter(s => fin(s, k)), rf = k === '06' ? 1 - SRX_SL6 : 1, R = L.reduce((a, s) => a + (+s.j[k].r || 0), 0);   // 兩種止損的比較：u＝換算成「每筆最多虧」的倍數（止損金額固定）
@@ -3592,6 +3619,9 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold, slm: m },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), cmp,
+    trades: X.A.ltTrades.filter(t => t.src === 'srx').slice(0, 150).map(t => { const m0 = t.m0 || t.margin || 0;   // 📜 開過的單：BTC 相似度、時間、盈利 %（淨損益÷開倉保證金）、最大浮虧／浮盈 %（照槓桿算的報酬率）
+      return { sym: t.sym, dir: t.dir, cfg: t.tpair || '', lev: t.lev, et: t.et, exitAt: t.exitAt || 0, open: t.status === 'open', reason: t.reason === 'exchange' ? (srxManKind(t) ? 'appman' : 'exchange') : t.reason || '', tpN: t.tpN || 0,
+        pct: m0 > 0 ? +((t.status === 'open' ? ltNet(t) + (t.upnl || 0) : ltNet(t)) / m0 * 100).toFixed(1) : null, adv: +(+t.adv || 0).toFixed(1), fav: +(+t.fav || 0).toFixed(1), btc: t.btcC ?? null, net: +(t.status === 'open' ? ltNet(t) + (t.upnl || 0) : ltNet(t)).toFixed(2) }; }),
     man: X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'closed' && srxManKind(t)).slice(0, 200).map(t => {   // ✋ 自己手動平倉（網站／一鍵／App）、💥 強平的仙人指路單：用實際成交算 R（1R＝進場到 K8 影線），勝率、合計要算進去
       const sl0 = t.sl0 || t.pSl, q = t.qty0 || t.qty, risk = q > 0 && sl0 > 0 ? q * Math.abs(t.entry - sl0) : 0;
       return { card: t.card || '', k: srxManKind(t), sym: t.sym, dir: t.dir, cfg: t.tpair || '', et: t.et, exitAt: t.exitAt || 0, r: risk ? +((+t.realized || 0) / risk).toFixed(2) : 0, net: +ltNet(t).toFixed(2), tpN: t.tpN || 0 }; }),
