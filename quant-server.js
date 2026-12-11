@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11g';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11h';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1600,6 +1600,7 @@ async function ltOpen(X, c) {
   if (billLocked(X.uid)) return skip('方案到期，請續費');   // 💳 月費到期：不開新單
   if (refLocked(X.uid)) return skip(refLockMsg(X.uid));   // 🎟 邀請碼還沒通過／被撤銷：不開新單
   if (!(k8 ? C.srxOn && srxUnlocked(X.uid) : sp ? C.sp && toolOkUid(X.uid) : C.on) || !hasKey(X)) return;   // 🔮 仙人指路：要開啟且已解鎖
+  if (k8 && srxTradfi(c.sym) && usClosed()) return skip(`${c.sym.replace(/USDT$/, '')} 是美股／黃金這類非加密幣：美國假日（${usClosed()}）一律不開單`);
   if (LT.busy.has(c.sym)) return skip('同一個幣正在下單中（另一個訊號剛好同時出現），這次略過');
   if (!sp && C.btcF && c.btcPass === false) return skip(`${c.sym} 沒過 BTC 方向過濾（${c.abN} 項，需要 ${c.btcNeed} 項），不下單`);
   if (!k8) { const B = ecoBlockInfo(); if (B) return skip(`美國重要數據（${ecoNames(B.list)}）前後 4 小時不開新單，${tw(B.until).slice(-11)} 恢復`, 'eco'); }
@@ -3565,6 +3566,7 @@ function srxInit() {
   if (!S.scan) S.scan = { A: { at: 0, n: 0 }, B: { at: 0, n: 0 }, err: '' };
   if (typeof S.uniN !== 'number') S.uniN = 60;           // 掃描幣數上限（照成交量由大到小取，已排除前 10）
   if (typeof S.minQv !== 'number') S.minQv = 3e6;        // 最低 24h 成交額（U）
+  if (!S.uni150) { if (S.uniN < 150) S.uniN = 150; S.uni150 = 1; dirty = true; }   // 擁有者要求：掃描幣數上限調到 150（只調一次，之後照設定）
   return S;
 }
 const srxUnlocked = uid => { uid = String(uid || '').replace(/~sim$/, ''); return uid === ownerUid() || !!(ST.srx && ST.srx.unlock && ST.srx.unlock[uid]); };
@@ -3619,7 +3621,18 @@ const SRX_DAY = 86400000, SRX_H = 3600000;
 const srxUserOn = (L, cfg) => !!L.srxOn && (cfg === 'A' ? L.srxA !== false : L.srxB !== false);   // 兩個模式可同時開
 const srxCfgActive = cfg => allX().some(X => srxUserOn(X.A.lt, cfg) && srxUnlocked(X.uid));
 const srxAdminView = S => ({ excl: S.excl, uniN: S.uniN, minQv: S.minQv, bxOnly: S.bxOnly !== false, uni: { at: SRXU.at, bn: SRXU.bn, extra: SRXU.extra, err: SRXU.err } });
-const SRXU = { at: 0, bn: 0, extra: [], err: '' };    // 上一次掃描的幣：Binance 排名幾個＋只在 Bitunix 上架的幾個（給擁有者設定看）
+const SRXU = { at: 0, bn: 0, extra: [], err: '' };
+// 📈 美股、ETF、黃金、原油這類非加密幣：只在 Bitunix 上架的一律算，再加上 Binance 也有上的常見代號
+const SRX_TF = new Set(('XAU XAG XPT XPD CL BZ WTI BRENT NATGAS NG COPPER HG SPY QQQ TQQQ SQQQ SOXL SOXS IWM DIA EWY EWJ KORU ' +
+  'NVDA TSLA AAPL MSFT GOOGL GOOG AMZN META NFLX AMD INTC MU AVGO TSM COIN MSTR HOOD CRCL PLTR ORCL SNDK SAMSUNG SKHYNIX SKHY MUU SNXX SPCX ANTHROPIC MINIMAX OPENAI').split(' '));
+const srxTradfi = sym => SRXU.extra.includes(sym) || SRX_TF.has(String(sym).replace(/USDT$/, ''));
+const US_HOL = new Set(['2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+  '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24']);   // 美股休市日（紐約時間）
+function usClosed(now = Date.now()) {                     // 美國假日：紐約時間的週六、週日、美股休市日 → 回傳原因；平日回傳 ''
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
+  const d = `${p.year}-${p.month}-${p.day}`;
+  return p.weekday === 'Sat' || p.weekday === 'Sun' ? `紐約時間週${p.weekday === 'Sat' ? '六' : '日'}` : US_HOL.has(d) ? `美股休市日 ${d}` : '';
+}    // 上一次掃描的幣：Binance 排名幾個＋只在 Bitunix 上架的幾個（給擁有者設定看）
 async function srxUniverse() {
   const S = srxInit();
   await ltPair('BTCUSDT').catch(() => {});               // 確保 Bitunix 交易對已載入
