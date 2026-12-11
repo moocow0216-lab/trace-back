@@ -1425,6 +1425,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--g1)}
 .qspbox{background:linear-gradient(#111317,#0b0d10) padding-box,linear-gradient(120deg,#0a0a0a 0%,#3a3f47 20%,#c9d0da 40%,#ffffff 50%,#c9d0da 60%,#3a3f47 80%,#0a0a0a 100%) border-box;background-size:100% 100%,300% 300%;animation:fireflow 4s linear infinite}
 .qsph{color:var(--g2)}
 .qxbox{background:linear-gradient(#0c1310,#090e0b) padding-box,linear-gradient(120deg,#02140b 0%,#065f46 20%,#34d399 40%,#d1fae5 50%,#34d399 60%,#065f46 80%,#02140b 100%) border-box;background-size:100% 100%,300% 300%;animation:fireflow 4s linear infinite}
+.qxplan{margin-top:10px}.qxplanh{font-size:12.5px;color:#9be7c4;margin-bottom:6px}.qxpl{padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}.qxpl small{color:#8b93a1;margin-left:4px}
 .qxbox .qsph{color:#6ee7b7}.qxtag{color:#34d399;font-weight:700}
 @media (prefers-reduced-motion:reduce){.qxbox{animation:none}}
 .hsrx .srxhsum{margin:4px 0 10px;font-size:13px;color:var(--muted);line-height:1.8}.hsrx .stat tr{cursor:pointer}
@@ -1908,6 +1909,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .sxli{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;border-radius:10px;border:none;background:none;color:inherit;cursor:pointer;text-align:left;font:inherit}
 .sxli:hover{background:rgba(167,139,250,.09)}.sxli.sel{background:rgba(139,124,246,.22);box-shadow:inset 0 0 0 1px rgba(167,139,250,.5)}.sxli:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
 .sxorb{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 30%,#fff 0,var(--c) 42%,rgba(10,6,24,.9) 100%);box-shadow:0 0 12px var(--c)}.sxorb.big{width:40px;height:40px}
+.sxnext{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:5px;font-size:11.5px;line-height:1.5;white-space:normal}.sxnext i{font-style:normal;color:#6b6585}.sxn.tp{color:#6ee7b7}.sxn.sl{color:#fca5a5}.sxn b{font-weight:600;color:inherit}.sxnext .sxn.sl{flex-basis:100%}
 .sxlim{display:flex;flex-direction:column;min-width:0;flex:1}.sxlim b{font-size:13.5px;color:#f3f0fb}.sxlim small{font-size:11px;color:#9b95b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sxpill{font-size:11.5px;padding:3px 9px;border-radius:999px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 42%,transparent);font-variant-numeric:tabular-nums}
 .sxdet{padding:14px;border:1px solid var(--sxbd);border-radius:14px;background:var(--sxpn)}.sxdet0{margin:0;color:#8f89aa;font-size:12.5px;text-align:center;padding:8px 0}
@@ -2361,7 +2363,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
         <div class="qbxsum" id="qBxSum"></div>
         <div class="tablewrap"><table class="stat qbxtab" id="qBxTab"></table></div>
           <div class="qspbox" id="qSpBx" hidden><div class="qsph">🗡 特級持倉<span>特級咒具的訊號開的單</span></div><div class="qbxsum" id="qSpBxSum"></div><div class="tablewrap"><table class="stat qbxtab" id="qSpBxTab"></table></div><details class="qspskip" id="qSpSkip" hidden><summary></summary><div id="qSpSkipList"></div></details></div>
-          <div class="qspbox qxbox" id="qXBx" hidden><div class="qsph">🔮 仙人指路持倉<span>仙人指路（K8）的訊號開的單</span></div><div class="qbxsum" id="qXBxSum"></div><div class="tablewrap"><table class="stat qbxtab" id="qXBxTab"></table></div></div>
+          <div class="qspbox qxbox" id="qXBx" hidden><div class="qsph">🔮 仙人指路持倉<span>仙人指路（K8）的訊號開的單</span></div><div class="qbxsum" id="qXBxSum"></div><div class="tablewrap"><table class="stat qbxtab" id="qXBxTab"></table></div><div class="qxplan" id="qXBxPlan"></div></div>
       </div>
       <div class="tabs" role="tablist">
         <button role="tab" id="qTabCards" aria-selected="true">訊號卡片</button>
@@ -9536,6 +9538,11 @@ const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srx
    訊號／持倉：每顆星球＝一個訊號／一筆持倉，右邊清單和星球連動，點了就開 K 線圖 */
 const SRX_TPL = [[10, .5], [20, .3], [50, .2]];   // 🔮 套框分批出場（跟伺服器 SRX_TPL 一樣）
 const srxTpPx = (e, sl, r) => e + r * (e - sl);
+function srxNextHtml(p) {                                 // 🔮 持倉的下一步：還沒出的每一批「哪個價格出幾 %」＋止損
+  if (!(p && p.entry > 0 && (p.sl0 || p.pSl) > 0)) return '';
+  const n = p.tpN || 0, sl0 = p.sl0 || p.pSl, L = SRX_TPL.map(([r, f], i) => i < n ? '' : `<span class="sxn tp">${i === n ? '下一步 ' : ''}${srxTpPx(p.entry, sl0, r) > 0 ? `<b>${srxPr(srxTpPx(p.entry, sl0, r))}</b>` : '<b>（價格到不了 0 以下）</b>'} 出 ${Math.round(f * 100)}%${i === SRX_TPL.length - 1 ? '（剩下全出）' : ''}</span>`).filter(Boolean);
+  return `<span class="sxnext">${L.join('<i>→</i>')}${p.pSl > 0 ? `<span class="sxn sl">止損 <b>${srxPr(p.pSl)}</b> 剩下全出</span>` : ''}${p.out ? '<span class="sxn sl">18D 已出現反向吞噬，正在全數出場</span>' : ''}</span>`;
+}
 const srxTpLis = (e, sl, n) => SRX_TPL.map(([r, f], i) => `<li><span class="srxcd gr"></span>止盈 ${i + 1}：${r}R <b>${srxTpPx(e, sl, r) > 0 ? srxPr(srxTpPx(e, sl, r)) : '價格到不了'}</b>（出 ${Math.round(f * 100)}%）${n > i ? '　✅ 已出' : ''}</li>`).join('');
 const srxSym = s => String(s || '').replace(/USDT$/, '');
 const SRX_COL = { tp: '#34d399', sl: '#fb7185', exp: '#fbbf24', wait: '#a78bfa', up: '#34d399', dn: '#fb7185' };
@@ -9558,7 +9565,7 @@ function srxList(d, v) {
 }
 const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${srxResOf(x.h)[0]} ${srxR(x.h.r)}`;
 const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
-const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small></span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
+const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
   const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
   if (!x) return `<p class="sxdet0">👆 點星球或清單，直接開 K 線圖＋說明</p>`;
@@ -12163,6 +12170,8 @@ function renderBx(b) {
   $('qBxTab').innerHTML = mainPos.length ? head + mainPos.map(rowOf).join('') + '</tbody>' : none('目前沒有持倉');
   if (SPV) $('qSpBxTab').innerHTML = spPos.length ? head + spPos.map(rowOf).join('') + '</tbody>' : none('目前沒有特級持倉');
   if (XV) $('qXBxTab').innerHTML = xPos.length ? head + xPos.map(rowOf).join('') + '</tbody>' : none('目前沒有仙人指路持倉');
+  if (XV) { const OT = TRS.filter(t => t.src === 'srx' && t.status === 'open');   // 🔮 每一筆的下一步：哪個價格出幾 %
+    $('qXBxPlan').innerHTML = OT.length ? `<div class="qxplanh">📍 出場計畫</div>` + OT.map(t => `<div class="qxpl"><b>${esc(t.sym)}</b> <span class="chip ${t.dir > 0 ? 'long' : 'short'}">${t.dir > 0 ? '做多' : '做空'}</span> ${(t.tpN || 0) ? `<small>已出 ${t.tpN} 批</small>` : ''}${srxNextHtml({ entry: t.entry, sl0: t.sl0, pSl: t.pSl, tpN: t.tpN, out: t.srxOut })}</div>`).join('') : ''; }
   { const K = SPV ? SRVLT.spSkip || [] : [], TY = { zh: '莊家', crt: 'CRT', hunt: '獵殺', fvg: 'FVG／OB' };   // ⏭️ 最近沒下單的特級訊號（為什麼沒開）
     $('qSpSkip').hidden = !K.length;
     if (K.length) { $('qSpSkip').querySelector('summary').textContent = `⏭️ 最近沒下單的特級訊號（${K.length} 筆，最新：${fmtT(K[0].t).slice(-5)} ${K[0].sym}）`;
