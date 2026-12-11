@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11i';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11j';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3583,6 +3583,9 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold, slm: m },
     open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), cmp,
+    man: X.A.ltTrades.filter(t => t.src === 'srx' && t.status === 'closed' && (t.reason === 'manual' || t.reason === 'all')).slice(0, 200).map(t => {   // ✋ 自己手動平倉的仙人指路單：用實際成交算 R（1R＝進場到 K8 影線），勝率、合計要算進去
+      const sl0 = t.sl0 || t.pSl, q = t.qty0 || t.qty, risk = q > 0 && sl0 > 0 ? q * Math.abs(t.entry - sl0) : 0;
+      return { card: t.card || '', sym: t.sym, dir: t.dir, cfg: t.tpair || '', et: t.et, exitAt: t.exitAt || 0, r: risk ? +((+t.realized || 0) / risk).toFixed(2) : 0, net: +ltNet(t).toFixed(2), tpN: t.tpN || 0 }; }),
     hist: S.sigs.filter(s => fin(s, m)).sort((a, b) => (b.j[m].exitAt || 0) - (a.j[m].exitAt || 0)).slice(0, 120)
       .map(s => { const J = s.j[m]; return { sym: s.sym, cfg: s.cfg, dir: s.dir, t: s.t, et: s.et, entry: s.entry, sl: s.sl, sl6: J.sl6, slm: m, tp: s.tp, st: J.st, exitAt: J.exitAt, exitPx: J.exitPx, r: J.r, chg: J.chg, mfe: J.mfe, tpN: J.tpN || 0, exits: J.exits || [] }; }),
     runN: S.sigs.filter(s => s.st === 'run' && !fin(s, m)).length, skip: (X.LT.srxSkip || []).slice(0, 20), scan: { A: S.scan.A, B: S.scan.B, err: S.scan.err } };

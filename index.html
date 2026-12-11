@@ -9531,8 +9531,14 @@ const srxResOf = s0 => { const s = { ...s0, st: s0.st0 || s0.st }; return s.st =
 const srxDur = ms => { const h = Math.max(0, Math.round(ms / 3600000)); return h < 48 ? `${h} 小時` : `${Math.round(h / 24)} 天`; };
 const srxTime = t => { if (!t) return '—'; const d = new Date(t + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
 const srxR = r => `${r >= 0 ? '+' : ''}${(+r || 0).toFixed(2)}R`;
-const srxHistSum = d => { const h = d.hist || [], w = h.filter(s => (+s.r || 0) > 0).length, l = h.filter(s => (+s.r || 0) <= 0).length, R = h.reduce((a, s) => a + (+s.r || 0), 0);
-  return `已跑完 <b>${h.length}</b>　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>　勝率 <b>${h.length ? Math.round(w / h.length * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
+const srxMerged = d => {                                 // ✋ 訊號結果＋自己手動平倉的單：同一個訊號有手動平倉，就用手動平倉的實際 R
+  const M = d.man || [], byCard = new Map(M.map(m => [m.card, m])), used = new Set();
+  const L = (d.hist || []).map(s => { const m = byCard.get(`srx|${s.sym}|${s.cfg}|${s.t}|${s.dir}`); if (!m) return { st: s.st, r: +s.r || 0 }; used.add(m); return { st: 'man', r: m.r, man: m }; });
+  for (const m of M) if (!used.has(m)) L.push({ st: 'man', r: m.r, man: m });   // 訊號還在跑（或不在清單裡）但已經手動平倉的
+  return L;
+};
+const srxHistSum = d => { const h = srxMerged(d), w = h.filter(s => s.r > 0).length, l = h.filter(s => s.r <= 0).length, R = h.reduce((a, s) => a + s.r, 0), mn = h.filter(s => s.st === 'man').length;
+  return `已跑完 <b>${h.length}</b>${mn ? `（含手動平倉 ✋ ${mn}）` : ''}　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>　勝率 <b>${h.length ? Math.round(w / h.length * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
 const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl6 || s.sl, sl0: s.sl, slm: s.slm, et: s.et, tpN: s.tpN || 0, hist: s });
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
 /* 🔮 仙人指路版面：左邊選單（反應爐／訊號／持倉／設定）＋上面搜尋列＋中間 3D 場景（canvas 自己畫，不靠外部套件）
@@ -9585,11 +9591,11 @@ function srxPanelHtml(d) {
   return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、照你選的止損（守 0.6 或 K8 影線）、10R 出 50%／20R 出 30%／50R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來，賺錢算 🎯、虧錢算 ❌。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
 }
 function srxKpiHtml(d) {
-  const h = d.hist || [], n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), R = h.reduce((a, s) => a + (+s.r || 0), 0);
+  const h = srxMerged(d), n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), mn = h.filter(s => s.st === 'man'), mw = mn.filter(s => s.r > 0).length, R = h.reduce((a, s) => a + s.r, 0);
   const op = d.open || [], fl = op.reduce((a, p) => a + (p.roe || 0) * (p.margin || 0) / 100, 0), sc = (d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0;
   const card = (lab, val, sub, cls = '') => `<div class="sxkpi ${cls}"><small>${lab}</small><b>${val}</b><span>${sub}</span></div>`;
-  return card('勝率', tp + sl ? Math.round(tp / (tp + sl) * 100) + '%' : '—', `🎯 ${tp}　❌ ${sl}　⌛ ${n('exp')}`, 'hot')
-    + card('合計 R', `<em class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</em>`, `已跑完 ${h.length} 個訊號`)
+  return card('勝率', tp + sl + mn.length ? Math.round((tp + mw) / (tp + sl + mn.length) * 100) + '%' : '—', `<span title="止盈">🎯 ${tp}</span>　<span title="止損">❌ ${sl}</span>　<span title="手動平倉（賺 ${mw}／賠 ${mn.length - mw}）">✋ ${mn.length}</span>　<span title="到期">⌛ ${n('exp')}</span>`, 'hot')
+    + card('合計 R', `<em class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</em>`, `已跑完 ${h.length} 筆${mn.length ? `・含手動 ${mn.length} 筆（${srxR(mn.reduce((a, s) => a + s.r, 0))}）` : ''}`)
     + card('持倉', op.length, op.length ? `浮動 <em class="${fl >= 0 ? 'srxup' : 'srxdn'}">${fl >= 0 ? '+' : ''}${fl.toFixed(2)}U</em>` : '目前沒有持倉')
     + card('等待 K8', (d.waits || []).length, `還在跑 ${d.runN || 0}・掃描 ${sc} 幣`);
 }
