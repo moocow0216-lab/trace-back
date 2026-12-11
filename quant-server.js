@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-11e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-11f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -4847,7 +4847,7 @@ http.createServer(async (req, res) => {
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
       refSync();
       return send(res, 200, { users: ST.users.map(x => { const A = ST.accts[x.uid]; const v = refVia(x); return { uid: x.uid, role: x.role, created: x.created, last: x.last || 0, sessions: ST.sessions.filter(s => s.uid === x.uid && s.exp > Date.now()).length,
-        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '', via: v ? v.name : '', viaId: (x.ref && x.ref.via) || '', exempt: refExempt(x) }; }), refs: REF().refs.filter(refShown).map(r => ({ id: r.id, name: r.name })), refOn: !!REF().on, google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
+        api: !!(A && A.bx.key), auto: !!(A && A.lt.on), sp: !!(A && A.lt.sp), tool: toolOkUid(x.uid), srx: srxUnlocked(x.uid) ? (A && A.lt.srxOn ? 2 : 1) : 0, pz: A && A.pz || null, pzLog: A ? (A.pzLog || []).slice(0, 10) : [], open: A ? A.ltTrades.filter(t => t.status === 'open').length : 0, owner: x.uid === ownerUid(), bind: bindOut(x), note: x.note || '', noteAt: x.noteAt || 0, noteBy: x.noteBy || '', via: v ? v.name : '', viaId: (x.ref && x.ref.via) || '', exempt: refExempt(x) }; }), refs: REF().refs.filter(refShown).map(r => ({ id: r.id, name: r.name })), refOn: !!REF().on, google: gClient(), googleEnv: !!process.env.GOOGLE_CLIENT_ID, mail: { on: mailOn(), from: maskMail(MAIL.user) } });   // 只給管理員看「有沒有設」，不會給金鑰
     }
     if (req.method === 'GET' && u.pathname === '/api/user-stats') {      // 📈 用戶盈利狀態（擁有者＋管理員）：每個用戶每月盈虧、手續費、勝率、暫停紀錄
       if (!admin) return send(res, 403, { error: '只有擁有者和管理員可以看' });
@@ -5255,8 +5255,22 @@ http.createServer(async (req, res) => {
       }
       if (u.pathname === '/api/users/lt') {            // 👑 擁有者在帳號管理後台：幫某個帳號開始／暫停自動交易
         const usr = ST.users.find(x => x.uid === String(b.uid || '')); if (!usr) return send(res, 404, { error: '找不到這個帳號' });
-        if (typeof b.on !== 'boolean' && typeof b.sp !== 'boolean') return send(res, 400, { error: '要指定開始或暫停' });
+        if (typeof b.on !== 'boolean' && typeof b.sp !== 'boolean' && typeof b.srx !== 'boolean') return send(res, 400, { error: '要指定開始或暫停' });
         const XA = ctx(usr.uid);
+        if (typeof b.srx === 'boolean') {               // 🔮 幫他開始／暫停仙人指路（檢查跟他自己在仙人指路設定按開啟一樣）
+          const C = XA.A.lt;
+          if (b.srx) {
+            if (!srxUnlocked(usr.uid)) return send(res, 400, { error: `${usr.uid}：還沒開通仙人指路（要先輸入解鎖密碼）` });
+            if (!hasKey(XA)) return send(res, 400, { error: `${usr.uid}：還沒設定 Bitunix API，不能開始交易` });
+            if (!(C.srxMax > 0)) return send(res, 400, { error: `${usr.uid}：還沒設定仙人指路的「每筆最多虧」，要先設定才能開始` });
+            if (C.srxA === false && C.srxB === false) return send(res, 400, { error: `${usr.uid}：仙人指路的 Config A／B 都關著，至少要開一個` });
+          }
+          if (!!C.srxOn !== b.srx) {
+            C.srxOn = b.srx; touchLT(XA); dirty = true;
+            dcX(XA, b.srx ? '🔮 **仙人指路已開始**（擁有者幫你開啟）' : '⏸ **仙人指路已暫停**（擁有者幫你暫停，已開的單照常管理）'); log(b.srx ? '擁有者幫帳號開始仙人指路' : '擁有者幫帳號暫停仙人指路', usr.uid);
+          }
+          return send(res, 200, { ok: true, srx: !!C.srxOn });
+        }
         if (typeof b.sp === 'boolean') {                // 🗡 幫他開始／暫停特級交易（檢查跟他自己按開始一樣）
           const C = XA.A.lt;
           if (b.sp) { const err = spStartErr(XA); if (err) return send(res, 400, { error: `${usr.uid}：${err}` }); }
