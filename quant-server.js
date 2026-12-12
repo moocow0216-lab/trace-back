@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-12b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-12c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3613,6 +3613,7 @@ async function srxCorrTick() {
   try {
     const S = srxInit(), want = new Set();
     for (const [sym, st] of Object.entries(S.st || {})) for (const cfg of ['A', 'B']) { const cs = st[cfg]; if (cs && cs.dir && !cs.done) want.add(sym); }
+    for (const X of allX()) for (const t of ltOpenTrades(X)) if (t.src === 'srx') want.add(t.sym);   // 持倉中的幣也算現在的相似度
     const todo = [...want].filter(s => !SRXC.has(s) || now - SRXC.get(s).at > (SRXC.get(s).v == null ? 5 : 30) * 60000).slice(0, 30);
     if (todo.length) { const btc = await kl1h('BTCUSDT');
       for (const sym of todo) { let v = null; try { v = btcSim(await kl1h(sym), btc); } catch (e) { SRXCS.err = `${sym}：${e.message}`; } SRXC.set(sym, { v, at: now }); v == null ? bad++ : ok++; await new Promise(f => setTimeout(f, 150)); } }
@@ -3647,7 +3648,7 @@ function srxView(X, owner) {                             // 🔮 回給前端：
   const cmp = {}; for (const k of ['06', 'k8']) { const L = S.sigs.filter(s => fin(s, k)), rf = k === '06' ? 1 - SRX_SL6 : 1, R = L.reduce((a, s) => a + (+s.j[k].r || 0), 0);   // 兩種止損的比較：u＝換算成「每筆最多虧」的倍數（止損金額固定）
     cmp[k] = { n: L.length, w: L.filter(s => (+s.j[k].r || 0) > 0).length, R: +R.toFixed(2), u: +(R / rf).toFixed(2) }; }
   const v = { locked: false, hasPw, cfg: { on: !!C.srxOn, a: C.srxA !== false, b: C.srxB !== false, max: C.srxMax, unit: C.srxUnit || 'U', cap: C.srxCap || 0, maxOpen: C.srxMaxOpen || 0, tpCut: C.srxTpCut, hold: C.srxHold, slm: m },
-    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut })),
+    open: open.map(t => ({ sym: t.sym, dir: t.dir, entry: t.entry, pSl: t.pSl, sl0: t.sl0 || t.pSl, slm: t.slm || (t.sl6 ? '06' : 'k8'), pTp: t.pTp, pLk: t.pLk || 0, lev: t.lev, margin: t.margin, roe: t.roe || 0, cur: t.cur || 0, et: t.et, tpair: t.tpair, tpN: t.tpN || 0, out: !!t.srxOut, btc0: t.btcC ?? null, btc: SRXC.has(t.sym) ? SRXC.get(t.sym).v : null })),
     waits: waits.slice(0, 40), sigs: S.sigs.slice(0, 40), cmp,
     corr: { ...SRXCS },
     trades: X.A.ltTrades.filter(t => t.src === 'srx').slice(0, 150).map(t => { const m0 = t.m0 || t.margin || 0;   // 📜 開過的單：BTC 相似度、時間、盈利 %（淨損益÷開倉保證金）、最大浮虧／浮盈 %（照槓桿算的報酬率）

@@ -1906,7 +1906,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srx2[data-v=set] .sxsplit,.srx2[data-v=set] .srxnote,.srx2[data-v=set] .sxhead p{display:none}
 .sxhis{display:none}.srx2[data-v=his] .sxhis{display:block}.srx2[data-v=his] .sxsplit,.srx2[data-v=his] .srxnote{display:none}
 .sxhist td{vertical-align:top;white-space:nowrap}.sxhist td small{display:block;font-size:11px;color:#9b95b8;margin-top:2px}.srxmut{color:#8b93a1}
-.sxbtc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}.sxbtc.na{--c:#8b93a1;font-weight:400}.sxbtcw{margin-top:4px}
+.sxbtc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}.sxbtc.na{--c:#8b93a1;font-weight:400}.sxbtcw{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sxbtc0{font-size:11px;color:#9b95b8;display:inline-flex;gap:4px;align-items:center}
 .sxset>.srxcard>h4{display:none}.sxset{display:none}.srx2[data-v=set] .sxset{display:block}
 .sxflt{display:flex;flex-wrap:wrap;gap:6px}.sxflt button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#b9b3d3;font-size:12px;cursor:pointer;font-family:inherit}.sxflt button.on{background:rgba(139,124,246,.32);border-color:rgba(167,139,250,.6);color:#fff}
 .sxpanel .srxhsum{margin:0}
@@ -9596,7 +9596,7 @@ function srxList(d, v) {
 }
 const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${srxResOf(x.h)[0]} ${srxR(x.h.r)}`;
 const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
-const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}${x.kind === 'wait' ? `<span class="sxbtcw">${srxBtcChip(x.w.btc, 'BTC 相似 ')}</span>` : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
+const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}${x.kind === 'wait' ? `<span class="sxbtcw">${srxBtcChip(x.w.btc, 'BTC 相似 ')}</span>` : ''}${x.kind === 'pos' ? `<span class="sxbtcw">${srxBtcChip(x.p.btc, 'BTC 相似 ')} ${x.p.btc0 != null ? `<span class="sxbtc0">進場時 ${srxBtcChip(x.p.btc0, '')}</span>` : ''}</span>` : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
   const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
   if (!x) return `<p class="sxdet0">👆 點星球或清單，直接開 K 線圖＋說明</p>`;
@@ -12227,7 +12227,7 @@ function renderBx(b) {
   if (SPV) $('qSpBxTab').innerHTML = spPos.length ? head + spPos.map(rowOf).join('') + '</tbody>' : none('目前沒有特級持倉');
   if (XV) $('qXBxTab').innerHTML = xPos.length ? head + xPos.map(rowOf).join('') + '</tbody>' : none('目前沒有仙人指路持倉');
   if (XV) { const OT = TRS.filter(t => t.src === 'srx' && t.status === 'open');   // 🔮 每一筆的下一步：哪個價格出幾 %
-    $('qXBxPlan').innerHTML = OT.length ? `<div class="qxplanh">📍 出場計畫</div>` + OT.map(t => `<div class="qxpl"><b>${esc(t.sym)}</b> <span class="chip ${t.dir > 0 ? 'long' : 'short'}">${t.dir > 0 ? '做多' : '做空'}</span> ${(t.tpN || 0) ? `<small>已出 ${t.tpN} 批</small>` : ''}${srxNextHtml({ entry: t.entry, sl0: t.sl0, pSl: t.pSl, tpN: t.tpN, out: t.srxOut, cur: (xPos.find(q => q.id === t.positionId) || {}).px || t.cur })}</div>`).join('') : ''; }
+    $('qXBxPlan').innerHTML = OT.length ? `<div class="qxplanh">📍 出場計畫</div>` + OT.map(t => `<div class="qxpl"><b>${esc(t.sym)}</b> <span class="chip ${t.dir > 0 ? 'long' : 'short'}">${t.dir > 0 ? '做多' : '做空'}</span> ${(t.tpN || 0) ? `<small>已出 ${t.tpN} 批</small>` : ''}${t.btcC != null ? ` <small>進場時 BTC 相似</small> ${srxBtcChip(t.btcC, '')}` : ''}${srxNextHtml({ entry: t.entry, sl0: t.sl0, pSl: t.pSl, tpN: t.tpN, out: t.srxOut, cur: (xPos.find(q => q.id === t.positionId) || {}).px || t.cur })}</div>`).join('') : ''; }
   { const K = SPV ? SRVLT.spSkip || [] : [], TY = { zh: '莊家', crt: 'CRT', hunt: '獵殺', fvg: 'FVG／OB' };   // ⏭️ 最近沒下單的特級訊號（為什麼沒開）
     $('qSpSkip').hidden = !K.length;
     if (K.length) { $('qSpSkip').querySelector('summary').textContent = `⏭️ 最近沒下單的特級訊號（${K.length} 筆，最新：${fmtT(K[0].t).slice(-5)} ${K[0].sym}）`;
