@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-12a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-12b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1982,7 +1982,12 @@ async function ltManageX(X) {
     t.closing = true;
     try { await ltClosePos(X, t.positionId, 1, why); }
     catch (e) {
-      if (API_NO_RE.test(e.message)) { apiNoAdd(t.sym); if (!t.apiCloseMsg) { t.apiCloseMsg = now; touchLT(X); dcX(X, `🚨 **${mdEsc(t.sym)} 需要手動平倉**：到了出場價，但 Bitunix 不給用 API 平倉，請馬上到 App 平掉這筆${t.dir > 0 ? '多單' : '空單'}（現價 ${fpx(px)}）`); } t.closeNext = now + 10 * 60000; }
+      if (/找不到這筆持倉/.test(e.message)) {            // 倉位已經不在（通常是交易所的止損先觸發了）：不是出不了場，直接去交易所確認、結案，不發警告
+        t.closeNext = now + 15000; t.goneAt = t.goneAt || now;
+        const done = await ltGone(X, t).catch(() => false);
+        if (!done && now - t.goneAt > 10 * 60000 && (!t.closeMsgAt || now - t.closeMsgAt > 30 * 60000)) { t.closeMsgAt = now; dcX(X, `⚠️ **${mdEsc(t.sym)}**：交易所已經找不到這筆持倉，但平倉紀錄還查不到，系統會繼續確認（不用處理，有問題再到 App 看一下）`); }
+      }
+      else if (API_NO_RE.test(e.message)) { apiNoAdd(t.sym); if (!t.apiCloseMsg) { t.apiCloseMsg = now; touchLT(X); dcX(X, `🚨 **${mdEsc(t.sym)} 需要手動平倉**：到了出場價，但 Bitunix 不給用 API 平倉，請馬上到 App 平掉這筆${t.dir > 0 ? '多單' : '空單'}（現價 ${fpx(px)}）`); } t.closeNext = now + 10 * 60000; }
       else if (!t.closeMsgAt || now - t.closeMsgAt > 5 * 60000) { t.closeMsgAt = now; dcX(X, `🚨 **${mdEsc(t.sym)} 出不了場**：機器人平倉失敗（${mdEsc(e.message)}），正在一直重試；5 分鐘後還沒出場會再通知，必要時請到 App 手動平倉`); }
     }
     t.closing = false;
@@ -2045,6 +2050,21 @@ setInterval(async () => {                              // 每 3 分鐘：補正�
   }
 }, 3 * 60000);
 // 每 10 秒：跟交易所的持倉對帳
+// 機器人要平倉時，倉位已經不在交易所的持倉清單：馬上查這個幣的持倉＋歷史紀錄，確定平掉了就照對帳的方式結案（不用等下一輪對帳）
+async function ltGone(X, t) {
+  const K = X.A.bx; if (!t.positionId || t.status !== 'open') return false;
+  const ps = await bxGet('/api/v1/futures/position/get_pending_positions', { symbol: t.sym }, K).catch(() => null);
+  if (!Array.isArray(ps) || ps.some(x => String(x.positionId) === t.positionId)) return false;   // 讀不到、或其實還在：交給一般流程
+  let h = null; try { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: t.positionId }, K); h = (r && r.positionList || []).find(x => String(x.positionId) === t.positionId) || null; } catch (e) {}
+  if (!h || t.status !== 'open') return false;           // 歷史還查不到：等對帳
+  const reason = t.pendReason || (num(h.liqQty) > 0 ? 'liq' : 'exchange');
+  Object.assign(t, { realized: num(h.realizedPNL), fee: num(h.fee), funding: num(h.funding), closePx: num(h.closePrice) });
+  const prevPart = (t.closes || []).reduce((a, c) => a + c.pnl, 0);
+  (t.closes = t.closes || []).push({ t: Date.now(), qty: t.qty, pnl: (t.realized || 0) - prevPart, by: reason });
+  Object.assign(t, { status: 'closed', exitAt: Date.now(), reason, qty: 0, upnl: 0 }); touchLT(X); dirty = true;
+  dcX(X, exitMsg(X, t, reason, ltNet(t))); log('倉位已不在、直接結案', X.uid, t.sym, reason);
+  return true;
+}
 async function ltReconcile(X, pos) {
   const K = X.A.bx, TR = X.A.ltTrades, byId = new Map(pos.map(p => [p.id, p])); let ch = false;
   for (const t of TR) if (!Array.isArray(t.closes)) {   // 🩹 2026-12-10d～12-11a 開的單少了這些欄位（程式註解吃掉了一段）→ 對帳在 t.closes 出錯、平倉後一直記成持倉中：補回預設值
