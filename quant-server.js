@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-13a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-13b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1917,7 +1917,8 @@ async function ltManageX(X) {
       if (t.sl6 && !t.pLk && !t.srvSL && (t.slFail || 0) > 0 && t.slFail < 30 && now - (t.slTry || 0) > 60000 && t.dir * (px - t.pSl) > 0)   // 止損改 0.6 時交易所沒改成功：每分鐘重試（最多 30 次）
         ltSlPx(X, t, t.pSl).then(r => { if (r.ok) dcX(X, `🔮 ${mdEsc(t.sym)} 交易所止損已改到 0.6（${fpx(t.pSl)}）`); else if (r.api || t.slFail >= 30) t.srvSL = true; }).catch(() => {});
       const r0 = Math.abs(t.entry - (t.sl0 || t.pSl));   // 🛡 保本：價格到 2.5R（R 照 K8 影線算，跟止盈一樣）→ 止損移到開倉價
-      if (!(t.pLk > 0) && r0 > 0 && t.dir * (px - t.entry) >= SRX_BE * r0) {
+      const hiR = r0 > 0 ? (t.fav || 0) / (rl * 100) * t.entry / r0 : 0;   // 開倉以來最多曾經跑到幾 R（手上的舊單：之前到過 2.5R、現在還在開倉價有利那邊的，也移到開倉價）
+      if (!(t.pLk > 0) && r0 > 0 && (t.dir * (px - t.entry) >= SRX_BE * r0 || hiR >= SRX_BE && t.dir * (px - t.entry) > 0.002 * t.entry)) {
         t.pLk = t.entry; t.beAt = now; t.slNote = ''; touchLT(X);
         const head = `🛡 **🔮 仙人指路保本** ${mdEsc(t.sym)}（${t.dir > 0 ? '做多' : '做空'}）到 ${SRX_BE}R（${fpx(t.entry + t.dir * SRX_BE * r0)}），止損移到開倉價 **${fpx(t.entry)}**`;
         if (t.srvSL) { t.slNote = 'bot'; dcX(X, `${head}（交易所不給改，由機器人到價出場）`); }
