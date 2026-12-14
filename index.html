@@ -1005,6 +1005,7 @@ header{align-items:center}
 .wxtick{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:1;font:600 11px ui-monospace,Menlo,monospace;color:#f0d589;background:rgba(10,10,10,.75);border:1px solid #393122;border-radius:4px;padding:2px 10px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .wxbal,.wxpanel{background:#161616;border:1px solid #352f23;border-radius:8px;padding:8px 10px;min-width:0}
 .wxph{display:flex;justify-content:space-between;gap:8px;font:700 11.5px ui-monospace,Menlo,monospace;color:#e0dacc;margin-bottom:6px;letter-spacing:.04em}.wxph span{color:#eecf78;font-weight:600}
+.wxbiv{margin-left:auto;font-size:11px;color:#9a917e;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.wxbiv select{background:#111;color:#e5e7eb;border:1px solid #3a3426;border-radius:6px;font-size:11.5px;padding:2px 4px}
 .wxbalb{display:flex;gap:10px;align-items:stretch}.wxbalb canvas{flex:1;min-width:0;height:150px}
 .wxbalv{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:150px}.wxbalv small{font:10px ui-monospace,Menlo,monospace;color:#89806b}.wxbalv b{font:800 24px ui-monospace,Menlo,monospace;color:#34d399}.wxbalv span{font-size:12px;color:#a79f8b}
 .wxlow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -8396,7 +8397,7 @@ function warRender() {
       <div class="wxcards" id="wxCards"></div>
       <div class="wxx" id="wxX"></div>
       <div class="wxmid"><div class="wxscene"><div class="wxtick" id="wxTick"></div><canvas id="wxScene" aria-label="作戰室動畫：中間是金色核心，8 個角色是金邊終端機模組，用電路走線接到核心；接力時金色資料封包沿著走線從一個角色經過核心傳到下一個"></canvas></div>
-      <div class="wxbal"><div class="wxph"><b>BALANCE ・ 資金曲線</b><span id="wxBalSub"></span></div><div class="wxbalv"><small>目前權益</small><b id="wxBalV"></b><span id="wxBalD"></span></div><canvas id="wxBal" aria-label="資金曲線（動態）"></canvas></div></div>
+      <div class="wxbal"><div class="wxph"><b>BALANCE ・ 資金曲線</b><span id="wxBalSub"></span><label class="wxbiv">BTC 週期 <select id="wxBalIv" aria-label="BTC 線圖的 K 線週期"><option value="15m">15 分</option><option value="1h">1 小時</option><option value="4h">4 小時</option><option value="1d">日線</option></select></label></div><div class="wxbalv"><small>目前權益</small><b id="wxBalV"></b><span id="wxBalD"></span></div><canvas id="wxBal" aria-label="資金曲線（動態）"></canvas></div></div>
       <div class="wxlow"><div class="wxpanel"><div class="wxph"><b id="wxAnT">ANALYSIS</b><span id="wxAnS"></span></div><div class="wxan"><canvas id="wxK"></canvas><ul class="wxchk" id="wxChk"></ul></div></div>
         <div class="wxpanel"><div class="wxph"><b>thresholds ・ 條件</b><span>每一個數字都是系統相信的門檻</span></div><pre class="wxcode" id="wxCode"></pre><div class="wxpipe" id="wxPipe"></div></div></div>
       <div class="wxlinks"><button class="btn" data-war="pos">💼 持倉</button><button class="btn" data-war="stats">🎯 成功率</button><button class="btn" data-war="eq">📈 資金曲線</button><button class="btn" data-war="hist">📋 歷史紀錄</button></div></div>`;
@@ -8428,8 +8429,55 @@ function warBalance(D) {                                // 資金曲線：先算
   $('wxBalV').textContent = E.toFixed(2) + 'U'; const ch = E - start; $('wxBalD').innerHTML = `<b class="${ch >= 0 ? 'qg' : 'qr'}">${wU(ch)}</b>・${since ? `${fmtT(since).slice(0, 5)} 起 ` : '最近 '}${cl.length} 筆`;
   $('wxBalSub').textContent = `${D.sim ? '模擬盤' : '實盤'}・${SPONLY ? (hasX ? '🗡 特級＋🔮 仙人' : '🗡 特級') : '一般＋特級'}`;
   const key = pts.map(x => x.toFixed(4)).join(',') + (hasX ? '|' + xP.map(x => x.toFixed(4)).join(',') : ''); if (!WAR.bal || WAR.bal.key !== key) WAR.bal = { key, pts, cl, sP: hasX ? sP : null, xP: hasX ? xP : null, up: ch >= 0, at: performance.now() };
+  // 📈 BTC 線圖上色用：每一筆單的持有期間（開倉→平倉，還開著的算到現在）和淨損益（還開著的加上浮動損益）
+  WAR.bal.tr = D.trades.filter(t => !since || eqInPer(t, since)).concat(XT).filter(t => t.et > 0).map(t => { const op = t.status === 'open'; return { a: t.et, b: op ? Infinity : t.exitAt || t.et, x: op ? 0 : t.exitAt || 0, n: wNet(t) + (op ? +t.upnl || 0 : 0) }; });
+  const sel = $('wxBalIv'); if (sel && !sel.__b) { sel.__b = 1; sel.value = WAR_BIV(); sel.onchange = () => { LS.set('wxBalIv', sel.value); warBtcLoad(true); }; }
+  warBtcLoad(false);
 }
-function warBalDraw(now, reduce) {                       // 📈 動態資金曲線：從左畫到右、亮光沿著線跑、最後一點在呼吸
+const WAR_BMS = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 }, WAR_BIV = () => { const v = LS.get('wxBalIv', '4h'); return WAR_BMS[v] ? v : '4h'; };
+async function warBtcLoad(force) {                       // BTC K 線（照你選的週期，最近 150 根；1 分鐘更新一次）
+  const iv = WAR_BIV(), K = WAR.bk; if (!force && K && K.iv === iv && (K.busy || Date.now() - K.got < 60000)) return;
+  const keep = K && K.iv === iv ? K : null; WAR.bk = { iv, rows: keep ? keep.rows : null, got: keep ? keep.got : 0, at: keep ? keep.at : performance.now(), busy: true, err: '' };
+  try { const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${iv}&limit=150`), j = await r.json();
+    if (!Array.isArray(j) || !j.length) throw new Error('沒有資料');
+    if (WAR.bk.iv === iv) Object.assign(WAR.bk, { rows: j.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] })), got: Date.now(), busy: false }); }
+  catch (e) { if (WAR.bk.iv === iv) Object.assign(WAR.bk, { busy: false, got: Date.now() - 45000, err: e.message || '讀不到' }); }
+}
+function warBtcDraw(now, reduce) {                       // 📈 BTC 線圖：持倉期間有賺＝綠段、有賠＝紅段、沒單＝灰白；下面柱子＝那根 K 平倉的盈虧
+  const cv = $('wxBal'), B = WAR.bal, K = WAR.bk; if (!cv || !B) return; const r = cv.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const rows = K && K.rows; if (!rows || rows.length < 2) { g.fillStyle = '#8b93a7'; g.font = '12px sans-serif'; g.fillText(K && K.err ? `BTC 線圖讀不到（${K.err}），稍後重試` : 'BTC 線圖讀取中…', 12, h / 2); return; }
+  const ms = WAR_BMS[K.iv], TR = B.tr || [], N = rows.length, barH = 30, top = 22, bot = h - barH - 14;
+  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { const y = top + i * (bot - top) / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  for (let i = 0; i < 8; i++) { const x = (i + 1) * w / 9; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); }
+  let lo = Math.min(...rows.map(k => k.c)), hi = Math.max(...rows.map(k => k.c)); const pd = (hi - lo) * 0.06 || hi * 0.002; lo -= pd; hi += pd;
+  const X = i => 10 + i / (N - 1) * (w - 20), Y = p => top + (1 - (p - lo) / (hi - lo)) * (bot - top);
+  // 每一段（第 j 根 K 的期間）：那段時間有持倉的單加起來淨損益 > 0 綠、< 0 紅、沒有持倉灰白
+  const seg = rows.map((k, j) => { const a = k.t, b = k.t + ms; let n = 0, any = false; for (const t of TR) if (t.a < b && t.b > a) { any = true; n += t.n; } return any ? (n >= 0 ? 'g' : 'r') : ''; });
+  const done = rows.map((k, j) => TR.reduce((s, t) => s + (t.x >= k.t && t.x < k.t + ms ? t.n : 0), 0));
+  const COL = { g: '#22c55e', r: '#ef4444', '': 'rgba(226,232,240,.55)' }, GL = { g: '#22c55e', r: '#ef4444', '': 'rgba(0,0,0,0)' };
+  const prog = reduce ? 1 : Math.min(1, (now - K.at) / 1600), ease = 1 - Math.pow(1 - prog, 3), upto = ease * (N - 1);
+  const P = rows.map((k, i) => [X(i), Y(k.c)]);
+  const shade = (j, a) => { g.beginPath(); g.moveTo(P[j - 1][0], P[j - 1][1]); g.lineTo(P[j][0], P[j][1]); g.lineTo(P[j][0], bot); g.lineTo(P[j - 1][0], bot); g.closePath(); g.fillStyle = a; g.fill(); };
+  for (let j = 1; j <= Math.min(N - 1, Math.ceil(upto)); j++) if (seg[j]) shade(j, seg[j] === 'g' ? 'rgba(34,197,94,.13)' : 'rgba(239,68,68,.13)');   // 有單的那段底下淡淡鋪色
+  g.save(); g.lineJoin = g.lineCap = 'round';
+  for (let j = 1; j < N; j++) { if (j - 1 > upto) break; const f = Math.min(1, upto - (j - 1)), a = P[j - 1], b = [a[0] + (P[j][0] - a[0]) * f, a[1] + (P[j][1] - a[1]) * f];
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = COL[seg[j]]; g.lineWidth = seg[j] ? 2.8 : 1.6; g.shadowColor = GL[seg[j]]; g.shadowBlur = seg[j] ? 10 + (reduce ? 0 : 4 * Math.sin(now / 400 + j * 0.3)) : 0; g.stroke(); }
+  g.restore();
+  if (!reduce && prog >= 1) { const q = (now / 3600) % 1, k = q * (N - 1), i0 = Math.floor(k), f = k - i0, a = P[i0], b = P[Math.min(N - 1, i0 + 1)], x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, c = seg[Math.min(N - 1, i0 + 1)];   // 一顆亮光沿著線跑
+    const rg = g.createRadialGradient(x, y, 0, x, y, 13); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.35, c === 'g' ? 'rgba(34,197,94,.6)' : c === 'r' ? 'rgba(239,68,68,.6)' : 'rgba(226,232,240,.4)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); }
+  const tip = P[Math.min(N - 1, Math.floor(upto))], pr = 4 + (reduce ? 0 : 2 * (0.5 + 0.5 * Math.sin(now / 280))), tc = seg[N - 1];
+  g.fillStyle = tc === 'g' ? 'rgba(34,197,94,.3)' : tc === 'r' ? 'rgba(239,68,68,.3)' : 'rgba(226,232,240,.22)'; g.beginPath(); g.arc(tip[0], tip[1], pr + 5, 0, 7); g.fill(); g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(tip[0], tip[1], 3.5, 0, 7); g.fill();
+  const fp = v => v >= 1000 ? v.toFixed(0) : v.toFixed(2);
+  g.font = '10px ui-monospace,Menlo,monospace'; g.fillStyle = '#6b7489'; g.fillText(`高 ${fp(hi - pd)}`, 6, top + 10); g.fillText(`低 ${fp(lo + pd)}`, 6, bot - 4);
+  g.fillStyle = '#e2e8f0'; g.font = 'bold 11px ui-monospace,Menlo,monospace'; const lt = `BTC ${fp(rows[N - 1].c)}`; g.fillText(lt, w - g.measureText(lt).width - 8, 12);
+  g.font = '10px sans-serif'; let lx = 8; [['持倉賺', '#22c55e'], ['持倉賠', '#ef4444'], ['沒單', 'rgba(226,232,240,.7)']].forEach(([t, c]) => { g.fillStyle = c; g.fillRect(lx, 7, 10, 3); g.fillStyle = '#9aa3b5'; g.fillText(t, lx + 13, 12); lx += 13 + g.measureText(t).width + 10; });
+  const mx = Math.max(...done.map(Math.abs), 1e-9), bw = Math.max(2, Math.min(10, (w - 20) / N * 0.7));
+  done.forEach((n, i) => { if (!n || i > upto + 1e-6) return; const bh = Math.max(2, Math.abs(n) / mx * (barH - 4)); g.fillStyle = n >= 0 ? 'rgba(34,197,94,.8)' : 'rgba(239,68,68,.8)'; g.fillRect(X(i) - bw / 2, h - 4 - bh, bw, bh); });
+}
+function warBalDraw(now, reduce) {                       // 📈 動態資金曲線：從左畫到右、亮光沿著線跑、最後一點在呼吸（2026-12-14 起改畫 BTC 線圖，見 warBtcDraw）
+  if (WAR.bk) return warBtcDraw(now, reduce);
   const cv = $('wxBal'), B = WAR.bal; if (!cv || !B) return; const r = cv.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
   const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
