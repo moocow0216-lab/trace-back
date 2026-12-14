@@ -8459,11 +8459,20 @@ function warBtcDraw(now, reduce) {                       // 📈 BTC 線圖：�
   const COL = { g: '#22c55e', r: '#ef4444', '': 'rgba(226,232,240,.55)' }, GL = { g: '#22c55e', r: '#ef4444', '': 'rgba(0,0,0,0)' };
   const prog = reduce ? 1 : Math.min(1, (now - K.at) / 1600), ease = 1 - Math.pow(1 - prog, 3), upto = ease * (N - 1);
   const P = rows.map((k, i) => [X(i), Y(k.c)]);
-  const shade = (j, a) => { g.beginPath(); g.moveTo(P[j - 1][0], P[j - 1][1]); g.lineTo(P[j][0], P[j][1]); g.lineTo(P[j][0], bot); g.lineTo(P[j - 1][0], bot); g.closePath(); g.fillStyle = a; g.fill(); };
-  for (let j = 1; j <= Math.min(N - 1, Math.ceil(upto)); j++) if (seg[j]) shade(j, seg[j] === 'g' ? 'rgba(34,197,94,.13)' : 'rgba(239,68,68,.13)');   // 有單的那段底下淡淡鋪色
+  const RGB = { g: '34,197,94', r: '239,68,68', '': '226,232,240' }, last = Math.min(N - 1, Math.ceil(upto));
+  const ptAt = j => j <= upto ? P[j] : [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * (upto - (j - 1)), P[j - 1][1] + (P[j][1] - P[j - 1][1]) * (upto - (j - 1))];
+  // 線底下：同顏色連在一起的一整段鋪一塊「上濃下淡」的漸層（不再一格一格）
+  for (let j = 1; j <= last;) { let k = j; while (k + 1 <= last && seg[k + 1] === seg[j]) k++;
+    const c = RGB[seg[j]], x0 = P[j - 1][0], x1 = ptAt(k)[0], vg = g.createLinearGradient(0, top, 0, bot);
+    vg.addColorStop(0, `rgba(${c},${seg[j] ? .42 : .10})`); vg.addColorStop(.55, `rgba(${c},${seg[j] ? .14 : .04})`); vg.addColorStop(1, `rgba(${c},0)`);
+    g.save(); g.beginPath(); g.moveTo(x0, bot); for (let i = j - 1; i <= k; i++) { const q = ptAt(i); g.lineTo(q[0], q[1]); } g.lineTo(x1, bot); g.closePath(); g.clip();
+    g.fillStyle = vg; g.fillRect(x0, top, x1 - x0 + 1, bot - top);
+    g.restore(); j = k + 1; }
+  // 線：每一段用「前一段顏色 → 這一段顏色」的漸層，顏色換的地方是慢慢變過去
   g.save(); g.lineJoin = g.lineCap = 'round';
-  for (let j = 1; j < N; j++) { if (j - 1 > upto) break; const f = Math.min(1, upto - (j - 1)), a = P[j - 1], b = [a[0] + (P[j][0] - a[0]) * f, a[1] + (P[j][1] - a[1]) * f];
-    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = COL[seg[j]]; g.lineWidth = seg[j] ? 2.8 : 1.6; g.shadowColor = GL[seg[j]]; g.shadowBlur = seg[j] ? 10 + (reduce ? 0 : 4 * Math.sin(now / 400 + j * 0.3)) : 0; g.stroke(); }
+  for (let j = 1; j < N; j++) { if (j - 1 > upto) break; const a = P[j - 1], b = ptAt(j), c0 = RGB[seg[j - 1] || seg[j]], c1 = RGB[seg[j]], al = x => x === RGB[''] ? .6 : 1;
+    const lg = g.createLinearGradient(a[0], 0, b[0] + 1e-3, 0); lg.addColorStop(0, `rgba(${c0},${al(c0)})`); lg.addColorStop(1, `rgba(${c1},${al(c1)})`);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = lg; g.lineWidth = seg[j] ? 2.8 : 1.8; g.shadowColor = GL[seg[j]]; g.shadowBlur = seg[j] ? 10 + (reduce ? 0 : 4 * Math.sin(now / 400 + j * 0.3)) : 0; g.stroke(); }
   g.restore();
   if (!reduce && prog >= 1) { const q = (now / 3600) % 1, k = q * (N - 1), i0 = Math.floor(k), f = k - i0, a = P[i0], b = P[Math.min(N - 1, i0 + 1)], x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, c = seg[Math.min(N - 1, i0 + 1)];   // 一顆亮光沿著線跑
     const rg = g.createRadialGradient(x, y, 0, x, y, 13); rg.addColorStop(0, 'rgba(255,255,255,.95)'); rg.addColorStop(0.35, c === 'g' ? 'rgba(34,197,94,.6)' : c === 'r' ? 'rgba(239,68,68,.6)' : 'rgba(226,232,240,.4)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); }
