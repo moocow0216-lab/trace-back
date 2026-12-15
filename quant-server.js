@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-13b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-15a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -3982,7 +3982,8 @@ function ecoMerge(arr) {                               // 合併到現有清單�
     if (e.country !== 'USD' || (e.impact !== 'High' && e.impact !== 'Medium')) continue;   // 清單顯示高、中影響；Discord 只通知高影響
     const t = Date.parse(e.date); if (!Number.isFinite(t)) continue;
     const id = e.title + '|' + e.date;
-    m.set(id, { id, t, imp: e.impact === 'High' ? 'H' : 'M', title: e.title, zh: ecoZh(e.title), forecast: e.forecast || '', previous: e.previous || '', actual: e.actual || '' });
+    const old = m.get(id);                                // 資料源沒給實際值的話，保留之前從 BLS 抓到的
+    m.set(id, { id, t, imp: e.impact === 'High' ? 'H' : 'M', title: e.title, zh: ecoZh(e.title), forecast: e.forecast || '', previous: e.previous || '', actual: e.actual || (old && old.actual) || '', src: e.actual ? '' : (old && old.src) || '' });
   }
   ECO.list = [...m.values()].sort((a, b) => a.t - b.t);
 }
@@ -4002,14 +4003,87 @@ async function ecoFetch() {                            // 每分鐘看一次「�
     if (r.list) ecoMerge(r.list); ECO.at = now; ecoSave();
   } finally { ecoBusy = false; }
 }
+/* 📊 數據公布結果（2026-12-15）：ForexFactory 的行事曆只有預測、前值，沒有實際值 →
+   CPI、PPI、非農、失業率、平均時薪改從美國勞工統計局（BLS）公開 API 抓實際值（免金鑰，一天最多 25 次，這裡最多用 20 次）；
+   同一個時間公布的數據合成一則通知：實際 vs 預測 → 對加密貨幣利多／利空，加上公布後 BTC 的實際反應；30 分鐘後再補一則 BTC 走勢 */
+const BLS_S = { cpi: 'CUSR0000SA0', cpiY: 'CUUR0000SA0', ccpi: 'CUSR0000SA0L1E', ccpiY: 'CUUR0000SA0L1E', ppi: 'WPSFD4', ppiY: 'WPUFD4', cppi: 'WPSFD49104', cppiY: 'WPUFD49104', nfp: 'CES0000000001', ur: 'LNS14000000', ahe: 'CES0500000003' };
+function ecoBlsKey(title) {                               // ForexFactory 的英文標題 → [BLS 序列, 算法]：m 月增、y 年增、d 比上月增減（千人）、v 數值本身
+  const mm = /m\/m/i.test(title), yy = /y\/y/i.test(title), pick = (m, y) => mm ? [m, 'm'] : yy ? [y, 'y'] : null;
+  if (/core cpi/i.test(title)) return pick('ccpi', 'ccpiY');
+  if (/\bcpi\b/i.test(title)) return pick('cpi', 'cpiY');
+  if (/core ppi/i.test(title)) return pick('cppi', 'cppiY');
+  if (/\bppi\b/i.test(title)) return pick('ppi', 'ppiY');
+  if (/non-?farm (employment change|payrolls)/i.test(title)) return ['nfp', 'd'];
+  if (/^unemployment rate/i.test(title)) return ['ur', 'v'];
+  if (/average hourly earnings/i.test(title)) return pick('ahe', 'ahe');
+  return null;
+}
+function ecoBlsVal(key, how, data, rel) {                // data＝BLS 回傳的那個序列（新的在前）；rel＝公布時間 → 應該是公布月份的上一個月的資料
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric' }).formatToParts(new Date(rel)).map(x => [x.type, +x.value || x.value]));
+  let y = +p.year, m = +p.month - 1; if (m < 1) { m = 12; y--; }
+  const get = (yy, mm) => { if (mm < 1) { mm += 12; yy--; } const d = data.find(x => +x.year === yy && x.period === 'M' + String(mm).padStart(2, '0')); return d ? +d.value : NaN; };
+  const v = get(y, m); if (!Number.isFinite(v)) return '';   // 還沒公布
+  if (how === 'v') return v.toFixed(1) + '%';
+  const pv = how === 'y' ? get(y - 1, m) : get(y, m - 1); if (!Number.isFinite(pv) || !pv) return '';
+  if (how === 'd') return Math.round(v - pv) + 'K';
+  return ((v / pv - 1) * 100).toFixed(1) + '%';
+}
+async function ecoBlsFetch(G) {                           // G＝同一個時間公布的高影響數據
+  const day = twDay(Date.now()); if (ECO.blsDay !== day) { ECO.blsDay = day; ECO.blsN = 0; }
+  if (ECO.blsN >= 20) return; ECO.blsN++;
+  const need = G.map(e => [e, ecoBlsKey(e.title)]).filter(x => x[1] && !x[0].actual), ids = [...new Set(need.map(x => BLS_S[x[1][0]]))]; if (!ids.length) return;
+  try {
+    const r = await fetch('https://api.bls.gov/publicAPI/v1/timeseries/data/', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' }, body: JSON.stringify({ seriesid: ids }) });
+    const j = await r.json(); if (j.status !== 'REQUEST_SUCCEEDED') throw new Error((j.message || []).join(' ') || j.status || 'BLS 回傳失敗');
+    const S = new Map((j.Results && j.Results.series || []).map(s => [s.seriesID, s.data || []]));
+    for (const [e, [k, how]] of need) { const v = ecoBlsVal(k, how, S.get(BLS_S[k]) || [], e.t); if (v) { e.actual = v; e.src = 'BLS'; } }
+    ecoSave();
+  } catch (e) { ECO.err = 'BLS：' + e.message; log('BLS 實際值抓取失敗', e.message); }
+}
+const ecoNum = s => { const m = String(s || '').replace(/,/g, '').match(/(-?\d+(?:\.\d+)?)\s*([KMB%])?/i); if (!m) return NaN; let v = +m[1]; const u = (m[2] || '').toUpperCase(); return u === 'M' ? v * 1000 : u === 'B' ? v * 1e6 : v; };
+// 實際比預測「高」時對加密貨幣的方向：失業率、初領失業金高＝經濟轉弱→降息機會大→利多(+1)；通膨、就業、薪資、景氣數據高＝偏熱→降息機會小→利空(-1)
+const ecoDir = t => /unemployment rate|unemployment claims|jobless/i.test(t) ? 1 : /cpi|ppi|pce|price index|non-?farm|hourly earnings|adp|employment|jolts|retail sales|ism|gdp|durable|confidence|sentiment|federal funds/i.test(t) ? -1 : 0;
+function ecoJudge(e) {                                    // → { s: +1 利多／-1 利空／0 中性, txt }
+  const a = ecoNum(e.actual), f = ecoNum(e.forecast), d = ecoDir(e.title);
+  if (!e.actual) return { s: 0, txt: '實際值還抓不到（資料源沒有這一項）', na: 1 };
+  if (!Number.isFinite(a) || !Number.isFinite(f)) return { s: 0, txt: '沒有預測值可以比較' };
+  if (Math.abs(a - f) < 1e-9) return { s: 0, txt: '符合預期 ⚪ 中性' };
+  const s = Math.sign(a - f) * d, hi = a > f ? '高於預期' : '低於預期';
+  return { s, txt: `${hi} ${s > 0 ? '🟢 利多' : s < 0 ? '🔴 利空' : '⚪ 影響不明確'}` };
+}
+async function ecoBtcPx(t) {                              // 公布那一分鐘的 BTC 開盤價、現在價格
+  const [k, p] = await Promise.all([getJSON(`${BF}/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=${Math.floor(t / 60000) * 60000}&limit=1`).catch(() => null), getJSON(`${BF}/fapi/v1/ticker/price?symbol=BTCUSDT`).catch(() => null)]);
+  return { at: k && k[0] ? +k[0][1] : 0, now: p ? +p.price : 0 };
+}
+const ecoBtcTxt = (b, lab) => b.at > 0 && b.now > 0 ? `\n₿ ${lab}：${b.now.toLocaleString('en-US', { maximumFractionDigits: 0 })}（${b.now >= b.at ? '+' : ''}${((b.now / b.at - 1) * 100).toFixed(2)}%，公布時 ${b.at.toLocaleString('en-US', { maximumFractionDigits: 0 })}）` : '';
+async function ecoResult(t, G, late) {
+  const J = G.map(e => [e, ecoJudge(e)]), sum = J.reduce((a, [, j]) => a + j.s, 0), any = J.some(([, j]) => !j.na);
+  const fv = e => [e.forecast ? `預測 ${e.forecast}` : '', e.previous ? `前值 ${e.previous}` : ''].filter(Boolean).join('｜');
+  const lines = J.map(([e, j]) => `🇺🇸 **${mdEsc(e.zh)}**：${e.actual ? `實際 **${e.actual}**${fv(e) ? '｜' + fv(e) : ''}` : fv(e) || '—'} → ${j.txt}`);
+  const all = !any ? '⚪ **抓不到實際值**，請看下面 BTC 的實際反應' : sum < 0 ? '🔴 **整體偏利空**：數據比預期「熱」（通膨／就業偏強）→ 聯準會降息機會變小，對加密貨幣偏空'
+    : sum > 0 ? '🟢 **整體偏利多**：數據比預期「冷」→ 降息機會變大，對加密貨幣偏多' : '⚪ **整體中性**：符合預期，或好壞互相抵消';
+  const b = await ecoBtcPx(t);
+  dcAll(`📊 **數據公布結果**（${tw(t).slice(-11)} 台北）\n${lines.join('\n')}\n${all}${ecoBtcTxt(b, `公布後 ${Math.max(1, Math.round((Date.now() - t) / 60000))} 分鐘 BTC`)}\n-# 依「實際 vs 預測」的一般解讀，行情還是以市場實際反應為準`, N => N.enabled);
+}
 function ecoTick() {
   const now = Date.now(), fv = e => `${e.forecast ? `預測 ${e.forecast}` : ''}${e.forecast && e.previous ? '・' : ''}${e.previous ? `前值 ${e.previous}` : ''}`;
+  const groups = new Map();
   for (const e of ECO.list) {
     if (e.imp !== 'H') continue;
     const k = e.id;
     if (e.t - now <= 30 * 60000 && e.t > now && !ECO.sent[k + 'pre']) { ECO.sent[k + 'pre'] = 1; dcAll(`📅 **數據即將公布**（30 分鐘後，${tw(e.t)} 台北）\n🇺🇸 **${mdEsc(e.zh)}**${fv(e) ? '\n' + fv(e) : ''}\n高影響數據，公布前後波動可能很大`, N => N.enabled); }
-    if (now >= e.t && now - e.t < 10 * 60000 && !ECO.sent[k + 'now']) { ECO.sent[k + 'now'] = 1; dcAll(`📊 **數據公布中** 🇺🇸 **${mdEsc(e.zh)}**（${tw(e.t)} 台北）${fv(e) ? '\n' + fv(e) : ''}${e.actual ? `\n實際 **${e.actual}**` : ''}`, N => N.enabled); if (e.actual) ECO.sent[k + 'act'] = 1; }
-    if (e.actual && now >= e.t && now - e.t < 6 * HOUR && !ECO.sent[k + 'act'] && ECO.sent[k + 'now']) { ECO.sent[k + 'act'] = 1; dcAll(`📊 **數據已公布** 🇺🇸 **${mdEsc(e.zh)}**：實際 **${e.actual}**${fv(e) ? '（' + fv(e) + '）' : ''}`, N => N.enabled); }
+    if (now >= e.t && now - e.t < 6 * HOUR) (groups.get(e.t) || groups.set(e.t, []).get(e.t)).push(e);
+  }
+  for (const [t, G] of groups) {                         // 同一個時間公布的合成一則
+    const R = 'G' + t, age = now - t;
+    if (!ECO.sent[R + 'res']) {
+      const blsWait = G.some(e => !e.actual && ecoBlsKey(e.title));
+      if (blsWait && age >= 20000 && age < 40 * 60000 && now - (ECO.blsAt || 0) >= 90000) { ECO.blsAt = now; ecoBlsFetch(G).catch(() => {}); }   // 公布後 20 秒開始，每 90 秒抓一次 BLS
+      if ((G.every(e => e.actual) || age >= 30 * 60000) && age < 3 * HOUR) { ECO.sent[R + 'res'] = now; ecoSave(); ecoResult(t, G).catch(e => log('數據結果通知失敗', e.message)); }
+    } else if (!ECO.sent[R + 'btc'] && age >= 30 * 60000 && age < 3 * HOUR && ECO.sent[R + 'res'] - t < 25 * 60000) {   // 結果很早就發了：30 分鐘後再補 BTC 走勢
+      ECO.sent[R + 'btc'] = 1; ecoSave();
+      ecoBtcPx(t).then(b => { const tx = ecoBtcTxt(b, '公布 30 分鐘後 BTC'); if (tx) dcAll(`📈 **${mdEsc(G.map(e => e.zh).join('、'))}** 公布後的走勢${tx}`, N => N.enabled); }).catch(() => {});
+    }
   }
 }
 // 每 30 分鐘抓一次（公布時間前後改成每 5 分鐘，才拿得到實際值）；每 30 秒檢查要不要發通知
