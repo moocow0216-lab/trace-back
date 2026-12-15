@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-15c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-15d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1409,35 +1409,38 @@ async function bxPoll(X) {
    差額超過 1U（或 0.1%）而且連續兩次都一樣（排除讀取時間差）→ 記成入金（多出來）或轉出（少掉），發 Discord；平倉紀錄交易所還沒出來時先等，最多 20 分鐘 */
 const FLOW_GAP = +process.env.FLOW_GAP || 60000;
 const posNet = p => num(p.realizedPNL != null ? p.realizedPNL : p.rpnl) - Math.abs(num(p.fee)) + num(p.funding);   // 一個倉位到目前為止對錢包的影響
+const posNet2 = p => { const r = num(p.realizedPNL != null ? p.realizedPNL : p.rpnl), f = num(p.funding); return [r - Math.abs(num(p.fee)) + f, r + f]; };   // [已實現不含手續費（照文件）, 已實現已經扣過手續費]：對帳時兩種都試，避免開倉手續費被扣兩次 → 誤報入金
 const flowW = A => A.avail + A.frozen + A.margin;
 const flowDay = t => new Date(t + TZ).toISOString().slice(0, 10);
 async function flowHist(X, id) {                       // 已經平掉的倉位：去交易所拿最後的數字（拿到就快取）
-  const F = X.A.flow; if (F.h[id] != null) return F.h[id];
-  try { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: id }, X.A.bx); const h = (r && r.positionList || []).find(x => String(x.positionId) === id); if (h) return F.h[id] = posNet(h); } catch (e) {}
+  const F = X.A.flow; if (Array.isArray(F.h[id])) return F.h[id];
+  try { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: id }, X.A.bx); const h = (r && r.positionList || []).find(x => String(x.positionId) === id); if (h) return F.h[id] = posNet2(h); } catch (e) {}
   return null;
 }
 async function flowCheck(X, pos) {
   if (X.sim || !X.BX.acct || !hasKey(X)) return;
   const now = Date.now(), F = X.A.flow = X.A.flow || { b: null, h: {}, pend: null, list: [], day: null };
   if (now - (F.at || 0) < FLOW_GAP) return; F.at = now;
-  const W = flowW(X.BX.acct), cur = {}; for (const p of pos) cur[p.id] = posNet(p);
+  const W = flowW(X.BX.acct), cur = {}; for (const p of pos) cur[p.id] = posNet2(p);
   const d = flowDay(now); if (!F.day || F.day.d !== d) { F.day = { d, w: W, at: now }; dirty = true; }   // 每天（台北時間）第一次的錢包餘額，給「今天」的統計用
   const base = () => { F.first = F.first || now; F.b = { at: now, w: W, n: cur }; F.pend = null; const keep = new Set(Object.keys(cur)); for (const k of Object.keys(F.h)) if (!keep.has(k)) delete F.h[k]; if (now - (F.sv || 0) > 600000) { F.sv = now; dirty = true; } };   // 對帳基準 10 分鐘存一次檔就好
-  if (!F.b) return base();
-  let dn = 0, unres = []; const B = F.b;
-  for (const [id, v] of Object.entries(cur)) dn += v - (B.n[id] || 0);              // 還開著的倉位：這段時間多了多少
+  if (!F.b || Object.values(F.b.n).some(v => !Array.isArray(v))) return base();   // 舊版存的基準（單一數字）：重新開始
+  const dn = [0, 0], unres = [], B = F.b, Z = [0, 0];
+  for (const [id, v] of Object.entries(cur)) { const o = B.n[id] || Z; dn[0] += v[0] - o[0]; dn[1] += v[1] - o[1]; }   // 還開著的倉位：這段時間多了多少（新開的從 0 算，開倉手續費在這裡）
   for (const [id, v] of Object.entries(B.n)) if (!(id in cur)) {                    // 這段時間平掉的倉位
-    const f = await flowHist(X, id); if (f == null) unres.push(id); else dn += f - v;
+    const f = await flowHist(X, id); if (f == null) unres.push(id); else { dn[0] += f[0] - v[0]; dn[1] += f[1] - v[1]; }
   }
   const tol = Math.max(1, Math.abs(W) * 0.001);
-  let diff = W - B.w - dn;
-  if (Math.abs(diff) > tol) {                          // 對不上：可能有「開了又馬上平掉」的單，去交易所撈這段時間的平倉紀錄補進來
+  const D = [W - B.w - dn[0], W - B.w - dn[1]], ok = () => D.findIndex(d => Math.abs(d) <= tol);
+  if (ok() < 0) {                                      // 對不上：可能有「開了又馬上平掉」的單，去交易所撈這段時間的平倉紀錄補進來
     try {
       const r = await bxGet('/api/v1/futures/position/get_history_positions', { startTime: B.at - 120000, endTime: now, limit: 100 }, X.A.bx);
-      for (const h of r && r.positionList || []) { const id = String(h.positionId); if (id in B.n || id in cur || !(msT(num(h.mtime)) > B.at)) continue; diff -= posNet(h); }   // 只算上次對帳之後才平掉、而且上次還沒看到的
+      for (const h of r && r.positionList || []) { const id = String(h.positionId); if (id in B.n || id in cur || !(msT(num(h.mtime)) > B.at)) continue; const v = posNet2(h); D[0] -= v[0]; D[1] -= v[1]; }   // 只算上次對帳之後才平掉、而且上次還沒看到的
     } catch (e) {}
   }
-  if (Math.abs(diff) <= tol) return base();            // 對得上：往前推進
+  const m = ok();
+  if (m >= 0) { if (Math.abs(D[0] - D[1]) > tol && F.feeIn !== m) { F.feeIn = m; log('資金對帳：Bitunix 已實現盈虧', m ? '已經含手續費' : '不含手續費', X.uid); } return base(); }   // 對得上：往前推進（順便記下交易所是哪一種算法）
+  const diff = D[F.feeIn === 1 ? 1 : F.feeIn === 0 ? 0 : (Math.abs(D[1]) < Math.abs(D[0]) ? 1 : 0)];   // 兩種都對不上＝真的有入金／轉出：用確認過的算法算金額
   if (unres.length && (!F.pend || now - F.pend.at < 20 * 60000)) { if (!F.pend) F.pend = { d: diff, at: now }; return; }   // 平倉紀錄還沒出來：先等
   if (!F.pend || Math.abs(diff - F.pend.d) > tol) { F.pend = { d: diff, at: now }; return; }   // 第一次看到：等下一次確認（排除讀取時間差）
   const rec = { t: now, d: +diff.toFixed(2), w0: +B.w.toFixed(2), w1: +W.toFixed(2), from: B.at, unres: unres.length || undefined };
