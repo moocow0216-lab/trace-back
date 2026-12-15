@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-15b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-15c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1564,15 +1564,18 @@ const ecoBlock = (t = Date.now()) => ecoBlockInfo(t);
 const ecoNext = (t = Date.now()) => ecoWins().find(w => t < w.until && w.from - t < 24 * HOUR) || null;   // 現在或 24 小時內的下一個時段
 const ecoNames = L => L.map(e => `${e.zh || e.title} ${tw(e.t).slice(-5)}`).join('、');
 const ecoSpan = w => `${tw(w.from).slice(-11)}～${tw(w.until).slice(-11)}`;
+const ecoEmb = (title, color, desc, fields, footer) => ({ embeds: [{ title, color, ...(desc ? { description: desc } : {}), fields: fields.filter(Boolean), footer: { text: footer }, timestamp: new Date().toISOString() }] });
+const ecoFv = e => [e.forecast ? `預測 ${e.forecast}` : '', e.previous ? `前值 ${e.previous}` : ''].filter(Boolean).join('　');
+const ecoF = e => xF(`🇺🇸 ${e.zh || e.title}`, `${tw(e.t).slice(-5)}${ecoFv(e) ? '　' + ecoFv(e) : ''}`, false);
 function ecoDayTick() {                               // 有數據的日子早上先預告；開始停單、恢復開單時各通知一次
   const now = Date.now(), B = ecoBlockInfo(now), day = twDay(now);
-  if (ST.ecoDay !== day && ecoToday(now).length) {
+  if (ST.ecoDay !== day && ecoToday(now).length) {      // 📦 數據通知都用卡片（2026-12-15 擁有者覺得文字太雜）
     ST.ecoDay = day; dirty = true; const W = ecoNext(now);
-    dcAll(`📅 **今天（${day.slice(5).replace('-', '/')}）有美國重要數據：${mdEsc(ecoNames(ecoToday(now)))}**\n${W ? `自動交易在 **${ecoSpan(W)}** 不開新單、不反手（公布前後各 4 小時），其他時間照常。` : ''}`, N => N.enabled);
+    dcAll(ecoEmb(`📅 今天（${day.slice(5).replace('-', '/')}）有美國重要數據`, 0xf59e0b, '', [...ecoToday(now).map(e => ecoF(e)), W ? xF('⏸ 停單時段', ecoSpan(W), false) : null], '公布前後各 4 小時自動交易不開新單・🔮 仙人指路照常'), N => N.enabled);
   }
-  if (B && !ST.ecoUntil) { ST.ecoUntil = B.until; dirty = true; dcAll(`📅 **數據公布前 4 小時，自動交易暫停開新單**（${mdEsc(ecoNames(B.list))}）\n**${tw(B.until).slice(-11)}** 恢復；已經開著的單照常管理。（🔮 仙人指路不受影響，照常開單）`, N => N.enabled); }
+  if (B && !ST.ecoUntil) { ST.ecoUntil = B.until; dirty = true; dcAll(ecoEmb('⏸ 數據公布前 4 小時・暫停開新單', 0x64748b, '', [xF('數據', B.list.map(e => `${tw(e.t).slice(-5)}　${e.zh || e.title}`).join('\n'), false), xF('▶️ 恢復', tw(B.until).slice(-11))], '已經開著的單照常管理・🔮 仙人指路照常開單'), N => N.enabled); }
   else if (B && ST.ecoUntil !== B.until) { ST.ecoUntil = B.until; dirty = true; }
-  else if (!B && ST.ecoUntil) { ST.ecoUntil = 0; dirty = true; dcAll('📅 **數據公布已經過 4 小時，自動交易恢復開新單**', N => N.enabled); }
+  else if (!B && ST.ecoUntil) { ST.ecoUntil = 0; dirty = true; dcAll(ecoEmb('▶️ 數據公布已過 4 小時・恢復開新單', 0x22c55e, '', [], '自動交易照常運作'), N => N.enabled); }
 }
 setInterval(ecoDayTick, 60000); setTimeout(ecoDayTick, 90000);
 const toolOkUid = uid => { if (SP_ONLY) return true; uid = String(uid).replace(/~sim$/, ''); return uid === ownerUid() || ST.tool.grants.includes(uid); };   // 模擬盤跟本人一樣   // 🗡 有特級咒具權限
@@ -4117,25 +4120,25 @@ async function ecoBtcPx(t) {                              // 公布那一分鐘�
   const [k, p] = await Promise.all([getJSON(`${BF}/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=${Math.floor(t / 60000) * 60000}&limit=1`).catch(() => null), getJSON(`${BF}/fapi/v1/ticker/price?symbol=BTCUSDT`).catch(() => null)]);
   return { at: k && k[0] ? +k[0][1] : 0, now: p ? +p.price : 0 };
 }
-const ecoBtcTxt = (b, lab) => b.at > 0 && b.now > 0 ? `\n₿ ${lab}：${b.now.toLocaleString('en-US', { maximumFractionDigits: 0 })}（${b.now >= b.at ? '+' : ''}${((b.now / b.at - 1) * 100).toFixed(2)}%，公布時 ${b.at.toLocaleString('en-US', { maximumFractionDigits: 0 })}）` : '';
-async function ecoResult(t, G, late) {
+const ecoBtcF = (b, lab) => b.at > 0 && b.now > 0 ? xF(`₿ ${lab}`, `**${b.now.toLocaleString('en-US', { maximumFractionDigits: 0 })}**（${b.now >= b.at ? '+' : ''}${((b.now / b.at - 1) * 100).toFixed(2)}%）\n公布時 ${b.at.toLocaleString('en-US', { maximumFractionDigits: 0 })}`, false) : null;
+async function ecoResult(t, G) {                          // 📦 結果卡片：顏色＝整體利多（綠）／利空（紅）／中性（灰）
   const J = G.map(e => [e, ecoJudge(e)]), sum = J.reduce((a, [, j]) => a + j.s, 0), any = J.some(([, j]) => !j.na);
-  const fv = e => [e.forecast ? `預測 ${e.forecast}` : '', e.previous ? `前值 ${e.previous}` : ''].filter(Boolean).join('｜');
-  const lines = J.map(([e, j]) => `🇺🇸 **${mdEsc(e.zh)}**：${e.actual ? `實際 **${e.actual}**${fv(e) ? '｜' + fv(e) : ''}` : fv(e) || '—'} → ${j.txt}`);
-  const all = !any ? '⚪ **抓不到實際值**，請看下面 BTC 的實際反應' : sum < 0 ? '🔴 **整體偏利空**：數據比預期「熱」（通膨／就業偏強）→ 聯準會降息機會變小，對加密貨幣偏空'
-    : sum > 0 ? '🟢 **整體偏利多**：數據比預期「冷」→ 降息機會變大，對加密貨幣偏多' : '⚪ **整體中性**：符合預期，或好壞互相抵消';
+  const [col, all] = !any ? [0x94a3b8, '⚪ **抓不到實際值**，看下面 BTC 的實際反應'] : sum < 0 ? [0xef4444, '🔴 **整體偏利空**\n比預期「熱」→ 降息機會變小']
+    : sum > 0 ? [0x22c55e, '🟢 **整體偏利多**\n比預期「冷」→ 降息機會變大'] : [0x94a3b8, '⚪ **整體中性**\n符合預期，或好壞互相抵消'];
+  const fs = J.map(([e, j]) => xF(`🇺🇸 ${e.zh || e.title}`, `${e.actual ? `實際 **${e.actual}**` : '實際 —'}${ecoFv(e) ? '　' + ecoFv(e) : ''}\n→ ${j.txt}`, false));
   const b = await ecoBtcPx(t);
-  dcAll(`📊 **數據公布結果**（${tw(t).slice(-11)} 台北）\n${lines.join('\n')}\n${all}${ecoBtcTxt(b, `公布後 ${Math.max(1, Math.round((Date.now() - t) / 60000))} 分鐘 BTC`)}\n-# 依「實際 vs 預測」的一般解讀，行情還是以市場實際反應為準`, N => N.enabled);
+  dcAll(ecoEmb(`📊 數據公布結果・${tw(t).slice(-11)}`, col, all, [...fs, ecoBtcF(b, `公布後 ${Math.max(1, Math.round((Date.now() - t) / 60000))} 分鐘 BTC`)], '依「實際 vs 預測」的一般解讀，行情以市場實際反應為準'), N => N.enabled);
 }
 function ecoTick() {
   const now = Date.now(), fv = e => `${e.forecast ? `預測 ${e.forecast}` : ''}${e.forecast && e.previous ? '・' : ''}${e.previous ? `前值 ${e.previous}` : ''}`;
-  const groups = new Map();
+  const groups = new Map(), pre = new Map();
   for (const e of ECO.list) {
     if (e.imp !== 'H') continue;
     const k = e.id;
-    if (e.t - now <= 30 * 60000 && e.t > now && !ECO.sent[k + 'pre']) { ECO.sent[k + 'pre'] = 1; dcAll(`📅 **數據即將公布**（30 分鐘後，${tw(e.t)} 台北）\n🇺🇸 **${mdEsc(e.zh)}**${fv(e) ? '\n' + fv(e) : ''}\n高影響數據，公布前後波動可能很大`, N => N.enabled); }
+    if (e.t - now <= 30 * 60000 && e.t > now && !ECO.sent[k + 'pre']) { ECO.sent[k + 'pre'] = 1; (pre.get(e.t) || pre.set(e.t, []).get(e.t)).push(e); }
     if (now >= e.t && now - e.t < 6 * HOUR) (groups.get(e.t) || groups.set(e.t, []).get(e.t)).push(e);
   }
+  for (const [t, L] of pre) dcAll(ecoEmb(`⏰ 數據即將公布・${tw(t).slice(-11)}`, 0xf59e0b, `**${Math.max(1, Math.round((t - now) / 60000))} 分鐘後**公布，高影響數據，前後波動可能很大`, L.map(e => xF(`🇺🇸 ${e.zh || e.title}`, ecoFv(e) || '沒有預測值', false)), '公布後會再發結果：實際值、利多／利空、BTC 反應'), N => N.enabled);   // 同一個時間的合成一張卡
   for (const [t, G] of groups) {                         // 同一個時間公布的合成一則
     const R = 'G' + t, age = now - t;
     if (!ECO.sent[R + 'res']) {
@@ -4144,7 +4147,7 @@ function ecoTick() {
       if ((G.every(e => e.actual) || age >= 30 * 60000) && age < 3 * HOUR) { ECO.sent[R + 'res'] = now; ecoSave(); ecoResult(t, G).catch(e => log('數據結果通知失敗', e.message)); }
     } else if (!ECO.sent[R + 'btc'] && age >= 30 * 60000 && age < 3 * HOUR && ECO.sent[R + 'res'] - t < 25 * 60000) {   // 結果很早就發了：30 分鐘後再補 BTC 走勢
       ECO.sent[R + 'btc'] = 1; ecoSave();
-      ecoBtcPx(t).then(b => { const tx = ecoBtcTxt(b, '公布 30 分鐘後 BTC'); if (tx) dcAll(`📈 **${mdEsc(G.map(e => e.zh).join('、'))}** 公布後的走勢${tx}`, N => N.enabled); }).catch(() => {});
+      ecoBtcPx(t).then(b => { const f = ecoBtcF(b, '公布 30 分鐘後 BTC'); if (f) dcAll(ecoEmb('📈 數據公布後的走勢', b.now >= b.at ? 0x22c55e : 0xef4444, G.map(e => e.zh || e.title).join('、'), [f], `${tw(t).slice(-11)} 公布`), N => N.enabled); }).catch(() => {});
     }
   }
 }
