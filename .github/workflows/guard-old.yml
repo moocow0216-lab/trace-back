@@ -1,0 +1,48 @@
+# 🛡 防止舊版覆蓋：有人把舊的 index.html / quant-server.js 傳上來（例如在 GitHub 網頁「Add files via upload」），
+# 版本號（網頁 WEB_VER、伺服器 VER）比上一版舊、或根本沒有版本號，就自動還原成上一版，並發 Discord 通知（有設 DISCORD_WEBHOOK 的話）。
+# 要更新網頁或伺服器：版本號一定要往後加（例如 2026-12-15a → 2026-12-15b）。
+name: 防止舊版覆蓋
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'quant-server.js']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guard-old
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 檢查版本號有沒有倒退
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then echo "沒有上一版可以比較"; exit 0; fi
+          ver() { git show "$1:$2" 2>/dev/null | grep -oE "$3" | head -1 | grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}[a-z]?"; }
+          bad=""; files=""
+          for spec in "index.html|const WEB_VER = '[^']+'" "quant-server.js|const VER = '[^']+'"; do
+            f="${spec%%|*}"; re="${spec#*|}"
+            old="$(ver "$BEFORE" "$f" "$re")"; new="$(ver HEAD "$f" "$re")"
+            [ -z "$old" ] && continue
+            if [ -z "$new" ] || [[ "$new" < "$old" ]]; then bad="$bad $f（$old → ${new:-沒有版本號}）"; files="$files $f"; fi
+          done
+          if [ -z "$bad" ]; then echo "版本號正常"; exit 0; fi
+          echo "版本倒退：$bad"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$BEFORE" -- $files
+          git commit -m "自動還原：上傳的檔案版本比較舊$bad"
+          git push origin HEAD:main
+          msg="🛡 **偵測到舊版檔案被傳上 GitHub，已自動還原**：$bad\n如果是故意要換回舊版，請先把檔案裡的版本號改成比現在新的"
+          if [ -n "$HOOK" ]; then curl -s -H "Content-Type: application/json" -d "{\"username\":\"版本保護\",\"content\":\"$msg\"}" "$HOOK" || true; fi

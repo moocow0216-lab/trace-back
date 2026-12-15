@@ -1961,7 +1961,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srx2[data-v=set] .sxsplit,.srx2[data-v=set] .srxnote,.srx2[data-v=set] .sxhead p{display:none}
 .sxhis{display:none}.srx2[data-v=his] .sxhis{display:block}.srx2[data-v=his] .sxsplit,.srx2[data-v=his] .srxnote{display:none}
 .sxhist td{vertical-align:top;white-space:nowrap}.sxhist td small{display:block;font-size:11px;color:#9b95b8;margin-top:2px}.srxmut{color:#8b93a1}
-.sxbtc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}.sxbtc.na{--c:#8b93a1;font-weight:400}.sxbtcw{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sxbtc0{font-size:11px;color:#9b95b8;display:inline-flex;gap:4px;align-items:center}
+.sxbtc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);white-space:nowrap}.sxbtc.na{--c:#8b93a1;font-weight:400}.sxbtcno{font-size:11px;color:#fca5a5}.sxbtcw{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sxbtc0{font-size:11px;color:#9b95b8;display:inline-flex;gap:4px;align-items:center}
 .sxset>.srxcard>h4{display:none}.sxset{display:none}.srx2[data-v=set] .sxset{display:block}
 .sxflt{display:flex;flex-wrap:wrap;gap:6px}.sxflt button{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#b9b3d3;font-size:12px;cursor:pointer;font-family:inherit}.sxflt button.on{background:rgba(139,124,246,.32);border-color:rgba(167,139,250,.6);color:#fff}
 .sxpanel .srxhsum{margin:0}
@@ -4523,6 +4523,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
+const WEB_VER = '2026-12-15a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -9652,7 +9653,7 @@ const srxMerged = d => {                                 // ✋ 訊號結果＋�
 };
 const srxHistSum = d => { const h = srxMerged(d), w = h.filter(s => s.r > 0).length, l = h.filter(s => s.r <= 0 && s.st !== 'be').length, bn = h.filter(s => s.r <= 0 && s.st === 'be').length, R = h.reduce((a, s) => a + s.r, 0), mn = h.filter(s => s.st === 'man').length;
   const T = srxTrStat(d);
-  return `你的單：已出場 <b>${T.n}</b>　賺 <b class="srxup">${T.w}</b>　賠 <b class="srxdn">${T.l}</b>　勝率 <b>${T.wr == null ? '—' : T.wr + '%'}</b>　累積 <b class="${T.net >= 0 ? 'srxup' : 'srxdn'}">${T.pct >= 0 ? '+' : ''}${T.pct.toFixed(1)}%</b>　｜　訊號：已跑完 <b>${h.length}</b>　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>${bn ? `　保本 <b>${bn}</b>` : ''}　勝率 <b>${w + l ? Math.round(w / (w + l) * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
+  return `你的單：已出場 <b>${T.n}</b>　賺 <b class="srxup">${T.w}</b>　賠 <b class="srxdn">${T.l}</b>${T.be ? `　保本 <b>${T.be}</b>` : ''}　勝率 <b>${T.wr == null ? '—' : T.wr + '%'}</b>　累積 <b class="${T.net >= 0 ? 'srxup' : 'srxdn'}">${T.pct >= 0 ? '+' : ''}${T.pct.toFixed(1)}%</b>　｜　訊號：已跑完 <b>${h.length}</b>　賺 <b class="srxup">${w}</b>　賠 <b class="srxdn">${l}</b>${bn ? `　保本 <b>${bn}</b>` : ''}　勝率 <b>${w + l ? Math.round(w / (w + l) * 100) + '%' : '—'}</b>　合計 <b class="${R >= 0 ? 'srxup' : 'srxdn'}">${srxR(R)}</b>　｜　還在跑 <b>${d.runN || 0}</b>`; };
 const srxHistPos = s => ({ sym: s.sym, dir: s.dir, tpair: s.cfg, entry: s.entry, pSl: s.sl6 || s.sl, sl0: s.sl, slm: s.slm, et: s.et, tpN: s.tpN || 0, hist: s });
 const srxScanTxt = d => `A（18D→日）${d.scan.A && d.scan.A.at ? '：' + srxAgo(d.scan.A.at) + '掃 ' + d.scan.A.n + ' 幣' : '：未啟用'}　｜　B（日→3H）${d.scan.B && d.scan.B.at ? '：' + srxAgo(d.scan.B.at) + '掃 ' + d.scan.B.n + ' 幣' : '：未啟用'}`;
 /* 🔮 仙人指路版面：左邊選單（反應爐／訊號／持倉／設定）＋上面搜尋列＋中間 3D 場景（canvas 自己畫，不靠外部套件）
@@ -9666,7 +9667,7 @@ function srxNextHtml(p) {                                 // 🔮 持倉的下�
   const be = p.pLk > 0 && p.dir * (p.pLk - p.pSl) > 0, stp = be ? p.pLk : p.pSl, beP = srxTpPx(p.entry, sl0, 2.5);
   const cur = +p.cur || 0, nx = n < SRX_TPL.length ? srxTpPx(p.entry, sl0, SRX_TPL[n][0]) : 0, gap = x => Math.abs(x / cur - 1) * 100;
   const now = cur > 0 ? `<span class="sxn cur">現價 <b>${srxPr(cur)}</b>${nx > 0 ? `・離下一步還差 <b>${gap(nx).toFixed(2)}%</b>` : ''}${stp > 0 ? `・離止損 <b>${gap(stp).toFixed(2)}%</b>` : ''}</span>` : '';
-  return `<span class="sxnext">${now}${L.join('<i>→</i>')}${stp > 0 ? `<span class="sxn sl">${be ? '🛡 保本止損（開倉價）' : '止損'} <b>${srxPr(stp)}</b> 剩下全出</span>` : ''}${!be && beP > 0 ? `<span class="sxn be">到 2.5R <b>${srxPr(beP)}</b> 止損移到開倉價</span>` : ''}${p.out ? '<span class="sxn sl">18D 已出現反向吞噬，正在全數出場</span>' : ''}</span>`;
+  return `<span class="sxnext">${now}${L.join('<i>→</i>')}${stp > 0 ? `<span class="sxn sl">${be ? '🛡 保本止損（開倉價）' : '止損'} <b>${srxPr(stp)}</b> 剩下全出</span>` : ''}${!be && beP > 0 ? `<span class="sxn be">到 2.5R <b>${srxPr(beP)}</b> 止損移到開倉價</span>` : ''}${p.out ? '<span class="sxn sl">18D 已出現反向吞噬，正在全數出場</span>' : ''}${p.exTP ? '<span class="sxn be">✅ 止盈單已掛在交易所（伺服器斷線也會出場）</span>' : p.tpNote ? `<span class="sxn be">${esc(p.tpNote)}</span>` : ''}</span>`;
 }
 const srxTpLis = (e, sl, n) => SRX_TPL.map(([r, f], i) => `<li><span class="srxcd gr"></span>止盈 ${i + 1}：${r}R <b>${srxTpPx(e, sl, r) > 0 ? srxPr(srxTpPx(e, sl, r)) : '價格到不了'}</b>（出 ${Math.round(f * 100)}%）${n > i ? '　✅ 已出' : ''}</li>`).join('');
 const srxSym = s => String(s || '').replace(/USDT$/, '');
@@ -9685,8 +9686,8 @@ function srxHisHtml(d) {                                  // 📜 歷史訊號�
   if (!L.length) return `<p class="srxempty">${q ? '找不到這個幣' : '還沒有開過仙人指路的單'}</p>`;
   const RZ = { win: '分批止盈出完', fail: '止損', htf: '18D 吞噬出場', manual: '手動平倉', all: '一鍵平倉', appman: '手動平倉（App）', liq: '強平', lock: '保本出場', exchange: '交易所平倉', timeout: '到期', flip: '反手' };
   const pc = v => v == null ? '—' : `<b class="${v >= 0 ? 'srxup' : 'srxdn'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</b>`;
-  const done = L.filter(t => !t.open), w = done.filter(t => (t.pct || 0) > 0).length;
-  return `<p class="srxhsum">共 <b>${L.length}</b> 筆・持有中 <b>${L.length - done.length}</b>・已出場 <b>${done.length}</b>（賺 <b class="srxup">${w}</b>・賠 <b class="srxdn">${done.length - w}</b>）</p>
+  const done = L.filter(t => !t.open), w = done.filter(t => (t.pct || 0) > 0).length, be = done.filter(t => t.reason === 'lock' && (t.pct || 0) <= 0).length;
+  return `<p class="srxhsum">共 <b>${L.length}</b> 筆・持有中 <b>${L.length - done.length}</b>・已出場 <b>${done.length}</b>（賺 <b class="srxup">${w}</b>・賠 <b class="srxdn">${done.length - w - be}</b>${be ? `・保本 <b>${be}</b>` : ''}）</p>
     <div class="tablewrap"><table class="stat sxhist"><thead><tr><th>幣種</th><th>BTC 相似度</th><th>開倉</th><th>平倉</th><th>盈利</th><th>最大浮虧</th><th>結果</th></tr></thead><tbody>${L.map(t => `<tr>
       <td><b>${esc(srxSym(t.sym))}</b><small>${srxMode(t.cfg)}・${t.dir > 0 ? '做多' : '做空'}・${t.lev}x</small></td><td>${srxBtcChip(t.btc, '')}</td>
       <td>${srxTime(t.et)}</td><td>${t.open ? '<span class="srxup">持有中</span>' : srxTime(t.exitAt)}${t.exitAt ? `<small>${srxDur(t.exitAt - t.et)}</small>` : `<small>${srxDur(Date.now() - t.et)}</small>`}</td>
@@ -9707,7 +9708,7 @@ function srxList(d, v) {
 }
 const srxPill = x => x.kind === 'pos' ? `${(x.p.roe || 0) >= 0 ? '+' : ''}${(x.p.roe || 0).toFixed(1)}%` : x.kind === 'wait' ? '⏳ 等 K8' : `${srxResOf(x.h)[0]} ${srxR(x.h.r)}`;
 const srxSub = x => `${srxMode(x.cfg)}・${x.dir > 0 ? '做多' : '做空'}・${x.kind === 'pos' ? x.p.lev + 'x' : srxAgo(x.t)}`;
-const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}${x.kind === 'wait' ? `<span class="sxbtcw">${srxBtcChip(x.w.btc, 'BTC 相似 ')}</span>` : ''}${x.kind === 'pos' ? `<span class="sxbtcw">${srxBtcChip(x.p.btc, 'BTC 相似 ')} ${x.p.btc0 != null ? `<span class="sxbtc0">進場時 ${srxBtcChip(x.p.btc0, '')}</span>` : ''}</span>` : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
+const srxRow = x => `<button type="button" class="sxli${SRX.sel === x.k ? ' sel' : ''}" data-k="${x.k}"><span class="sxorb" style="--c:${SRX_COL[x.st]}"></span><span class="sxlim"><b>${esc(srxSym(x.sym))}</b><small>${srxSub(x)}</small>${x.kind === 'pos' ? srxNextHtml(x.p) : ''}${x.kind === 'wait' ? `<span class="sxbtcw">${srxBtcChip(x.w.btc, 'BTC 相似 ')}${x.w.btc >= 30 ? '<small class="sxbtcno">⛔ 30% 以上不下單</small>' : ''}</span>` : ''}${x.kind === 'pos' ? `<span class="sxbtcw">${srxBtcChip(x.p.btc, 'BTC 相似 ')} ${x.p.btc0 != null ? `<span class="sxbtc0">進場時 ${srxBtcChip(x.p.btc0, '')}</span>` : ''}</span>` : ''}</span><span class="sxpill" style="--c:${SRX_COL[x.st]}">${srxPill(x)}</span></button>`;
 function srxDetHtml(d) {
   const x = SRX.sel ? srxAll(d, SRX.view).find(y => y.k === SRX.sel) : null;
   if (!x) return `<p class="sxdet0">👆 點星球或清單，直接開 K 線圖＋說明</p>`;
@@ -9720,20 +9721,21 @@ function srxPanelHtml(d) {
   const v = SRX.view, L = srxList(d, v), f = SRX.flt || 'all';
   const flt = v === 'sig' ? `<div class="sxflt" role="group" aria-label="篩選訊號">${[['all', '全部'], ['wait', '⏳ 等待'], ['tp', '🎯 賺'], ['sl', '❌ 賠'], ['be', '🛡 保本'], ['exp', '⌛ 到期']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join('')}</div><p class="srxhsum" id="srxHistSum">${srxHistSum(d)}</p>` : '';
   const empty = SRX.q ? '找不到這個幣' : v === 'pos' ? '目前沒有仙人指路的持倉' : `還沒有訊號${d.runN ? `（${d.runN} 個訊號還在跑，出場完就會出現）` : ''}`;
-  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、照你選的止損（守 0.6 或 K8 影線）、到 2.5R 止損移到開倉價（保本）、5R 出 50%／6R 出 30%／8R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來，賺錢算 🎯、虧錢算 ❌。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
+  return `${flt}<div class="sxlist" id="srxList">${L.length ? L.map(srxRow).join('') : `<p class="srxempty">${empty}</p>`}</div><div class="sxdet" id="srxDet">${srxDetHtml(d)}</div>${v === 'sig' ? '<p class="srxhint2">照實際出場規則算：K8 收盤進場、照你選的止損（守 0.6 或 K8 影線）、到 2.5R 止損移到開倉價（保本）、5R 出 50%／6R 出 30%／8R 出 20%、18D 出現反向吞噬剩下全出（同一根 K 碰到止損和止盈，保守算止損）；A 追 180 天、B 追 60 天還沒出完算到期。R 是各批加起來、已扣開倉＋平倉手續費（各 0.06%），賺錢算 🎯、虧錢算 ❌、保本出場算 🛡（不算勝率）。看的是訊號本身，跟有沒有人下單無關。</p>' : ''}`;
 }
 const SRX_MANR = new Set(['manual', 'all', 'appman']);
 function srxTrStat(d) {                                   // 📜 你實際開過的單：勝率、累積盈虧（跟「歷史訊號」頁同一套）
   const C = (d.trades || []).filter(t => !t.open), man = C.filter(t => SRX_MANR.has(t.reason)), exp = C.filter(t => t.reason === 'timeout'), rest = C.filter(t => !SRX_MANR.has(t.reason) && t.reason !== 'timeout');
-  const net = C.reduce((a, t) => a + (+t.net || 0), 0), m0 = C.reduce((a, t) => a + (+t.m0 || 0), 0), w = C.filter(t => (+t.pct || 0) > 0).length;
-  return { n: C.length, w, l: C.length - w, tp: rest.filter(t => (+t.pct || 0) > 0).length, sl: rest.filter(t => (+t.pct || 0) <= 0).length, man: man.length, manW: man.filter(t => (+t.pct || 0) > 0).length, exp: exp.length, net, pct: m0 > 0 ? net / m0 * 100 : 0, wr: C.length ? Math.round(w / C.length * 100) : null };
+  const isBe = t => t.reason === 'lock' && (+t.pct || 0) <= 0, be = C.filter(isBe).length;   // 🛡 保本出場：回到開倉價、扣掉手續費小賠 → 不算勝負（跟特級一樣）
+  const net = C.reduce((a, t) => a + (+t.net || 0), 0), m0 = C.reduce((a, t) => a + (+t.m0 || 0), 0), w = C.filter(t => (+t.pct || 0) > 0).length, dec = C.length - be;
+  return { n: C.length, w, l: dec - w, be, tp: rest.filter(t => (+t.pct || 0) > 0).length, sl: rest.filter(t => (+t.pct || 0) <= 0 && !isBe(t)).length, man: man.length, manW: man.filter(t => (+t.pct || 0) > 0).length, exp: exp.length, net, pct: m0 > 0 ? net / m0 * 100 : 0, wr: dec ? Math.round(w / dec * 100) : null };
 }
 function srxKpiHtml(d) {
   const h = srxMerged(d), n = k => h.filter(s => s.st === k).length, tp = n('tp'), sl = n('sl'), mn = h.filter(s => s.st === 'man'), mw = mn.filter(s => s.r > 0).length, R = h.reduce((a, s) => a + s.r, 0);
   const op = d.open || [], fl = op.reduce((a, p) => a + (p.roe || 0) * (p.margin || 0) / 100, 0), sc = (d.scan.B && d.scan.B.n) || (d.scan.A && d.scan.A.n) || 0;
   const card = (lab, val, sub, cls = '') => `<div class="sxkpi ${cls}"><small>${lab}</small><b>${val}</b><span>${sub}</span></div>`;
   const T = srxTrStat(d);
-  return card('勝率', T.wr == null ? '—' : T.wr + '%', `<span title="機器人出場、有賺">🎯 ${T.tp}</span>　<span title="止損、強平（有賠）">❌ ${T.sl}</span>　<span title="手動平倉（賺 ${T.manW}／賠 ${T.man - T.manW}）">✋ ${T.man}</span>　<span title="到期">⌛ ${T.exp}</span>`, 'hot')
+  return card('勝率', T.wr == null ? '—' : T.wr + '%', `<span title="機器人出場、有賺">🎯 ${T.tp}</span>　<span title="止損、強平（有賠）">❌ ${T.sl}</span>　<span title="保本出場（扣手續費小賠，不算勝率）">🛡 ${T.be}</span>　<span title="手動平倉（賺 ${T.manW}／賠 ${T.man - T.manW}）">✋ ${T.man}</span>　<span title="到期">⌛ ${T.exp}</span>`, 'hot')
     + card('累積盈虧', `<em class="${T.net >= 0 ? 'srxup' : 'srxdn'}">${T.pct >= 0 ? '+' : ''}${T.pct.toFixed(1)}%</em>`, `<em class="${T.net >= 0 ? 'srxup' : 'srxdn'}">${T.net >= 0 ? '+' : ''}${T.net.toFixed(2)}U</em>・已出場 ${T.n} 筆・訊號合計 ${srxR(R)}`)
     + card('持倉', op.length, op.length ? `浮動 <em class="${fl >= 0 ? 'srxup' : 'srxdn'}">${fl >= 0 ? '+' : ''}${fl.toFixed(2)}U</em>` : '目前沒有持倉')
     + card('等待 K8', (d.waits || []).length, `還在跑 ${d.runN || 0}・掃描 ${sc} 幣`);
