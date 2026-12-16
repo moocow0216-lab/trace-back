@@ -1006,6 +1006,16 @@ async function send() {
       if (t) { market += t + "\n\n"; addItem(roomId, { kind: "divider", text: "📊 已把你的持倉附給 AI 參考" }); }
       else addItem(roomId, { kind: "error", text: "拿不到持倉資料（要在 QEVRAX 裡開啟這個頁面才看得到你的單）。" });
     }
+    if (embedded && $("attachMarket") && $("attachMarket").checked) {   // 🌐 市場概況（幣安合約漲跌、資金費率）
+      const m = await askParent("aihub-market", 12000);
+      if (m) { market += m + "\n\n"; addItem(roomId, { kind: "divider", text: "🌐 已把市場概況附給 AI 參考" }); }
+      else addItem(roomId, { kind: "error", text: "拿不到市場概況（稍後再試，或先在 QEVRAX 打開一次「熱力圖」）。" });
+    }
+    if (embedded && $("attachNews") && $("attachNews").checked) {   // 📰 新聞＋鯨魚大單
+      const n = await askParent("aihub-news", 8000);
+      if (n) { market += n + "\n\n"; addItem(roomId, { kind: "divider", text: "📰 已把新聞與鯨魚大單附給 AI 參考" }); }
+      else addItem(roomId, { kind: "error", text: "拿不到新聞／鯨魚資料。" });
+    }
     const base = market + "【聊天紀錄】\n" + transcript(r.items);
     const r1 = await runRound(roomId, bots, me => base + `\n\n現在輪到你（${me}）。請針對使用者最新的問題，獨立說出你的看法。`, signal);
     if ($("round2").checked && r1.length >= 2 && !signal.aborted) {
@@ -1086,7 +1096,9 @@ if ($("fontBtn")) $("fontBtn").onclick = () => {
   refreshAll();
   if (embedded) {   // 嵌在 QEVRAX 裡：多一個「給 AI 看我的單」選項
     const r2l = $("round2") && $("round2").closest("label");
-    if (r2l && !$("attachTrades")) r2l.insertAdjacentHTML("afterend", ' <label title="把你在 QEVRAX 的持倉摘要一起給 AI 看"><input type="checkbox" id="attachTrades"> 📊 給 AI 看我的單</label>');
+    if (r2l && !$("attachTrades")) r2l.insertAdjacentHTML("afterend", ' <label title="把你在 QEVRAX 的持倉摘要一起給 AI 看"><input type="checkbox" id="attachTrades"> 📊 給 AI 看我的單</label>'
+      + ' <label title="把幣安合約的大盤概況（漲跌、資金費率）給 AI 看"><input type="checkbox" id="attachMarket"> 🌐 給 AI 看市場概況</label>'
+      + ' <label title="把最近加密新聞和幣安鯨魚大單給 AI 看"><input type="checkbox" id="attachNews"> 📰 給 AI 看新聞與鯨魚</label>');
     // 🔄 先從伺服器把這個帳號的聊天室＋金鑰抓回來（換裝置就在）；抓完若還是沒有金鑰才跳設定
     syncPull().then(() => { if (!KEYS || !Object.keys(KEYS).length) { buildKeyForms(); openModal("keyModal"); } });
   } else if (!KEYS) {
