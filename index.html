@@ -4540,7 +4540,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-16b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-16c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10151,11 +10151,67 @@ function aihubTradeSummary() {
   });
   return head + '\n' + lines.join('\n');
 }
+async function aihubMarketSummary() {   // 🌐 市場概況：直接抓幣安合約公開資料（跟熱力圖開不開沒關係）
+  try {
+    const bURL = 'https://fapi.binance.com/fapi/v1', sig = AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+    const [tk, fd] = await Promise.all([
+      fetch(bURL + '/ticker/24hr', { signal: sig }).then(r => r.json()),
+      fetch(bURL + '/premiumIndex', { signal: sig }).then(r => r.json()).catch(() => [])
+    ]);
+    const U = (Array.isArray(tk) ? tk : []).filter(t => t.symbol.endsWith('USDT') && +t.quoteVolume > 1e7);
+    if (!U.length) throw new Error('no data');
+    const pc = t => +t.priceChangePercent, lp = t => +t.lastPrice;
+    const num = n => n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 1 ? n.toFixed(2) : (+n).toPrecision(4);
+    const sc = t => `${t.symbol.replace('USDT', '')} ${pc(t) >= 0 ? '+' : ''}${pc(t).toFixed(1)}%`;
+    const sorted = [...U].sort((a, b) => pc(b) - pc(a));
+    const btc = U.find(t => t.symbol === 'BTCUSDT'), eth = U.find(t => t.symbol === 'ETHUSDT');
+    const fund = (Array.isArray(fd) ? fd : []).filter(f => f.symbol && f.symbol.endsWith('USDT') && Number.isFinite(+f.lastFundingRate));
+    const fs = [...fund].sort((a, b) => +b.lastFundingRate - +a.lastFundingRate);
+    const ff = f => `${f.symbol.replace('USDT', '')} ${(+f.lastFundingRate * 100).toFixed(3)}%`;
+    let out = `【市場概況｜幣安合約・24h｜${new Date().toLocaleString('zh-TW', { hour12: false })}】`;
+    if (btc) out += `\nBTC ${num(lp(btc))}（${pc(btc) >= 0 ? '+' : ''}${pc(btc).toFixed(1)}%）` + (eth ? `　ETH ${num(lp(eth))}（${pc(eth) >= 0 ? '+' : ''}${pc(eth).toFixed(1)}%）` : '');
+    out += `\n漲幅前五：${sorted.slice(0, 5).map(sc).join('、')}`;
+    out += `\n跌幅前五：${sorted.slice(-5).reverse().map(sc).join('、')}`;
+    if (fs.length) out += `\n資金費率最高（偏多擁擠）：${fs.slice(0, 3).map(ff).join('、')}\n資金費率最低（偏空擁擠）：${fs.slice(-3).reverse().map(ff).join('、')}`;
+    return out;
+  } catch (e) { return '（拿不到市場概況：可能暫時連不到幣安，稍後再試）'; }
+}
+function aihubNewsSummary() {   // 📰 加密新聞＋幣安鯨魚大單
+  let out = '';
+  try {
+    const src = (typeof ITEMS !== 'undefined' && ITEMS.length) ? ITEMS : (typeof SNAP !== 'undefined' ? SNAP : []);
+    const ns = src.slice(0, 8).map(n => `・[${n.tag || '新聞'}] ${n.t}${n.src ? `（${n.src}）` : ''}`);
+    out += '【加密新聞（最近）】\n' + (ns.length ? ns.join('\n') : '（暫時沒有新聞資料，請在 QEVRAX 打開一次「加密新聞」）');
+  } catch (e) { out += '【加密新聞】（拿不到）'; }
+  try {
+    if (typeof W !== 'undefined' && Array.isArray(W.trades) && W.trades.length) {
+      const cut = Date.now() - 30 * 60000, recent = W.trades.filter(x => x.t >= cut);
+      let buy = 0, sell = 0; recent.forEach(x => x.sell ? sell += x.v : buy += x.v);
+      const net = buy - sell, fmtU = v => v >= 1e8 ? (v / 1e8).toFixed(2) + '億' : (v / 1e4).toFixed(0) + '萬';
+      const big = [...recent].sort((a, b) => b.v - a.v).slice(0, 5).map(x => `${x.sym ? String(x.sym).replace(/USDT$/, '') + ' ' : ''}${x.sell ? '賣' : '買'} ${fmtU(x.v)}U`);
+      out += `\n\n【幣安鯨魚大單（近30分）】\n大單買進 ${fmtU(buy)}U、大單賣出 ${fmtU(sell)}U、淨額 ${net >= 0 ? '+' : '−'}${fmtU(Math.abs(net))}U（${net >= 0 ? '買方較強' : '賣方較強'}）`;
+      if (big.length) out += `\n最大幾筆：${big.join('、')}`;
+    } else {
+      out += '\n\n【幣安鯨魚大單】（請先在 QEVRAX 打開一次「幣安鯨魚大單」頁面讓資料載入）';
+    }
+  } catch (e) {}
+  return out;
+}
 window.addEventListener('message', async e => {
   if (e.origin !== location.origin) return;
   const d = e.data; if (!d) return;
   if (d.type === 'aihub-trades') {                      // 📊 給 AI 看我的單：回傳目前登入者自己的持倉
     try { e.source.postMessage({ type: 'aihub-trades-reply', id: d.id, payload: aihubTradeSummary() }, location.origin); } catch (err) {}
+    return;
+  }
+  if (d.type === 'aihub-market') {                      // 🌐 給 AI 看市場概況（幣安合約漲跌、資金費率）
+    let payload = null; try { payload = await aihubMarketSummary(); } catch (err) {}
+    try { e.source.postMessage({ type: 'aihub-market-reply', id: d.id, payload }, location.origin); } catch (err) {}
+    return;
+  }
+  if (d.type === 'aihub-news') {                        // 📰 給 AI 看新聞＋鯨魚大單
+    let payload = null; try { payload = aihubNewsSummary(); } catch (err) {}
+    try { e.source.postMessage({ type: 'aihub-news-reply', id: d.id, payload }, location.origin); } catch (err) {}
     return;
   }
   if (d.type === 'aihub-pull') {                        // 🔄 跨裝置同步：抓這個帳號在伺服器上的聊天室＋金鑰（私人）
