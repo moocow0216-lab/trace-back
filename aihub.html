@@ -183,6 +183,8 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
 .sidehint { font-size: 11px; color: var(--dim); line-height: 1.7; padding: 6px 10px 2px; }
 .sidehint b { color: var(--muted); }
 .divider.tool { color: #9fc3ff; }
+.divider.sleep { color: #c4b5fd; }
+.mchip.zz { opacity: .6; border-style: dashed; }
 /* ---------- 附件 ---------- */
 .attbtn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(255,255,255,.04); font-size: 18px; }
 .attbtn:hover { background: rgba(255,255,255,.09); }
@@ -512,6 +514,26 @@ function lock(showUnlock = true) {
   refreshAll();
   if (showUnlock && LS.get(K.vault, null)) openModal("unlockModal");
 }
+/* 💤 休眠：免費額度用完的 AI 先休眠，時間到自動醒來（不會一直報錯、浪費次數）；點上面的名字可以提早叫醒 */
+const SLEEP_K = "acc-sleep";
+function sleepMap() { const m = LS.get(SLEEP_K, {}) || {}, now = Date.now(); let ch = false; for (const k of Object.keys(m)) if (!(m[k] > now)) { delete m[k]; ch = true; } if (ch) LS.set(SLEEP_K, m); return m; }
+const isAsleep = id => (sleepMap()[id] || 0) > Date.now();
+function wakeTxt(t) { const s = Math.max(1, Math.round((t - Date.now()) / 1000)); return s < 90 ? `約 ${s} 秒後` : s < 5400 ? `約 ${Math.round(s / 60)} 分鐘後` : new Date(t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + " "; }
+function laMidnight() {                                // 下一個美西午夜（Gemini 每天的免費額度在這時候重置）
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour12: false, hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date()).map(x => [x.type, +x.value || 0]));
+  return Date.now() + (86400 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second)) * 1000 + 60000;
+}
+function quotaSleep(bot, e) {                          // 是「免費額度用完／太頻繁」就回傳要睡到什麼時候，不是就回傳 0
+  const st = e && e.status, m = String(e && e.message || "");
+  if (!(st === 429 || st === 402 || (st >= 400 && /RESOURCE_EXHAUSTED|rate.?limit|quota|credits?\b|insufficient|額度/i.test(m)))) return 0;
+  const sec = +((m.match(/(?:try again|retry)[^0-9]{0,15}([\d.]+)\s*s/i) || m.match(/"retryDelay"\s*:\s*"([\d.]+)s"/) || [])[1]) || (+e.retry || 0);
+  const daily = /per.?day|daily|PerDay|\bRPD\b|\bTPD\b/i.test(m);
+  if (sec > 0 && (!daily || sec < 86400)) return Date.now() + Math.max(5, sec) * 1000;
+  if (daily) return bot.id === "gemini" ? laMidnight() : Date.now() + 3600e3;
+  return Date.now() + 60000;
+}
+function goSleep(id, until) { const m = sleepMap(); m[id] = until; LS.set(SLEEP_K, m); }
+setInterval(() => { if (Object.keys(LS.get(SLEEP_K, {}) || {}).length) renderTop(); }, 20000);   // 醒來了就把 💤 拿掉
 function enabledBots() {
   if (!KEYS) return [];
   return AIS.filter(a => KEYS[a.id]?.key).map(a => ({ ...a, name: dname(a), base: a.name, key: KEYS[a.id].key, model: KEYS[a.id].model || a.defaultModel }));
@@ -804,7 +826,10 @@ function renderTop() {
   AIS.forEach(a => {
     const c = el("span", "mchip" + (on.has(a.id) && st(r.id).started ? " on" : ""));
     const d = el("span", "dot", a.short); d.style.background = a.color; c.append(d, dname(a));
-    c.title = `${a.name}｜點一下取名字`; c.style.cursor = "pointer"; c.onclick = () => renameAI(a); m.append(c);
+    const zz = isAsleep(a.id);
+    if (zz) { c.classList.add("zz"); c.append(" 💤"); }
+    c.title = zz ? `${a.name}｜休眠中，${wakeTxt(sleepMap()[a.id])}醒來；點一下提早叫醒` : `${a.name}｜點一下取名字`; c.style.cursor = "pointer";
+    c.onclick = () => { if (isAsleep(a.id)) { const s = sleepMap(); delete s[a.id]; LS.set(SLEEP_K, s); renderTop(); toast(`${dname(a)} 醒來了`); } else renameAI(a); }; m.append(c);
   });
   const s = st(r.id);
   $("startBtn").textContent = s.started ? "■ 結束" : "▶ 開始";
@@ -960,7 +985,7 @@ async function readJson(r) {
   else if (r.status === 404) hint = "模型名稱可能不對或已停用，請到「🔑 金鑰與安全」改模型名稱。";
   else if (r.status === 429) hint = "免費額度用完或太頻繁，稍等一下再試。";
   else if (r.status === 402 || /credit|balance/i.test(body)) hint = "額度不足。";
-  const err = new Error(`錯誤 ${r.status}。${hint}\n${body}`); err.status = r.status; throw err;
+  const err = new Error(`錯誤 ${r.status}。${hint}\n${body}`); err.status = r.status; err.retry = r.headers.get("retry-after"); throw err;
 }
 
 /* ---------------- 提示詞 ---------------- */
@@ -1027,7 +1052,8 @@ async function askWithTools(roomId, b, system, prompt, signal, imgs) {
     addItem(roomId, { kind: "divider", tone: "tool", text: `🔎 ${dname(b)} 去查了：${qs.map(q => TOOL_NAME[q.name] + (q.args ? " " + q.args : "")).join("、")}` });
     const res = await Promise.all(qs.map(runTool));
     let add = "";
-    res.forEach((r, i) => { add += `【查詢結果：${qs[i].name}${qs[i].args ? " " + qs[i].args : ""}】\n${r.text || "（查不到：" + (r.err || "沒有資料") + "）"}${r.img ? "\n（另外附了截圖）" : ""}\n\n`; if (r.img && !media.includes(r.img)) media.push(r.img); });
+    const cap = Math.floor(9000 / qs.length);        // 查到的資料加起來最多約 9000 字，免費額度小的 AI 才不會一下就用完
+    res.forEach((r, i) => { add += `【查詢結果：${qs[i].name}${qs[i].args ? " " + qs[i].args : ""}】\n${r.text ? (r.text.length > cap ? r.text.slice(0, cap) + "…（後面省略）" : r.text) : "（查不到：" + (r.err || "沒有資料") + "）"}${r.img ? "\n（另外附了截圖）" : ""}\n\n`; if (r.img && !media.includes(r.img)) media.push(r.img); });
     prompt += `\n\n【你剛才查了】\n${qs.map(q => `[[${q.name}${q.args ? " " + q.args : ""}]]`).join("\n")}\n\n${add}現在根據查到的資料回答使用者。${step >= 1 ? "不要再寫查詢指令了。" : "除非真的還缺資料，不要再寫查詢指令。"}`;
   }
   return stripQueries(text) || "（查完資料了，但沒有回答，再問一次看看）";
@@ -1042,6 +1068,9 @@ async function runRound(roomId, bots, promptFor, signal, imgs) {
       const it = { kind: "msg", aid: b.id, speaker: b.name, text }; out.push(it); addItem(roomId, it);
     } catch (e) {
       if (e.name === "AbortError" || signal.aborted) return;
+      const until = quotaSleep(b, e);
+      if (until) { goSleep(b.id, until); addItem(roomId, { kind: "divider", tone: "sleep", text: `💤 AI：${b.name} 已休眠（免費額度用完，${wakeTxt(until)}醒來）` }); renderTop(); return; }
+      if ([500, 502, 503, 504].includes(e.status)) { addItem(roomId, { kind: "error", aid: b.id, speaker: b.name, text: `${b.base || b.name} 那邊的伺服器現在太忙（錯誤 ${e.status}），不是你的設定問題，等一下再問就好。` }); return; }
       addItem(roomId, { kind: "error", aid: b.id, speaker: b.name, text: redact(e instanceof TypeError ? "連線失敗（網路問題，或這家 AI 不允許從網頁直接連線）。" : e.message) });
     } finally { setTyping(roomId, b.id, false); }
   }));
@@ -1056,11 +1085,13 @@ async function withBusy(roomId, fn) {
 
 /* ---------------- 開始／結束 ---------------- */
 async function startRoom(roomId) {
-  const bots = enabledBots();
-  if (!bots.length) { if (LS.get(K.vault, null) && !KEYS) openModal("unlockModal"); else { buildKeyForms(); openModal("keyModal"); } toast("請先設定或解鎖金鑰"); return; }
+  const all = enabledBots();
+  if (!all.length) { if (LS.get(K.vault, null) && !KEYS) openModal("unlockModal"); else { buildKeyForms(); openModal("keyModal"); } toast("請先設定或解鎖金鑰"); return; }
+  const bots = all.filter(b => !isAsleep(b.id));
   const r = roomOf(roomId), s = st(roomId);
   s.started = true; saveRooms(); refreshAll();
-  addItem(roomId, { kind: "divider", tone: "enter", text: `${bots.map(b => b.name).join("、")} 進入了聊天室` });
+  addItem(roomId, { kind: "divider", tone: "enter", text: `${all.map(b => b.name + (isAsleep(b.id) ? "（💤 休眠中）" : "")).join("、")} 進入了聊天室` });
+  if (!bots.length) return;
   await withBusy(roomId, async signal => {
     const base = "【之前的聊天紀錄】\n" + (transcript(r.items) || "（沒有）");
     await runRound(roomId, bots, me => base + `\n\n你（${me}）剛剛進入聊天室。請先讀過系統提示裡使用者釘選的內容，然後用 2～3 句話打招呼：說你已經讀過釘選內容、記住了哪些重點（如果沒有釘選內容就略過）。如果之前有聊天紀錄，可以順著上次的話題接一句。`, signal);
@@ -1086,9 +1117,12 @@ async function send() {
   TOOLCACHE = new Map();
   // 訊息裡的 $BTC、$eth 這種寫法 → 抓即時行情（最多 3 個）
   const symbols = [...new Set((question.match(/\$([A-Za-z][A-Za-z0-9]{1,14})\b/g) || []).map(x => x.slice(1).toUpperCase()))].slice(0, 3);
-  const bots = enabledBots(); if (!bots.length) { lock(); return; }
+  const all = enabledBots(); if (!all.length) { lock(); return; }
+  const bots = all.filter(b => !isAsleep(b.id)), zz = all.filter(b => isAsleep(b.id));
   $("question").value = ""; autoGrow();
   addItem(roomId, { kind: "msg", speaker: "使用者", text: question, ...(atts.length ? { att: atts.map(a => ({ name: a.name, thumb: a.thumb || "" })) } : {}) });
+  if (zz.length) addItem(roomId, { kind: "divider", tone: "sleep", text: `💤 ${zz.map(b => `${b.name}（${wakeTxt(sleepMap()[b.id])}醒來）`).join("、")} 休眠中，這次不發言${bots.length ? "" : "；全部 AI 都在休眠，點上面的名字可以提早叫醒"}` });
+  if (!bots.length) return;
   await withBusy(roomId, async signal => {
     let market = "";
     for (const sym of symbols) {

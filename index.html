@@ -4544,7 +4544,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-16g';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-16h';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10240,7 +10240,7 @@ async function aihubChart(sym, tf0) {   // 📈 把「🕯 K 線圖」（含自�
       `最新價 ${klFmt(L.close)}；畫面上 ${vis.length} 根 K 棒（${tt(vis[0].time)}～${tt(L.time)}），最高 ${klFmt(hi)}、最低 ${klFmt(lo)}`,
       `開著的指標：${ind.length ? ind.join('、') : '沒有'}`,
       `我自己畫的線（${drw.length} 個）：${drw.length ? '\n' + drw.map(x => '・' + x).join('\n') : '沒有'}`,
-      `最近 ${Math.min(60, D.length)} 根 K 線（時間, 開, 高, 低, 收, 量；舊→新）：`, ...D.slice(-60).map(x => `${tt(x.time)}, ${klFmt(x.open)}, ${klFmt(x.high)}, ${klFmt(x.low)}, ${klFmt(x.close)}, ${vf(x.vol)}`)].join('\n');
+      `最近 ${Math.min(30, D.length)} 根 K 線（時間, 開, 高, 低, 收, 量；舊→新）：`, ...D.slice(-30).map(x => `${tt(x.time)}, ${klFmt(x.open)}, ${klFmt(x.high)}, ${klFmt(x.low)}, ${klFmt(x.close)}, ${vf(x.vol)}`)].join('\n');
     return { title, text, img };
   } finally {
     if (off) { if (klEl()) klEl().style.height = ''; wr.style.cssText = css; if (MN_PAGE !== 'kline') { wr.hidden = hid; pg.hidden = hid2; klClose(); if (swap) { KL.sym = prev[0]; KL.tf = prev[1]; LS.set('klSym', prev[0]); LS.set('klTf', prev[1]); } } }   // AI 看別的幣：看完把使用者自己的 K 線圖設定改回來
