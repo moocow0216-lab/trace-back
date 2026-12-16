@@ -1931,6 +1931,22 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxchul li{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .srxcd{width:10px;height:10px;border-radius:2px;flex:none}
 .srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}.srxcd.pu{background:#a78bfa}.srxcd.bl{background:#60a5fa}
+.mnsheet.mnfull .mnpage[data-p="aihub"]{max-width:none;width:100%;flex:1;min-height:0}
+.mnsheet.mnfull #mnpAihub{flex:1;min-height:0;display:flex;flex-direction:column}
+#mnpAihub iframe{flex:1;width:100%;min-height:360px;border:0;display:block;background:#06070a}
+.aihubbar{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(10,12,16,.6);flex:none}
+.aihubbar .btn{padding:6px 12px;font-size:13px}
+.aihubstate{font-size:11.5px;color:#9aa3ad}
+.aihubcfg{flex:none;max-height:52vh;overflow:auto;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(12,15,20,.9)}
+.aihubcfg .acgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.aihubcfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9aa3ad}
+.aihubcfg input,.aihubcfg select,.aihubcfg textarea{padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.26);color:#eef1f5;font-size:13px}
+.aihubcfg textarea{min-height:52px;resize:vertical}
+.aihubcfg .acbtns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aihubcfg .acnote{font-size:11.5px;color:#8b93a0;line-height:1.6;margin:8px 0 0}
+.aihubcfg .acout{margin-top:10px;font-size:12.5px;color:#cbd5e1;white-space:pre-wrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;max-height:180px;overflow:auto}
+.aihubtog{flex-direction:row!important;align-items:center;gap:8px!important;color:#eef1f5!important;font-size:13.5px!important}
+.aihubtog input{width:17px;height:17px;accent-color:#4f8df5}
 .srxwtf{font-size:12.5px;color:#b9b3d3;align-self:center;margin-right:auto}.srxwnote{font-size:11.5px;color:#8f89aa;margin:.6em 0 0!important}
 .srxexp{color:#f5b041}.srxhsum{font-size:12px;color:#aab2bd;margin:0 0 8px;line-height:1.7}.srxhint2{font-size:11px;color:#7d8590;margin:8px 0 0;line-height:1.6}
 .srxrow:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
@@ -2611,6 +2627,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 <div id="mnpBill" class="mnbill"></div>
 <div id="mnpUprofit" class="mnuprofit"></div>
 <div id="mnpSrx" class="mnsrx"></div>
+<div id="mnpAihub" class="mnaihub"><div class="aihubbar"><button class="btn" id="aihubCfgBtn" type="button">📲 排程看單通知</button><span class="aihubstate" id="aihubState"></span></div><div class="aihubcfg" id="aihubCfg" hidden></div><iframe id="aihubFrame" title="AI聚集地" referrerpolicy="no-referrer"></iframe></div>
 <div id="mnpSetup" class="mnsetup"></div>
 <div id="mnpKline" class="mnkline"></div>
 <div id="mnpEq" class="mneq"></div>
@@ -4523,7 +4540,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-15a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-16a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5279,8 +5296,8 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['pos', '💼', '持倉', 'qBx', '#d4af37', '交易'], ['tool', '🗡', '特級咒具', 'mnpTool', '#ef4444', '交易'], ['xent', '🔔', '額外進場', 'mnpXent', '#a78bfa', '交易'], ['srx', '🔮', '仙人指路', 'mnpSrx', '#c084fc', '交易'], ['cards', '📡', '訊號卡片', 'qSidePanel', '#22d3ee', '交易'],
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
-  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
-const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（登入後依身分顯示／隱藏）
+  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['aihub', '🤖', 'AI聚集地', 'mnpAihub', '#4f8df5', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+const MN_OWNER = ['msg', 'bt', 'aihub'];              // 📨 發送訊息、📊 回測數據、🤖 AI聚集地：只有擁有者看得到（登入後依身分顯示／隱藏）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
 const TL_PN = { h4: { hn: '4H', ln: '15M', nm: '4H→15M', hms: 4 * 3600000 }, h1: { hn: '1H', ln: '5M', nm: '1H→5M', hms: 3600000 } };
@@ -10118,6 +10135,52 @@ async function srxChartLoad(tf) {
     $('srxChMsg').hidden = true;
   } catch (e) { $('srxChMsg').textContent = e.message; $('srxChMsg').hidden = false; if (SRXCH.se) { try { SRXCH.se.setData([]); SRXCH.se.setMarkers([]); } catch (x) {} } }
 }
+/* 🤖 AI聚集地：把我的持倉整理成文字，透過 postMessage 給 iframe 裡的 AI 看 */
+function aihubTradeSummary() {
+  const open = (SRVLT.trades || []).filter(t => t.status === 'open');
+  const eq = SRVLT.acctEq, day = SRVLT.day, tz = (typeof tzName === 'function') ? tzName() : '台北';
+  const price = p => (Number.isFinite(p) && p > 0) ? (typeof fpx === 'function' ? fpx(p) : String(p)) : '—';
+  const head = `【我在 QEVRAX 的持倉｜${tz}】` + (Number.isFinite(eq) ? `帳戶權益約 ${(+eq).toFixed(2)}U，` : '') + (Number.isFinite(day) ? `今日已實現 ${day >= 0 ? '+' : ''}${(+day).toFixed(2)}U，` : '') + `目前 ${open.length} 筆持倉。`;
+  if (!open.length) return head + '（沒有持有中的單）';
+  const srcName = t => t.src === 'tool' ? '特級咒具' : t.src === 'srx' ? '仙人指路' : '一般';
+  const lines = open.map(t => {
+    const qty = t.qty0 || t.qty || 0, lev = t.lev || 0;
+    const margin = (t.entry > 0 && qty > 0 && lev > 0) ? t.entry * qty / lev : (t.m0 || 0);
+    const up = t.upnl || 0, roe = margin > 0 ? up / margin * 100 : 0;
+    return `・${esc(t.sym || '')} ${t.dir > 0 ? '做多' : '做空'}（${srcName(t)}）進場 ${price(t.entry)} 現價 ${price(t.cur)} 浮動 ${roe >= 0 ? '+' : ''}${roe.toFixed(1)}%（${up >= 0 ? '+' : ''}${up.toFixed(2)}U）保證金 ${margin.toFixed(2)}U・${lev}x${t.pSl ? `、止損 ${price(t.pSl)}` : ''}`;
+  });
+  return head + '\n' + lines.join('\n');
+}
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  const d = e.data; if (!d || d.type !== 'aihub-trades') return;
+  try { e.source.postMessage({ type: 'aihub-trades-reply', id: d.id, payload: aihubTradeSummary() }, location.origin); } catch (err) {}
+});
+/* 🤖 AI聚集地・排程看單設定（擁有者，呼叫 /api/aihub） */
+const AIHUB = { d: null };
+function aihubBarState() { const d = AIHUB.d, el = $('aihubState'); if (!d || !el) return; el.textContent = (d.on ? `🟢 每 ${d.everyH} 小時自動看單` : '⏸ 排程未開啟') + (d.lastRun ? `・上次 ${srxAgo(d.lastRun)}` : '') + (d.lastErr ? `・⚠️ ${d.lastErr}` : ''); }
+async function aihubCfgLoad() { try { AIHUB.d = await srvFetch('/api/aihub', { op: 'get' }); aihubBarState(); if ($('aihubCfg') && !$('aihubCfg').hidden) aihubCfgRender(); } catch (e) { if ($('aihubState')) $('aihubState').textContent = e.message; } }
+function aihubMsg(ok, t) { const m = $('ahMsg'); if (m) { m.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); m.textContent = t; } }
+function aihubCfgRender() {
+  const d = AIHUB.d || {}, box = $('aihubCfg'); if (!box) return;
+  box.innerHTML = `<label class="aihubtog"><input type="checkbox" id="ahOn"${d.on ? ' checked' : ''}> 開啟排程：每隔幾小時自動看單、發 Discord（不用開網頁）</label>
+    <div class="acgrid" style="margin-top:10px">
+      <label>供應商<select id="ahProvider"><option value="gemini"${d.provider !== 'compat' ? ' selected' : ''}>Gemini（Google）</option><option value="compat"${d.provider === 'compat' ? ' selected' : ''}>OpenAI 相容（Groq／OpenRouter…）</option></select></label>
+      <label>模型名稱<input id="ahModel" value="${esc(d.model || '')}" placeholder="gemini-2.0-flash"></label>
+      <label>每幾小時看一次（0＝只手動）<input id="ahEvery" type="number" min="0" max="72" value="${d.everyH ?? 4}"></label>
+    </div>
+    <label style="margin-top:10px">API 網址（只有「OpenAI 相容」要填，結尾 /chat/completions）<input id="ahUrl" value="${esc(d.url || '')}" placeholder="https://api.groq.com/openai/v1/chat/completions"></label>
+    <label style="margin-top:10px">AI 金鑰（${d.hasKey ? '已設定，留空＝不變' : '尚未設定'}）<input id="ahKey" type="password" autocomplete="off" placeholder="${d.hasKey ? '留空不改；要換就貼新金鑰' : '貼上你的 AI 金鑰'}"></label>
+    <label style="margin-top:10px">額外指示（可留空）<textarea id="ahPrompt" placeholder="例如：特別注意槓桿超過 20x 的單">${esc(d.prompt || '')}</textarea></label>
+    <div class="acbtns"><button class="btn primary" id="ahSave" type="button">儲存</button><button class="btn" id="ahTest" type="button">測試連線</button><button class="btn" id="ahRun" type="button">立即看一次（發 Discord）</button><span class="mnmsg" id="ahMsg" role="status"></span></div>
+    <p class="acnote">⚠️ 這把金鑰會存在你的伺服器（跟 Bitunix 金鑰同等級）。排程會把你的持倉送給這個 AI，請用你自己的帳號。只有擁有者看得到這頁。</p>
+    ${d.lastOut ? `<div class="acout">上次 AI 回覆（${d.lastRun ? srxAgo(d.lastRun) : ''}）：\n${esc(d.lastOut)}</div>` : ''}`;
+  const saveKey = async () => { const k = $('ahKey').value.trim(); if (k) { await srvFetch('/api/aihub', { op: 'setkey', key: k }); $('ahKey').value = ''; } };
+  $('ahSave').onclick = async () => { try { await saveKey(); const r = await srvFetch('/api/aihub', { op: 'set', on: $('ahOn').checked, provider: $('ahProvider').value, model: $('ahModel').value, url: $('ahUrl').value, everyH: +$('ahEvery').value || 0, prompt: $('ahPrompt').value }); AIHUB.d = r.view || AIHUB.d; aihubMsg(1, '已儲存'); aihubBarState(); } catch (e) { aihubMsg(0, e.message); if (e.view) { AIHUB.d = e.view; aihubBarState(); } } };
+  $('ahTest').onclick = async () => { try { await saveKey(); aihubMsg(1, '測試中…'); const r = await srvFetch('/api/aihub', { op: 'test' }); aihubMsg(1, '✔ ' + (r.out || '連線成功')); } catch (e) { aihubMsg(0, '✘ ' + e.message); } };
+  $('ahRun').onclick = async () => { try { await saveKey(); aihubMsg(1, 'AI 看單中…'); const r = await srvFetch('/api/aihub', { op: 'run' }); AIHUB.d = null; await aihubCfgLoad(); aihubMsg(r.lastErr ? 0 : 1, r.lastErr ? '✘ ' + r.lastErr : '已發到 Discord'); } catch (e) { aihubMsg(0, e.message); } };
+}
+if ($('aihubCfgBtn')) $('aihubCfgBtn').onclick = () => { const p = $('aihubCfg'); if (!p) return; p.hidden = !p.hidden; if (!p.hidden) { if (AIHUB.d) aihubCfgRender(); else aihubCfgLoad(); } };
 function mnGo(k, fromDrawer) {                         // 點選單：膠囊先滑過去，再換頁（頁面已經開著就先淡出）
   if (k === 'guide' || k === 'pat') { mnOpen(k); return; }
   mnMark(k); clearTimeout(mnGoT);
@@ -10168,7 +10231,7 @@ function mnOpen(k) {
   const it = MN_ITEMS.find(x => x[0] === k); if (!it) return;
   if (MN_OWNER.includes(k) && !OWN()) { alert('這個頁面只有擁有者看得到。'); return; }   // 📨 發送訊息：擁有者專用
   if (MN_PAGE === 'heat' && k !== 'heat') htStop();
-  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline');   // 🕯 K 線圖填滿整個視窗
+  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline' || k === 'aihub');   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
   for (const pg of $('mnSheetBody').children) pg.hidden = pg.dataset.p !== k;
   $('mnTitle').textContent = it[1] + ' ' + it[2];
   const el = it[3] && $(it[3]); if (el) el.hidden = false;
@@ -10195,6 +10258,7 @@ function mnOpen(k) {
     $('mnpSrx').innerHTML = '<p class="tlsub">載入中…</p>'; srxLoad();
     TL.timer = setInterval(() => { if (MN_PAGE === 'srx' && document.visibilityState === 'visible' && !(document.activeElement && document.activeElement.closest('#mnpSrx input,#mnpSrx select'))) srxLoad(true); }, 30000);
   }
+  if (k === 'aihub') { const f = $('aihubFrame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'aihub.html'); aihubCfgLoad(); }   // 🤖 AI聚集地：第一次打開才載入 iframe，並讀排程狀態
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
   if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
