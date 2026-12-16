@@ -348,7 +348,7 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
    內建 AI 成員。要加新 AI 不用改這裡，直接在網頁「🔑 金鑰與安全」按「＋ 新增 AI」
    ====================================================== */
 const BUILTIN_AIS = [
-  { id: "gemini", name: "Gemini", short: "G", color: "var(--gemini)", defaultModel: "gemini-3.8-flash",
+  { id: "gemini", name: "Gemini", short: "G", color: "var(--gemini)", defaultModel: "gemini-flash-latest",
     keyUrl: "https://aistudio.google.com/apikey", keyHint: "aistudio.google.com" },
   { id: "groq", name: "Groq", short: "Gq", color: "var(--groq)", defaultModel: "openai/gpt-oss-120b",
     url: "https://api.groq.com/openai/v1/chat/completions",
@@ -631,22 +631,31 @@ $("saveAI").onclick = async () => {
   closeModal("addModal"); buildKeyForms(); refreshAll();
   toast(`已新增 ${cfg.name}，下一次發問它就會加入討論`);
 };
+function captureKeyForms() {   // 把設定視窗裡「已輸入但還沒按儲存」的金鑰先收進記憶體，這樣移除某個 AI 重畫表單時，其他金鑰不會被清掉
+  const box = $("aiForms"); if (!box || !box.querySelector("[id^='key-']")) return;   // 設定視窗沒開就不動
+  KEYS = KEYS || {};
+  AIS.forEach(a => { const ke = $("key-" + a.id); if (!ke) return; const mo = $("model-" + a.id); KEYS[a.id] = { key: ke.value.trim(), model: mo ? mo.value.trim() : (KEYS[a.id]?.model || "") }; });
+}
 async function removeCustomAI(id) {
   const a = AIS.find(x => x.id === id); if (!a) return;
   if (!confirm(`確定要移除「${a.name}」和它的金鑰嗎？`)) return;
+  captureKeyForms();
   LS.set(K.custom, LS.get(K.custom, []).filter(x => x.id !== id)); loadAIs();
-  if (KEYS) { delete KEYS[id]; await persistKeys(); }
+  if (KEYS) delete KEYS[id];
+  await persistKeys();
   buildKeyForms(); refreshAll(); toast(`已移除 ${a.name}`);
 }
-function hideBuiltinAI(id) {   // 內建 AI：移除＝從聊天室隱藏（金鑰保留，之後可加回）
+async function hideBuiltinAI(id) {   // 內建 AI：移除＝從聊天室隱藏（金鑰保留，之後可加回）
   const a = BUILTIN_AIS.find(x => x.id === id); if (!a) return;
   if (!confirm(`要把「${a.name}」從聊天室移除嗎？（金鑰會留著，之後可以在設定最下面「加回」）`)) return;
+  captureKeyForms();
   const h = getHidden(); if (!h.includes(id)) h.push(id); LS.set(K.hidden, h);
-  loadAIs(); buildKeyForms(); refreshAll(); toast(`已移除 ${a.name}`);
+  loadAIs(); await persistKeys(); buildKeyForms(); refreshAll(); toast(`已移除 ${a.name}`);
 }
-function restoreBuiltinAI(id) {
+async function restoreBuiltinAI(id) {
+  captureKeyForms();
   LS.set(K.hidden, getHidden().filter(x => x !== id));
-  loadAIs(); buildKeyForms(); refreshAll();
+  loadAIs(); await persistKeys(); buildKeyForms(); refreshAll();
   const a = BUILTIN_AIS.find(x => x.id === id); if (a) toast(`已加回 ${a.name}`);
 }
 
