@@ -113,7 +113,17 @@ function dec(v) {
 function snapshot() {                                  // 要寫進檔案的內容：金鑰、Webhook 加密
   const accts = {};
   for (const [id, A] of Object.entries(ST.accts)) accts[id] = { ...A, bx: { ...A.bx, key: enc(A.bx.key), secret: enc(A.bx.secret) }, notify: { ...A.notify, webhook: enc(A.notify.webhook) } };
-  return JSON.stringify({ ...ST, accts });
+  return JSON.stringify({ ...ST, accts, aihub: ST.aihub ? { ...ST.aihub, key: enc(ST.aihub.key) } : ST.aihub, aihubUser: aihubKeys(ST.aihubUser, enc) });   // 🤖 AI聚集地的金鑰也加密
+}
+function aihubKeys(U, f) {                             // 每個用戶 AI聚集地同步上來的金鑰（keys：{ 哪家 AI: { key, model } }）：只把 key 加密／解密，其他照舊
+  const o = {};
+  for (const [uid, d] of Object.entries(U || {})) {
+    if (!d || !d.keys || typeof d.keys !== 'object') { o[uid] = d; continue; }
+    const keys = {};
+    for (const [k, v] of Object.entries(d.keys)) { if (!v || typeof v !== 'object') { keys[k] = v; continue; } let key = ''; try { key = f(v.key); } catch (e) { log('AI聚集地金鑰解不開，已清除', uid, k); } keys[k] = { ...v, key }; }
+    o[uid] = { ...d, keys };
+  }
+  return o;
 }
 function save() {
   if (!dirty) return; dirty = false;
@@ -127,7 +137,9 @@ for (const [id, A] of Object.entries(ST.accts)) {
     try { o[k] = dec(o[k]); } catch (e) { o[k] = ''; log('金鑰解不開，已清除，請重新輸入', id, k); }
   }
 }
-if (Object.keys(ST.accts).length) dirty = true;   // 開機後馬上用加密格式重存一次（舊的明文存檔會被換掉）
+if (ST.aihub && ST.aihub.key) { try { ST.aihub.key = dec(ST.aihub.key); } catch (e) { ST.aihub.key = ''; ST.aihub.on = false; log('AI 看單金鑰解不開，已清除，請重新輸入'); } }
+ST.aihubUser = aihubKeys(ST.aihubUser, dec);
+if (Object.keys(ST.accts).length || ST.aihub || Object.keys(ST.aihubUser).length) dirty = true;   // 開機後馬上用加密格式重存一次（舊的明文存檔會被換掉）
 
 // ===== 🗂 每天自動備份（保留 7 天，金鑰一樣是加密的） =====
 const BACKUP_DIR = path.join(path.dirname(FILE), 'backups');
@@ -968,7 +980,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-16b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-16c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;

@@ -890,12 +890,21 @@ async function marketSnapshot(raw, signal) {
 /* ======================================================
    呼叫 AI
    ====================================================== */
-async function callAI(bot, system, prompt, signal) {
-  let r, data; const sig = sigTimeout(signal, 90000);
+async function callAI(bot, system, prompt, signal, imgs) {   // imgs：附的圖片（data URL）；這個模型看不懂圖片就自動改成只給文字
+  if (imgs && imgs.length) {
+    try { return await callAI1(bot, system, prompt, signal, imgs); }
+    catch (e) { if (e.name === "AbortError" || ![400, 404, 413, 415, 422].includes(e.status)) throw e; }
+    const t = await callAI1(bot, system, prompt + "\n\n（附註：你這個模型看不到圖片，請只根據上面的文字數據回答，並提一句你沒看到截圖。）", signal);
+    return t + "\n\n（這個模型看不懂圖片，這次只看了文字數據）";
+  }
+  return callAI1(bot, system, prompt, signal);
+}
+async function callAI1(bot, system, prompt, signal, imgs) {
+  let r, data; const sig = sigTimeout(signal, 90000), IM = imgs || [];
   if (bot.id === "gemini") {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(bot.model)}:generateContent`, {
       method: "POST", signal: sig, headers: { "x-goog-api-key": bot.key, "content-type": "application/json" },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 4000 } }) });
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: prompt }, ...IM.map(u => ({ inlineData: { mimeType: u.slice(5, u.indexOf(";")), data: u.slice(u.indexOf(",") + 1) } }))] }], generationConfig: { maxOutputTokens: 4000 } }) });
     data = await readJson(r);
     const parts = data.candidates?.[0]?.content?.parts || [];
     return parts.filter(p => !p.thought).map(p => p.text || "").join("").trim() || "（沒有回覆內容，可能被安全機制擋下）";
@@ -903,7 +912,7 @@ async function callAI(bot, system, prompt, signal) {
   const headers = { "Authorization": `Bearer ${bot.key}`, "content-type": "application/json" };
   if (bot.id === "openrouter") headers["X-Title"] = "AI Gathering Place";
   r = await fetch(bot.url, { method: "POST", signal: sig, headers,
-    body: JSON.stringify({ model: bot.model, max_tokens: 2000, messages: [{ role: "system", content: system }, { role: "user", content: prompt }] }) });
+    body: JSON.stringify({ model: bot.model, max_tokens: 2000, messages: [{ role: "system", content: system }, { role: "user", content: IM.length ? [{ type: "text", text: prompt }, ...IM.map(u => ({ type: "image_url", image_url: { url: u } }))] : prompt }] }) });
   data = await readJson(r);
   let text = (data.choices?.[0]?.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   if (!text) text = "（沒有回覆內容，可能是免費模型暫時忙碌，再試一次）";
@@ -917,7 +926,7 @@ async function readJson(r) {
   else if (r.status === 404) hint = "模型名稱可能不對或已停用，請到「🔑 金鑰與安全」改模型名稱。";
   else if (r.status === 429) hint = "免費額度用完或太頻繁，稍等一下再試。";
   else if (r.status === 402 || /credit|balance/i.test(body)) hint = "額度不足。";
-  throw new Error(`錯誤 ${r.status}。${hint}\n${body}`);
+  const err = new Error(`錯誤 ${r.status}。${hint}\n${body}`); err.status = r.status; throw err;
 }
 
 /* ---------------- 提示詞 ---------------- */
@@ -940,12 +949,12 @@ ${p}`;
 }
 const transcript = items => items.filter(i => i.kind === "msg").slice(-30).map(m => `${m.speaker === "使用者" ? "使用者" : itemName(m)}：${m.text}`).join("\n\n");
 
-async function runRound(roomId, bots, promptFor, signal) {
+async function runRound(roomId, bots, promptFor, signal, imgs) {
   const r = roomOf(roomId), names = bots.map(b => b.name), out = [];
   await Promise.all(bots.map(async b => {
     setTyping(roomId, b.id, true);
     try {
-      const text = await callAI(b, systemPrompt(b.name, names.filter(n => n !== b.name), r.name, b.base), promptFor(b.name), signal);
+      const text = await callAI(b, systemPrompt(b.name, names.filter(n => n !== b.name), r.name, b.base), promptFor(b.name), signal, imgs);
       if (signal.aborted) return;
       const it = { kind: "msg", aid: b.id, speaker: b.name, text }; out.push(it); addItem(roomId, it);
     } catch (e) {
@@ -1016,13 +1025,20 @@ async function send() {
       if (n) { market += n + "\n\n"; addItem(roomId, { kind: "divider", text: "📰 已把新聞與鯨魚大單附給 AI 參考" }); }
       else addItem(roomId, { kind: "error", text: "拿不到新聞／鯨魚資料。" });
     }
+    const imgs = [];
+    if (embedded && $("attachChart") && $("attachChart").checked) {   // 📈 K 線圖：截圖＋數據（K 線、指標、自己畫的線）
+      addItem(roomId, { kind: "divider", text: "📈 正在擷取 K 線圖…" });
+      const c = await askParent("aihub-chart", 25000);
+      if (c && c.text) { market += c.text + "\n\n"; if (c.img) imgs.push(c.img); addItem(roomId, { kind: "divider", text: `📈 已把 K 線圖（${c.title}）的${c.img ? "截圖和" : ""}數據附給 AI 參考` }); }
+      else addItem(roomId, { kind: "error", text: (c && c.err) || "拿不到 K 線圖（要在 QEVRAX 裡開啟這個頁面才看得到）。" });
+    }
     const base = market + "【聊天紀錄】\n" + transcript(r.items);
-    const r1 = await runRound(roomId, bots, me => base + `\n\n現在輪到你（${me}）。請針對使用者最新的問題，獨立說出你的看法。`, signal);
+    const r1 = await runRound(roomId, bots, me => base + `\n\n現在輪到你（${me}）。請針對使用者最新的問題，獨立說出你的看法。`, signal, imgs);
     if ($("round2").checked && r1.length >= 2 && !signal.aborted) {
       addItem(roomId, { kind: "divider", text: "互相回應" });
       const ok = bots.filter(b => r1.some(m => m.aid === b.id));
       const r1Text = r1.map(m => `${m.speaker}：${m.text}`).join("\n\n");
-      await runRound(roomId, ok, me => base + "\n\n【這一輪大家的看法】\n" + r1Text + `\n\n現在輪到你（${me}）。看完其他人的說法，用 100 字以內回應：你同意或不同意誰的哪一點、有什麼他們漏掉的。不要重複自己剛才講過的話。`, signal);
+      await runRound(roomId, ok, me => base + "\n\n【這一輪大家的看法】\n" + r1Text + `\n\n現在輪到你（${me}）。看完其他人的說法，用 100 字以內回應：你同意或不同意誰的哪一點、有什麼他們漏掉的。不要重複自己剛才講過的話。`, signal, imgs);
     }
   });
 }
@@ -1098,7 +1114,8 @@ if ($("fontBtn")) $("fontBtn").onclick = () => {
     const r2l = $("round2") && $("round2").closest("label");
     if (r2l && !$("attachTrades")) r2l.insertAdjacentHTML("afterend", ' <label title="把你在 QEVRAX 的持倉摘要一起給 AI 看"><input type="checkbox" id="attachTrades"> 📊 給 AI 看我的單</label>'
       + ' <label title="把幣安合約的大盤概況（漲跌、資金費率）給 AI 看"><input type="checkbox" id="attachMarket"> 🌐 給 AI 看市場概況</label>'
-      + ' <label title="把最近加密新聞和幣安鯨魚大單給 AI 看"><input type="checkbox" id="attachNews"> 📰 給 AI 看新聞與鯨魚</label>');
+      + ' <label title="把最近加密新聞和幣安鯨魚大單給 AI 看"><input type="checkbox" id="attachNews"> 📰 給 AI 看新聞與鯨魚</label>'
+      + ' <label title="把「🕯 K 線圖」目前的幣種和週期拍成截圖，連同 K 線、指標、你畫的線一起給 AI 看（看得懂圖片的 AI 會看截圖）"><input type="checkbox" id="attachChart"> 📈 給 AI 看 K 線圖</label>');
     // 🔄 先從伺服器把這個帳號的聊天室＋金鑰抓回來（換裝置就在）；抓完若還是沒有金鑰才跳設定
     syncPull().then(() => { if (!KEYS || !Object.keys(KEYS).length) { buildKeyForms(); openModal("keyModal"); } });
   } else if (!KEYS) {

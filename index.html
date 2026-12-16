@@ -4540,7 +4540,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-16c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-16d';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10197,9 +10197,54 @@ function aihubNewsSummary() {   // 📰 加密新聞＋幣安鯨魚大單
   } catch (e) {}
   return out;
 }
+async function aihubChart() {   // 📈 把「🕯 K 線圖」（含自己畫的線、指標）拍成圖片＋整理成文字給 AI 看
+  let lk = { on: false }; try { lk = await srvFetch('/api/chartlock', { op: 'status' }); } catch (e) {}
+  if (lk.on && sessionStorage.getItem('klUnlocked') !== '1') return { err: 'K 線圖目前鎖住了，先到「🕯 K 線圖」輸入密碼解鎖一次再試' };
+  const pg = $('mnpKline'), wr = pg.closest('.mnpage') || pg, off = MN_PAGE !== 'kline', css = wr.style.cssText, hid = wr.hidden, hid2 = pg.hidden;
+  if (off) { wr.hidden = false; pg.hidden = false; wr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1100px;height:680px;max-width:none;display:flex;flex-direction:column;visibility:visible;pointer-events:none'; }   // K 線圖沒開著：在畫面外面偷偷畫一張
+  const klEl = () => pg.querySelector('.kl');
+  try {
+    if (!KL.open || !KL.ch) await klInit();
+    if (off && klEl()) klEl().style.height = '660px';
+    for (let i = 0; i < 60 && !(KL.data.length && KL.want === KL.sym + KL.tf && !$('klSt').textContent); i++) await sleep(200);
+    if (!KL.data.length) return { err: 'K 線讀不到：' + ($('klSt').textContent || '逾時') };
+    await sleep(800);                                    // 等圖表、指標、自己畫的線重畫完
+    const tf = (KL_TF.find(x => x[0] === KL.tf) || [])[1] || KL.tf, title = `${KL.sym}・${tf}`;
+    let img = '';
+    try {                                                // 把圖表區裡所有畫布（背景、K 線、指標、繪圖）疊成一張圖
+      const box = $('klChart').closest('.klbox') || $('klChart').parentElement, R = box.getBoundingClientRect();
+      if (R.width > 50 && R.height > 50) {
+        const sc = Math.min(1.5, 1600 / R.width), cv = document.createElement('canvas'); cv.width = Math.round(R.width * sc); cv.height = Math.round(R.height * sc);
+        const g = cv.getContext('2d'); g.fillStyle = klTheme().bg; g.fillRect(0, 0, cv.width, cv.height);
+        for (const c of box.querySelectorAll('canvas')) { const r = c.getBoundingClientRect(); if (!c.width || !c.height || r.width < 2 || r.height < 2 || getComputedStyle(c).visibility === 'hidden') continue; g.drawImage(c, (r.left - R.left) * sc, (r.top - R.top) * sc, r.width * sc, r.height * sc); }
+        g.font = `bold ${Math.round(15 * sc)}px sans-serif`; g.fillStyle = klDark() ? 'rgba(209,212,220,.85)' : 'rgba(19,23,34,.85)'; g.fillText(`${title}（幣安合約，台北時間）`, 10 * sc, 22 * sc);
+        img = cv.toDataURL('image/jpeg', 0.85);
+      }
+    } catch (e) {}
+    const D = KL.data, V = KL.ch.timeScale().getVisibleLogicalRange(), a = V ? Math.max(0, Math.floor(V.from)) : Math.max(0, D.length - 150), b = V ? Math.min(D.length - 1, Math.ceil(V.to)) : D.length - 1;
+    const vis = D.slice(a, b + 1), hi = Math.max(...vis.map(x => x.high)), lo = Math.min(...vis.map(x => x.low)), L = D[D.length - 1];
+    const tt = t => { const d = new Date(t * 1000 + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+    const vf = v => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : (+v).toFixed(2);
+    const ind = KI.list.filter(x => x.on && KI_DEF[x.id]).map(x => KI_DEF[x.id].n + (KI.res && KI.res[x.id] && KI.res[x.id].note ? `（${KI.res[x.id].note}）` : ''));
+    const drw = (KD.list || []).filter(x => KD_TOOLS[x.type]).slice(-30).map(x => `${KD_TOOLS[x.type][0]}${x.text ? `「${String(x.text).slice(0, 40)}」` : ''}：` + (x.pts || []).map(q => `${q.t ? tt(q.t) + ' ' : ''}${klFmt(q.p)}`).join(' → '));
+    const text = [`【K 線圖｜${title}｜幣安 USDT 永續｜台北時間 ${tt(Date.now() / 1000)}】` + (img ? '（另外附了一張這個圖表的截圖）' : ''),
+      `最新價 ${klFmt(L.close)}；畫面上 ${vis.length} 根 K 棒（${tt(vis[0].time)}～${tt(L.time)}），最高 ${klFmt(hi)}、最低 ${klFmt(lo)}`,
+      `開著的指標：${ind.length ? ind.join('、') : '沒有'}`,
+      `我自己畫的線（${drw.length} 個）：${drw.length ? '\n' + drw.map(x => '・' + x).join('\n') : '沒有'}`,
+      `最近 ${Math.min(60, D.length)} 根 K 線（時間, 開, 高, 低, 收, 量；舊→新）：`, ...D.slice(-60).map(x => `${tt(x.time)}, ${klFmt(x.open)}, ${klFmt(x.high)}, ${klFmt(x.low)}, ${klFmt(x.close)}, ${vf(x.vol)}`)].join('\n');
+    return { title, text, img };
+  } finally {
+    if (off) { if (klEl()) klEl().style.height = ''; wr.style.cssText = css; if (MN_PAGE !== 'kline') { wr.hidden = hid; pg.hidden = hid2; klClose(); } }
+  }
+}
 window.addEventListener('message', async e => {
   if (e.origin !== location.origin) return;
   const d = e.data; if (!d) return;
+  if (d.type === 'aihub-chart') {                       // 📈 給 AI 看 K 線圖（截圖＋數據）
+    let payload = null; try { payload = await aihubChart(); } catch (err) { payload = { err: err.message || String(err) }; }
+    try { e.source.postMessage({ type: 'aihub-chart-reply', id: d.id, payload }, location.origin); } catch (err) {}
+    return;
+  }
   if (d.type === 'aihub-trades') {                      // 📊 給 AI 看我的單：回傳目前登入者自己的持倉
     try { e.source.postMessage({ type: 'aihub-trades-reply', id: d.id, payload: aihubTradeSummary() }, location.origin); } catch (err) {}
     return;
