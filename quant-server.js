@@ -44,7 +44,7 @@ const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // �
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
   const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, aihub: j.aihub || null, setupRmFrom: j.setupRmFrom || 0 };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
+  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, aihub: j.aihub || null, aihubUser: j.aihubUser || {}, setupRmFrom: j.setupRmFrom || 0 };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
   if (j.ref) ST.ref = j.ref; if (j.notice) ST.notice = j.notice;   // 🎟 邀請碼制、📢 更新通知：重開也要讀回來
   // 舊版（只有一個帳號）：原本的 Bitunix 金鑰、自動交易、實盤紀錄、Discord 搬到擁有者（第一個管理員）的帳號底下
   if (!j.accts && (j.bx || j.lt || j.ltTrades || j.notify)) {
@@ -968,7 +968,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-16a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-16b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -5229,7 +5229,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx', '/api/aihub'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin', '/api/mail/test'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -5428,9 +5428,21 @@ http.createServer(async (req, res) => {
         if (op === 'reset') { S.unlock = {}; dirty = true; return send(res, 200, { ok: true }); }   // 讓所有人重新輸入密碼
         return send(res, 400, { error: '不認得的操作' });
       }
-      if (u.pathname === '/api/aihub') {                 // 🤖 AI聚集地・排程看單（只有擁有者；上面的全站閘門已擋掉非擁有者）
+      if (u.pathname === '/api/aihub') {                 // 🤖 AI聚集地
+        const aop = String(b.op || 'get');
+        // 🔄 跨裝置同步：每個使用者自己的聊天室＋金鑰（私人、別人看不到）。任何登入的使用者都能用
+        if (aop === 'pull' || aop === 'push') {
+          if (!me) return send(res, 403, { error: '請先登入才能跨裝置同步' });
+          ST.aihubUser = ST.aihubUser || {};
+          if (aop === 'pull') return send(res, 200, { data: ST.aihubUser[me.uid] || null });
+          let s = ''; try { s = JSON.stringify(b.data || null); } catch (e) { return send(res, 400, { error: '資料格式不對' }); }
+          if (!b.data || typeof b.data !== 'object') return send(res, 400, { error: '沒有資料' });
+          if (s.length > 2_000_000) return send(res, 413, { error: '聊天紀錄太大（超過 2MB），請清掉一些舊聊天室' });
+          ST.aihubUser[me.uid] = b.data; dirty = true; return send(res, 200, { ok: true });
+        }
+        // 以下是「排程看單通知」：只有擁有者可以用（看的是擁有者自己的持倉）
         if (!owner) return send(res, 403, { error: '只有擁有者可以用' });
-        const A = aihubInit(), op = String(b.op || 'get');
+        const A = aihubInit(), op = aop;
         const view = () => ({ on: !!A.on, provider: A.provider, model: A.model, url: A.url, everyH: A.everyH, prompt: A.prompt, hasKey: !!A.key, lastRun: A.lastRun, lastOut: A.lastOut, lastErr: A.lastErr, positions: aihubPositions() });
         if (op === 'get') return send(res, 200, view());
         if (op === 'set') {
