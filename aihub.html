@@ -30,9 +30,9 @@ body {
   overflow: hidden;
 }
 /* 字級／密度：中（預設，跟原本一樣）、小（字小、間距緊、看更多訊息）、大 */
-body { --fs:16px; --fsm:12px; --fsb:13px; --avs:38px; --avf:12px; --my:16px; --gap:12px; --bpad:11px 15px; --inw:860px; --bodw:min(680px,100%); }
-body[data-fs="s"] { --fs:13.5px; --fsm:11px; --fsb:12px; --avs:30px; --avf:11px; --my:9px; --gap:9px; --bpad:8px 12px; --inw:1180px; --bodw:min(940px,100%); }
-body[data-fs="l"] { --fs:18px; --fsm:13px; --fsb:14px; --avs:42px; --avf:13px; --my:20px; --gap:14px; --bpad:13px 17px; --inw:860px; --bodw:min(680px,100%); }
+body { --fs:16px; --fsm:12px; --fsb:13px; --avs:38px; --avf:12px; --my:16px; --gap:12px; --bpad:11px 15px; --inw:1320px; --bodw:min(1040px,100%); }
+body[data-fs="s"] { --fs:13.5px; --fsm:11px; --fsb:12px; --avs:30px; --avf:11px; --my:9px; --gap:9px; --bpad:8px 12px; --inw:1600px; --bodw:min(1240px,100%); }
+body[data-fs="l"] { --fs:18px; --fsm:13px; --fsb:14px; --avs:42px; --avf:13px; --my:20px; --gap:14px; --bpad:13px 17px; --inw:1320px; --bodw:min(1040px,100%); }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .app { display: flex; height: 100vh; height: 100dvh; }
@@ -97,8 +97,6 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
   background: var(--silver); color: #0b0c10; box-shadow: 0 0 20px rgba(255,255,255,.15); white-space: nowrap;
 }
 .startbtn.stop { background: rgba(246,70,93,.12); color: #ff8a9a; box-shadow: none; border: 1px solid rgba(246,70,93,.4); }
-#fontBtn { flex: none; padding: 7px 11px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); margin-right: 6px; }
-#fontBtn:hover { background: rgba(255,255,255,.09); }
 
 .pinbar { display: none; margin: 10px 20px 0; padding: 8px 14px; border-radius: 10px; font-size: 13px;
   background: rgba(240,185,11,.07); border: 1px solid rgba(240,185,11,.25); color: #f3d98b; cursor: pointer;
@@ -162,8 +160,8 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
 @keyframes bl { 0%,80%,100% { opacity: .2; } 40% { opacity: 1; } }
 
 /* ---------- 輸入區 ---------- */
-.composer { padding: 12px 20px 16px; border-top: 1px solid var(--line); background: rgba(8,9,12,.7); backdrop-filter: blur(14px); }
-.cbox { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
+.composer { padding: 10px 20px 12px; border-top: 1px solid var(--line); background: rgba(8,9,12,.7); backdrop-filter: blur(14px); }
+.cbox { max-width: var(--inw); margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
   background: var(--panel-solid); border: 1px solid var(--line2); border-radius: 18px; padding: 8px; box-shadow: var(--glow); }
 .cbox.disabled { opacity: .55; }
 .sym { width: 96px; flex: 0 0 96px; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 12px;
@@ -174,6 +172,32 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
 .copts { max-width: 860px; margin: 8px auto 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
 .copts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .copts a { color: var(--dim); }
+
+/* ---------- 左側設定 ---------- */
+.sideopts { border-top: 1px solid var(--line); padding: 8px 10px 4px; display: grid; gap: 2px; }
+.sideopts .label { font-size: 11px; color: var(--dim); padding: 2px 2px 4px; letter-spacing: 1px; }
+.sopt { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 10px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.sopt:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.sopt input { margin-top: 3px; accent-color: #c9ced8; }
+.sopt small { display: block; font-size: 11px; color: var(--dim); }
+.sidehint { font-size: 11px; color: var(--dim); line-height: 1.7; padding: 6px 10px 2px; }
+.sidehint b { color: var(--muted); }
+.divider.tool { color: #9fc3ff; }
+/* ---------- 附件 ---------- */
+.attbtn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(255,255,255,.04); font-size: 18px; }
+.attbtn:hover { background: rgba(255,255,255,.09); }
+.attbtn:disabled { cursor: not-allowed; opacity: .5; }
+.attbar { max-width: var(--inw); margin: 0 auto 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.attchip { display: flex; align-items: center; gap: 7px; padding: 5px 6px 5px 6px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255,255,255,.05); font-size: 12px; color: var(--text); max-width: 260px; }
+.attchip img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
+.attchip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attchip button { border: none; background: none; color: var(--muted); padding: 0 4px; font-size: 13px; }
+.attchip button:hover { color: var(--danger); }
+.atts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.msg.user .atts { justify-content: flex-end; }
+.atts img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line2); }
+.atts .afile { font-size: 12px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255,255,255,.04); color: var(--muted); }
+main.drop::after { content: "放開就上傳（圖片、文字檔、CSV、PDF）"; position: absolute; inset: 10px; border: 2px dashed rgba(255,255,255,.35); border-radius: 18px; display: grid; place-items: center; font-size: 18px; color: var(--text); background: rgba(10,12,16,.75); z-index: 20; pointer-events: none; }
 
 /* ---------- 視窗 ---------- */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(6px); display: none;
@@ -233,6 +257,14 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
     </div>
     <button class="newroom" id="newRoom">＋ 新聊天室</button>
     <div class="rooms"><div class="label" id="roomsLabel">聊天室</div><div id="roomList"></div></div>
+    <div class="sideopts">
+      <div class="label">設定</div>
+      <label class="sopt"><input type="checkbox" id="round2" checked><span>第二輪：AI 互相回應<small>多用一倍免費次數</small></span></label>
+      <button class="sidebtn" id="fontBtn" type="button" title="調整字級大小">🔠 字級 <span class="badge" id="fontBadge">中</span></button>
+      <button class="sidebtn" id="schedBtn" type="button" hidden>📲 排程看單通知</button>
+      <button class="sidebtn" id="clearChat" type="button">🧹 清除這間的聊天紀錄</button>
+      <div class="sidehint">AI 會自己去 QEVRAX 查你的持倉、交易紀錄、仙人指路、K 線圖、新聞…，直接問就好。<br>想看即時行情就打 <b>$BTC</b>。📎 可以傳圖片、檔案。AI 產生內容僅供參考。</div>
+    </div>
     <div class="sidefoot">
       <button class="sidebtn" id="openPins">📌 釘選內容 <span class="badge" id="pinBadge">0 字</span></button>
       <button class="sidebtn" id="openSettings">🔑 金鑰與安全 <span class="badge" id="keyBadge">未設定</span></button>
@@ -247,19 +279,17 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: r
       <div class="roomtitle" id="roomTitle" title="點一下改名"></div>
       <div class="spacer"></div>
       <div class="members" id="members"></div>
-      <button class="sidebtn" id="fontBtn" type="button" title="調整字級大小">字 中</button>
       <button class="startbtn" id="startBtn">▶ 開始</button>
     </div>
     <div class="pinbar" id="pinbar" title="點一下編輯"></div>
     <div class="chat" id="chat"><div class="inner" id="inner"></div></div>
     <div class="composer">
+      <div class="attbar" id="attBar" hidden></div>
       <div class="cbox" id="cbox">
+        <button class="attbtn" id="attBtn" type="button" title="上傳圖片或檔案（也可以直接貼上或拖進來）" aria-label="上傳圖片或檔案">📎</button>
+        <input type="file" id="attFile" multiple hidden accept="image/*,.pdf,.txt,.csv,.tsv,.json,.md,.log,.xml,.html,.js,.ts,.py,.pine,.yaml,.yml,.ini">
         <textarea class="q" id="question" rows="1" placeholder="先按右上角「▶ 開始」，AI 才會進入聊天室"></textarea>
         <button class="send" id="send" title="送出">↑</button>
-      </div>
-      <div class="copts">
-        <label><input type="checkbox" id="round2" checked> 第二輪：讓 AI 互相回應（多用一倍免費次數）</label>
-        <span><a href="#" id="clearChat">清除這間的聊天紀錄</a>　·　想看即時行情就在訊息裡打 <b>$BTC</b>、<b>$ETH</b>　·　AI 產生內容僅供參考</span>
       </div>
     </div>
   </main>
@@ -364,7 +394,7 @@ let AIS = BUILTIN_AIS.slice();   // 內建 + 自己新增的 AI
 const AVATAR = "data:image/jpeg;base64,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";
 const AUTO_LOCK_MIN = 30;
 const K = { rooms: "acc-rooms", current: "acc-current", pins: "acc-pins", vault: "acc-vault", session: "acc-keys",
-            custom: "acc-custom-ais", nicks: "acc-nicknames", hidden: "acc-hidden-ais", fontsize: "acc-fontsize", syncv: "acc-syncv", oldKeys: "ai-crypto-chatroom-settings", oldPins: "ai-crypto-chatroom-pinned" };
+            custom: "acc-custom-ais", dead: "acc-dead-rooms", nicks: "acc-nicknames", hidden: "acc-hidden-ais", fontsize: "acc-fontsize", syncv: "acc-syncv", oldKeys: "ai-crypto-chatroom-settings", oldPins: "ai-crypto-chatroom-pinned" };
 
 /* ---------------- 儲存工具（瀏覽器不給存時改存在記憶體） ---------------- */
 const mem = {};
@@ -378,17 +408,17 @@ function store(type) {
 }
 const LS = store("localStorage"), SS = store("sessionStorage");
 /* 🔄 跨裝置同步：嵌在 QEVRAX 裡時，透過父頁把聊天室＋金鑰存到伺服器（每個帳號私人，別人看不到）。改任何同步內容就自動往上存 */
-const SYNC_KEYS = ["acc-rooms", "acc-current", "acc-pins", "acc-custom-ais", "acc-nicknames", "acc-hidden-ais", "acc-fontsize"];
+const SYNC_KEYS = ["acc-rooms", "acc-current", "acc-pins", "acc-custom-ais", "acc-nicknames", "acc-hidden-ais", "acc-fontsize", "acc-dead-rooms"];
 let syncOn = false, syncMuted = false, syncT = 0, syncV = LS.get(K.syncv, 0);
 const _LSset = LS.set;
-LS.set = (k, v) => { _LSset(k, v); if (!syncMuted && syncOn && SYNC_KEYS.includes(k)) syncPushSoon(); };
+LS.set = (k, v) => { _LSset(k, v); if (!syncMuted && syncOn && SYNC_KEYS.includes(k)) syncPushSoon(); };   // 聊天室不管哪邊比較新都用合併的（mergeRooms），清除、刪除不會被伺服器的舊資料蓋回來
 function getHidden() { const h = LS.get(K.hidden, []); return Array.isArray(h) ? h : []; }
 function loadAIs() { const c = LS.get(K.custom, []), h = getHidden(); AIS = BUILTIN_AIS.filter(a => !h.includes(a.id)).concat(Array.isArray(c) ? c : []); }
 loadAIs();
 
 /* ---------------- 小工具 ---------------- */
 const $ = id => document.getElementById(id);
-function sigTimeout(signal, ms) {   // 合併「使用者中止」和「逾時」：任何一個觸發就 abort，避免 AI 卡住一直顯示「輸入中」
+function sigTimeout(signal, ms) {   // （看圖、思考型模型比較慢，逾時放寬到 150 秒）   // 合併「使用者中止」和「逾時」：任何一個觸發就 abort，避免 AI 卡住一直顯示「輸入中」
   const ac = new AbortController();
   if (signal) { if (signal.aborted) ac.abort(); else signal.addEventListener("abort", () => ac.abort(), { once: true }); }
   const t = setTimeout(() => ac.abort(new DOMException("AI 回應逾時", "TimeoutError")), ms);
@@ -397,13 +427,13 @@ function sigTimeout(signal, ms) {   // 合併「使用者中止」和「逾時�
 }
 /* 嵌在 QEVRAX 裡時（iframe），向父頁要「我的持倉」摘要給 AI 看 */
 const embedded = window.parent && window.parent !== window;
-function askParent(type, timeout = 5000) {
+function askParent(type, timeout = 5000, extra) {
   return new Promise(resolve => {
     if (!embedded) { resolve(null); return; }
     const id = Math.random().toString(36).slice(2);
     const h = e => { if (e.source === window.parent && e.data && e.data.type === type + "-reply" && e.data.id === id) { window.removeEventListener("message", h); resolve(e.data.payload); } };
     window.addEventListener("message", h);
-    try { window.parent.postMessage({ type, id }, "*"); } catch { window.removeEventListener("message", h); resolve(null); return; }
+    try { window.parent.postMessage({ ...(extra || {}), type, id }, "*"); } catch { window.removeEventListener("message", h); resolve(null); return; }
     setTimeout(() => { window.removeEventListener("message", h); resolve(null); }, timeout);
   });
 }
@@ -730,7 +760,7 @@ function renderRoomList() {
     del.onclick = e => {
       e.stopPropagation();
       if (!confirm(`確定要刪除「${r.name}」和裡面的聊天紀錄嗎？`)) return;
-      stopRoom(r.id, true); rooms = rooms.filter(x => x.id !== r.id);
+      stopRoom(r.id, true); rooms = rooms.filter(x => x.id !== r.id); LS.set(K.dead, { ...(LS.get(K.dead, {}) || {}), [r.id]: Date.now() });
       if (!rooms.length) rooms.push(newRoomObj("聊天室 1"));
       if (currentId === r.id) currentId = rooms[0].id;
       saveRooms(); refreshAll();
@@ -751,7 +781,8 @@ $("roomTitle").title = "點一下改名";
 $("clearChat").onclick = e => {
   e.preventDefault(); const r = cur();
   if (!confirm(`清除「${r.name}」的聊天紀錄？（釘選內容不會被清除）`)) return;
-  r.items = []; saveRooms(); renderChat();
+  const s = st(r.id); if (s.busy) s.ctrl?.abort();      // AI 正在講話：先停掉，不然講完又會加回來
+  r.items = []; r.cleared = r.updated = Date.now(); saveRooms(); renderChat(); closeSide(); toast("已清除");
 };
 /* 手機版側欄 */
 function closeSide() { $("side").classList.remove("open"); $("scrim").classList.remove("open"); }
@@ -782,7 +813,7 @@ function renderTop() {
 function renderComposer() {
   const r = cur(), s = st(r.id), ok = s.started && !s.busy;
   $("cbox").classList.toggle("disabled", !s.started);
-  ["question", "send"].forEach(id => $(id).disabled = !s.started);
+  ["question", "send", "attBtn"].forEach(id => $(id).disabled = !s.started);
   $("send").disabled = !ok;
   $("question").placeholder = !s.started ? "先按右上角「▶ 開始」，AI 才會進入聊天室" :
     s.busy ? "AI 們正在發言中…" : "想聊什麼都可以。Enter 送出，Shift+Enter 換行";
@@ -820,7 +851,9 @@ function renderItem(it) {
   const pin = el("button", null, "📌 釘選這則");
   pin.onclick = () => { const p = getPins().trim(), add = `（${itemName(it)}說過）${it.text}`; if (setPins(p ? p + "\n\n" + add : add)) toast("已加入釘選，所有聊天室的 AI 都會讀到"); };
   const cp = el("button", null, "複製"); cp.onclick = () => { navigator.clipboard?.writeText(it.text).then(() => toast("已複製"), () => {}); };
-  acts.append(pin, cp); body.append(meta, bub, acts); row.append(av, body); return row;
+  acts.append(pin, cp); body.append(meta, bub);
+  if (Array.isArray(it.att) && it.att.length) { const at = el("div", "atts"); it.att.forEach(a => { if (a.thumb) { const im = el("img"); im.src = a.thumb; im.alt = a.name; im.title = a.name; at.append(im); } else at.append(el("span", "afile", "📄 " + a.name)); }); body.append(at); }
+  body.append(acts); row.append(av, body); return row;
 }
 function renderTyping() {
   const old = $("typing"); if (old) old.remove();
@@ -900,7 +933,8 @@ async function callAI(bot, system, prompt, signal, imgs) {   // imgs：附的圖
   return callAI1(bot, system, prompt, signal);
 }
 async function callAI1(bot, system, prompt, signal, imgs) {
-  let r, data; const sig = sigTimeout(signal, 90000), IM = imgs || [];
+  let r, data; const sig = sigTimeout(signal, 150000), IM = (imgs || []).filter(u => bot.id === "gemini" || /^data:image\//.test(u));
+  if (imgs && IM.length < imgs.length) prompt += "\n\n（附註：使用者附的 PDF 你這個模型讀不到，只有 Gemini 讀得到。）";
   if (bot.id === "gemini") {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(bot.model)}:generateContent`, {
       method: "POST", signal: sig, headers: { "x-goog-api-key": bot.key, "content-type": "application/json" },
@@ -947,14 +981,63 @@ function systemPrompt(me, others, roomName, base) {
 ${p}`;
   return s;
 }
-const transcript = items => items.filter(i => i.kind === "msg").slice(-30).map(m => `${m.speaker === "使用者" ? "使用者" : itemName(m)}：${m.text}`).join("\n\n");
+const transcript = items => items.filter(i => i.kind === "msg").slice(-30).map(m => `${m.speaker === "使用者" ? "使用者" : itemName(m)}：${m.text}${Array.isArray(m.att) && m.att.length ? `（附件：${m.att.map(a => a.name).join("、")}）` : ""}`).join("\n\n");
 
+/* 🔎 AI 自己去 QEVRAX 查資料：AI 回 [[工具 參數]]，這裡去問父頁，查到的資料再給 AI 回答（最多 2 輪） */
+const TOOLS = [
+  ["guide", "程式說明", "QEVRAX 有哪些功能、每個頁面在做什麼、各策略的規則"],
+  ["positions", "持倉", "使用者目前持有中的單（機器人的單＋交易所上的手動單、浮盈虧、止損）"],
+  ["history", "交易紀錄", "最近平倉的單、各策略勝率與淨盈虧；可給天數，例如 [[history 30]]"],
+  ["account", "帳戶資金", "今日盈虧、交易所帳戶餘額、自動交易設定、入金／轉出紀錄"],
+  ["srx", "仙人指路", "仙人指路策略的持倉、等待進場的訊號、實盤交易、歷史成績"],
+  ["tool", "特級咒具", "特級咒具的設定、訊號與成績"],
+  ["xent", "額外進場", "額外進場的訊號與設定"],
+  ["signals", "訊號卡片", "掃描器最近找到的訊號卡片、BTC 方向"],
+  ["eco", "經濟數據", "美國重要經濟數據的公布時間、預測、實際值"],
+  ["market", "市場概況", "幣安合約 24h 漲跌前五、BTC／ETH、資金費率"],
+  ["news", "新聞與鯨魚", "最近的加密新聞、幣安鯨魚大單買賣"],
+  ["chart", "K 線圖", "使用者自製的 K 線圖（含指標、自己畫的線）截圖＋K 線數據；可給幣種和週期，例如 [[chart BTCUSDT 1h]]、[[chart ETH 4h]]（週期 1m 5m 15m 1h 4h 1d 1w；不給就看使用者 K 線圖目前開的）"],
+];
+const TOOL_NAME = Object.fromEntries(TOOLS.map(t => [t[0], t[1]]));
+function toolPrompt() {
+  if (!embedded) return "";
+  return `\n\n【你可以自己查 QEVRAX 的資料】
+使用者是在他的交易系統 QEVRAX 裡跟你聊天。問題跟他的單、策略、帳戶、行情、K 線圖有關，而你手上沒有資料時，先去查，不要猜。
+查的方法：這一次的回覆「只寫查詢指令」，一行一個，格式是兩個中括號包起來，例如：
+[[positions]]
+[[chart BTCUSDT 4h]]
+查完系統會把結果給你，你再正式回答。一次最多 4 個，最多查 2 次；不需要查就直接回答，不要寫指令。
+可以查的：
+${TOOLS.map(t => `・[[${t[0]}]] ${t[1]}：${t[2]}`).join("\n")}`;
+}
+const parseQueries = t => { const out = [], seen = new Set(); for (const m of String(t || "").matchAll(/\[\[\s*([a-z]+)\s*([^\]\n]*)\]\]/gi)) { const n = m[1].toLowerCase(), a = m[2].trim(), k = n + " " + a; if (TOOL_NAME[n] && !seen.has(k)) { seen.add(k); out.push({ name: n, args: a }); } } return out.slice(0, 4); };
+const stripQueries = t => String(t || "").replace(/\[\[\s*[a-z]+[^\]\n]*\]\]/gi, "").trim();
+let TOOLCACHE = new Map();                             // 同一次發問，大家查同一個東西只查一次
+function runTool(q) {
+  const k = q.name + " " + q.args.toLowerCase();
+  if (!TOOLCACHE.has(k)) TOOLCACHE.set(k, askParent("aihub-tool", 40000, { name: q.name, args: q.args }).then(r => r || { err: "查不到（逾時，或沒有在 QEVRAX 裡開啟）" }));
+  return TOOLCACHE.get(k);
+}
+async function askWithTools(roomId, b, system, prompt, signal, imgs) {
+  let media = [...(imgs || [])], text = "";
+  for (let step = 0; step < 3; step++) {
+    text = await callAI(b, system, prompt, signal, media);
+    const qs = embedded && step < 2 ? parseQueries(text) : [];
+    if (!qs.length || signal.aborted) break;
+    addItem(roomId, { kind: "divider", tone: "tool", text: `🔎 ${dname(b)} 去查了：${qs.map(q => TOOL_NAME[q.name] + (q.args ? " " + q.args : "")).join("、")}` });
+    const res = await Promise.all(qs.map(runTool));
+    let add = "";
+    res.forEach((r, i) => { add += `【查詢結果：${qs[i].name}${qs[i].args ? " " + qs[i].args : ""}】\n${r.text || "（查不到：" + (r.err || "沒有資料") + "）"}${r.img ? "\n（另外附了截圖）" : ""}\n\n`; if (r.img && !media.includes(r.img)) media.push(r.img); });
+    prompt += `\n\n【你剛才查了】\n${qs.map(q => `[[${q.name}${q.args ? " " + q.args : ""}]]`).join("\n")}\n\n${add}現在根據查到的資料回答使用者。${step >= 1 ? "不要再寫查詢指令了。" : "除非真的還缺資料，不要再寫查詢指令。"}`;
+  }
+  return stripQueries(text) || "（查完資料了，但沒有回答，再問一次看看）";
+}
 async function runRound(roomId, bots, promptFor, signal, imgs) {
   const r = roomOf(roomId), names = bots.map(b => b.name), out = [];
   await Promise.all(bots.map(async b => {
     setTyping(roomId, b.id, true);
     try {
-      const text = await callAI(b, systemPrompt(b.name, names.filter(n => n !== b.name), r.name, b.base), promptFor(b.name), signal, imgs);
+      const text = await askWithTools(roomId, b, systemPrompt(b.name, names.filter(n => n !== b.name), r.name, b.base) + toolPrompt(), promptFor(b.name), signal, imgs);
       if (signal.aborted) return;
       const it = { kind: "msg", aid: b.id, speaker: b.name, text }; out.push(it); addItem(roomId, it);
     } catch (e) {
@@ -996,41 +1079,27 @@ $("startBtn").onclick = () => { st(currentId).started ? stopRoom(currentId) : st
 async function send() {
   const roomId = currentId, r = cur(), s = st(roomId);
   if (!s.started || s.busy) return;
-  const question = $("question").value.trim();
+  const atts = PENDING.splice(0); renderAtt();
+  const question = $("question").value.trim() || (atts.length ? "（請看我傳的附件）" : "");
   if (!question) return;
-  if (containsKey(question)) { toast("你的訊息裡好像有 API 金鑰，為了安全已擋下"); return; }
+  if (containsKey(question) || atts.some(a => a.text && containsKey(a.text))) { toast("你的訊息或附件裡好像有 API 金鑰，為了安全已擋下"); PENDING.push(...atts); renderAtt(); return; }
+  TOOLCACHE = new Map();
   // 訊息裡的 $BTC、$eth 這種寫法 → 抓即時行情（最多 3 個）
   const symbols = [...new Set((question.match(/\$([A-Za-z][A-Za-z0-9]{1,14})\b/g) || []).map(x => x.slice(1).toUpperCase()))].slice(0, 3);
   const bots = enabledBots(); if (!bots.length) { lock(); return; }
   $("question").value = ""; autoGrow();
-  addItem(roomId, { kind: "msg", speaker: "使用者", text: question });
+  addItem(roomId, { kind: "msg", speaker: "使用者", text: question, ...(atts.length ? { att: atts.map(a => ({ name: a.name, thumb: a.thumb || "" })) } : {}) });
   await withBusy(roomId, async signal => {
     let market = "";
     for (const sym of symbols) {
       try { const snap = await marketSnapshot(sym, signal); market += snap.text + "\n\n"; addItem(roomId, { kind: "market", card: snap.card, text: snap.text }); }
       catch (e) { if (e.name === "AbortError") throw e; addItem(roomId, { kind: "error", text: `$${sym}：` + e.message }); }
     }
-    if (embedded && $("attachTrades") && $("attachTrades").checked) {   // 📊 把 QEVRAX 的持倉摘要附給 AI
-      const t = await askParent("aihub-trades");
-      if (t) { market += t + "\n\n"; addItem(roomId, { kind: "divider", text: "📊 已把你的持倉附給 AI 參考" }); }
-      else addItem(roomId, { kind: "error", text: "拿不到持倉資料（要在 QEVRAX 裡開啟這個頁面才看得到你的單）。" });
-    }
-    if (embedded && $("attachMarket") && $("attachMarket").checked) {   // 🌐 市場概況（幣安合約漲跌、資金費率）
-      const m = await askParent("aihub-market", 12000);
-      if (m) { market += m + "\n\n"; addItem(roomId, { kind: "divider", text: "🌐 已把市場概況附給 AI 參考" }); }
-      else addItem(roomId, { kind: "error", text: "拿不到市場概況（稍後再試，或先在 QEVRAX 打開一次「熱力圖」）。" });
-    }
-    if (embedded && $("attachNews") && $("attachNews").checked) {   // 📰 新聞＋鯨魚大單
-      const n = await askParent("aihub-news", 8000);
-      if (n) { market += n + "\n\n"; addItem(roomId, { kind: "divider", text: "📰 已把新聞與鯨魚大單附給 AI 參考" }); }
-      else addItem(roomId, { kind: "error", text: "拿不到新聞／鯨魚資料。" });
-    }
     const imgs = [];
-    if (embedded && $("attachChart") && $("attachChart").checked) {   // 📈 K 線圖：截圖＋數據（K 線、指標、自己畫的線）
-      addItem(roomId, { kind: "divider", text: "📈 正在擷取 K 線圖…" });
-      const c = await askParent("aihub-chart", 25000);
-      if (c && c.text) { market += c.text + "\n\n"; if (c.img) imgs.push(c.img); addItem(roomId, { kind: "divider", text: `📈 已把 K 線圖（${c.title}）的${c.img ? "截圖和" : ""}數據附給 AI 參考` }); }
-      else addItem(roomId, { kind: "error", text: (c && c.err) || "拿不到 K 線圖（要在 QEVRAX 裡開啟這個頁面才看得到）。" });
+    for (const a of atts) {                            // 📎 使用者上傳的附件：圖片、PDF 給 AI 看；文字檔直接放進內容
+      if (a.data) imgs.push(a.data);
+      if (a.text != null) market += `【使用者上傳的檔案：${a.name}】\n${a.text}\n\n`;
+      else if (a.data) market += `（使用者上傳了${/^data:image/.test(a.data) ? "圖片" : " PDF"}：${a.name}，附在這則訊息裡）\n\n`;
     }
     const base = market + "【聊天紀錄】\n" + transcript(r.items);
     const r1 = await runRound(roomId, bots, me => base + `\n\n現在輪到你（${me}）。請針對使用者最新的問題，獨立說出你的看法。`, signal, imgs);
@@ -1047,19 +1116,63 @@ function autoGrow() { const q = $("question"); q.style.height = "auto"; q.style.
 $("question").addEventListener("input", autoGrow);
 $("question").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 
+/* ---------------- 📎 上傳圖片、檔案 ---------------- */
+const PENDING = [];                                    // 還沒送出的附件：{ name, data?（圖片／PDF 的 data URL）, text?（文字檔內容）, thumb? }
+const TEXT_EXT = /\.(txt|csv|tsv|json|md|log|xml|html?|js|ts|py|pine|ya?ml|ini)$/i;
+const readAs = (f, how) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r[how](f); });
+async function shrinkImg(src, max, q) { const im = new Image(); im.src = src; await im.decode(); const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }
+async function addFiles(files) {
+  for (const f of [...files]) {
+    if (PENDING.length >= 6) { toast("一次最多 6 個附件"); break; }
+    const name = f.name || "貼上的圖片";
+    try {
+      if (/^image\//.test(f.type)) { if (f.size > 25e6) { toast(`${name} 太大（超過 25MB）`); continue; } const raw = await readAs(f, "readAsDataURL"); PENDING.push({ name, data: await shrinkImg(raw, 1600, .86), thumb: await shrinkImg(raw, 200, .7) }); }
+      else if (f.type === "application/pdf" || /\.pdf$/i.test(name)) { if (f.size > 15e6) { toast(`${name} 太大（PDF 最多 15MB）`); continue; } PENDING.push({ name, data: await readAs(f, "readAsDataURL") }); }
+      else if (TEXT_EXT.test(name) || /^text\//.test(f.type) || f.type === "application/json") { if (f.size > 2e6) { toast(`${name} 太大（文字檔最多 2MB）`); continue; } let t = await readAs(f, "readAsText"); if (t.length > 80000) t = t.slice(0, 80000) + "\n…（檔案太長，後面截掉了）"; PENDING.push({ name, text: t }); }
+      else toast(`${name}：只支援圖片、PDF 和文字類檔案（txt、csv、json…）`);
+    } catch (e) { toast(`${name} 讀不到`); }
+  }
+  renderAtt();
+}
+function renderAtt() {
+  const bar = $("attBar"); bar.innerHTML = ""; bar.hidden = !PENDING.length;
+  PENDING.forEach((a, i) => { const c = el("div", "attchip"); if (a.thumb) { const im = el("img"); im.src = a.thumb; im.alt = ""; c.append(im); } else c.append(el("span", null, a.data ? "📕" : "📄")); c.append(el("span", null, a.name)); const x = el("button", null, "✕"); x.title = "移除"; x.onclick = () => { PENDING.splice(i, 1); renderAtt(); }; c.append(x); bar.append(c); });
+}
+$("attBtn").onclick = () => $("attFile").click();
+$("attFile").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("question").addEventListener("paste", e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); if (st(currentId).started) addFiles(fs); else toast("先按「▶ 開始」"); } });
+{ const m = document.querySelector("main"); let n = 0;
+  m.addEventListener("dragenter", e => { if (e.dataTransfer?.types?.includes("Files")) { n++; m.classList.add("drop"); } });
+  m.addEventListener("dragleave", () => { if (--n <= 0) { n = 0; m.classList.remove("drop"); } });
+  m.addEventListener("dragover", e => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); });
+  m.addEventListener("drop", e => { e.preventDefault(); n = 0; m.classList.remove("drop"); if (!st(currentId).started) { toast("先按「▶ 開始」"); return; } addFiles(e.dataTransfer.files); }); }
+
 /* ======================================================
    啟動
    ====================================================== */
 /* ---------------- 跨裝置同步的實作（只有嵌在 QEVRAX 裡且已登入才會真的同步） ---------------- */
 function syncGather() {
-  return { rooms: LS.get(K.rooms, []), current: LS.get(K.current, null), pins: LS.get(K.pins, ""),
+  return { dead: LS.get(K.dead, {}), rooms: LS.get(K.rooms, []), current: LS.get(K.current, null), pins: LS.get(K.pins, ""),
     custom: LS.get(K.custom, []), nicks: LS.get(K.nicks, {}), hidden: LS.get(K.hidden, []),
     fontsize: LS.get(K.fontsize, "m"), keys: KEYS || {}, v: syncV };
 }
+function mergeRooms(a, b, dead) {                   // 兩邊的聊天室合併：同一間取比較新的版本；清除過的不留清除前的訊息；刪掉的不會再跑回來
+  const m = new Map();
+  for (const r of [...(a || []), ...(b || [])]) {
+    if (!r || !r.id || !Array.isArray(r.items) || (dead[r.id] && dead[r.id] >= (r.updated || 0))) continue;
+    const o = m.get(r.id);
+    if (!o) { m.set(r.id, r); continue; }
+    const w = (r.updated || 0) > (o.updated || 0) ? r : o, cl = Math.max(r.cleared || 0, o.cleared || 0);
+    m.set(r.id, cl ? { ...w, cleared: cl, items: w.items.filter(i => (i.ts || 0) > cl) } : w);
+  }
+  return [...m.values()];
+}
 function syncApply(S) {
+  const dead = { ...(LS.get(K.dead, {}) || {}), ...(S.dead && typeof S.dead === "object" ? S.dead : {}) };
   syncMuted = true;
   try {
-    LS.set(K.rooms, Array.isArray(S.rooms) ? S.rooms : []);
+    LS.set(K.dead, dead);
+    LS.set(K.rooms, mergeRooms(LS.get(K.rooms, []), Array.isArray(S.rooms) ? S.rooms : [], dead));
     LS.set(K.current, S.current || null);
     LS.set(K.pins, typeof S.pins === "string" ? S.pins : "");
     LS.set(K.custom, Array.isArray(S.custom) ? S.custom : []);
@@ -1077,8 +1190,11 @@ async function syncPull() {
   if (!embedded) return;
   let S = null; try { S = await askParent("aihub-pull", 8000); } catch {}
   if (S && typeof S === "object" && (S.v || S.rooms || S.keys)) {
-    if (!syncV || (+S.v || 0) >= syncV) { syncApply(S); applyFs(); buildKeyForms(); refreshAll(); syncOn = true; return; }
-    syncOn = true; syncPushNow(); return;   // 本機比較新：推上去
+    if (!syncV || (+S.v || 0) >= syncV) { syncApply(S); applyFs(); buildKeyForms(); refreshAll(); syncOn = true; syncPushSoon(); return; }
+    { const dead = { ...(LS.get(K.dead, {}) || {}), ...(S.dead && typeof S.dead === "object" ? S.dead : {}) }; syncMuted = true;   // 本機比較新：聊天室還是合併（別台裝置新聊的不會不見），其他用本機的，再推上去
+      try { LS.set(K.dead, dead); LS.set(K.rooms, mergeRooms(LS.get(K.rooms, []), Array.isArray(S.rooms) ? S.rooms : [], dead)); } finally { syncMuted = false; }
+      rooms = LS.get(K.rooms, null); if (!Array.isArray(rooms) || !rooms.length) rooms = [newRoomObj("聊天室 1")]; if (!rooms.find(r => r.id === currentId)) currentId = rooms[0].id; refreshAll(); }
+    syncOn = true; syncPushNow(); return;
   }
   syncOn = true;   // 伺服器還沒有資料（新帳號）：之後有變動就往上存
 }
@@ -1090,7 +1206,7 @@ const FS_ORDER = ["s", "m", "l"], FS_NAME = { s: "小", m: "中", l: "大" };
 function applyFs() {
   let v = LS.get(K.fontsize, "m"); if (!FS_ORDER.includes(v)) v = "m";
   document.body.dataset.fs = v;
-  const b = $("fontBtn"); if (b) b.textContent = "字 " + FS_NAME[v];
+  const b = $("fontBadge"); if (b) b.textContent = FS_NAME[v];
 }
 if ($("fontBtn")) $("fontBtn").onclick = () => {
   const c = FS_ORDER.includes(document.body.dataset.fs) ? document.body.dataset.fs : "m";
@@ -1110,12 +1226,9 @@ if ($("fontBtn")) $("fontBtn").onclick = () => {
   if (oldPins !== null) { if (!getPins()) LS.set(K.pins, oldPins); LS.del(K.oldPins); }
   if (!KEYS) { const s = SS.get(K.session, null); if (s) { KEYS = s; keyMode = "session"; } }
   refreshAll();
-  if (embedded) {   // 嵌在 QEVRAX 裡：多一個「給 AI 看我的單」選項
-    const r2l = $("round2") && $("round2").closest("label");
-    if (r2l && !$("attachTrades")) r2l.insertAdjacentHTML("afterend", ' <label title="把你在 QEVRAX 的持倉摘要一起給 AI 看"><input type="checkbox" id="attachTrades"> 📊 給 AI 看我的單</label>'
-      + ' <label title="把幣安合約的大盤概況（漲跌、資金費率）給 AI 看"><input type="checkbox" id="attachMarket"> 🌐 給 AI 看市場概況</label>'
-      + ' <label title="把最近加密新聞和幣安鯨魚大單給 AI 看"><input type="checkbox" id="attachNews"> 📰 給 AI 看新聞與鯨魚</label>'
-      + ' <label title="把「🕯 K 線圖」目前的幣種和週期拍成截圖，連同 K 線、指標、你畫的線一起給 AI 看（看得懂圖片的 AI 會看截圖）"><input type="checkbox" id="attachChart"> 📈 給 AI 看 K 線圖</label>');
+  if (embedded) {   // 嵌在 QEVRAX 裡：AI 可以自己查資料；擁有者左邊多一個「排程看單通知」
+    askParent("aihub-owner", 5000).then(o => { if (o && o.owner) $("schedBtn").hidden = false; });
+    $("schedBtn").onclick = () => { try { window.parent.postMessage({ type: "aihub-sched" }, "*"); } catch {} closeSide(); };
     // 🔄 先從伺服器把這個帳號的聊天室＋金鑰抓回來（換裝置就在）；抓完若還是沒有金鑰才跳設定
     syncPull().then(() => { if (!KEYS || !Object.keys(KEYS).length) { buildKeyForms(); openModal("keyModal"); } });
   } else if (!KEYS) {
