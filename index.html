@@ -4544,7 +4544,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-16e';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-16f';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10207,7 +10207,9 @@ async function aihubChart(sym, tf0) {   // 📈 把「🕯 K 線圖」（含自�
   const pg = $('mnpKline'), wr = pg.closest('.mnpage') || pg, off = MN_PAGE !== 'kline', css = wr.style.cssText, hid = wr.hidden, hid2 = pg.hidden;
   if (off) { wr.hidden = false; pg.hidden = false; wr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1100px;height:680px;max-width:none;display:flex;flex-direction:column;visibility:visible;pointer-events:none'; }   // K 線圖沒開著：在畫面外面偷偷畫一張
   const klEl = () => pg.querySelector('.kl'), prev = [KL.sym, KL.tf];
-  sym = String(sym || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (sym && !/USDT$/.test(sym)) sym += 'USDT';
+  const raw = String(sym || ''); sym = raw.toUpperCase().replace(/\.P$|PERP$/, '').replace(/[^A-Z0-9]/g, '');   // AI 寫的幣種整理成幣安合約代號：XAUUSD／GOLD／黃金 → XAUUSDT、BTCUSD → BTCUSDT、ETH → ETHUSDT
+  if (/^(XAU|GOLD|XAUUSD)$/.test(sym) || /黃金/.test(raw)) sym = 'XAUUSDT'; else if (/^(XAG|SILVER|XAGUSD)$/.test(sym) || /白銀/.test(raw)) sym = 'XAGUSDT';
+  else if (sym && /USD$/.test(sym)) sym += 'T'; else if (sym && !/(USDT|USDC)$/.test(sym)) sym += 'USDT';
   const tfx = KL_TF.find(x => x[0] === String(tf0 || '').trim() || x[1] === String(tf0 || '').trim()), want = [sym || KL.sym, tfx ? tfx[0] : KL.tf], swap = want[0] !== KL.sym || want[1] !== KL.tf;
   try {
     if (!KL.open || !KL.ch) { if (swap && off) { KL.sym = want[0]; KL.tf = want[1]; } await klInit(); }
@@ -10276,8 +10278,9 @@ async function aihubTool(name, args) {                  // 回傳 { text, img?, 
   switch (name) {
     case 'guide': return { text: AIHUB_GUIDE() };
     case 'positions': {
-      const B = SRVBX || {}, ex = (B.pos || []).map(p => `・${p.sym} ${p.dir > 0 ? '多' : '空'} ${p.lev}x 數量 ${p.qty} 均價 ${p.entry} 現價 ${p.px} 浮盈 ${(+p.upnl || 0).toFixed(2)}U 保證金 ${(+p.margin || 0).toFixed(2)}U 強平 ${p.liq}${p.bot ? '（機器人開的）' : '（手動單）'}`);
-      return { text: aihubTradeSummary() + `\n\n【交易所上的倉位（${ex.length} 個）】\n` + (ex.join('\n') || '（沒有）') };
+      const B = SRVBX || {}, ex = (B.pos || []).map(p => `・${p.sym}${/^(XAU|PAXG)/.test(p.sym) ? '（黃金）' : /^XAG/.test(p.sym) ? '（白銀）' : ''} ${p.dir > 0 ? '多' : '空'} ${p.lev}x 數量 ${p.qty} 均價 ${p.entry} 現價 ${p.px || '—'} 浮盈 ${(+p.upnl || 0).toFixed(2)}U 保證金 ${(+p.margin || 0).toFixed(2)}U 強平 ${p.liq}${p.bot ? '（機器人開的）' : '（手動開的）'}`);
+      const src = !B.set ? '（這個帳號還沒設定 Bitunix API，讀不到交易所的倉位）' : B.err ? `（讀取 Bitunix 失敗：${B.err}）` : B.at ? `（${Math.max(0, Math.round((now - B.at) / 1000))} 秒前從 Bitunix 讀的）` : '';
+      return { text: `【Bitunix 合約帳戶上的全部倉位，手動開的也在這裡（${ex.length} 個）】${src}\n` + (ex.join('\n') || '（沒有）') + '\n\n' + aihubTradeSummary() + '\n（上面這段是機器人在管理的單；手動單只會出現在「Bitunix 合約帳戶上的全部倉位」）' };
     }
     case 'history': {
       const days = Math.min(90, Math.max(1, +A[0] || 7)), done = (SRVLT.trades || []).filter(t => t.status !== 'open' && (t.exitAt || t.et || 0) >= now - days * 864e5);

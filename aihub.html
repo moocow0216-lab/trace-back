@@ -986,7 +986,7 @@ const transcript = items => items.filter(i => i.kind === "msg").slice(-30).map(m
 /* 🔎 AI 自己去 QEVRAX 查資料：AI 回 [[工具 參數]]，這裡去問父頁，查到的資料再給 AI 回答（最多 2 輪） */
 const TOOLS = [
   ["guide", "程式說明", "QEVRAX 有哪些功能、每個頁面在做什麼、各策略的規則"],
-  ["positions", "持倉", "使用者目前持有中的單（機器人的單＋交易所上的手動單、浮盈虧、止損）"],
+  ["positions", "持倉", "使用者目前持有中的所有單：Bitunix 合約帳戶上的全部倉位（手動開的也在，黃金是 XAU 開頭）＋機器人在管理的單（浮盈虧、止損）"],
   ["history", "交易紀錄", "最近平倉的單、各策略勝率與淨盈虧；可給天數，例如 [[history 30]]"],
   ["account", "帳戶資金", "今日盈虧、交易所帳戶餘額、自動交易設定、入金／轉出紀錄"],
   ["srx", "仙人指路", "仙人指路策略的持倉、等待進場的訊號、實盤交易、歷史成績"],
@@ -996,7 +996,7 @@ const TOOLS = [
   ["eco", "經濟數據", "美國重要經濟數據的公布時間、預測、實際值"],
   ["market", "市場概況", "幣安合約 24h 漲跌前五、BTC／ETH、資金費率"],
   ["news", "新聞與鯨魚", "最近的加密新聞、幣安鯨魚大單買賣"],
-  ["chart", "K 線圖", "使用者自製的 K 線圖（含指標、自己畫的線）截圖＋K 線數據；可給幣種和週期，例如 [[chart BTCUSDT 1h]]、[[chart ETH 4h]]（週期 1m 5m 15m 1h 4h 1d 1w；不給就看使用者 K 線圖目前開的）"],
+  ["chart", "K 線圖", "使用者自製的 K 線圖（含指標、自己畫的線）截圖＋K 線數據；可給幣種和週期，例如 [[chart BTCUSDT 1h]]、[[chart ETH 4h]]、黃金 [[chart XAUUSDT 15m]]（週期 1m 5m 15m 1h 4h 1d 1w；不給就看使用者 K 線圖目前開的）"],
 ];
 const TOOL_NAME = Object.fromEntries(TOOLS.map(t => [t[0], t[1]]));
 function toolPrompt() {
