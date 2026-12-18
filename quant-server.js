@@ -980,7 +980,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-16c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-18a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2008,7 +2008,8 @@ async function ltCatchUp() {
   if (allX().some(X => ltOpenTrades(X).some(t => t.cuWhy))) ltManage().catch(() => {});
 }
 setInterval(() => { ltCatchUp().catch(e => log('回頭檢查失敗', e.message)); }, 3 * 60000);
-async function ltManage() { for (const X of allX()) { if (X.managing || !ltOpenTrades(X).length) continue; X.managing = true; try { await ltManageX(X); } catch (e) { log('管理自動單失敗', X.uid, e.message); } finally { X.managing = false; } } }
+// 沒有 Bitunix 金鑰（刪掉了、或解不開）：讀不到交易所，也下不了單，不管理（不然會一直發「找不到這筆持倉」）
+async function ltManage() { for (const X of allX()) { if (X.managing || !ltOpenTrades(X).length || !hasKey(X)) continue; X.managing = true; try { await ltManageX(X); } catch (e) { log('管理自動單失敗', X.uid, e.message); } finally { X.managing = false; } } }
 async function ltManageX(X) {
   const now = Date.now();
   for (const t of ltOpenTrades(X)) {
@@ -2033,6 +2034,10 @@ async function ltManageX(X) {
       } else if (t.pLk > 0 && t.slNote === 'bot' && !t.srvSL && (t.slFail || 0) > 0 && t.slFail < 30 && now - (t.slTry || 0) > 60000 && t.dir * (px - t.pLk) > 0)   // 保本沒改成功：每分鐘重試（最多 30 次）
         ltSlPx(X, t, t.pLk).then(r => { if (r.ok) { t.slNote = 'ex'; dcX(X, `🛡 ${mdEsc(t.sym)} 交易所止損已改到開倉價（${fpx(t.pLk)}）`); } else if (r.api || t.slFail >= 30) t.srvSL = true; }).catch(() => {});
       const ps = X.BX.pos.find(x => x.id === t.positionId);
+      if (!ps && t.positionId && X.BX.at && now - X.BX.at < 60000 && now - t.et > 60000) {   // 交易所上已經沒有這筆倉位（通常是止損／保本先在交易所觸發了）：不要再掛止盈、分批出場，直接去交易所確認、結案
+        if (now - (t.goneTry || 0) > 30000) { t.goneTry = now; ltGone(X, t).catch(() => {}); }
+        continue;
+      }
       if (ps && !t.exTP && !t.srxOut && N < SRX_TPL.length && (t.tpTries || 0) < 3 && now - (t.tpTry || 0) > 30 * 60000) {   // 🔮 止盈單還沒掛到交易所：掛上去（失敗 30 分鐘後再試，最多 3 次）
         t.tpTry = now; t.tpTries = (t.tpTries || 0) + 1; srxPlaceTps(X, t).then(() => { if (/數量太小/.test(t.tpNote || '')) t.tpTries = 9; }).catch(() => {});
       }
@@ -2062,7 +2067,10 @@ async function ltManageX(X) {
             const [R, f] = SRX_TPL[N], nx = SRX_TPL[N + 1];
             if (r === 'full') { t.pendReason = 'win'; dcX(X, `🎯 **🔮 仙人指路止盈** ${mdEsc(t.sym)} 到 ${R}R（剩餘數量太小，直接全平）`); }
             else dcX(X, `🎯 **🔮 仙人指路分批止盈** ${mdEsc(t.sym)}（${t.lev}x）：到 ${R}R（${fpx(srxTpPx(t, N))}）出 ${Math.round(f * 100)}%，下一批 ${nx[0]}R（${fpx(srxTpPx(t, N + 1))}）出 ${Math.round(nx[1] * 100)}%`);
-          } catch (e) { if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 分批止盈沒成功（${mdEsc(e.message)}），會再試`); } }
+          } catch (e) {
+            if (/找不到這筆持倉/.test(e.message)) { if (now - (t.goneTry || 0) > 30000) { t.goneTry = now; ltGone(X, t).catch(() => {}); } }   // 倉位已經不在：不是止盈失敗，去交易所確認、結案，不發警告
+            else if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 分批止盈沒成功（${mdEsc(e.message)}），會再試`); }
+          }
           t.closing = false; continue;
         }
       }
@@ -2189,11 +2197,14 @@ setInterval(async () => {                              // 每 3 分鐘：補正�
 async function ltGone(X, t) {
   const K = X.A.bx; if (!t.positionId || t.status !== 'open') return false;
   const ps = await bxGet('/api/v1/futures/position/get_pending_positions', { symbol: t.sym }, K).catch(() => null);
-  if (!Array.isArray(ps) || ps.some(x => String(x.positionId) === t.positionId)) return false;   // 讀不到、或其實還在：交給一般流程
+  if (!Array.isArray(ps) || ps.some(x => String(x.positionId) === t.positionId)) { t.goneAt = 0; return false; }   // 讀不到、或其實還在：交給一般流程
+  t.goneAt = t.goneAt || Date.now();
   let h = null; try { const r = await bxGet('/api/v1/futures/position/get_history_positions', { positionId: t.positionId }, K); h = (r && r.positionList || []).find(x => String(x.positionId) === t.positionId) || null; } catch (e) {}
-  if (!h || t.status !== 'open') return false;           // 歷史還查不到：等對帳
-  const reason = t.pendReason || (num(h.liqQty) > 0 ? 'liq' : 'exchange');
-  Object.assign(t, { realized: num(h.realizedPNL), fee: num(h.fee), funding: num(h.funding), closePx: num(h.closePrice) });
+  if (t.status !== 'open') return false;
+  if (!h && Date.now() - t.goneAt < 10 * 60000) return false;   // 歷史還查不到：先等（交易所的歷史紀錄偶爾慢幾分鐘）
+  const reason = t.pendReason || (h && num(h.liqQty) > 0 ? 'liq' : 'exchange');
+  if (h) Object.assign(t, { realized: num(h.realizedPNL), fee: num(h.fee), funding: num(h.funding), closePx: num(h.closePrice) });
+  else Object.assign(t, { realized: (t.realized || 0) + (t.upnl || 0), fee: Math.abs(t.fee || 0) * 2, noH: 1 });   // 🔎 交易所確定沒有這筆持倉、超過 10 分鐘還查不到歷史：先用估計值結案，之後 ltAudit 會用交易所的真實數字補正
   const prevPart = (t.closes || []).reduce((a, c) => a + c.pnl, 0);
   (t.closes = t.closes || []).push({ t: Date.now(), qty: t.qty, pnl: (t.realized || 0) - prevPart, by: reason });
   Object.assign(t, { status: 'closed', exitAt: Date.now(), reason, qty: 0, upnl: 0 }); touchLT(X); dirty = true;
