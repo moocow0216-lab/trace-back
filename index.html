@@ -4544,7 +4544,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-16h';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-19a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -14366,5 +14366,65 @@ function build(k, oi, sp, P) {
 })();
 </script>
 
+<!-- 🖥 主機狀態小框（擁有者專用）：右下角，每秒讀一次伺服器的記憶體／CPU／硬碟。點一下展開、再點收起 -->
+<style>
+#sysw{position:fixed;right:10px;bottom:10px;z-index:9000;font:12px/1.35 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#eee;background:rgba(16,14,10,.92);border:1px solid #6b5a2e;border-radius:10px;padding:6px 9px;cursor:pointer;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:calc(100vw - 20px)}
+#sysw[hidden]{display:none}
+#sysw .sw-row{display:flex;gap:9px;align-items:center;white-space:nowrap}
+#sysw b{font-variant-numeric:tabular-nums}
+#sysw .ok{color:#7fd48a}#sysw .warn{color:#f0c96b}#sysw .bad{color:#ff6b6b}#sysw .mut{color:#9a917c}
+#sysw .sw-det{margin-top:6px;border-top:1px solid #3a3222;padding-top:6px;min-width:230px}
+#sysw .sw-det[hidden]{display:none}
+#sysw .sw-bar{height:6px;background:#2a2418;border-radius:3px;overflow:hidden;margin:2px 0 6px}
+#sysw .sw-bar i{display:block;height:100%;border-radius:3px}
+#sysw canvas{display:block;width:100%;height:46px;margin:4px 0 2px}
+</style>
+<div id="sysw" hidden title="主機狀態（點一下展開／收起）">
+  <div class="sw-row" id="swSum">🖥 讀取中…</div>
+  <div class="sw-det" id="swDet" hidden></div>
+</div>
+<script>
+(() => {
+  const W = document.getElementById('sysw'), LSG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, S = { open: LSG('sysw-open') === '1', hist: [], busy: false, fail: 0 };
+  const cls = (v, a, b) => v >= b ? 'bad' : v >= a ? 'warn' : 'ok';
+  const dur = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} 天 ${h} 小時` : h ? `${h} 小時 ${m} 分` : `${m} 分`; };
+  const bar = (pct, c) => `<div class="sw-bar"><i style="width:${Math.max(0, Math.min(100, pct))}%;background:${c === 'bad' ? '#ff6b6b' : c === 'warn' ? '#f0c96b' : '#7fd48a'}"></i></div>`;
+  function draw() {                                    // 最近 60 秒的折線：金色＝記憶體％、藍色＝CPU％
+    const cv = document.getElementById('swCv'); if (!cv) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+    g.strokeStyle = '#2a2418'; g.lineWidth = 1; for (const y of [0.25, 0.5, 0.75]) { g.beginPath(); g.moveTo(0, h * y); g.lineTo(w, h * y); g.stroke(); }
+    const line = (k, col) => { const H = S.hist; if (H.length < 2) return; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); H.forEach((x, i) => { const px = w - (H.length - 1 - i) * (w / 59), py = h - x[k] / 100 * h; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); };
+    line('mem', '#e6c35c'); line('cpu', '#6bb7ff');
+  }
+  function render(j) {
+    const used = j.total - j.free, mem = j.total ? Math.round(used / j.total * 100) : 0;
+    const swUsed = j.swapTotal - j.swapFree, sw = j.swapTotal ? Math.round(swUsed / j.swapTotal * 100) : 0;
+    const dk = j.disk ? Math.round((j.disk.total - j.disk.free) / j.disk.total * 100) : null;
+    const cm = cls(mem, 80, 90), cs = cls(sw, 50, 80), cc = cls(j.cpu, 70, 90);
+    S.hist.push({ mem, cpu: j.cpu }); if (S.hist.length > 60) S.hist.shift();
+    document.getElementById('swSum').innerHTML = `<span>🖥</span><span>記憶體 <b class="${cm}">${mem}%</b></span>${j.swapTotal ? `<span>Swap <b class="${cs}">${sw}%</b></span>` : ''}<span>CPU <b class="${cc}">${j.cpu}%</b></span>${j.reboot ? '<span class="warn" title="系統更新完需要重開機">⟳</span>' : ''}`;
+    const D = document.getElementById('swDet'); D.hidden = !S.open; if (!S.open) return;
+    D.innerHTML = `<div>記憶體：已用 <b>${used}</b> / ${j.total} MB（交易伺服器自己用 <b>${j.rss}</b> MB）</div>${bar(mem, cm)}`
+      + (j.swapTotal ? `<div>Swap（拿硬碟當記憶體）：已用 <b>${swUsed}</b> / ${j.swapTotal} MB</div>${bar(sw, cs)}` : '<div class="mut">沒有設定 Swap</div>')
+      + `<div>CPU：<b>${j.cpu}%</b>（${j.cores} 核，負載 ${j.load} / ${j.load5}）</div>${bar(j.cpu, cc)}`
+      + (j.disk ? `<div>硬碟：已用 <b>${(j.disk.total - j.disk.free).toFixed(1)}</b> / ${j.disk.total} GB</div>${bar(dk, cls(dk, 80, 90))}` : '')
+      + `<canvas id="swCv"></canvas><div class="mut"><span style="color:#e6c35c">━</span> 記憶體　<span style="color:#6bb7ff">━</span> CPU　（最近 60 秒）</div>`
+      + `<div class="mut" style="margin-top:4px">主機開機 ${dur(j.up)}・交易伺服器運作 ${dur(j.pup)}・版本 ${j.ver}</div>`
+      + (j.reboot ? '<div class="warn" style="margin-top:4px">⟳ 系統更新完需要重開機（挑沒有持倉、或持倉都有掛交易所止損的時候）</div>' : '');
+    draw();
+  }
+  async function tick() {
+    let on = false; try { on = typeof OWN === 'function' && OWN() && !!SRV.on; } catch (e) {}
+    W.hidden = !on; if (!on || S.busy || document.visibilityState !== 'visible') return;
+    S.busy = true;
+    try { const j = await srvFetch('/api/sys'); S.fail = 0; render(j); }
+    catch (e) { if (++S.fail >= 3) document.getElementById('swSum').innerHTML = `🖥 <span class="bad">讀不到主機狀態</span> <span class="mut">${/HTTP 404/.test(e.message) ? '（伺服器還沒更新）' : ''}</span>`; }
+    finally { S.busy = false; }
+  }
+  W.onclick = () => { S.open = !S.open; LSS('sysw-open', S.open ? '1' : '0'); document.getElementById('swDet').hidden = !S.open; if (S.open) tick(); };
+  setInterval(tick, 1000); tick();
+})();
+</script>
 </body>
 </html>

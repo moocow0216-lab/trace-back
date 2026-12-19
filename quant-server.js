@@ -162,7 +162,21 @@ const hbNow = () => {                                  // 記憶體：用 Linux 
   try { const t = fs.readFileSync('/proc/meminfo', 'utf8'), g = k => { const x = t.match(new RegExp('^' + k + ':\\s+(\\d+)', 'm')); return x ? +x[1] * 1024 : null; }; avail = g('MemAvailable') ?? avail; swapFree = g('SwapFree') || 0; swapTotal = g('SwapTotal') || 0; } catch (e) {}
   return { t: Date.now(), rss: mb(m.rss), heap: mb(m.heapUsed), free: mb(avail), swapFree: mb(swapFree), swapTotal: mb(swapTotal), total: mb(os.totalmem()), load: +os.loadavg()[0].toFixed(2) };
 };
-setInterval(() => { ST.alive = Date.now(); ST.hb2 = hbNow(); dirty = true; }, 60000);   // 💓 心跳：重開時用來判斷停機多久、停機前的記憶體
+setInterval(() => { ST.alive = Date.now(); ST.hb2 = hbNow(); dirty = true; }, 60000);
+// 🖥 主機狀態（網站右下角的即時小框，擁有者專用，每秒讀一次）：記憶體、虛擬記憶體、CPU、硬碟、開機時間。只讀數字，不含任何帳號資料
+const CPU0 = { t: 0, idle: 0, total: 0, pct: 0 };
+const cpuPct = () => {                                   // CPU 使用率：跟上一次讀的差值算（每秒讀＝過去 1 秒的平均）
+  let idle = 0, total = 0; for (const c of os.cpus()) { const x = c.times; idle += x.idle; total += x.user + x.nice + x.sys + x.idle + x.irq; }
+  const di = idle - CPU0.idle, dt = total - CPU0.total;
+  if (CPU0.t && dt > 0) CPU0.pct = Math.max(0, Math.min(100, Math.round((1 - di / dt) * 1000) / 10));
+  Object.assign(CPU0, { t: Date.now(), idle, total }); return CPU0.pct;
+};
+cpuPct();
+const sysNow = () => {
+  const h = hbNow(); let disk = null;
+  try { const s = fs.statfsSync('/'); disk = { total: Math.round(s.blocks * s.bsize / 1073741824 * 10) / 10, free: Math.round(s.bavail * s.bsize / 1073741824 * 10) / 10 }; } catch (e) {}
+  return { ...h, cpu: cpuPct(), cores: os.cpus().length, load5: +os.loadavg()[1].toFixed(2), disk, up: Math.round(os.uptime()), pup: Math.round(process.uptime()), ver: VER, reboot: fs.existsSync('/var/run/reboot-required') };
+};   // 💓 心跳：重開時用來判斷停機多久、停機前的記憶體
 // 🛡 當機保護：有錯誤沒接住時記下來、繼續運作，不要整個程式當掉（當掉會被系統重開，所有人的自動交易都會暫停）
 const ERRN = { at: 0 };
 function onCrash(kind, e) {
@@ -980,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-18a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-19a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -5189,6 +5203,10 @@ http.createServer(async (req, res) => {
     const meU = me || ST.users.find(x => x.uid === ownerUid()), simOn = !!(meU && ((admin && meU.sim) || trialSim(meU)));   // 試用中的人一律用模擬盤   // 🧪 管理員、擁有者切到模擬盤：整個網站看的、改的都是模擬帳號
     const X = ctx((me ? me.uid : ownerUid()) + (simOn ? '~sim' : ''));   // 這次請求的「自己」：每個帳號只看得到、改得到自己的 Bitunix／自動交易／Discord（用管理金鑰登入＝擁有者）
     if (req.method === 'GET' && u.pathname === '/api/me') return send(res, 200, { uid: me ? me.uid : '管理金鑰', role: admin ? 'admin' : 'viewer', owner: !!owner, needBind: needBind(me), bind: bindOut(me), google: gClient(), trialEnd: me && me.trialEnd || 0, bill: me ? billState(me) : null });
+    if (req.method === 'GET' && u.pathname === '/api/sys') {   // 🖥 主機狀態：只有擁有者
+      if (!owner) return send(res, 403, { error: '只有擁有者可以看' });
+      return send(res, 200, sysNow());
+    }
     if (req.method === 'GET' && u.pathname === '/api/users') {
       if (!admin) return send(res, 403, { error: '只有管理員可以看' });
       refSync();
