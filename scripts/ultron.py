@@ -34,6 +34,7 @@ LOOKBACK = 512                # Kronos-small 一次最多看 512 根
 PATHS = 8                     # 每個幣模擬 8 條可能的走勢：看幾條往上＝上漲機率，中位數＝預測價
 MODEL, TOKENIZER = 'NeoQuasar/Kronos-small', 'NeoQuasar/Kronos-Tokenizer-base'
 HIST_DAYS = 8
+PAST = 48                     # 圖上畫最近幾根實際的 K 線收盤價
 UA = {'User-Agent': 'ultron-ai/1.0'}
 T0 = time.time()
 
@@ -181,6 +182,9 @@ def predict(P, tf, series):
             'p10': rd(np.percentile(end, 10)), 'p90': rd(np.percentile(end, 90)),
             'hi': rd(np.median(H)), 'lo': rd(np.median(L)),
             'path': [rd(v) for v in np.median(C, axis=0)],
+            'b10': [rd(v) for v in np.percentile(C, 10, axis=0)],   # 每一根的 10%～90% 範圍（畫圖的預測區間）
+            'b90': [rd(v) for v in np.percentile(C, 90, axis=0)],
+            'past': [rd(r[4]) for r in rows[-PAST:]],                # 最近的實際收盤價（畫圖用，最後一根的收盤時間＝t）
         }
     return res
 
