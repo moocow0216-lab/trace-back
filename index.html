@@ -834,6 +834,34 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .gddone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.gdcheck{width:64px;height:64px;border-radius:32px;background:#262420;border:2px solid #e0bd5e;color:#e0bd5e;display:flex;align-items:center;justify-content:center}
 .gdbox.sum{padding:4px 16px;gap:0}.gdsum{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid #352e22}.gdsum:last-child{border-bottom:none}.gdsum span{color:#d8d2c3}.gdsum b{text-align:right}
 .gdfoot{display:grid;grid-template-columns:1fr 2fr;gap:10px}.gdfoot.one{grid-template-columns:1fr}.gdfoot .gdbtn{min-height:48px;border-radius:12px}
+/* ⚛ Ultron AI 反應爐 */
+.mnsheet.ultbg{background:radial-gradient(ellipse 70% 55% at 50% 58%,rgba(30,95,210,.20),transparent 70%),linear-gradient(rgba(2,4,9,.72),rgba(2,4,9,.92)),url(assets/ultron-bg.webp) center/cover no-repeat,#02040a !important}
+.mnsheet.ultbg .mnsheethead{background:rgba(2,5,11,.96) !important;border-bottom:1px solid rgba(90,170,255,.22) !important}
+.mnsheet.ultbg .ult .ultcard,.mnsheet.ultbg .ult .ultsc{background:rgba(4,10,22,.82)}
+.ultr{max-width:1000px;margin:0 auto;color:#dbe9ff}
+.ultrh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 14px;margin-bottom:4px}
+.ultrt{margin:0;font:800 26px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.32em;color:#eaf4ff;text-shadow:0 0 14px rgba(90,170,255,.75),0 0 2px #9cf}.ultrt span{color:#6cc4ff}
+.ultrs{margin:4px 0 0;font-size:12px;color:#7f97b8}
+.ultrb{display:flex;gap:6px;flex-wrap:wrap}
+.ultrbtn{font:600 13px system-ui,sans-serif;color:#cfe6ff;background:rgba(10,24,48,.85);border:1px solid rgba(100,180,255,.38);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+.ultrbtn:hover,.ultrbtn:focus-visible{background:rgba(30,70,140,.9);border-color:#6cc4ff;outline:none}.ultrbtn.pri{background:linear-gradient(#1d5fd0,#123f94);border-color:#6cc4ff;color:#fff}
+.ultrwarn{margin:4px 0;font-size:13px;color:#ffb27a}
+.ultrstage{position:relative;aspect-ratio:987/1024;width:min(100%,calc((100vh - 270px) * .964));min-width:300px;margin:4px auto 0;user-select:none}
+.ultrimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 54%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 54%,#000 55%,transparent 100%);pointer-events:none}
+.ultrfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ultrorb{position:absolute;inset:0}
+.ultrcoin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:6px 11px 6px 10px;border-radius:999px;border:1.5px solid #5b7aa6;background:rgba(3,10,24,.84);color:#eef6ff;font:700 14px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 12px rgba(80,160,255,.35);will-change:transform,opacity;transition:border-color .15s,box-shadow .15s}
+.ultrcoin i{font-style:normal;font-size:11px}.ultrcoin small{font:500 10px system-ui,sans-serif;color:#7f97b8;margin-left:1px}
+.ultrcoin.up{border-color:#34d399;box-shadow:0 0 14px rgba(52,211,153,.45)}.ultrcoin.up i{color:#34d399}
+.ultrcoin.dn{border-color:#f87171;box-shadow:0 0 14px rgba(248,113,113,.45)}.ultrcoin.dn i{color:#f87171}
+.ultrcoin.mix{border-color:#f0c96b;box-shadow:0 0 14px rgba(240,201,107,.4)}.ultrcoin.mix i{color:#f0c96b}
+.ultrcoin:hover,.ultrcoin:focus-visible{outline:none;border-color:#fff;box-shadow:0 0 22px rgba(140,210,255,.9);opacity:1 !important;z-index:60 !important}
+.ultrinfo{min-height:44px;margin:2px auto 8px;max-width:720px;text-align:center;font-size:13.5px;line-height:1.6;color:#b9cde8}
+.ultrinfo .up,.ultrinfo b.up{color:#34d399}.ultrinfo .dn,.ultrinfo b.dn{color:#f87171}.ultrinfo .mix,.ultrinfo b.mix{color:#f0c96b}.ultrinfo .mut{color:#7f97b8}
+.ultrfind{display:flex;gap:8px;max-width:440px;margin:0 auto}#ultrQ{flex:1;min-width:0;font-size:15px;color:#eaf4ff !important;background:rgba(4,12,28,.9) !important;border:1px solid rgba(100,180,255,.4) !important;border-radius:999px !important;padding:9px 16px !important;box-shadow:none}#ultrQ:focus{outline:none !important;border-color:#6cc4ff !important;box-shadow:0 0 0 3px rgba(108,196,255,.2) !important}
+.ultrnote{text-align:center;font-size:11.5px;color:#5f7593;margin:8px 0 0}
+@media (max-width:600px){.ultrt{font-size:21px}.ultrcoin{font-size:11.5px;padding:4px 8px}.ultrcoin small{display:none}.ultrstage{width:100%;min-width:0}}
+@media (prefers-reduced-motion:reduce){.ultrcoin{transition:none}}
 /* 🤖 Ultron AI */
 .ult{max-width:1100px;margin:0 auto}
 .ult .ulthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}.ult .ulthead h2{margin:0;font-size:20px}.ult .ulthead .btn{margin-left:auto}.ult .ulthead .btn+.btn{margin-left:0}
@@ -4576,7 +4604,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-20a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-20b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10190,7 +10218,7 @@ function aihubTradeSummary() {
   return head + '\n' + lines.join('\n');
 }
 /* ---------- 🤖 Ultron AI：Kronos（K 線預測模型）每 15 分鐘預測市值前 15 大主流幣＋黃金（GitHub Actions 跑，結果在 ultron-data 分支）。只是參考，不影響自動下單 ---------- */
-const ULT = { d: null, at: 0, err: '', busy: null, tf: (() => { try { return localStorage.getItem('ultTf') || '15m'; } catch (e) { return '15m'; } })() };
+const ULT = { d: null, at: 0, err: '', busy: null, view: (() => { try { return localStorage.getItem('ultView') || 'reactor'; } catch (e) { return 'reactor'; } })(), tf: (() => { try { return localStorage.getItem('ultTf') || '15m'; } catch (e) { return '15m'; } })() };
 const ULT_TF = { '15m': ['15 分鐘線', '未來 4 小時', '每 15 分鐘'], '1h': ['1 小時線', '未來 24 小時', '每小時'], '4h': ['4 小時線', '未來 2 天', '每 4 小時'] };
 async function ultGet(force) {                         // 讀最新的預測（快取 60 秒）
   if (!force && ULT.d && Date.now() - ULT.at < 60000) return ULT.d;
@@ -10251,15 +10279,107 @@ async function ultLockMenu() {                          // 擁有者：重新鎖
     if (a === '2') { const pw = prompt('新的解鎖密碼（至少 4 個字）：'); if (pw) { await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', pw }); alert('已修改'); } }
     if (a === '3') { const r = await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', on: !ULK.on }); ULK.on = r.on; if (r.on) sessionStorage.removeItem('ultUnlocked'); alert(r.on ? '已開啟密碼鎖' : '已關閉密碼鎖，大家都能直接看'); if (r.on) mnOpen('ultron'); } } catch (e) { alert(e.message); }
 }
+/* ⚛ Ultron AI 反應爐：前 10 大幣在反應爐核心裡繞圈，點幣種（或在下面輸入）看三個週期的分析＋走勢圖 */
+const ULR = { raf: 0, t0: 0, ang: 0, last: 0, hover: false, coins: [], fx: [], sparks: [] };
+const ULR_POS = { cx: 0.5, cy: 0.578, rx: 0.205, ry: 0.072 };   // 核心光環在圖裡的位置（照圖片量的，0～1）
+const ULR_ORB = { rx: 0.31, ry: 0.105 };                         // 幣種繞的圈（比光環大一點，手機上才不會擠在一起）
+const ULR_ZH = { 比特幣: 'BTC', 大餅: 'BTC', 以太幣: 'ETH', 以太坊: 'ETH', 姨太: 'ETH', 幣安幣: 'BNB', 瑞波: 'XRP', 瑞波幣: 'XRP', 索拉納: 'SOL', 狗狗幣: 'DOGE', 狗狗: 'DOGE', 波場: 'TRX', 艾達: 'ADA', 萊特幣: 'LTC', 黃金: 'XAU', 金: 'XAU', GOLD: 'XAU' };
+const ultReduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ultFind(q, S) {                               // 輸入的字 → 幣種代號
+  q = String(q || '').trim(); if (!q) return null;
+  const u = (ULR_ZH[q] || ULR_ZH[q.toUpperCase()] || q).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, '');
+  return Object.keys(S).find(k => k === u + 'USDT') || null;
+}
+function ultTone(S) { const [, c] = ultConsensus(S); return c === 'up' ? 'up' : c === 'dn' ? 'dn' : c === 'mix' ? 'mix' : 'mut'; }
+function ultReactor(host, d) {
+  const S = d.s || {}, order = (d.syms || []).filter(k => S[k]).concat(Object.keys(S).filter(k => !(d.syms || []).includes(k)));
+  const top = order.filter(k => k !== 'XAUUSDT').slice(0, 10), stale = Date.now() - (d.updated || 0) > 45 * 60000;
+  const sc = ((d.score || {})['15m'] || {}).all, cnt = c => order.filter(k => ultTone(S[k]) === c).length;
+  const headHtml = `<div class="ultrh"><div><h2 class="ultrt">ULTRON <span>AI</span></h2>
+      <p class="ultrs">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}，${esc(tzName())}時間）` : ''}</p></div>
+    <div class="ultrb">${ULK.owner ? '<button class="ultrbtn" id="ultLk" title="重新鎖住、改密碼、關閉鎖">🔒 密碼鎖</button>' : ''}<button class="ultrbtn" id="ultView" title="改成卡片列表">☰ 列表</button><button class="ultrbtn" id="ultRe">↻ 重新整理</button></div></div>
+    ${stale ? '<p class="ultrwarn">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}`;
+  if (!host.querySelector('.ultr')) {
+    host.innerHTML = `<div class="ultr"><div id="ultrHead">${headHtml}</div>
+      <div class="ultrstage" id="ultrStage"><img src="assets/ultron-reactor.webp" alt="" class="ultrimg" draggable="false"><canvas id="ultrFx" class="ultrfx" aria-hidden="true"></canvas><div class="ultrorb" id="ultrOrb" role="group" aria-label="前 10 大幣種，點一個看分析"></div></div>
+      <div class="ultrinfo" id="ultrInfo" aria-live="polite"></div>
+      <form class="ultrfind" id="ultrFind" autocomplete="off"><input id="ultrQ" list="ultrList" placeholder="輸入幣種，例如 BTC、DOGE、黃金" aria-label="輸入幣種"><datalist id="ultrList"></datalist><button class="ultrbtn pri" type="submit">分析</button></form>
+      <p class="ultrnote">只是統計模型的參考，不會影響任何自動下單。</p></div>`;
+    $('ultrFind').onsubmit = e => { e.preventDefault(); const k = ultFind($('ultrQ').value, (ULT.d || {}).s || {}); if (k) { $('ultrQ').value = ''; ultDetail(k); } else $('ultrInfo').innerHTML = `<span class="dn">找不到「${esc($('ultrQ').value)}」。</span>Ultron 目前有：${Object.keys((ULT.d || {}).s || {}).map(ultSym).join('、')}`; };
+    const st = $('ultrStage'); st.onmouseenter = () => { ULR.hover = true; }; st.onmouseleave = () => { ULR.hover = false; ultInfo(); };
+  } else $('ultrHead').innerHTML = headHtml;
+  $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
+  $('ultView').onclick = () => { ULT.view = 'list'; try { localStorage.setItem('ultView', 'list'); } catch (e) {} ultStop(); host.innerHTML = ''; ultLoad(); };
+  if ($('ultLk')) $('ultLk').onclick = ultLockMenu;
+  $('ultrList').innerHTML = order.map(k => `<option value="${esc(k.replace(/USDT$/, ''))}">${esc(ultSym(k))}</option>`).join('');
+  // 幣種按鈕（照市值排名）：顏色＝三個週期合起來的方向
+  const orb = $('ultrOrb');
+  orb.innerHTML = top.map((k, i) => { const t = ultTone(S[k]), r = S[k]['15m'];
+    return `<button type="button" class="ultrcoin ${t}" data-sym="${esc(k)}" aria-label="${esc(ultSym(k))}：${esc(ultConsensus(S[k])[0])}"><b>${esc(k.replace(/USDT$/, ''))}</b><i>${r ? (r.chg >= 0 ? '▲' : '▼') : '·'}</i><small>#${i + 1}</small></button>`; }).join('');
+  ULR.coins = [...orb.children];
+  ULR.coins.forEach(b => { b.onclick = () => ultDetail(b.dataset.sym); b.onmouseenter = b.onfocus = () => ultInfo(b.dataset.sym); });
+  ULR.sum = `${order.length} 個幣・三個週期合起來：<b class="up">偏多 ${cnt('up')}</b>・<b class="dn">偏空 ${cnt('dn')}</b>・<b class="mix">方向打架 ${cnt('mix')}</b>${sc ? `・15 分鐘線最近 7 天方向猜對 <b>${Math.round(sc.hit * 100)}%</b>（${sc.n} 次）` : ''}`;
+  ultInfo();
+  if ($('ultDlg') && !$('ultDlg').hidden) { const o = $('ultDlg').querySelector('h3'); if (o) { const k = Object.keys(S).find(k => o.textContent.startsWith(ultSym(k))); if (k) ultDetail(k); } }
+  ultStart();
+}
+function ultInfo(sym) {                                // 反應爐下面那一行：滑過幣種時顯示三個週期的重點
+  const el = $('ultrInfo'), S = sym && ULT.d && ULT.d.s[sym]; if (!el) return;
+  if (!S) { el.innerHTML = `${ULR.sum || ''}<br><span class="mut">點反應爐裡的幣種，或在下面輸入幣種，看三個週期的分析＋走勢圖</span>`; return; }
+  const p = tf => { const r = S[tf]; return r ? `${ULT_NM[tf]} <b class="${r.chg >= 0 ? 'up' : 'dn'}">${r.chg >= 0 ? '▲' : '▼'} ${ultPct(r.chg)}</b>` : `${ULT_NM[tf]} —`; };
+  el.innerHTML = `<b>${esc(ultSym(sym))}</b>　${Object.keys(ULT_TF).map(p).join('　')}<br><span class="${ultTone(S)}">${esc(ultConsensus(S)[0])}</span>`;
+}
+function ultStart() { if (!ULR.raf) { ULR.last = performance.now(); ULR.raf = requestAnimationFrame(ultFrame); } }
+function ultStop() { if (ULR.raf) cancelAnimationFrame(ULR.raf); ULR.raf = 0; }
+function ultFrame(now) {
+  ULR.raf = 0;
+  const st = $('ultrStage'), cv = $('ultrFx'); if (!st || !cv || MN_PAGE !== 'ultron') return;   // 離開頁面就停
+  const dt = Math.min(0.1, (now - ULR.last) / 1000); ULR.last = now;
+  const red = ultReduce(), w = st.clientWidth, h = st.clientHeight;
+  if (!document.hidden && !red) { if (!ULR.hover) ULR.ang += dt * 0.16; ULR.t0 += dt; }
+  const P = ULR_POS, cx = P.cx * w, cy = P.cy * h, rx = P.rx * w * 1.05, ry = P.ry * h * 1.05, ox = ULR_ORB.rx * w, oy = ULR_ORB.ry * h, n = ULR.coins.length;
+  ULR.coins.forEach((b, i) => {                        // 幣種沿著橢圓繞圈：前面大、亮；後面小、暗（被中間的柱子擋到）
+    const a = ULR.ang + i / n * Math.PI * 2, z = Math.sin(a), x = cx + Math.cos(a) * ox, y = cy + z * oy, k = (z + 1) / 2;
+    const behind = z < 0 && Math.abs(Math.cos(a)) < 0.16;
+    b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(0.66 + 0.34 * k).toFixed(3)})`;
+    b.style.opacity = (behind ? 0.28 : 0.5 + 0.5 * k).toFixed(2); b.style.zIndex = String(10 + Math.round(k * 20));
+  });
+  // 特效：核心光暈、旋轉的光環、偶爾的電弧
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+  const t = ULR.t0, pulse = 0.55 + 0.45 * Math.sin(t * 2.1);
+  const rg = g.createRadialGradient(cx, cy, 0, cx, cy, rx * 1.15); rg.addColorStop(0, `rgba(90,170,255,${0.22 + 0.12 * pulse})`); rg.addColorStop(0.55, `rgba(40,110,255,${0.08 + 0.05 * pulse})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.translate(cx, cy); g.scale(1, ry / rx * 1.8); g.translate(-cx, -cy); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, rx * 1.15, 0, Math.PI * 2); g.fill(); g.restore();
+  [[1.0, 0.55, 10, 1], [0.82, 0.4, 4, -1.6], [1.18, 0.3, 18, 0.7]].forEach(([s, al, dash, sp], j) => {
+    g.strokeStyle = `rgba(120,200,255,${al * (0.7 + 0.3 * pulse)})`; g.lineWidth = j === 0 ? 2 : 1.2; g.setLineDash([dash, dash * 1.6]); g.lineDashOffset = -t * 40 * sp;
+    g.beginPath(); g.ellipse(cx, cy, rx * s, ry * s, 0, 0, Math.PI * 2); g.stroke();
+  });
+  g.setLineDash([]);
+  if (!red && Math.random() < dt * 2.2) ULR.sparks.push({ a: Math.random() * Math.PI * 2, life: 0.18 + Math.random() * 0.16, age: 0, seed: Math.random() * 1000 });
+  ULR.sparks = ULR.sparks.filter(s => (s.age += dt) < s.life);
+  for (const s of ULR.sparks) {                        // 電弧：從中間的柱子打到光環上
+    const ex = cx + Math.cos(s.a) * rx, ey = cy + Math.sin(s.a) * ry, sx = cx + Math.cos(s.a) * rx * 0.08, sy = cy - ry * 0.3, al = 1 - s.age / s.life;
+    g.strokeStyle = `rgba(170,225,255,${0.85 * al})`; g.lineWidth = 1.3; g.shadowColor = '#6cf'; g.shadowBlur = 8; g.beginPath(); g.moveTo(sx, sy);
+    for (let k = 1; k <= 7; k++) { const f = k / 7, j = Math.sin(s.seed + k * 12.9) * 9 * (1 - Math.abs(f - 0.5) * 2); g.lineTo(sx + (ex - sx) * f + j, sy + (ey - sy) * f - j * 0.6); }
+    g.stroke(); g.shadowBlur = 0;
+  }
+  g.globalCompositeOperation = 'source-over';
+  if (!red) ULR.raf = requestAnimationFrame(ultFrame);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MN_PAGE === 'ultron' && $('ultrStage')) ultStart(); });
+window.addEventListener('resize', () => { if (MN_PAGE === 'ultron' && $('ultrStage') && ultReduce()) ultStart(); });
 async function ultLoad(force) {
   const host = $('mnpUltron'); if (!host) return;
-  let d; try { d = await ultGet(force); } catch (e) { host.innerHTML = `<div class="ult"><h2>🤖 Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
+  let d; try { d = await ultGet(force); } catch (e) { ultStop(); host.innerHTML = `<div class="ult"><h2>Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
+  if (MN_PAGE !== 'ultron') return;
+  if (ULT.view !== 'list') return ultReactor(host, d);   // ⚛ 預設：反應爐
   const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000, tf = ULT_TF[ULT.tf] ? ULT.tf : '15m';
   const order = (d.syms || []).filter(k => S[k]).concat(Object.keys(S).filter(k => !(d.syms || []).includes(k)));   // 照市值排名
   const scTxt = (tf, sym) => { const a = (sc[tf] || {})[sym || 'all']; return a ? `方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : '還在累積（預測到期才對得了答案）'; };
   const scOne = (tf, sym) => { const a = (sc[tf] || {})[sym]; return a ? `<div class="ultrow tlmut"><span>這個幣最近 7 天</span><span>猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）</span></div>` : ''; };
   host.innerHTML = `<div class="ult">
-    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span>${ULK.owner ? '<button class="btn" id="ultLk" title="重新鎖住、改密碼、關閉鎖">🔒 密碼鎖</button>' : ''}<button class="btn" id="ultRe">↻ 重新整理</button></div>
+    <div class="ulthead"><h2>Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span>${ULK.owner ? '<button class="btn" id="ultLk" title="重新鎖住、改密碼、關閉鎖">🔒 密碼鎖</button>' : ''}<button class="btn" id="ultView">⚛ 反應爐</button><button class="btn" id="ultRe">↻ 重新整理</button></div>
     ${stale ? '<p class="mnmsg bad">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}
     <p class="ultnote">用過去 512 根 K 線，模擬 ${d.paths || 8} 條可能的走勢：「幾成往上」＝有幾條收在現價之上，預測價＝這些走勢的中間值。<b>只是參考，不會影響任何自動下單。</b></p>
     <div class="ulttabs" role="tablist">${Object.keys(ULT_TF).map(k => `<button class="btn${k === tf ? ' on' : ''}" role="tab" aria-selected="${k === tf}" data-tf="${k}">${ULT_TF[k][0]}<small>${ULT_TF[k][1]}・${ULT_TF[k][2]}更新</small></button>`).join('')}</div>
@@ -10269,6 +10389,7 @@ async function ultLoad(force) {
   </div>`;
   $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
   if ($('ultLk')) $('ultLk').onclick = ultLockMenu;
+  $('ultView').onclick = () => { ULT.view = 'reactor'; try { localStorage.setItem('ultView', 'reactor'); } catch (e) {} host.innerHTML = ''; ultLoad(); };
   host.querySelectorAll('.ultcard[data-sym]').forEach(c => { c.onclick = () => ultDetail(c.dataset.sym); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ultDetail(c.dataset.sym); } }; });
   if ($('ultDlg') && !$('ultDlg').hidden) { const o = $('ultDlg').querySelector('h3'); if (o) { const k = Object.keys(S).find(k => o.textContent.startsWith(ultSym(k))); if (k) ultDetail(k); } }   // 開著明細時資料更新：跟著更新
   host.querySelectorAll('.ulttabs [data-tf]').forEach(b => b.onclick = () => { ULT.tf = b.dataset.tf; try { localStorage.setItem('ultTf', ULT.tf); } catch (e) {} ultLoad(); });
@@ -10322,9 +10443,9 @@ function ultDetail(sym) {
     ${Object.keys(ULT_TF).filter(tf => S[tf]).map(tf => `<div class="ultdc"><div class="ulth">${ULT_TF[tf][0]}・${ULT_TF[tf][1]}<span class="tlmut">　實線＝實際走勢（最近 ${(S[tf].past || []).length} 根）・虛線＝預測・淡色＝10%～90% 範圍</span></div>${ultChart(S[tf], tf)}</div>`).join('')}
     <p class="tlmut" style="margin:8px 0 0">只是統計模型的參考，不會影響自動下單。週期方向一致、命中率又高的時候比較值得參考。</p></div>`;
   el.hidden = false; document.body.classList.add('ultdlg-on');
-  const close = () => { el.hidden = true; document.body.classList.remove('ultdlg-on'); document.removeEventListener('keydown', esc1); };
-  const esc1 = e => { if (e.key === 'Escape') close(); };
-  $('ultDx').onclick = close; el.onclick = e => { if (e.target === el) close(); }; document.addEventListener('keydown', esc1); $('ultDx').focus();
+  const close = () => { el.hidden = true; document.body.classList.remove('ultdlg-on'); window.removeEventListener('keydown', esc1, true); };
+  const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };   // 只關掉明細，不要連 Ultron 頁一起關
+  $('ultDx').onclick = close; el.onclick = e => { if (e.target === el) close(); }; window.removeEventListener('keydown', ULT.esc || (() => {}), true); ULT.esc = esc1; window.addEventListener('keydown', esc1, true); $('ultDx').focus();
 }
 document.addEventListener('click', e => {               // 戰情室標語的「🤖 Ultron AI」：打開 Ultron AI 頁
   if (e.target.closest && e.target.closest('.wxult')) { e.preventDefault(); mnOpen('ultron'); }
@@ -10612,7 +10733,7 @@ function mnOpen(k) {
   const it = MN_ITEMS.find(x => x[0] === k); if (!it) return;
   if (MN_OWNER.includes(k) && !OWN()) { alert('這個頁面只有擁有者看得到。'); return; }   // 📨 發送訊息：擁有者專用
   if (MN_PAGE === 'heat' && k !== 'heat') htStop();
-  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline' || k === 'aihub');   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
+  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline' || k === 'aihub'); $('mnSheet').classList.toggle('ultbg', k === 'ultron');   // ⚛ Ultron AI：整頁換成反應爐的暗黑背景   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
   for (const pg of $('mnSheetBody').children) pg.hidden = pg.dataset.p !== k;
   $('mnTitle').textContent = it[1] + ' ' + it[2];
   const el = it[3] && $(it[3]); if (el) el.hidden = false;
