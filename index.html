@@ -848,6 +848,8 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .ult .ultprob{font-size:13px;margin:2px 0}
 .ult .up{color:#34d399}.ult .dn{color:#f87171}
 .ult .ultsp{display:block;width:100%;height:44px;margin:4px 0}
+.ult .ulttabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.ult .ulttabs .btn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;padding:6px 12px}.ult .ulttabs .btn small{font-size:11px;opacity:.75}.ult .ulttabs .btn.on{border-color:#d4af37!important;background:rgba(212,175,55,.22)!important;color:#f5d77a!important;box-shadow:0 0 0 1px #d4af37 inset}
+.ult .ultrk{display:inline-block;min-width:20px;font-size:11px;color:#9a917c;margin-right:6px;font-weight:500}
 .ult .ultrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.6}.ult .ultrow b{font-variant-numeric:tabular-nums;font-weight:600}
 /* 🔥 熱力圖 */
 .htmap{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#242322}
@@ -4560,7 +4562,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-19d';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-19e';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10173,9 +10175,9 @@ function aihubTradeSummary() {
   });
   return head + '\n' + lines.join('\n');
 }
-/* ---------- 🤖 Ultron AI：Kronos（K 線預測模型）每 15 分鐘預測 BTC／ETH／SOL／XAU（GitHub Actions 跑，結果在 ultron-data 分支）。只是參考，不影響自動下單 ---------- */
-const ULT = { d: null, at: 0, err: '', busy: null };
-const ULT_TF = { '15m': ['15 分鐘線', '未來 4 小時'], '1h': ['1 小時線', '未來 24 小時'] };
+/* ---------- 🤖 Ultron AI：Kronos（K 線預測模型）每 15 分鐘預測市值前 15 大主流幣＋黃金（GitHub Actions 跑，結果在 ultron-data 分支）。只是參考，不影響自動下單 ---------- */
+const ULT = { d: null, at: 0, err: '', busy: null, tf: (() => { try { return localStorage.getItem('ultTf') || '15m'; } catch (e) { return '15m'; } })() };
+const ULT_TF = { '15m': ['15 分鐘線', '未來 4 小時', '每 15 分鐘'], '1h': ['1 小時線', '未來 24 小時', '每小時'], '4h': ['4 小時線', '未來 2 天', '每 4 小時'] };
 async function ultGet(force) {                         // 讀最新的預測（快取 60 秒）
   if (!force && ULT.d && Date.now() - ULT.at < 60000) return ULT.d;
   if (ULT.busy) return ULT.busy;
@@ -10213,26 +10215,31 @@ function ultView(r, tf) {
 async function ultLoad(force) {
   const host = $('mnpUltron'); if (!host) return;
   let d; try { d = await ultGet(force); } catch (e) { host.innerHTML = `<div class="ult"><h2>🤖 Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
-  const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000;
-  const scTxt = tf => { const a = (sc[tf] || {}).all; return a ? `${ULT_TF[tf][0]}：方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : `${ULT_TF[tf][0]}：還在累積（預測到期才對得了答案）`; };
+  const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000, tf = ULT_TF[ULT.tf] ? ULT.tf : '15m';
+  const order = (d.syms || []).filter(k => S[k]).concat(Object.keys(S).filter(k => !(d.syms || []).includes(k)));   // 照市值排名
+  const scTxt = (tf, sym) => { const a = (sc[tf] || {})[sym || 'all']; return a ? `方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : '還在累積（預測到期才對得了答案）'; };
+  const scOne = (tf, sym) => { const a = (sc[tf] || {})[sym]; return a ? `<div class="ultrow tlmut"><span>這個幣最近 7 天</span><span>猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）</span></div>` : ''; };
   host.innerHTML = `<div class="ult">
     <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span><button class="btn" id="ultRe">↻ 重新整理</button></div>
     ${stale ? '<p class="mnmsg bad">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}
     <p class="ultnote">用過去 512 根 K 線，模擬 ${d.paths || 8} 條可能的走勢：「幾成往上」＝有幾條收在現價之上，預測價＝這些走勢的中間值。<b>只是參考，不會影響任何自動下單。</b></p>
-    <div class="ultsc">📊 最近 7 天命中率　${scTxt('15m')}　｜　${scTxt('1h')}</div>
-    <div class="ultgrid">${Object.keys(S).map(k => `<section class="ultcard"><div class="ultsym"><b>${esc(ultSym(k))}</b><span class="tlmut">資料來源：${esc(S[k].src || '—')}</span></div>${ultView(S[k]['15m'], '15m')}${ultView(S[k]['1h'], '1h')}</section>`).join('') || '<p class="tlmut">還沒有資料</p>'}</div>
+    <div class="ulttabs" role="tablist">${Object.keys(ULT_TF).map(k => `<button class="btn${k === tf ? ' on' : ''}" role="tab" aria-selected="${k === tf}" data-tf="${k}">${ULT_TF[k][0]}<small>${ULT_TF[k][1]}・${ULT_TF[k][2]}更新</small></button>`).join('')}</div>
+    <div class="ultsc">📊 ${ULT_TF[tf][0]}最近 7 天命中率（${order.length} 個幣合計）：${scTxt(tf)}</div>
+    <div class="ultgrid">${order.map((k, i) => `<section class="ultcard"><div class="ultsym"><b>${(d.syms || []).indexOf(k) > -1 && k !== 'XAUUSDT' ? `<span class="ultrk">${i + 1}</span>` : ''}${esc(ultSym(k))}</b><span class="tlmut">資料來源：${esc(S[k].src || '—')}</span></div>${ultView(S[k][tf], tf)}${scOne(tf, k)}</section>`).join('') || '<p class="tlmut">還沒有資料</p>'}</div>
     ${d.err && Object.keys(d.err).length ? `<p class="tlmut" style="margin-top:8px">⚠ 這一輪有問題：${esc(Object.entries(d.err).map(([k, v]) => k + '：' + v).join('；').slice(0, 400))}</p>` : ''}
   </div>`;
   $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
+  host.querySelectorAll('.ulttabs [data-tf]').forEach(b => b.onclick = () => { ULT.tf = b.dataset.tf; try { localStorage.setItem('ultTf', ULT.tf); } catch (e) {} ultLoad(); });
 }
 window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron') ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 async function aihubUltron(a) {                        // 給 AI 看的文字版
   const d = await ultGet(); const S = d.s || {}, want = String(a || '').toUpperCase().replace(/[^A-Z]/g, '');
-  const keys = Object.keys(S).filter(k => !want || k.startsWith(want) || (want.startsWith('XAU') || want === 'GOLD') && k === 'XAUUSDT');
-  const line = (k, tf) => { const r = S[k][tf]; if (!r) return `  ${ULT_TF[tf][0]}：沒有資料`; return `  ${ULT_TF[tf][0]}（${ULT_TF[tf][1]}，${ultAgo(r.at || r.t)}算的）：算的時候 ${fpx(r.last)} → 預測 ${fpx(r.end)}（${ultPct(r.chg)}），${Math.round(r.up * 100)}% 的模擬走勢往上；10%～90% 範圍 ${fpx(r.p10)}～${fpx(r.p90)}；期間最高 ${fpx(r.hi)}、最低 ${fpx(r.lo)}`; };
+  const keys = Object.keys(S).filter(k => want ? (k === want || k === want + 'USDT' || (want === 'GOLD' || want === 'XAU') && k === 'XAUUSDT') : k === 'BTCUSDT' || k === 'ETHUSDT');   // 沒指定幣：只給 BTC、ETH（全部太長），要別的幣用 [[ultron SOL]]
+  const line = (k, tf) => { const r = S[k][tf]; if (!r) return `  ${ULT_TF[tf][0]}：還沒有預測`; return `  ${ULT_TF[tf][0]}（${ULT_TF[tf][1]}，${ultAgo(r.at || r.t)}算的）：算的時候 ${fpx(r.last)} → 預測 ${fpx(r.end)}（${ultPct(r.chg)}），${Math.round(r.up * 100)}% 的模擬走勢往上；10%～90% 範圍 ${fpx(r.p10)}～${fpx(r.p90)}；期間最高 ${fpx(r.hi)}、最低 ${fpx(r.lo)}`; };
   const sc = tf => { const a = ((d.score || {})[tf] || {}).all; return a ? `${ULT_TF[tf][0]} 方向猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）` : `${ULT_TF[tf][0]} 還沒有足夠的到期紀錄`; };
-  return `【Ultron AI｜Kronos K 線預測模型，每 15 分鐘更新，上次 ${d.updated ? ultAgo(d.updated) : '—'}】只是統計模型的參考，方向命中率不高時不要太相信。\n最近 7 天：${sc('15m')}；${sc('1h')}\n`
-    + (keys.length ? keys.map(k => `${ultSym(k)}：\n${line(k, '15m')}\n${line(k, '1h')}`).join('\n') : `沒有 ${want} 的預測（只有 ${Object.keys(S).map(ultSym).join('、')}）`);
+  return `【Ultron AI｜Kronos K 線預測模型，預測市值前 15 大主流幣＋黃金，上次更新 ${d.updated ? ultAgo(d.updated) : '—'}】只是統計模型的參考，方向命中率不高時不要太相信。\n最近 7 天：${Object.keys(ULT_TF).map(sc).join('；')}\n`
+    + `目前有預測的幣：${Object.keys(S).map(ultSym).join('、')}\n`
+    + (keys.length ? keys.map(k => `${ultSym(k)}：\n${Object.keys(ULT_TF).map(tf => line(k, tf)).join('\n')}`).join('\n') : `沒有 ${want} 的預測（只有 ${Object.keys(S).map(ultSym).join('、')}）`);
 }
 async function aihubMarketSummary() {   // 🌐 市場概況：直接抓幣安合約公開資料（跟熱力圖開不開沒關係）
   try {
@@ -10347,7 +10354,7 @@ const AIHUB_GUIDE = () => `QEVRAX 是一套加密貨幣合約（Bitunix 實盤�
 ・🔮 仙人指路：18D→日、日→3H 兩種模式，止損用 K8 影線（或 0.6），到 2.5R 止損移到開倉價（保本），5R 出 50%、6R 出 30%、8R 出 20%，18D 出現反向吞噬全出；跟 BTC 走勢相似度 30% 以上不下單。
 ・🔔 額外進場：其他來源的訊號。
 ・📈 資金曲線、🎯 成功率、📋 歷史紀錄、💵 資金進出紀錄：績效統計。
-・🤖 Ultron AI：Kronos K 線預測模型，每 15 分鐘預測 BTC／ETH／SOL／黃金 未來 4 小時、24 小時的走勢（附命中率），只是參考。
+・🤖 Ultron AI：Kronos K 線預測模型，預測市值前 15 大主流幣＋黃金的 15 分鐘線（未來 4 小時）、1 小時線（未來 24 小時）、4 小時線（未來 2 天）走勢（附命中率），只是參考。
 ・📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
 ・（🕯 K 線圖、🔥 熱力圖已經從選單拿掉；要看圖表用 chart 工具，系統會在背景畫圖給你）
 ・📅 經濟數據：美國重要數據公布前後會暫停開單，公布後判斷利多／利空。`;

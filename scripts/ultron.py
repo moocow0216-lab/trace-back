@@ -1,5 +1,5 @@
 """
-🤖 Ultron AI：用 Kronos（清華開源的 K 線預測模型，MIT 授權）預測 BTC／ETH／SOL／XAU 接下來的走勢。
+🤖 Ultron AI：用 Kronos（清華開源的 K 線預測模型，MIT 授權）預測市值前 15 大主流幣（＋黃金）接下來的走勢。
 在 GitHub Actions 上跑（.github/workflows/ultron.yml），每 15 分鐘一輪，結果存到 ultron-data 分支：
   ultron.json      最新的預測（網站「🤖 Ultron AI」頁、AI聚集地的 ultron 工具讀這個）
   ultron-hist.json 過去的預測＋到期後實際的結果（算命中率用）
@@ -18,15 +18,22 @@ import pandas as pd
 import torch
 from model import Kronos, KronosTokenizer, KronosPredictor
 
-SYMS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XAUUSDT']
-TFS = {                       # 週期：一根幾毫秒、往後預測幾根（15 分鐘線看 4 小時、1 小時線看 1 天）
-    '15m': {'ms': 15 * 60000, 'h': 16},
-    '1h': {'ms': 60 * 60000, 'h': 24},
+TOP_N = 15                    # 市值前幾大（CoinGecko 排名，去掉穩定幣、包裝幣；Bitunix 沒上架的跳過、往後補）
+EXTRA = ['XAUUSDT']           # 另外固定加的：黃金
+FALLBACK = ['BTC', 'ETH', 'XRP', 'BNB', 'SOL', 'DOGE', 'TRX', 'ADA', 'LINK', 'AVAX', 'SUI', 'XLM', 'HBAR', 'TON', 'LTC', 'BCH', 'DOT', 'UNI']   # CoinGecko 讀不到時用
+NOT_COIN = {'USDT', 'USDC', 'USDE', 'DAI', 'FDUSD', 'USDS', 'PYUSD', 'TUSD', 'USD1', 'USDD', 'BUIDL', 'USDX', 'RLUSD', 'USDF', 'USDG', 'USDTB', 'SUSDE', 'SUSDS', 'BSC-USD',
+            'WBTC', 'WETH', 'WBETH', 'WEETH', 'STETH', 'WSTETH', 'CBBTC', 'RETH', 'METH', 'LBTC', 'SOLVBTC', 'JITOSOL', 'BNSOL', 'XAUT', 'PAXG', 'LEO', 'FIGR_HELOC'}
+SYMS = []                     # 每次執行開始時決定（main → pick_syms）
+TFS = {                       # 週期：一根幾毫秒、往後預測幾根、多久算一次
+    '15m': {'ms': 15 * 60000, 'h': 16},          # 未來 4 小時，每 15 分鐘
+    '1h': {'ms': 60 * 60000, 'h': 24},           # 未來 24 小時，每小時
+    '4h': {'ms': 4 * 60 * 60000, 'h': 12},       # 未來 2 天，每 4 小時
 }
+SLOW = ['1h', '4h']           # 這兩個一輪只算其中一個（同時到期就錯開到下一輪），避免一輪超過 15 分鐘
 LOOKBACK = 512                # Kronos-small 一次最多看 512 根
 PATHS = 8                     # 每個幣模擬 8 條可能的走勢：看幾條往上＝上漲機率，中位數＝預測價
 MODEL, TOKENIZER = 'NeoQuasar/Kronos-small', 'NeoQuasar/Kronos-Tokenizer-base'
-HIST_DAYS = 14
+HIST_DAYS = 8
 UA = {'User-Agent': 'ultron-ai/1.0'}
 T0 = time.time()
 
@@ -52,6 +59,7 @@ def kl_bitunix(sym, tf, n):
     for _ in range(math.ceil(n / 200) + 1):
         url = f'https://fapi.bitunix.com/api/v1/futures/market/kline?symbol={sym}&interval={tf}&limit=200' + (f'&endTime={end}' if end else '')
         r = get_json(url)
+        time.sleep(0.15)                                           # 別打太快（一輪要抓幾十個幣）
         if not r or r.get('code') != 0 or not isinstance(r.get('data'), list) or not r['data']:
             if out:
                 break
@@ -69,6 +77,37 @@ def kl_bitunix(sym, tf, n):
 def kl_binance_spot(sym, tf, n):
     a = get_json(f'https://data-api.binance.vision/api/v3/klines?symbol={sym}&interval={tf}&limit={n}')
     return [(int(x[0]), float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[5]), float(x[7])) for x in a]
+
+
+def pick_syms():
+    """市值前 TOP_N 大、而且 Bitunix 有合約的幣（每次執行開始時選一次）"""
+    have = set()
+    try:
+        r = get_json('https://fapi.bitunix.com/api/v1/futures/market/tickers')
+        have = {str(x.get('symbol') or '') for x in (r.get('data') or [])}
+    except Exception as e:
+        log('Bitunix 幣種清單讀取失敗', e)
+    cands = []
+    try:
+        a = get_json('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=60&page=1', timeout=20)
+        cands = [str(x.get('symbol') or '').upper() for x in a]
+        log('CoinGecko 市值排名', ' '.join(cands[:30]))
+    except Exception as e:
+        log('CoinGecko 讀取失敗，用內建清單', e)
+    if len(cands) < TOP_N:
+        cands = FALLBACK
+    out = []
+    for c in cands:
+        if c in NOT_COIN or c.startswith('USD') or not c.isalnum():
+            continue
+        sym = c + 'USDT'
+        if have and sym not in have:
+            continue
+        if sym not in out:
+            out.append(sym)
+        if len(out) >= TOP_N:
+            break
+    return out + [x for x in EXTRA if x not in out and (not have or x in have)]
 
 
 SRC_OK = {}                   # 每個幣記住上次成功的資料源，下次先用它
@@ -208,6 +247,8 @@ def main():
         cur = json.load(open(os.path.join(OUT_DIR, 'ultron.json')))
     except Exception:
         pass
+    SYMS[:] = pick_syms()
+    log('這次預測的幣', ' '.join(SYMS))
     torch.set_num_threads(os.cpu_count() or 2)
     P = load()
     rnd = 0
@@ -228,11 +269,17 @@ def main():
 
 
 def one_round(P, cur, hist):
+    t_round = time.time()
     if True:
         errs = {}
-        cur.update({'name': 'Ultron AI', 'model': 'Kronos-small', 'paths': PATHS, 'note': '只是參考：模型用過去 512 根 K 線推算接下來的走勢，不會影響自動下單'})
+        cur.update({'name': 'Ultron AI', 'model': 'Kronos-small', 'paths': PATHS, 'syms': SYMS, 'tfs': {k: v['h'] for k, v in TFS.items()}, 'note': '只是參考：模型用過去 512 根 K 線推算接下來的走勢，不會影響自動下單'})
         cur.setdefault('s', {})
-        for tf in TFS:
+        for k in [k for k in cur['s'] if k not in SYMS]:            # 掉出前 15 名的幣：拿掉
+            del cur['s'][k]
+        now = int(time.time() * 1000)
+        due = lambda tf: any(now >= (cur['s'].get(s, {}).get(tf) or {}).get('t', 0) + TFS[tf]['ms'] + 20000 for s in SYMS)   # 有任何一個幣出現新的一根
+        slow = sorted([tf for tf in SLOW if due(tf)], key=lambda tf: min(((cur['s'].get(s, {}).get(tf) or {}).get('at', 0) for s in SYMS), default=0))[:1]   # 最久沒更新的先算
+        for tf in ['15m'] + slow:
             ms = TFS[tf]['ms']
             series = {}
             for sym in SYMS:
@@ -247,18 +294,21 @@ def one_round(P, cur, hist):
                 except Exception as e:
                     errs[f'{sym} {tf}'] = str(e)[:300]
                     log('K 線讀取失敗', sym, tf, e)
-            if not series:
-                continue
-            try:
-                res = predict(P, tf, series)
-            except Exception as e:
-                errs[tf] = str(e)[:300]
-                log('預測失敗', tf, e)
-                continue
-            for sym, r in res.items():
-                r['at'] = int(time.time() * 1000)
-                cur['s'][sym][tf] = r
-                hist.append({'s': sym, 'tf': tf, 't': r['t'], 'due': r['due'], 'last': r['last'], 'end': r['end'], 'up': r['up']})
+            keys = list(series)
+            for i in range(0, len(keys), 4):                       # 4 個幣一組算（省記憶體）；1h／4h 快超過時間就把剩下的留到下一輪
+                if tf != '15m' and time.time() - t_round > 690:
+                    log(tf, '時間不夠，剩下', len(keys) - i, '個幣留到下一輪')
+                    break
+                try:
+                    res = predict(P, tf, {k: series[k] for k in keys[i:i + 4]})
+                except Exception as e:
+                    errs[tf] = str(e)[:300]
+                    log('預測失敗', tf, e)
+                    continue
+                for sym, r in res.items():
+                    r['at'] = int(time.time() * 1000)
+                    cur['s'][sym][tf] = r
+                    hist.append({'s': sym, 'tf': tf, 't': r['t'], 'due': r['due'], 'last': r['last'], 'end': r['end'], 'up': r['up']})
         cutoff = int(time.time() * 1000) - HIST_DAYS * 86400000
         hist[:] = [x for x in hist if x['due'] > cutoff]
         cur['score'] = score(hist)
