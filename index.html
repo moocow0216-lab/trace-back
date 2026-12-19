@@ -836,7 +836,7 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .gdfoot{display:grid;grid-template-columns:1fr 2fr;gap:10px}.gdfoot.one{grid-template-columns:1fr}.gdfoot .gdbtn{min-height:48px;border-radius:12px}
 /* 🤖 Ultron AI */
 .ult{max-width:1100px;margin:0 auto}
-.ult .ulthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}.ult .ulthead h2{margin:0;font-size:20px}.ult .ulthead .btn{margin-left:auto}
+.ult .ulthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}.ult .ulthead h2{margin:0;font-size:20px}.ult .ulthead .btn{margin-left:auto}.ult .ulthead .btn+.btn{margin-left:0}
 .ult .ultnote{font-size:13px;color:var(--muted,#a8a08c);margin:4px 0 8px;line-height:1.55}
 .ult .ultsc{font-size:13px;padding:8px 10px;border:1px solid #3a3222;border-radius:10px;background:rgba(212,175,55,.06);margin-bottom:10px;line-height:1.7}
 .ult .ultgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
@@ -851,7 +851,7 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .ult .ulttabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.ult .ulttabs .btn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;padding:6px 12px}.ult .ulttabs .btn small{font-size:11px;opacity:.75}.ult .ulttabs .btn.on{border-color:#d4af37!important;background:rgba(212,175,55,.22)!important;color:#f5d77a!important;box-shadow:0 0 0 1px #d4af37 inset}
 .ult .ultcard[data-sym]{cursor:pointer;transition:border-color .15s,transform .15s}.ult .ultcard[data-sym]:hover,.ult .ultcard[data-sym]:focus-visible{border-color:#d4af37;outline:none;transform:translateY(-1px)}
 .ult .ultmore{margin-top:7px;padding-top:6px;border-top:1px dashed #3a3222;font-size:12px;color:#d4af37}
-.wxult{color:#f5d77a;text-decoration:none;border-bottom:1px dashed #d4af37;cursor:pointer}.wxult:hover{color:#fff}
+.wxult{display:inline-block;color:#f5d77a;text-decoration:none;border:1px solid #d4af37;border-radius:6px;padding:1px 7px;margin-left:2px;line-height:1.5;cursor:pointer;transition:background .15s,color .15s}.wxult:hover,.wxult:focus-visible{background:rgba(212,175,55,.18);color:#fff;outline:none}
 .ultdlg{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}.ultdlg[hidden]{display:none}
 body.ultdlg-on{overflow:hidden}
 .ultdbox{width:min(760px,100%);background:#14110c;border:1px solid #6b5a2e;border-radius:14px;padding:14px 16px;color:#eee;box-shadow:0 12px 40px rgba(0,0,0,.6)}
@@ -4576,7 +4576,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-19f';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-20a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -8449,7 +8449,7 @@ function warRender() {
   const D = warData(), K = warCards(D);
   if (!$('wxScene')) {                                 // 第一次：畫外框；之後只更新內容（動畫不中斷）
     box.innerHTML = `<div class="wx">
-      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單 × <a href="#" class="wxult" title="打開 Ultron AI（K 線預測）">🤖 Ultron AI</a></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
+      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單 × <a href="#" class="wxult" title="打開 Ultron AI（K 線預測）">Ultron AI</a></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
       <div class="wxcards" id="wxCards"></div>
       <div class="wxx" id="wxX"></div>
       <div class="wxmid"><div class="wxscene"><div class="wxtick" id="wxTick"></div><canvas id="wxScene" aria-label="作戰室動畫：中間是金色核心，8 個角色是金邊終端機模組，用電路走線接到核心；接力時金色資料封包沿著走線從一個角色經過核心傳到下一個"></canvas></div>
@@ -10226,6 +10226,31 @@ function ultView(r, tf) {
     <div class="ultrow"><span>預測到這個時間</span><b>${fmtT(r.due)}</b></div>
     <div class="ultrow tlmut"><span>算的時候價格 ${fpx(r.last)}</span><span>${fmtT(r.at || r.t)}（${ultAgo(r.at || r.t)}）</span></div></div>`;
 }
+/* 🔒 Ultron AI 密碼鎖（跟 K 線圖的鎖一樣，密碼分開）：擁有者第一次打開時設定密碼；每個人每次開瀏覽器要輸入一次 */
+const ULK = { on: false, owner: false };
+async function ultGate() {
+  let st; try { st = await srvFetch('/api/chartlock', { op: 'status', which: 'ultron' }); } catch (e) { st = { on: false }; }
+  ULK.on = !!st.on; ULK.owner = !!st.owner;
+  if (!st.on || sessionStorage.getItem('ultUnlocked') === '1') return true;
+  const host = $('mnpUltron'), setPw = st.owner && !st.hasPw;
+  host.innerHTML = `<div class="kllock" id="ultLock"><div class="kllockbox" role="dialog" aria-labelledby="ultLockT"><div class="kllockic" aria-hidden="true">🔒</div><h3 id="ultLockT">Ultron AI</h3>
+    <p>${setPw ? '你是擁有者，請先設定解鎖密碼（之後打開 Ultron AI 都要輸入這組密碼）。' : '這一頁目前鎖住了，輸入密碼才能使用。'}</p>
+    <input id="ultLockPw" type="password" autocomplete="${setPw ? 'new-password' : 'current-password'}" placeholder="${setPw ? '設定密碼（至少 4 個字）' : '輸入密碼'}" aria-label="密碼">
+    ${setPw ? '<input id="ultLockPw2" type="password" autocomplete="new-password" placeholder="再輸入一次" aria-label="再輸入一次密碼">' : ''}
+    <button class="btn primary" id="ultLockGo">${setPw ? '設定密碼並解鎖' : '解鎖'}</button><p class="kllockmsg" id="ultLockMsg" role="alert"></p></div></div>`;
+  return new Promise(res => {
+    const go = async () => { const pw = $('ultLockPw').value, m = $('ultLockMsg');
+      try { if (setPw) { if (pw.length < 4) throw new Error('密碼至少 4 個字'); if (pw !== $('ultLockPw2').value) throw new Error('兩次輸入的密碼不一樣'); await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', pw, on: true }); }
+        await srvFetch('/api/chartlock', { op: 'unlock', which: 'ultron', pw }); sessionStorage.setItem('ultUnlocked', '1'); res(true); } catch (e) { m.textContent = e.message; } };
+    $('ultLockGo').onclick = go; $('ultLockPw').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('ultLockPw').focus(), 50);
+  });
+}
+async function ultLockMenu() {                          // 擁有者：重新鎖住、改密碼、關閉鎖
+  const a = prompt(`Ultron AI 密碼鎖目前：${ULK.on ? '開啟' : '關閉'}\n\n輸入數字：\n1 = 現在重新鎖住\n2 = 修改解鎖密碼\n3 = ${ULK.on ? '關閉鎖（大家都能直接看）' : '開啟鎖'}`, ''); if (!a) return;
+  try { if (a === '1') { await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', on: true }); sessionStorage.removeItem('ultUnlocked'); ULK.on = true; mnOpen('ultron'); }
+    if (a === '2') { const pw = prompt('新的解鎖密碼（至少 4 個字）：'); if (pw) { await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', pw }); alert('已修改'); } }
+    if (a === '3') { const r = await srvFetch('/api/chartlock', { op: 'set', which: 'ultron', on: !ULK.on }); ULK.on = r.on; if (r.on) sessionStorage.removeItem('ultUnlocked'); alert(r.on ? '已開啟密碼鎖' : '已關閉密碼鎖，大家都能直接看'); if (r.on) mnOpen('ultron'); } } catch (e) { alert(e.message); }
+}
 async function ultLoad(force) {
   const host = $('mnpUltron'); if (!host) return;
   let d; try { d = await ultGet(force); } catch (e) { host.innerHTML = `<div class="ult"><h2>🤖 Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
@@ -10234,7 +10259,7 @@ async function ultLoad(force) {
   const scTxt = (tf, sym) => { const a = (sc[tf] || {})[sym || 'all']; return a ? `方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : '還在累積（預測到期才對得了答案）'; };
   const scOne = (tf, sym) => { const a = (sc[tf] || {})[sym]; return a ? `<div class="ultrow tlmut"><span>這個幣最近 7 天</span><span>猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）</span></div>` : ''; };
   host.innerHTML = `<div class="ult">
-    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span><button class="btn" id="ultRe">↻ 重新整理</button></div>
+    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span>${ULK.owner ? '<button class="btn" id="ultLk" title="重新鎖住、改密碼、關閉鎖">🔒 密碼鎖</button>' : ''}<button class="btn" id="ultRe">↻ 重新整理</button></div>
     ${stale ? '<p class="mnmsg bad">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}
     <p class="ultnote">用過去 512 根 K 線，模擬 ${d.paths || 8} 條可能的走勢：「幾成往上」＝有幾條收在現價之上，預測價＝這些走勢的中間值。<b>只是參考，不會影響任何自動下單。</b></p>
     <div class="ulttabs" role="tablist">${Object.keys(ULT_TF).map(k => `<button class="btn${k === tf ? ' on' : ''}" role="tab" aria-selected="${k === tf}" data-tf="${k}">${ULT_TF[k][0]}<small>${ULT_TF[k][1]}・${ULT_TF[k][2]}更新</small></button>`).join('')}</div>
@@ -10243,6 +10268,7 @@ async function ultLoad(force) {
     ${d.err && Object.keys(d.err).length ? `<p class="tlmut" style="margin-top:8px">⚠ 這一輪有問題：${esc(Object.entries(d.err).map(([k, v]) => k + '：' + v).join('；').slice(0, 400))}</p>` : ''}
   </div>`;
   $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
+  if ($('ultLk')) $('ultLk').onclick = ultLockMenu;
   host.querySelectorAll('.ultcard[data-sym]').forEach(c => { c.onclick = () => ultDetail(c.dataset.sym); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ultDetail(c.dataset.sym); } }; });
   if ($('ultDlg') && !$('ultDlg').hidden) { const o = $('ultDlg').querySelector('h3'); if (o) { const k = Object.keys(S).find(k => o.textContent.startsWith(ultSym(k))); if (k) ultDetail(k); } }   // 開著明細時資料更新：跟著更新
   host.querySelectorAll('.ulttabs [data-tf]').forEach(b => b.onclick = () => { ULT.tf = b.dataset.tf; try { localStorage.setItem('ultTf', ULT.tf); } catch (e) {} ultLoad(); });
@@ -10303,7 +10329,7 @@ function ultDetail(sym) {
 document.addEventListener('click', e => {               // 戰情室標語的「🤖 Ultron AI」：打開 Ultron AI 頁
   if (e.target.closest && e.target.closest('.wxult')) { e.preventDefault(); mnOpen('ultron'); }
 });
-window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron') ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
+window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron' && !$('ultLock')) ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 async function aihubUltron(a) {                        // 給 AI 看的文字版
   const d = await ultGet(); const S = d.s || {}, want = String(a || '').toUpperCase().replace(/[^A-Z]/g, '');
   const keys = Object.keys(S).filter(k => want ? (k === want || k === want + 'USDT' || (want === 'GOLD' || want === 'XAU') && k === 'XAUUSDT') : k === 'BTCUSDT' || k === 'ETHUSDT');   // 沒指定幣：只給 BTC、ETH（全部太長），要別的幣用 [[ultron SOL]]
@@ -10462,7 +10488,9 @@ async function aihubTool(name, args) {                  // 回傳 { text, img?, 
     case 'eco': return { text: '【經濟數據】' + (SRVECO ? aiJ(SRVECO, 5000) : '（伺服器還沒給經濟數據）') };
     case 'market': return { text: await aihubMarketSummary() };
     case 'news': return { text: aihubNewsSummary() };
-    case 'ultron': return { text: await aihubUltron(A[0]) };
+    case 'ultron': { let lk = { on: false }; try { lk = await srvFetch('/api/chartlock', { op: 'status', which: 'ultron' }); } catch (e) {}
+      if (lk.on && !lk.owner && sessionStorage.getItem('ultUnlocked') !== '1') return { err: 'Ultron AI 目前鎖住了，先到「Ultron AI」頁輸入密碼解鎖一次再試' };
+      return { text: await aihubUltron(A[0]) }; }
     case 'chart': { const r = await aihubChart(A[0], A[1]); return r.err ? { err: r.err } : { text: r.text, img: r.img, title: r.title }; }
   }
   return { err: '沒有這個工具：' + name };
@@ -10616,7 +10644,7 @@ function mnOpen(k) {
     if (!OWN() && $('aihubCfg')) $('aihubCfg').hidden = true;
   }
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
-  if (k === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'ultron' && document.visibilityState === 'visible') ultLoad(); }, 60000); }   // 🤖 Ultron AI：每分鐘看一次有沒有新預測
+  if (k === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultGate().then(ok => { if (ok && MN_PAGE === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultLoad(); } }); TL.timer = setInterval(() => { if (MN_PAGE === 'ultron' && document.visibilityState === 'visible' && !$('ultLock')) ultLoad(); }, 60000); }   // 🤖 Ultron AI：每分鐘看一次有沒有新預測
   if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
   try { if (k === 'cards') { $('qSidePanel').hidden = false; renderCards(); } if (k === 'hist') { $('qTabPanel').hidden = false; hSeg(HSEG.tab); } if (k === 'stats' || k === 'eq') { EQC = null; renderHist(); } } catch (e) { console.error(e); }   // 重畫出錯也要照樣打開頁面
