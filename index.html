@@ -4544,7 +4544,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-19a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-19b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5301,6 +5301,8 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
   ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['aihub', '🤖', 'AI聚集地', 'mnpAihub', '#4f8df5', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+const MN_HIDE = ['kline', 'heat'];                  // 🙈 擁有者要求拿掉（2026-12-19）：🕯 K 線圖、🔥 熱力圖不放在選單和說明裡。程式還留著：AI聚集地 看圖表（chart 工具）會在背景用 K 線圖拍圖
+const MN_VIS = () => MN_ITEMS.filter(x => !MN_HIDE.includes(x[0]));
 const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（🤖 AI聚集地改成每位登入者都能用、各自私人聊天室）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
@@ -9590,8 +9592,8 @@ function mnInit() {
   const TP = $('qTabPanel'); $('hSeg').after($('qFind').parentElement); TP.appendChild($('mnpToolH')); TP.appendChild($('hSrxH'));
   $('qTabCards').parentElement.hidden = true; H.hidden = false;   // 主畫面不再有分頁；統計照樣在背景計算
   let n = 0, grp = '';
-  $('mnList').innerHTML = '<i class="mnpill" aria-hidden="true"></i>' + MN_ITEMS.map(([k, ic, t, , col, g]) => `${g !== grp ? `<div class="mngrp">${(grp = g)}</div>` : ''}<button class="mnitem${k === 'tool' ? ' fire' : ''}" data-k="${k}" style="--mc:${col}"><span class="mnno">${String(++n).padStart(2, '0')}</span><span class="mnic" aria-hidden="true">${ic}</span>${t}</button>`).join('');
-  grp = ''; $('mnRail').innerHTML = '<span class="rlogo" aria-hidden="true">Q</span><i class="mnpill" aria-hidden="true"></i>' + MN_ITEMS.map(([k, ic, t, , , g]) => `${g !== grp ? (grp ? '<span class="rsep"></span>' : '') + ((grp = g), '') : ''}<button type="button" data-k="${k}" data-tip="${t}" aria-label="${t}"><span aria-hidden="true">${ic}</span></button>`).join('');
+  $('mnList').innerHTML = '<i class="mnpill" aria-hidden="true"></i>' + MN_VIS().map(([k, ic, t, , col, g]) => `${g !== grp ? `<div class="mngrp">${(grp = g)}</div>` : ''}<button class="mnitem${k === 'tool' ? ' fire' : ''}" data-k="${k}" style="--mc:${col}"><span class="mnno">${String(++n).padStart(2, '0')}</span><span class="mnic" aria-hidden="true">${ic}</span>${t}</button>`).join('');
+  grp = ''; $('mnRail').innerHTML = '<span class="rlogo" aria-hidden="true">Q</span><i class="mnpill" aria-hidden="true"></i>' + MN_VIS().map(([k, ic, t, , , g]) => `${g !== grp ? (grp ? '<span class="rsep"></span>' : '') + ((grp = g), '') : ''}<button type="button" data-k="${k}" data-tip="${t}" aria-label="${t}"><span aria-hidden="true">${ic}</span></button>`).join('');
   [...$('mnList').children].forEach((el, i) => el.style.setProperty('--i', i));
   for (const id of ['qModePat', 'qModeNews', 'qModeBt', 'qModeHeat', 'qGuideBtn', 'qSrvBtn', 'qLtCfgBtn', 'qLogout']) if ($(id)) $(id).hidden = true;   // 選單裡有的，主畫面不再放
   document.body.classList.add('mn');
@@ -10203,7 +10205,7 @@ function aihubNewsSummary() {   // 📰 加密新聞＋幣安鯨魚大單
 }
 async function aihubChart(sym, tf0) {   // 📈 把「🕯 K 線圖」（含自己畫的線、指標）拍成圖片＋整理成文字給 AI 看；sym／tf0：AI 指定要看哪個幣、哪個週期（不給＝K 線圖目前開的）
   let lk = { on: false }; try { lk = await srvFetch('/api/chartlock', { op: 'status' }); } catch (e) {}
-  if (lk.on && sessionStorage.getItem('klUnlocked') !== '1') return { err: 'K 線圖目前鎖住了，先到「🕯 K 線圖」輸入密碼解鎖一次再試' };
+  if (lk.on && !OWN() && sessionStorage.getItem('klUnlocked') !== '1') return { err: 'K 線圖目前鎖住了，先到「🕯 K 線圖」輸入密碼解鎖一次再試' };
   const pg = $('mnpKline'), wr = pg.closest('.mnpage') || pg, off = MN_PAGE !== 'kline', css = wr.style.cssText, hid = wr.hidden, hid2 = pg.hidden;
   if (off) { wr.hidden = false; pg.hidden = false; wr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1100px;height:680px;max-width:none;display:flex;flex-direction:column;visibility:visible;pointer-events:none'; }   // K 線圖沒開著：在畫面外面偷偷畫一張
   const klEl = () => pg.querySelector('.kl'), prev = [KL.sym, KL.tf];
@@ -10261,15 +10263,15 @@ function aiJ(o, max = 6000) {                           // 給 AI 看的 JSON：
   const s = JSON.stringify(f(o, 0)); return s.length > max ? s.slice(0, max) + '…（太長，後面截掉了）' : s;
 }
 const AIHUB_GUIDE = () => `QEVRAX 是一套加密貨幣合約（Bitunix 實盤／模擬盤）自動交易系統，伺服器 24 小時掃描、自動下單、發 Discord 通知。選單頁面：
-` + MN_ITEMS.filter(x => !MN_OWNER.includes(x[0]) || OWN()).map(x => `・${x[1]} ${x[2]}（${x[5]}）`).join('\n') + `
+` + MN_VIS().filter(x => !MN_OWNER.includes(x[0]) || OWN()).map(x => `・${x[1]} ${x[2]}（${x[5]}）`).join('\n') + `
 重點功能：
 ・一般訊號（CVD 訊號卡片）：掃描器找到的進場訊號，自動開倉，浮盈到達成功線後鎖利、浮虧到失敗線止損、最長持有時間到期平倉。
 ・🗡 特級咒具：4H→15M、1H→5M 的高勝率進場，自己的出場規則（到 1:1 先平一部分、剩下套保跟）。
 ・🔮 仙人指路：18D→日、日→3H 兩種模式，止損用 K8 影線（或 0.6），到 2.5R 止損移到開倉價（保本），5R 出 50%、6R 出 30%、8R 出 20%，18D 出現反向吞噬全出；跟 BTC 走勢相似度 30% 以上不下單。
 ・🔔 額外進場：其他來源的訊號。
 ・📈 資金曲線、🎯 成功率、📋 歷史紀錄、💵 資金進出紀錄：績效統計。
-・🕯 K 線圖：使用者自己做的圖表，可以畫線、加指標（含 Pine 腳本）。
-・🔥 熱力圖、📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
+・📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
+・（🕯 K 線圖、🔥 熱力圖已經從選單拿掉；要看圖表用 chart 工具，系統會在背景畫圖給你）
 ・📅 經濟數據：美國重要數據公布前後會暫停開單，公布後判斷利多／利空。`;
 async function aihubTool(name, args) {                  // 回傳 { text, img?, err? }
   const A = String(args || '').trim().split(/\s+/).filter(Boolean), now = Date.now();
@@ -10414,6 +10416,7 @@ function hSeg(t) {                                     // 歷史紀錄：交易�
 }
 $('hSegTr').onclick = () => hSeg('tr'); $('hSegTl').onclick = () => hSeg('tl'); $('hSegX').onclick = () => hSeg('x');
 function mnOpen(k) {
+  if (MN_HIDE.includes(k)) return;                     // 🙈 已拿掉的頁面（K 線圖、熱力圖）：其他地方的按鈕也不會再打開
   mnDrawer(false);
   if (k !== 'srx') srxFluxStop();                      // 🧲 離開仙人指路就停掉磁通動畫，避免背景一直跑
   if (k === 'toolh') { HSEG.tab = 'tl'; k = 'hist'; }   // 舊的「特級咒具歷史」：併進歷史紀錄
@@ -11076,7 +11079,7 @@ $('ann_go').onclick = async () => {
 };
 $('nwAll').onclick = () => { $('nwDlg').close(); GD.news = true; GD.newsNext = true; gdOpen(0); };
 /* ---------- 📖 使用說明書：功能介紹（頁數依權限：有特級咒具權限多一頁） ---------- */
-const gdPages = () => SPONLY ? ['dc', 'f6', 'war', 'f2', 'f3', 'f5', 'kl1', 'kl2', 'kl3', 'done'] : ['api', 'dc', 'fund', 'tp', 'f1', 'war', 'f2', 'f3', 'f4', 'f5', 'kl1', 'kl2', 'kl3', 'bill', ...(SRVLT.toolOk ? ['f6'] : []), 'done'];
+const gdPages = () => SPONLY ? ['dc', 'f6', 'war', 'f2', 'f3', 'done'] : ['api', 'dc', 'fund', 'tp', 'f1', 'war', 'f2', 'f3', 'f4', 'bill', ...(SRVLT.toolOk ? ['f6'] : []), 'done'];
 function gdPage2(p) {
   if (p === 'fund') return gdPage('fund') + gdTip('投入資金就是起始本金：之後改投入資金，過去的盈虧會照算進去。帳戶的錢不夠時會提醒「資金不足」；不想讓自動交易用了，可以在設定裡「收回資金」。');
   if (p === 'f1') return `<div class="gdmock"><div class="gd2"><span class="gdbtn pri fake">▶ 開始交易</span><span class="gdbtn red fake">一鍵平倉（自動單）</span></div>
@@ -11093,7 +11096,7 @@ function gdPage2(p) {
     ${gdPt('<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>', SPONLY ? '<b>「☰ 選單 → 回測數據」</b>：用過去的資料看特級咒具的規則以前會賺還是賠，也有 BTC 急漲急跌統計。' : '<b>「☰ 選單 → 回測數據」</b>：用過去的資料看這套規則以前會賺還是賠。')}`;
   if (p === 'f3') { const DS = { pos: '持倉、開始／暫停交易、一鍵平倉', tool: SPONLY ? 'FVG／OB 回踩策略的卡片和特級交易（前面有一頁介紹）' : SRVLT.toolOk ? 'FVG／OB 回踩策略的卡片和特級交易（後面有一頁介紹）' : '開發中的新功能，需要擁有者給的密碼', xent: 'CRT 進場、8AM 開盤訂單流、AVWAP 回踩三套通知，分頁各自選幣和查詢，可以設定自己的 Discord 頻道', cards: '系統找到的進場機會', stats: SPONLY ? '特級交易的成功率、做多做空' : '實盤和訊號模擬的成功率', eq: SPONLY ? '特級交易的資金曲線（報酬率）' : '資金曲線（一般、特級、綜合）', hist: '每一筆交易的紀錄，可以匯出 CSV', bt: SPONLY ? '特級咒具回測、BTC 急漲急跌統計' : '回測、回測報告、BTC 急漲急跌統計', kline: '多格 K 線圖、畫圖、指標、Pine 編輯器、回放（後面有三頁介紹）', heat: '市場漲跌、資金費率、清算地圖', pat: '畫出走勢，找歷史上相似的段落', news: '新聞列表和新聞星圖', whale: '幣安的即時大單', bill: SPONLY ? '審核註冊：邀請人、待審核、全部帳號（只有擁有者和管理員看得到）' : '方案、付款、付款紀錄、退款（後面有一頁介紹）', set: 'Bitunix API、Discord 通知、交易設定、收回資金、改密碼', guide: '就是這份說明書，還有更新紀錄' };
     return `<h2>右上角「☰ 選單」</h2><p class="gdsub">主畫面只放作戰室、持倉和成功率，其他功能都在右上角的選單裡，依「交易、數據、市場、其他」分類。</p>
-    ${MN_ITEMS.map(([k, i, t]) => `<div class="gdfeat"><span class="gdic" style="font-size:20px;text-align:center" aria-hidden="true">${i}</span><div><b>${t}</b><p>${DS[k] || ''}</p></div></div>`).join('')}`; }
+    ${MN_VIS().map(([k, i, t]) => `<div class="gdfeat"><span class="gdic" style="font-size:20px;text-align:center" aria-hidden="true">${i}</span><div><b>${t}</b><p>${DS[k] || ''}</p></div></div>`).join('')}`; }
   if (p === 'f4') return gdPage('f1').replace('每 10 秒掃描幣安', '<b>「☰ 選單 → 訊號卡片」</b>：每 10 秒掃描幣安');
   if (p === 'f5') return gdPage('f4').replace('<h2>熱力圖：一眼看懂整個市場</h2>', '<h2>熱力圖：一眼看懂整個市場</h2><p class="gdsub">在「☰ 選單 → 熱力圖」。</p>') + gdTip('最上方的黃框是美國重要經濟數據，有高影響數據時，自動交易在<b>公布前後各 4 小時不開新單</b>，其他時間照常。Discord 會通知自動單的開倉、鎖利、平倉，手動單不通知。');
   if (p === 'f6') return `<div class="gdmock" style="border-color:#7f1d1d"><div class="gdmrow"><b>🗡 特級咒具</b><span class="gdchip" style="border-color:#f5c542;color:#f5c542">FVG／OB 回踩</span><span class="gdchip">4H→15M</span><span class="gdchip">1H→5M</span></div></div>
@@ -13005,7 +13008,7 @@ function csSettleHtml() {
 }
 /* 📝 常見問題編輯（擁有者） */
 function csActOpts(cur) {                               // 所有頁面都能選：照選單的分組列出來
-  const G = {}; for (const [k, ic, t, , , g] of MN_ITEMS) (G[g] = G[g] || []).push([`p:${k}`, `${ic} ${t}`]);
+  const G = {}; for (const [k, ic, t, , , g] of MN_VIS()) (G[g] = G[g] || []).push([`p:${k}`, `${ic} ${t}`]);
   const o = (v, n) => `<option value="${esc(v)}"${cur === v ? ' selected' : ''}>${esc(n)}</option>`;
   return o('', '不放按鈕') + Object.entries(G).map(([g, L]) => `<optgroup label="網站頁面・${esc(g)}">${L.map(([v, n]) => o(v, n)).join('')}</optgroup>`).join('')
     + `<optgroup label="其他">${o('reg', '🎟 註冊頁（邀請碼，另開分頁）')}${o('fb', '📮 寫給客服（問題與反饋）')}</optgroup>`;
