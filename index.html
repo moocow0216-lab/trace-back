@@ -834,6 +834,21 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .gddone{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.gdcheck{width:64px;height:64px;border-radius:32px;background:#262420;border:2px solid #e0bd5e;color:#e0bd5e;display:flex;align-items:center;justify-content:center}
 .gdbox.sum{padding:4px 16px;gap:0}.gdsum{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid #352e22}.gdsum:last-child{border-bottom:none}.gdsum span{color:#d8d2c3}.gdsum b{text-align:right}
 .gdfoot{display:grid;grid-template-columns:1fr 2fr;gap:10px}.gdfoot.one{grid-template-columns:1fr}.gdfoot .gdbtn{min-height:48px;border-radius:12px}
+/* 🤖 Ultron AI */
+.ult{max-width:1100px;margin:0 auto}
+.ult .ulthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}.ult .ulthead h2{margin:0;font-size:20px}.ult .ulthead .btn{margin-left:auto}
+.ult .ultnote{font-size:13px;color:var(--muted,#a8a08c);margin:4px 0 8px;line-height:1.55}
+.ult .ultsc{font-size:13px;padding:8px 10px;border:1px solid #3a3222;border-radius:10px;background:rgba(212,175,55,.06);margin-bottom:10px;line-height:1.7}
+.ult .ultgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ult .ultcard{border:1px solid #3a3222;border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.18)}
+.ult .ultsym{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ult .ultsym b{font-size:17px}.ult .ultsym span{font-size:11px}
+.ult .ulttf{border-top:1px dashed #3a3222;padding-top:7px;margin-top:7px}
+.ult .ulth{font-size:12px;color:#d4af37;margin-bottom:3px}
+.ult .ultmain{display:flex;align-items:baseline;gap:10px;font-size:14px}.ult .ultmain>b{font-size:19px;font-variant-numeric:tabular-nums}
+.ult .ultprob{font-size:13px;margin:2px 0}
+.ult .up{color:#34d399}.ult .dn{color:#f87171}
+.ult .ultsp{display:block;width:100%;height:44px;margin:4px 0}
+.ult .ultrow{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.6}.ult .ultrow b{font-variant-numeric:tabular-nums;font-weight:600}
 /* 🔥 熱力圖 */
 .htmap{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#242322}
 .htc{position:absolute;box-sizing:border-box;border:1px solid rgba(0,0,0,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.15;transition:background-color .4s}
@@ -2631,6 +2646,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 <div id="mnpBill" class="mnbill"></div>
 <div id="mnpUprofit" class="mnuprofit"></div>
 <div id="mnpSrx" class="mnsrx"></div>
+<div id="mnpUltron" class="mnultron"></div>
 <div id="mnpAihub" class="mnaihub"><div class="aihubcfg" id="aihubCfg" hidden role="dialog" aria-label="排程看單通知"></div><iframe id="aihubFrame" title="AI聚集地" referrerpolicy="no-referrer"></iframe></div>
 <div id="mnpSetup" class="mnsetup"></div>
 <div id="mnpKline" class="mnkline"></div>
@@ -4544,7 +4560,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-19b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-19c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5299,7 +5315,7 @@ var MN_PAGE = '';
 const MN_ITEMS = [                                    // [代號, 圖示, 名稱, 頁面元素, 顏色, 分類]
   ['pos', '💼', '持倉', 'qBx', '#d4af37', '交易'], ['tool', '🗡', '特級咒具', 'mnpTool', '#ef4444', '交易'], ['xent', '🔔', '額外進場', 'mnpXent', '#a78bfa', '交易'], ['srx', '🔮', '仙人指路', 'mnpSrx', '#c084fc', '交易'], ['cards', '📡', '訊號卡片', 'qSidePanel', '#22d3ee', '交易'],
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
-  ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
+  ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['ultron', '🤖', 'Ultron AI', 'mnpUltron', '#ef4444', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
   ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['aihub', '🤖', 'AI聚集地', 'mnpAihub', '#4f8df5', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
 const MN_HIDE = ['kline', 'heat'];                  // 🙈 擁有者要求拿掉（2026-12-19）：🕯 K 線圖、🔥 熱力圖不放在選單和說明裡。程式還留著：AI聚集地 看圖表（chart 工具）會在背景用 K 線圖拍圖
 const MN_VIS = () => MN_ITEMS.filter(x => !MN_HIDE.includes(x[0]));
@@ -10157,6 +10173,65 @@ function aihubTradeSummary() {
   });
   return head + '\n' + lines.join('\n');
 }
+/* ---------- 🤖 Ultron AI：Kronos（K 線預測模型）每 15 分鐘預測 BTC／ETH／SOL／XAU（GitHub Actions 跑，結果在 ultron-data 分支）。只是參考，不影響自動下單 ---------- */
+const ULT = { d: null, at: 0, err: '', busy: null };
+const ULT_TF = { '15m': ['15 分鐘線', '未來 4 小時'], '1h': ['1 小時線', '未來 24 小時'] };
+async function ultGet(force) {                         // 讀最新的預測（快取 60 秒）
+  if (!force && ULT.d && Date.now() - ULT.at < 60000) return ULT.d;
+  if (ULT.busy) return ULT.busy;
+  ULT.busy = (async () => {
+    const h = location.hostname, rp = location.pathname.split('/').filter(Boolean)[0], ri = h.endsWith('github.io') && rp ? { owner: h.split('.')[0], repo: rp } : { owner: 'moocow0216-lab', repo: 'trace-back' };
+    let j = null;
+    try { const r = await fetch(`https://api.github.com/repos/${ri.owner}/${ri.repo}/contents/ultron.json?ref=ultron-data`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }); if (r.ok) j = await r.json(); } catch (e) {}
+    if (!j) { const r = await fetch(`https://raw.githubusercontent.com/${ri.owner}/${ri.repo}/ultron-data/ultron.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status === 404 ? 'Ultron AI 還沒有產生第一份預測（剛開始跑，大約 5～10 分鐘後再看）' : 'Ultron AI 讀取失敗 HTTP ' + r.status); j = await r.json(); }
+    ULT.d = j; ULT.at = Date.now(); ULT.err = ''; return j;
+  })().finally(() => { ULT.busy = null; });
+  return ULT.busy;
+}
+const ultSym = s => s === 'XAUUSDT' ? '黃金 XAU' : s.replace(/USDT$/, '');
+const ultPct = x => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(2)}%`;
+const ultAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : `${Math.floor(m / 60)} 小時 ${m % 60} 分前`; };
+function ultSpark(r) {                                 // 預測路徑的小折線（虛線＝現價）
+  const P = [r.last, ...(r.path || [])], lo = Math.min(...P, r.lo || Infinity), hi = Math.max(...P, r.hi || -Infinity), w = 160, h = 44, pad = 3;
+  const y = v => hi === lo ? h / 2 : pad + (hi - v) / (hi - lo) * (h - pad * 2), x = i => i / (P.length - 1) * w;
+  const col = r.chg >= 0 ? '#34d399' : '#f87171';
+  return `<svg class="ultsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(r.last)}" y2="${y(r.last)}" stroke="#6b5a2e" stroke-dasharray="3 3"/><polyline fill="none" stroke="${col}" stroke-width="2" points="${P.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/></svg>`;
+}
+function ultView(r, tf) {
+  if (!r) return `<div class="ulttf"><div class="ulth">${ULT_TF[tf][0]}・${ULT_TF[tf][1]}</div><p class="tlmut">還沒有預測</p></div>`;
+  const up = r.up >= 0.5, pr = Math.round((up ? r.up : 1 - r.up) * 100), col = r.chg >= 0 ? 'up' : 'dn';
+  const lean = pr >= 75 ? '偏強' : pr >= 60 ? '略偏' : '看不出方向';
+  return `<div class="ulttf"><div class="ulth">${ULT_TF[tf][0]}・${ULT_TF[tf][1]}</div>
+    <div class="ultmain"><b class="${col}">${r.chg >= 0 ? '▲' : '▼'} ${ultPct(r.chg)}</b><span>預測到 <b>${fpx(r.end)}</b></span></div>
+    <div class="ultprob"><span class="${up ? 'up' : 'dn'}">${pr}% 的模擬走勢${up ? '往上' : '往下'}</span><span class="tlmut">（${lean}）</span></div>
+    ${ultSpark(r)}
+    <div class="ultrow"><span>可能範圍（10%～90%）</span><b>${fpx(r.p10)} ～ ${fpx(r.p90)}</b></div>
+    <div class="ultrow"><span>期間最高／最低</span><b>${fpx(r.hi)} ／ ${fpx(r.lo)}</b></div>
+    <div class="ultrow tlmut"><span>算的時候價格 ${fpx(r.last)}</span><span>${ultAgo(r.at || r.t)}</span></div></div>`;
+}
+async function ultLoad(force) {
+  const host = $('mnpUltron'); if (!host) return;
+  let d; try { d = await ultGet(force); } catch (e) { host.innerHTML = `<div class="ult"><h2>🤖 Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
+  const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000;
+  const scTxt = tf => { const a = (sc[tf] || {}).all; return a ? `${ULT_TF[tf][0]}：方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : `${ULT_TF[tf][0]}：還在累積（預測到期才對得了答案）`; };
+  host.innerHTML = `<div class="ult">
+    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? '上次 ' + ultAgo(d.updated) : ''}</span><button class="btn" id="ultRe">↻ 重新整理</button></div>
+    ${stale ? '<p class="mnmsg bad">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}
+    <p class="ultnote">用過去 512 根 K 線，模擬 ${d.paths || 8} 條可能的走勢：「幾成往上」＝有幾條收在現價之上，預測價＝這些走勢的中間值。<b>只是參考，不會影響任何自動下單。</b></p>
+    <div class="ultsc">📊 最近 7 天命中率　${scTxt('15m')}　｜　${scTxt('1h')}</div>
+    <div class="ultgrid">${Object.keys(S).map(k => `<section class="ultcard"><div class="ultsym"><b>${esc(ultSym(k))}</b><span class="tlmut">資料來源：${esc(S[k].src || '—')}</span></div>${ultView(S[k]['15m'], '15m')}${ultView(S[k]['1h'], '1h')}</section>`).join('') || '<p class="tlmut">還沒有資料</p>'}</div>
+    ${d.err && Object.keys(d.err).length ? `<p class="tlmut" style="margin-top:8px">⚠ 這一輪有問題：${esc(Object.entries(d.err).map(([k, v]) => k + '：' + v).join('；').slice(0, 400))}</p>` : ''}
+  </div>`;
+  $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
+}
+async function aihubUltron(a) {                        // 給 AI 看的文字版
+  const d = await ultGet(); const S = d.s || {}, want = String(a || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const keys = Object.keys(S).filter(k => !want || k.startsWith(want) || (want.startsWith('XAU') || want === 'GOLD') && k === 'XAUUSDT');
+  const line = (k, tf) => { const r = S[k][tf]; if (!r) return `  ${ULT_TF[tf][0]}：沒有資料`; return `  ${ULT_TF[tf][0]}（${ULT_TF[tf][1]}，${ultAgo(r.at || r.t)}算的）：算的時候 ${fpx(r.last)} → 預測 ${fpx(r.end)}（${ultPct(r.chg)}），${Math.round(r.up * 100)}% 的模擬走勢往上；10%～90% 範圍 ${fpx(r.p10)}～${fpx(r.p90)}；期間最高 ${fpx(r.hi)}、最低 ${fpx(r.lo)}`; };
+  const sc = tf => { const a = ((d.score || {})[tf] || {}).all; return a ? `${ULT_TF[tf][0]} 方向猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）` : `${ULT_TF[tf][0]} 還沒有足夠的到期紀錄`; };
+  return `【Ultron AI｜Kronos K 線預測模型，每 15 分鐘更新，上次 ${d.updated ? ultAgo(d.updated) : '—'}】只是統計模型的參考，方向命中率不高時不要太相信。\n最近 7 天：${sc('15m')}；${sc('1h')}\n`
+    + (keys.length ? keys.map(k => `${ultSym(k)}：\n${line(k, '15m')}\n${line(k, '1h')}`).join('\n') : `沒有 ${want} 的預測（只有 ${Object.keys(S).map(ultSym).join('、')}）`);
+}
 async function aihubMarketSummary() {   // 🌐 市場概況：直接抓幣安合約公開資料（跟熱力圖開不開沒關係）
   try {
     const bURL = 'https://fapi.binance.com/fapi/v1', sig = AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
@@ -10270,6 +10345,7 @@ const AIHUB_GUIDE = () => `QEVRAX 是一套加密貨幣合約（Bitunix 實盤�
 ・🔮 仙人指路：18D→日、日→3H 兩種模式，止損用 K8 影線（或 0.6），到 2.5R 止損移到開倉價（保本），5R 出 50%、6R 出 30%、8R 出 20%，18D 出現反向吞噬全出；跟 BTC 走勢相似度 30% 以上不下單。
 ・🔔 額外進場：其他來源的訊號。
 ・📈 資金曲線、🎯 成功率、📋 歷史紀錄、💵 資金進出紀錄：績效統計。
+・🤖 Ultron AI：Kronos K 線預測模型，每 15 分鐘預測 BTC／ETH／SOL／黃金 未來 4 小時、24 小時的走勢（附命中率），只是參考。
 ・📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
 ・（🕯 K 線圖、🔥 熱力圖已經從選單拿掉；要看圖表用 chart 工具，系統會在背景畫圖給你）
 ・📅 經濟數據：美國重要數據公布前後會暫停開單，公布後判斷利多／利空。`;
@@ -10305,6 +10381,7 @@ async function aihubTool(name, args) {                  // 回傳 { text, img?, 
     case 'eco': return { text: '【經濟數據】' + (SRVECO ? aiJ(SRVECO, 5000) : '（伺服器還沒給經濟數據）') };
     case 'market': return { text: await aihubMarketSummary() };
     case 'news': return { text: aihubNewsSummary() };
+    case 'ultron': return { text: await aihubUltron(A[0]) };
     case 'chart': { const r = await aihubChart(A[0], A[1]); return r.err ? { err: r.err } : { text: r.text, img: r.img, title: r.title }; }
   }
   return { err: '沒有這個工具：' + name };
@@ -10458,6 +10535,7 @@ function mnOpen(k) {
     if (!OWN() && $('aihubCfg')) $('aihubCfg').hidden = true;
   }
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
+  if (k === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'ultron' && document.visibilityState === 'visible') ultLoad(); }, 60000); }   // 🤖 Ultron AI：每分鐘看一次有沒有新預測
   if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
   try { if (k === 'cards') { $('qSidePanel').hidden = false; renderCards(); } if (k === 'hist') { $('qTabPanel').hidden = false; hSeg(HSEG.tab); } if (k === 'stats' || k === 'eq') { EQC = null; renderHist(); } } catch (e) { console.error(e); }   // 重畫出錯也要照樣打開頁面
