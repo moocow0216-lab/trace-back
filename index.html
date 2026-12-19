@@ -4560,7 +4560,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-19c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-19d';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10207,7 +10207,8 @@ function ultView(r, tf) {
     ${ultSpark(r)}
     <div class="ultrow"><span>可能範圍（10%～90%）</span><b>${fpx(r.p10)} ～ ${fpx(r.p90)}</b></div>
     <div class="ultrow"><span>期間最高／最低</span><b>${fpx(r.hi)} ／ ${fpx(r.lo)}</b></div>
-    <div class="ultrow tlmut"><span>算的時候價格 ${fpx(r.last)}</span><span>${ultAgo(r.at || r.t)}</span></div></div>`;
+    <div class="ultrow"><span>預測到這個時間</span><b>${fmtT(r.due)}</b></div>
+    <div class="ultrow tlmut"><span>算的時候價格 ${fpx(r.last)}</span><span>${fmtT(r.at || r.t)}（${ultAgo(r.at || r.t)}）</span></div></div>`;
 }
 async function ultLoad(force) {
   const host = $('mnpUltron'); if (!host) return;
@@ -10215,7 +10216,7 @@ async function ultLoad(force) {
   const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000;
   const scTxt = tf => { const a = (sc[tf] || {}).all; return a ? `${ULT_TF[tf][0]}：方向猜對 <b>${Math.round(a.hit * 100)}%</b>（${a.n} 次，預測價平均差 ${a.err.toFixed(2)}%）` : `${ULT_TF[tf][0]}：還在累積（預測到期才對得了答案）`; };
   host.innerHTML = `<div class="ult">
-    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? '上次 ' + ultAgo(d.updated) : ''}</span><button class="btn" id="ultRe">↻ 重新整理</button></div>
+    <div class="ulthead"><h2>🤖 Ultron AI</h2><span class="tlmut">Kronos K 線預測模型・每 15 分鐘更新・${d.updated ? `上次 ${fmtT(d.updated)}（${ultAgo(d.updated)}）` : ''}・時間是${esc(tzName())}時間（跟網站的時區設定）</span><button class="btn" id="ultRe">↻ 重新整理</button></div>
     ${stale ? '<p class="mnmsg bad">⚠ 超過 45 分鐘沒有更新：GitHub 那邊可能暫停了，下一次排程會自動接上。</p>' : ''}
     <p class="ultnote">用過去 512 根 K 線，模擬 ${d.paths || 8} 條可能的走勢：「幾成往上」＝有幾條收在現價之上，預測價＝這些走勢的中間值。<b>只是參考，不會影響任何自動下單。</b></p>
     <div class="ultsc">📊 最近 7 天命中率　${scTxt('15m')}　｜　${scTxt('1h')}</div>
@@ -10224,6 +10225,7 @@ async function ultLoad(force) {
   </div>`;
   $('ultRe').onclick = () => { $('ultRe').disabled = true; ultLoad(true); };
 }
+window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron') ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 async function aihubUltron(a) {                        // 給 AI 看的文字版
   const d = await ultGet(); const S = d.s || {}, want = String(a || '').toUpperCase().replace(/[^A-Z]/g, '');
   const keys = Object.keys(S).filter(k => !want || k.startsWith(want) || (want.startsWith('XAU') || want === 'GOLD') && k === 'XAUUSDT');
