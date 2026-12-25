@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-20a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-25a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2324,7 +2324,8 @@ async function ltReconcile(X, pos) {
 /* ================= 🗡 特級咒具：設定、權限、狀態（策略本身在下面的「FVG／OB 回踩策略」） ================= */
 const DEF_TOOL = { pw: null, grants: [], hooks: {}, px: {}, set: { n: 10, h4: true, h1: true, vmin: 0, vmax: 0.5 }, cards: {}, hist: [], wait: {}, scan: { at: 0, coins: 0, err: '', n: 0 } };
 ST.tool = { ...DEF_TOOL, ...(ST.tool || {}) }; ST.tool.set = { ...DEF_TOOL.set, ...(ST.tool.set || {}) }; ST.tool.scan = { ...DEF_TOOL.scan };
-if (ST.tool.bt && ST.tool.bt.v !== 2) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉
+if (ST.tool.bt && ST.tool.bt.v !== 3) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉（v3：加了小週期斐波那契框）
+if (ST.tool.sweep && ST.tool.sweep.v !== 2) { ST.tool.sweep = null; dirty = true; }
 if (!ST.tool.v2) {                                     // 🗡 特級咒具 v2（FVG／OB 回踩策略）：舊的三種進場訊號、設定清掉，掃描改成前 10 個幣
   const o = ST.tool.set; ST.tool.set = { ...DEF_TOOL.set, h4: o.h4 !== false, h1: o.h1 !== false };
   delete ST.tool.sigs; delete ST.tool.seen; ST.tool.cards = {}; ST.tool.hist = []; ST.tool.wait = {}; ST.tool.v2 = true; dirty = true;
@@ -2413,7 +2414,7 @@ async function toolSweep(X, cfg) {
     TSW.done++;
   }
   const ok = cells.filter(c => c.n >= 5), best = (ok.length ? ok : cells).slice().sort((a, b) => b.net - a.net)[0], cur = cells.find(c => c.slK === 0 && c.ent === 'close');
-  ST.tool.sweep = { v: 1, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
+  ST.tool.sweep = { v: 2, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
   dirty = true; TOOLV++; TSW.msg = '完成';
 }
 
@@ -2488,7 +2489,27 @@ function toolStrat(H, L, P, o) {
         const up = z.dir > 0 ? lux.bull[i] : lux.bear[i], dn = z.dir > 0 ? lux.bear[i] : lux.bull[i];
         if (dn) { end(z, 'fail', ct, `${P.ln} 出現反方向 ${dn}`, 'opp'); continue; }   // 小時區先出現反方向 CHoCH／BOS → 擋掉
         if (up) { z.st = 'brk'; z.brkAt = ct; z.tag = up; z.bI = i; }   // ③ 同方向 CHoCH／BOS
-        const f = z.dir > 0 ? hB : hS;
+        if (z.st === 'brk' && z.fA == null) {           // 📐 斐波那契框（第一次結構突破時建立）：1＝回踩大週期框之後到突破為止的最低點（做空＝最高點）、0＝之後的最高點（做空＝最低點）
+          let a = z.dir > 0 ? Infinity : -Infinity, ai = z.tI;
+          for (let q = z.tI; q <= i; q++) { const v = z.dir > 0 ? L[q].l : L[q].h; if (z.dir * (a - v) > 0) { a = v; ai = q; } }
+          let e = a; for (let q = ai; q <= i; q++) { const v = z.dir > 0 ? L[q].h : L[q].l; if (z.dir * (v - e) > 0) e = v; }
+          z.fA = a; z.fE = e; z.fz = false; z.fI = i;
+        }
+        let f = null;
+        // 📐 斐波那契＋小週期 FVG（兩個都要滿足，任何一個沒滿足就取消）：從第一次突破的下一根開始看，之後再出現同方向突破也不重畫
+        if (z.st === 'brk' && i > z.fI) {
+          const lv = r => z.fE + (z.fA - z.fE) * r, dep = p => (z.fE - p) / (z.fE - z.fA);   // dep：回調深度（0＝最高點、1＝最低點）
+          if (z.fz && (z.dir > 0 ? b.h > z.fE : b.l < z.fE)) { end(z, 'fail', ct, `回調沒碰到斐波那契 0.5～0.786，價格就${z.dir > 0 ? '突破' : '跌破'}框架${z.dir > 0 ? '最高點' : '最低點'} ${fpx(z.fE)}`, 'fib'); continue; }
+          if (!z.fz && z.dir * ((z.dir > 0 ? b.h : b.l) - z.fE) > 0) z.fE = z.dir > 0 ? b.h : b.l;   // 還沒定型：頂部跟著價格跑
+          const d = dep(z.dir > 0 ? b.l : b.h);
+          if (!z.fz && d >= 0.236) { z.fz = true; z.fzAt = ct; }   // 插針收到 0.236 以下（做空＝以上）→ 斐波那契定型
+          if (d > 0.786) { end(z, 'fail', ct, `回調超過斐波那契 0.786（${fpx(lv(0.786))}）還沒進場`, 'fib'); continue; }
+          const zl = Math.min(lv(0.5), lv(0.786)), zh = Math.max(lv(0.5), lv(0.786)), inZ = g => g.bot <= zh && g.top >= zl;
+          const Z = z.dir > 0 ? bz : sz, touched = Z.filter(g => g.i !== i && b.h >= g.bot && b.l <= g.top && !(bl <= g.bot && bh >= g.top)), fin = touched.find(inZ);
+          if (d >= 0.5 && fin) f = fin;                 // ④ 回調到 0.5～0.786，碰到區內的小週期 FVG → 進場
+          else if (touched.length && !fin) { end(z, 'fail', ct, `碰到的 ${P.ln} FVG 不在斐波那契 0.5～0.786 裡`, 'fib'); continue; }
+          else if (d >= 0.5 && !Z.some(inZ)) { end(z, 'fail', ct, `回調到斐波那契 0.5～0.786，但區內沒有 ${P.ln} FVG`, 'fib'); continue; }
+        }
         if (z.st === 'brk' && i > z.bI && f) {          // ④ 回踩小週期 FVG → 進場
           const ob = Math.abs(z.obHi - z.obLo), byF = z.rt === 'fvg', edge = byF ? (z.dir > 0 ? z.fvgLo : z.fvgHi) : (z.dir > 0 ? z.lo : z.hi), sl = edge - z.dir * (o.slK || 0) * ob;   // 止損：只回踩到 FVG（失衡區）就進場＝FVG 外緣；回踩到 OB（實體收破 FVG、或插針碰到 OB）＝OB 外緣（最佳化時可以再往外／往內移「OB 高度 × slK」）
           let e = b.c;                                 // 進場價：預設＝碰到小週期 FVG 那根 K 的收盤；最佳化時可以改成掛單在 FVG 的某個深度（0＝邊緣、1＝最深）
@@ -2505,7 +2526,7 @@ function toolStrat(H, L, P, o) {
     }
   }
   while (k + 1 < H.length && L.length && H[k + 1].t + P.hms <= L[L.length - 1].t + P.lms) htf(++k);
-  const last = L[L.length - 1], keep = ['t', 'dir', 'val', 'lo', 'hi', 'fvgLo', 'fvgHi', 'obLo', 'obHi', 'touchAt', 'cfAt', 'rt', 'brkAt', 'tag', 'resets', 'entryAt', 'entry', 'sl', 'slBy', 'tp', 'lk', 'fvgL', 'fvgH', 'how', 'xt', 'xp', 'st', 'endAt', 'why', 'wc'];
+  const last = L[L.length - 1], keep = ['t', 'dir', 'val', 'lo', 'hi', 'fvgLo', 'fvgHi', 'obLo', 'obHi', 'touchAt', 'cfAt', 'rt', 'brkAt', 'tag', 'resets', 'fA', 'fE', 'fz', 'fzAt', 'entryAt', 'entry', 'sl', 'slBy', 'tp', 'lk', 'fvgL', 'fvgH', 'how', 'xt', 'xp', 'st', 'endAt', 'why', 'wc'];
   const pick = z => { const r = {}; for (const x of keep) if (z[x] !== undefined) r[x] = z[x]; if (r.st === 'entry' && last) { r.xp = last.c; r.xt = last.t + P.lms; } return r; };
   return { setups: all.filter(z => z.touchAt).map(pick), wait: [...b1, ...b2].filter(z => z.st === 'wait').map(z => ({ t: z.t, dir: z.dir, val: +z.val.toFixed(3), lo: z.lo, hi: z.hi })) };
 }
@@ -2591,7 +2612,7 @@ async function toolBacktest(X, cfg) {
     return { n: L.length, done: done.length, win, rate: done.length ? +(win / done.length * 100).toFixed(1) : null, avg: done.length ? +(done.reduce((a, t) => a + t.net, 0) / done.length).toFixed(1) : null, sum: +L.reduce((a, t) => a + t.pnl, 0).toFixed(3), tp: cnt('tp'), sl: cnt('sl'), lock: cnt('lock'), hold: cnt('hold') }; };
   const R = sim(cand), trades = R.trades, sl = cand.map(c => c.slRoe).sort((a, b) => a - b);
   ST.tool.bt = {
-    v: 2, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
+    v: 3, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
     rule: { hold: T.hold, lev, m, cap0, fee: fee * 100, vmin: +S.vmin || 0, vmax: S.vmax > 0 ? +S.vmax : 0.5 },
     all: grp(trades), byPair: { h4: grp(trades.filter(t => t.pair === 'h4')), h1: grp(trades.filter(t => t.pair === 'h1')) }, byDir: { long: grp(trades.filter(t => t.dir > 0)), short: grp(trades.filter(t => t.dir < 0)) },
     endCap: +R.endCap.toFixed(3), realCap: +R.realCap.toFixed(3), mdd: +R.mdd.toFixed(1), maxOpen: R.maxOpen, skipCoin: R.skipCoin, skipCash: R.skipCash, found: cand.length,
@@ -2635,7 +2656,10 @@ async function toolScan(pair) {
       for (const s of R.setups) {
         const id = `${sym}|${pair}|${s.t}|${s.dir}`, old = T.cards[id]; seen.add(id);
         if (inHist.has(id) || (!old && !isTop)) continue;   // 已經在歷史裡；不在前 N 名的幣只追蹤原本的卡片
-        if (old && old.st === 'entry' && !old.slBy && s.sl !== old.sl) { seen.delete(id); continue; }   // 這版之前就進場的單：照原本的止損追蹤（跟實盤的單一致），不要被新的止損規則重算
+        // 這版之前就進場的單：照原本的止損追蹤（跟實盤的單一致），不要被新的止損規則重算
+        if (old && old.st === 'entry' && !old.slBy && s.sl !== old.sl) { seen.delete(id); continue; }
+        // 📐 斐波那契規則之前就進場的單：照原本的進場繼續追蹤（新規則重算會說沒進場，不要把它丟到歷史）
+        if (old && old.entryAt && !s.entryAt) { seen.delete(id); continue; }
         const c = { ...(old || {}), id, sym, pair, ...s }; ch = ch || !old || old.st !== c.st;
         if (old && old.lk && c.st === 'entry' && (!c.lk || c.dir * (old.lk - c.lk) > 0)) c.lk = old.lk;   // 即時價格已經套保過的，不要被 K 棒重算蓋掉
         if (c.st === 'fail' || c.st === 'done') { if (!old && T.cleared && c.endAt < T.cleared) continue; toolArchive(c); inHist.add(id); continue; }   // 清除歷史之前就結束的不再放回去

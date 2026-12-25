@@ -4639,7 +4639,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-21a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-25a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5462,6 +5462,11 @@ function tlStep2(c, N) {                              // 第 2 步：回踩哪�
   return [title, c.touchAt ? `${tlT(c.touchAt)} 碰到 FVG ${up ? '上緣' : '下緣'} ${tlPr(edge)}${c.cfAt ? `・${tlT(c.cfAt)} ${N.hn} 收盤確認` : ''}` : ''];
 }
 const tlObEdge = c => c.dir > 0 ? (c.obLo || c.lo) : (c.obHi || c.hi);
+function tlFib(c) {                                   // 📐 小週期斐波那契框：1＝回踩大週期框後的最低點（做空＝最高點）、0＝之後的最高點；進場區 0.5～0.786
+  if (c.fA == null || c.fE == null) return '';
+  const lv = r => c.fE + (c.fA - c.fE) * r, up = c.dir > 0;
+  return `📐 斐波那契 1 ${tlPr(c.fA)} → 0 ${tlPr(c.fE)}${c.st === 'brk' ? (c.fz ? '（已定型）' : `（還沒定型：${up ? '創新高' : '創新低'}時 0 跟著跑）`) : ''}<br>進場區 0.5～0.786：<b>${tlPr(lv(0.5))}～${tlPr(lv(0.786))}</b>`;
+}
 function tlCard(c) {
   const N = TL_PN[c.pair], px = (TL.d.px || {})[c.sym] || {}, up = c.dir > 0, ord = { touch0: 2, touch: 3, brk: 4, entry: 5 }[c.st] || 2;   // ord＝正在做第幾步
   const step = (k, title, det) => { const s = k < ord ? 'done' : k === ord ? 'cur' : 'todo';
@@ -5470,7 +5475,7 @@ function tlCard(c) {
   const [s2t, s2d] = tlStep2(c, N);
   const next = c.st === 'touch0' ? `等這根 ${N.hn} 收盤：實體 K 收在 FVG 裡＝回踩 FVG；收破 FVG＝回踩 OB；連 OB 都收破就失效`
     : c.st === 'touch' ? `等待 ${N.ln} 出現同方向 CHoCH 或 BOS（先出現反方向就失效）`
-    : c.st === 'brk' ? `等待回踩 ${N.ln} FVG，碰到就進場（出現反方向 CHoCH／BOS 就失效）`
+    : c.st === 'brk' ? `等待回調到斐波那契 0.5～0.786，碰到區內的 ${N.ln} FVG 就進場（碰到區外的 FVG、回調超過 0.786、沒到 0.5 就${c.dir > 0 ? '突破最高點' : '跌破最低點'}、出現反方向 CHoCH／BOS 都會失效）`
     : `已進場：等待止盈 ${tlPr(c.tp)} 或${c.lk ? `套保線 <b>${tlPr(c.lk)}</b>（🛡 已套保）` : `止損 ${tlPr(c.sl)}`}${pnl != null ? `・目前 <b class="${pnl >= 0 ? 'qg' : 'qr'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}R</b>` : ''}`;
   return `<article class="fvcard ${up ? 'up' : 'dn'}" aria-label="${esc(c.sym)} ${up ? '做多' : '做空'} ${N.nm}">
     <header class="fvch"><div><b class="tlsym">${esc(c.sym.replace(/USDT$/, ''))}</b><span class="fvdir">${up ? '做多' : '做空'}・${N.nm}</span></div>
@@ -5479,7 +5484,7 @@ function tlCard(c) {
       ${step(1, `出現 ${N.hn} FVG＋OB　數值：${c.val.toFixed(2)}%`, tlZone(c, N))}
       ${step(2, s2t, s2d)}
       ${step(3, `${N.ln} 出現 CHoCH 或 BOS`, c.brkAt ? `${tlT(c.brkAt)}・${esc(c.tag || '')}` : ord === 3 ? '偵測中…' : '')}
-      ${step(4, '目標達成正在進場', c.entryAt ? `${tlT(c.entryAt)} 進場 ${tlPr(c.entry)}<br>止損 <span class="qr">${tlPr(c.sl)}</span>（${c.slBy === 'fvg' ? 'FVG' : 'OB'} ${up ? '下緣' : '上緣'}）・止盈 <span class="qg">${tlPr(c.tp)}</span>` : ord === 4 ? '偵測中…' : '')}
+      ${step(4, '目標達成正在進場', c.entryAt ? `${tlT(c.entryAt)} 進場 ${tlPr(c.entry)}<br>止損 <span class="qr">${tlPr(c.sl)}</span>（${c.slBy === 'fvg' ? 'FVG' : 'OB'} ${up ? '下緣' : '上緣'}）・止盈 <span class="qg">${tlPr(c.tp)}</span>${tlFib(c) ? '<br>' + tlFib(c) : ''}` : ord === 4 ? (tlFib(c) || '偵測中…') : '')}
     </ol>
     <div class="fvnext"><span>下一步</span>${next}</div>
     <footer class="fvcf"><span class="tlmut">${c.st === 'entry' ? `持倉中・${tlAgo(c.entryAt)}進場` : `⚠ ${N.hn} 實體收破 OB ${up ? '下緣' : '上緣'} ${tlPr(tlObEdge(c))} 就失效・${tlAgo(c.touchAt)}回踩`}</span>
@@ -5500,7 +5505,7 @@ function tlHCard(c) {                                 // 📜 歷史卡片：走
       ${step(1, `出現 ${N.hn} FVG＋OB　數值：${c.val.toFixed(2)}%`, tlZone(c, N))}
       ${step(2, reach >= 2 ? s2t : '回踩（實體 K 收破 FVG 和 OB）', s2d)}
       ${step(3, `${N.ln} 出現 CHoCH 或 BOS`, c.brkAt ? `${tlT(c.brkAt)}・${esc(c.tag || '')}` : '')}
-      ${step(4, '目標達成正在進場', c.entryAt ? `${tlT(c.entryAt)} 進場 ${tlPr(c.entry)}<br>止損 <span class="qr">${tlPr(c.sl)}</span>・止盈 <span class="qg">${tlPr(c.tp)}</span>${c.lk ? `<br>🛡 套保到 ${tlPr(c.lk)}` : ''}` : '')}
+      ${step(4, '目標達成正在進場', c.entryAt ? `${tlT(c.entryAt)} 進場 ${tlPr(c.entry)}<br>止損 <span class="qr">${tlPr(c.sl)}</span>・止盈 <span class="qg">${tlPr(c.tp)}</span>${c.lk ? `<br>🛡 套保到 ${tlPr(c.lk)}` : ''}${tlFib(c) ? '<br>' + tlFib(c) : ''}` : tlFib(c))}
     </ol>
     <div class="fvnext"><span>${ok ? '結果' : '失效原因'}</span>${box}</div>
     <footer class="fvcf"><span class="tlmut">結束 ${tlT(c.endAt)}</span><span class="tcbtns"><button type="button" class="btn tltv" data-tlch="${esc(c.id)}">📈 圖表</button><a class="btn tltv" href="https://www.tradingview.com/chart/?symbol=BINANCE:${encodeURIComponent(c.sym)}.P" target="_blank" rel="noopener">TradingView</a></span></footer></article>`;
@@ -10921,6 +10926,11 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-25a', title: '2026/12/25 更新（特級咒具：小週期斐波那契框）', items: [
+    { ic: '📐', sp: true, t: '特級咒具第 ④ 步多一個條件：③ 出現 CHoCH／BOS 之後，在小週期畫斐波那契框。1＝回踩大週期框之後的最低點（做空＝最高點），0＝之後的最高點（做空＝最低點）。價格還在創新高時 0 會跟著跑，插針回調到 0.236 以下就定型。' },
+    { ic: '🎯', sp: true, t: '只有回調到 0.5～0.786、碰到區內的小週期 FVG 才進場（止損、止盈照原本）。碰到區外的 FVG、回調超過 0.786、到了 0.5～0.786 卻沒有 FVG、沒到 0.5 就突破定型的最高點（做空＝跌破最低點），這張卡片都直接取消。' },
+    { ic: '🧪', sp: true, t: '回測和停損×進場最佳化的舊結果已清掉，請重新跑一次看新規則的成績。這次更新之前就已經進場的單，照原本的方式繼續管理。' }
+  ] },
   { id: '2026-12-04d', title: '2026/12/04 更新（發送訊息、更新改手動）', items: [
     { ic: '📨', sp: true, t: '選單新增「發送訊息」（只有擁有者看得到）：一次看到每個帳號被暫停的原因和時間、系統什麼時候寄信問他要不要重新開始、還有他的回覆（按「要」會自動重新開啟、按「不要」要自己手動開）。寄信但還沒回覆的帳號會標「⏳ 等待回覆」。' },
     { ic: '📢', t: '「更新通知」發送區從設定搬到「發送訊息」頁，擁有者在這裡發公告給所有帳號（Discord／Email 照舊）。' },
