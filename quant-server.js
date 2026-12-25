@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-25a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-25b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -5281,7 +5281,7 @@ http.createServer(async (req, res) => {
           pos: X.BX.pos.map(p => ({ ...p, px: PX.map[p.sym] || null, tp: ((X.BX.tpsl && X.BX.tpsl.get(p.id)) || {}).tp || 0, sl: ((X.BX.tpsl && X.BX.tpsl.get(p.id)) || {}).sl || 0, sig: !!ST.cards.find(c => c.sym === p.sym && c.dir === p.dir && c.et && isLive(c)), bot: !!X.A.ltTrades.find(t => t.status === 'open' && t.positionId === p.id) })) },
         eco: { list: ECO.list.filter(e => e.t > Date.now() - 7 * 24 * HOUR), at: ECO.at, err: ECO.err, hasNext: !!ECO.hasNext, today: ecoToday().map(e => ({ t: e.t, zh: e.zh || e.title })), block: (() => { const B = ecoNext(); return B ? { on: B.from <= Date.now(), from: B.from, until: B.until, list: B.list.map(e => ({ t: e.t, zh: e.zh || e.title })) } : null; })() },
         sim: meU && (admin || trialSim(meU)) ? (() => { const L = ctx(meU.uid).A.lt, o = { on: simOn, liveOn: !!(L.on || L.sp), trial: trialSim(meU) }; if (simOn) { const a = simAcct(X.A.bx); Object.assign(o, { bal: +X.A.bx.bal.toFixed(4), eq: +a.eq.toFixed(4), avail: +a.avail.toFixed(4), open: X.A.bx.pos.length }); } return o; })() : null,
-        lt: { cfg: X.A.lt, spSkip: X.LT.spSkip || [], bud: ltBudEq(X), man: (X.A.man && X.A.man.list || []).slice(0, SP_ONLY ? 300 : 20), low: (() => { const ov = ltOver(X); return ov ? { why: ov } : null; })(), spLow: ltLow(X), pause: X.LT.pause || null, toolOk: toolOkUid(X.uid), spBot: ltSpEq(X), spDay: X.LT.spDayPnl || 0, msg: X.LT.msg, dayPnl: X.LT.dayPnl || 0, v: X.v, bot: ltBotEq(X), acctEq: bxEquity(X) },
+        lt: { cfg: X.A.lt, spSkip: X.LT.spSkip || [], bud: ltBudEq(X), man: (X.A.man && X.A.man.list || []).slice(0, SP_ONLY ? 300 : 20), low: (() => { const ov = ltOver(X); return ov ? { why: ov } : null; })(), spLow: ltLow(X), pause: X.LT.pause || null, toolOk: toolOkUid(X.uid), spBot: ltSpEq(X), spDay: X.LT.spDayPnl || 0, spRecN: ST.set.spRecN || 5, msg: X.LT.msg, dayPnl: X.LT.dayPnl || 0, v: X.v, bot: ltBotEq(X), acctEq: bxEquity(X) },
         aws: !(X.base === ownerUid()) ? null : { on: ST.aws.on, created: ST.aws.created, auto: ST.aws.auto, price: ST.aws.price, detected: awsDetect(), ...awsNext() },
         srx: srxView(X, !!owner)   // 🔮 仙人指路（沒解鎖只給鎖畫面）
       };
@@ -5895,7 +5895,14 @@ http.createServer(async (req, res) => {
         if (b.sp_set) {                                 // 🗡 特級交易自己的設定（只有有權限的人能改）
           if (!toolOkUid(X.uid)) return send(res, 403, { error: '特級交易要先解鎖特級咒具' });
           const v = b.sp_set, num0 = k => (v[k] === undefined || v[k] === '' ? undefined : +v[k]);
-          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold'), ml = num0('maxLoss'), tc = num0('tpCut');
+          const lev = num0('lev'), m = num0('margin'), bud = num0('budget'), dl = num0('dayLoss'), tp = num0('tp'), st = num0('step'), sl = num0('sl'), hd = num0('hold'), ml = num0('maxLoss'), tc = num0('tpCut'), dn = num0('dayN'), rc = num0('recN');
+          if (rc !== undefined) {                         // 🔧 建議單數（擁有者設定，所有用戶的建議都照這個）
+            if (X.uid !== ownerUid()) return send(res, 403, { error: '只有擁有者可以改建議單數' });
+            if (!(Number.isInteger(rc) && rc >= 1 && rc <= 20)) return send(res, 400, { error: '建議單數要是 1～20 的整數' });
+            ST.set.spRecN = rc; dirty = true;
+          }
+          if (dn !== undefined && !(Number.isInteger(dn) && dn >= 1 && dn <= 20)) return send(res, 400, { error: '當日最多虧幾單要是 1～20 的整數' });
+          if (m !== undefined && m < 1) return send(res, 400, { error: '特級交易的每筆保證金最少 1U（太小的話很多幣會因為交易所的最小下單量開不了單）' });
           if (tc !== undefined && !(tc >= 0 && tc <= 100)) return send(res, 400, { error: '到 1:1 先平的比例要在 0～100 % 之間（100＝全平、0＝不固定止盈全部讓套保跟）' });
           if (ml !== undefined && !(ml === 0 || (ml >= 20 && ml <= 1000))) return send(res, 400, { error: '單筆最大虧損要在 20～1000 % 之間（填 0＝不限制）' });
           if (lev !== undefined && !(lev >= 1 && lev <= 125)) return send(res, 400, { error: '特級交易的槓桿要在 1～125 倍之間' });
@@ -5924,6 +5931,9 @@ http.createServer(async (req, res) => {
           const slChanged = sl !== undefined && sl !== C.spSl;
           if (lev !== undefined) C.spLev = Math.round(lev); if (m !== undefined) C.spMargin = m; if (dl !== undefined) C.spDayLoss = dl;
           if (tp !== undefined) C.spTp = tp; if (st !== undefined) C.spStep = st; if (sl !== undefined) C.spSl = sl; if (hd !== undefined) C.spHold = hd; if (ml !== undefined) C.spMaxL = ml; if (tc !== undefined) C.spTpCut = tc;
+          if (dn !== undefined) C.spDayN = dn;
+          { const pct = C.spMaxL == null ? 400 : +C.spMaxL, mg = +C.spMargin || 0;   // 💰 單日虧損上限＝每筆保證金 × 單筆最大虧損 % × 當日最多虧幾單（單筆最大虧損設成不限制時，照網頁送來的 U 數）
+            if (C.spDayN > 0 && pct > 0 && mg > 0) C.spDayLoss = Math.round(mg * pct / 100 * C.spDayN * 100) / 100; }
           if (slChanged) setTimeout(() => ltSyncSL(X, 'sp').catch(e => log('改特級止損失敗', X.uid, e.message)), 500);
         }
         if (typeof b.btcF === 'boolean') {               // 🧭 自己要不要用 BTC 方向過濾
