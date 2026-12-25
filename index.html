@@ -4672,7 +4672,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-25b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-25c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10961,6 +10961,7 @@ $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，
 const CHANGELOG = [
   { id: '2026-12-25b', title: '2026/12/25 更新（特級交易：資金設定變簡單）', items: [
     { ic: '🧮', sp: true, t: '「💰 資金與交易設定」改成公式框：每筆保證金 × 單筆最大虧損（預設 400%）＝ 每單最多虧；再 × 當日最多虧幾單 ＝ 單日最多虧，用滑桿拉就會即時算好。單日虧損上限改成自動用這個公式算，不用再自己填 U 數。' },
+    { ic: '⏳', sp: true, t: '還沒在新的資金設定按過「儲存」的帳號，3 天後系統會自動設定：原本的單日虧損上限不變、分成 5 單，每筆保證金跟著調低（只會調低、最少 1U；原本沒有單日上限的，保證金不變、直接設 5 單）。會先發 Discord 通知，到期前 1 天再提醒一次。' },
     { ic: '💡', sp: true, t: '當日最多虧的單數比建議少時，系統會建議：單日最多虧的金額不變，改成分更多單、調低每筆保證金，按「接受更改」就直接幫你改好。每筆保證金最少 1U。槓桿、持有天數這些收進「進階設定」。' }
   ] },
   { id: '2026-12-25a', title: '2026/12/25 更新（特級咒具：小週期斐波那契框）', items: [
@@ -14141,7 +14142,8 @@ function spFx() {
   const per = m * pct / 100, day = per * n;
   $('sp_perV').textContent = m > 0 ? f(per) + ' U' : '—'; $('sp_dayV').textContent = m > 0 && n > 0 ? f(day) + ' U' : '—';
   $('sp_dayLoss').value = m > 0 && n > 0 ? +day.toFixed(2) : '';
-  $('sp_fxNote').innerHTML = m > 0 && n > 0 ? `今天特級交易虧到 <b class="qr">${f(day)}U</b> 就自動停止開新單${bud > 0 ? `（約投入資金的 ${f(day / bud * 100)}%）` : ''}，隔天 00:00 自動重新開始。打到止損最多虧保證金的 ${pct}%，實際會因為手續費、滑價多一點。` : '';
+  const auto = !(C.spDayN > 0) && C.spAutoAt0 && !C.spAutoDone ? Math.max(0, C.spAutoAt0 + 3 * 864e5 - Date.now()) : -1;   // ⏳ 還沒設定：3 天後系統自動分成 5 單
+  $('sp_fxNote').innerHTML = (auto >= 0 ? `<b style="color:#facc15">⏳ 還沒設定：${auto >= 864e5 ? `${Math.ceil(auto / 864e5)} 天` : `${Math.max(1, Math.ceil(auto / 36e5))} 小時`}內按「儲存」就照你的設定；時間到了系統會自動把原本的單日虧損上限分成 5 單、調低每筆保證金。</b><br>` : '') + (m > 0 && n > 0 ? `今天特級交易虧到 <b class="qr">${f(day)}U</b> 就自動停止開新單${bud > 0 ? `（約投入資金的 ${f(day / bud * 100)}%）` : ''}，隔天 00:00 自動重新開始。打到止損最多虧保證金的 ${pct}%，實際會因為手續費、滑價多一點。` : '');
   if (!(m > 0 && n > 0)) { $('sp_sug').innerHTML = ''; return; }
   if (n >= REC) { $('sp_sug').innerHTML = `<div class="spsug ok">✓ 一天可以容許 ${n} 單虧損，符合建議（${REC} 單以上）</div>`; return; }
   const m2 = Math.max(SP_MIN_M, Math.floor(day / REC / (pct / 100) * 2) / 2), per2 = m2 * pct / 100;   // 建議的保證金：每 0.5U 一格、最少 1U

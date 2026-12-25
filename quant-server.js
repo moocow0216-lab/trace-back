@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-25b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-25c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1075,6 +1075,43 @@ function spDayResumeTick() {
   }
 }
 setInterval(() => { try { spDayResumeTick(); } catch (e) { log('單日虧損自動重新開始失敗', e.message); } }, 60000);
+/* 💰 特級交易「當日最多虧幾單」：有特級權限、還沒在新的資金設定按過儲存（沒有 spDayN）→ 開始倒數 3 天（發通知、到期前 1 天再提醒），到期自動設定：
+   原本的單日虧損上限不變、分成 5 單 → 每筆保證金＝上限 ÷ 5 ÷ 單筆最大虧損 %（每 0.5U 一格）。保證金只會調小不會調大、最少 1U；
+   最少 1U 時單日上限也不要變大（單數往下捨去，最少 1 單）；原本沒有單日上限 → 保證金不變（最少 1U）、直接 5 單。只做一次，之後照用戶自己的設定 */
+const SP_AUTO_MS = 3 * 24 * HOUR, SP_AUTO_N = 5;
+function spAutoPlan(C) {
+  const pct = C.spMaxL == null ? 400 : +C.spMaxL; if (!(pct > 0)) return null;   // 單筆最大虧損設成不限制：算不出每單最多虧
+  const k = pct / 100, cur = +C.spMargin || +C.margin || 0.3, L = +C.spDayLoss || 0, r2 = v => Math.round(v * 100) / 100;
+  let m, n;
+  if (!(L > 0)) { m = Math.max(1, cur); n = SP_AUTO_N; }
+  else {
+    const m0 = Math.floor(L / SP_AUTO_N / k * 2) / 2;   // 原本的上限分 5 單，每 0.5U 一格往下捨去
+    m = Math.max(1, Math.min(cur, m0));
+    n = Math.max(1, Math.min(SP_AUTO_N, Math.floor(L / (m * k) + 1e-9)));
+  }
+  return { m: r2(m), n, day: r2(m * k * n), pct, cur: r2(cur), L: r2(L) };
+}
+function spAutoTick() {
+  const now = Date.now();
+  for (const X of allX()) {
+    const C = X.A && X.A.lt; if (!C || C.spDayN > 0 || C.spAutoDone || !toolOkUid(X.uid)) continue;
+    const P = spAutoPlan(C), how = P ? `每筆保證金 ${P.m}U × ${P.pct}% × ${P.n} 單 ＝ 單日最多虧 ${P.day}U` : '';
+    if (!C.spAutoAt0) {                                // 第一次看到：開始倒數
+      C.spAutoAt0 = now; touchLT(X);
+      dcX(X, `💰 **特級交易的資金設定改版了**：請在 3 天內到「☰ 選單 → 設定 → 💰 資金與交易設定」設定「每筆保證金」和「當日最多虧幾單」並按儲存。\n3 天後還沒設定，系統會自動幫你設定${P ? `：${how}（原本 每筆 ${P.cur}U、單日上限 ${P.L > 0 ? P.L + 'U' : '沒有設定'}）` : ''}`);
+      continue;
+    }
+    if (!C.spAutoRem && now - C.spAutoAt0 >= SP_AUTO_MS - 24 * HOUR) { C.spAutoRem = now; touchLT(X); dcX(X, `⏳ **提醒**：再 1 天，系統會自動幫你設定特級交易的資金${P ? `：${how}` : ''}。想自己設定的話，請到「☰ 選單 → 設定 → 💰 資金與交易設定」按儲存。`); }
+    if (now - C.spAutoAt0 < SP_AUTO_MS) continue;
+    C.spAutoDone = now;
+    if (!P) { touchLT(X); dcX(X, '⚠️ **特級交易的資金沒辦法自動設定**：你的「單筆最大虧損」是不限制，算不出每單最多虧多少。請到「💰 資金與交易設定 → 進階設定」填一個 %（建議 400），再設定當日最多虧幾單。'); log('特級資金自動設定略過（單筆最大虧損不限制）', X.uid); continue; }
+    C.spMargin = P.m; C.spDayN = P.n; C.spDayLoss = P.day; touchLT(X);
+    dcX(X, `💰 **已自動設定特級交易的資金**（3 天內沒有設定）\n改之前：每筆保證金 ${P.cur}U・單日虧損上限 ${P.L > 0 ? P.L + 'U' : '沒有設定'}\n改之後：${how}\n已經開著的單照原本的金額管理；之後隨時可以到「💰 資金與交易設定」自己改。`);
+    log('特級資金自動設定', X.uid, how);
+  }
+}
+setInterval(() => { try { spAutoTick(); } catch (e) { log('特級資金自動設定失敗', e.message); } }, 10 * 60000);
+setTimeout(() => { try { spAutoTick(); } catch (e) {} }, 90000);
 /* 🧾 註冊滿 3 小時，「資金與交易設定」還沒弄好 → 提醒一次（信箱＋有設 Discord 的話也發），之後不再提醒；只提醒，不會幫他開始
    會被當成「沒設定」的：Bitunix API 金鑰、投入資金（其他欄位一開始就有預設值，會在提醒裡列出來請他確認） */
 function setupMissing(uid) {
