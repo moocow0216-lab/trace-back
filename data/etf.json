@@ -55,10 +55,46 @@
   },
   {
    "date": "2026-12-24",
-   "net": 0.0,
-   "cum": 48864000000.0
+   "net": 5200000.0,
+   "cum": 48869000000.0
   }
  ],
- "funds": null,
- "updated": "2026-12-24T18:48:55+00:00"
+ "funds": {
+  "date": "2026-12-24",
+  "rows": [
+   {
+    "ticker": "BITB",
+    "net": 5200000.0
+   },
+   {
+    "ticker": "TBIT",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTCO",
+    "net": 0.0
+   },
+   {
+    "ticker": "EZBC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTCW",
+    "net": 0.0
+   },
+   {
+    "ticker": "MSBT",
+    "net": 0.0
+   },
+   {
+    "ticker": "GBTC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTC",
+    "net": 0.0
+   }
+  ]
+ },
+ "updated": "2026-12-25T01:22:23+00:00"
 }
