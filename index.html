@@ -942,6 +942,7 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdlb small{font-size:.85em;color:#c4b5fd;margin-left:2px}
 .rdstage.wide .rdlb{font-size:10px;padding:1px 4px}.rdstage.wide .rdcn{font-size:11.5px;padding:2px 7px}.rdstage.wide .rdcn b{font-size:9.5px}
 .rdchat{display:grid;gap:8px;margin-top:28px}
+@media (min-width:1100px){.rad{max-width:1320px}.rdmain{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}.rdmain .rdchat{position:sticky;top:6px;margin-top:0}.rdmain .rdbub{font-size:13px}}
 .rdmsg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
 .rdav{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--c);box-shadow:0 0 10px var(--c);background:#000;display:block}.rdav svg{width:100%;height:100%}
 .rdbub{position:relative;min-height:44px;background:#0d0f16;border:1px solid #262c37;border-left:3px solid var(--c);border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.6;opacity:.4;transition:opacity .35s,transform .35s;transform:translateY(3px)}
@@ -4855,7 +4856,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26e';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26f';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10650,8 +10651,8 @@ function rdShell() {                                   // 頁面骨架（只畫�
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
       <div class="radbtns"><button id="radRevBtn" aria-haspopup="dialog">🕘 歷史回顧</button><button id="radListBtn" aria-haspopup="dialog">☰ 列表 <span class="rdn" id="radN">0</span></button></div></div>
     <div class="radtfs" role="tablist" aria-label="週期">${tfs.map(([k, t]) => `<button role="tab" data-tf="${k}" class="${k === RD.tf ? 'on' : ''}" aria-selected="${k === RD.tf}">${t}</button>`).join('')}</div>
-    <div class="rdstage" id="rdStage"><canvas id="rdCv" aria-hidden="true"></canvas>${RD_BOT.map((b, i) => bot(i + 1, b)).join('')}<div class="rdlbl" id="rdLbl"></div></div>
-    <div class="rdchat">${RD_BOT.map((b, i) => msg(i + 1, b)).join('')}</div>
+    <div class="rdmain"><div class="rdstage" id="rdStage"><canvas id="rdCv" aria-hidden="true"></canvas>${RD_BOT.map((b, i) => bot(i + 1, b)).join('')}<div class="rdlbl" id="rdLbl"></div></div>
+    <div class="rdchat">${RD_BOT.map((b, i) => msg(i + 1, b)).join('')}</div></div>
     <div class="rdstrip" id="rdStrip" aria-label="正在看的幣"></div>
     <p class="rdfoot">只是型態偵測和統計，不會下單。① 找到的全部送給 Ultron；Ultron 預測同方向的才「✓通過」送到 ③。線上的 % 是那個型態在那個週期的累積達標率（含回測）。<br>點線上的型態可以看圖；點幣只看那個幣；右上角「🕘 歷史回顧」看過去出現過的型態和勝率統計。</p>
   </div>
