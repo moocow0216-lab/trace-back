@@ -4916,7 +4916,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26n';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26o';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10970,8 +10970,7 @@ function rdStatTable(stat, tf, pat, key, names) {
   const R = Object.entries(rows).sort((a, b) => order ? order.indexOf(a[0]) - order.indexOf(b[0]) : b[1].n - a[1].n);
   const nm = id => key === 'tf' ? RD_TFN[id] : (names || {})[id] || id;
   return `<p class="rdmut" style="font-size:12px;margin:2px 0 6px">形成率＝最後一點真的走到價格區的比例；達標率＝形成之後先到目標價（達標）÷（達標＋先到止損）。跑幅＝形成之後價格最多往對的方向走了幾 %。含歷史 K 棒回測。</p>
-    <table class="rdtab"><thead><tr><th>${key === 'tf' ? '週期' : '型態'}</th><th>次數</th><th>形成率</th><th>達標率</th><th>平均跑幅</th><th>Ultron 同意</th></tr></thead><tbody>${R.map(([p, r]) => { const dn = r.win + r.loss, wr = dn ? r.win / dn : 0; return `<tr><td>${esc(nm(p))}<small>即時 ${r.lv} 筆</small></td><td>${r.n}</td><td>${rdRate(r.form, r.n)}</td><td><i class="rdbar" style="width:${Math.round(wr * 40)}px"></i>${rdRate(r.win, dn)}<small>${r.win}／${dn}</small></td><td class="rdok">+${(r.form ? r.mfe / r.form : 0).toFixed(2)}%<small class="rdbad">逆 −${(r.form ? r.mae / r.form : 0).toFixed(2)}%</small></td><td>${r.u[2] + r.u[3] ? rdRate(r.u[2], r.u[2] + r.u[3]) : '—'}<small>${r.u[0]} 次</small></td></tr>`; }).join('') || '<tr><td colspan="6" class="rdmut">還沒有紀錄</td></tr>'}</tbody></table>
-    <p class="rdmut" style="font-size:11.5px;margin:8px 0 0">「Ultron 同意」＝訊號出現時，Ultron 預測的走勢也會碰到價格區的那些，後來的達標率（即時才有，回測沒有 Ultron 的紀錄）。</p>`;
+    <table class="rdtab"><thead><tr><th>${key === 'tf' ? '週期' : '型態'}</th><th>次數</th><th>形成率</th><th>達標率</th><th>平均跑幅</th></tr></thead><tbody>${R.map(([p, r]) => { const dn = r.win + r.loss, wr = dn ? r.win / dn : 0; return `<tr><td>${esc(nm(p))}<small>即時 ${r.lv} 筆</small></td><td>${r.n}</td><td>${rdRate(r.form, r.n)}</td><td><i class="rdbar" style="width:${Math.round(wr * 40)}px"></i>${rdRate(r.win, dn)}<small>${r.win}／${dn}</small></td><td class="rdok">+${(r.form ? r.mfe / r.form : 0).toFixed(2)}%<small class="rdbad">逆 −${(r.form ? r.mae / r.form : 0).toFixed(2)}%</small></td></tr>`; }).join('') || '<tr><td colspan="5" class="rdmut">還沒有紀錄</td></tr>'}</tbody></table>`;
 }
 /* ---- 🕘 歷史型態回顧：什麼時間、什麼幣、出現什麼型態（點開看圖）＋勝率統計 ---- */
 async function rdRev(first) {
