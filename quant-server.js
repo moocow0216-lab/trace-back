@@ -44,7 +44,7 @@ const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // �
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
   const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, ultLock: j.ultLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, aihub: j.aihub || null, aihubUser: j.aihubUser || {}, setupRmFrom: j.setupRmFrom || 0 };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
+  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, ultLock: j.ultLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, aihub: j.aihub || null, aihubUser: j.aihubUser || {}, setupRmFrom: j.setupRmFrom || 0, pat: j.pat || null };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
   if (j.ref) ST.ref = j.ref; if (j.notice) ST.notice = j.notice;   // 🎟 邀請碼制、📢 更新通知：重開也要讀回來
   // 舊版（只有一個帳號）：原本的 Bitunix 金鑰、自動交易、實盤紀錄、Discord 搬到擁有者（第一個管理員）的帳號底下
   if (!j.accts && (j.bx || j.lt || j.ltTrades || j.notify)) {
@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-25c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2734,6 +2734,338 @@ setInterval(async () => {                              // 每根 5 分／15 分 
     try { ST.tool.scan.err = ''; await toolScan(pair); } catch (e) { ST.tool.scan.err = e.message; } finally { TOOLR.busy = false; }
   }
 }, 15000);
+
+/* ======================== 🧩 型態雷達：偵測（機器人 ①）＋驗證（機器人 ③）。只顯示、不下單 ========================
+   轉折點：ZigZag（反向走超過 PAT_K 倍 ATR14 才算一個高點／低點，只用已收盤的 K 棒，不偷看未來）。
+   每確認一個新的轉折點，就看「最後幾個轉折點」是不是某個型態只差最後一點：是的話發出「可能出現」，附上最後一點預計的價格區。
+   驗證分兩關：① 形成：價格走到預計的價格區（先往反方向突破最後一個轉折點、或等太久＝沒形成）
+              ② 達標：形成之後，先到目標價＝達標；先到止損價＝失效；太久都沒到＝逾時（照當時的漲跌記下來）
+   每一筆都記下形成之後價格最多往對的方向跑了幾 %（mfe）、最多往錯的方向跑了幾 %（mae）、結束時是幾 %。 */
+const PAT_K = 2.5;
+const PAT_NAME = { xabcd: 'XABCD 形態', cypher: '賽福形態', hs: '頭肩形態', abcd: 'ABCD 形態', tri: '三角形態', drive3: '三驅動形態', ew5: '艾略特脈衝波 (1-5)', ewabc: '艾略特修正浪 (A-B-C)', ewtri: '艾略特三角波 (A-E)', wxy: '艾略特雙重組合浪 (W-X-Y)', wxyxz: '艾略特三重組合浪 (W-X-Y-X-Z)' };
+const PAT_LIST = Object.keys(PAT_NAME);
+// Wilder ATR，每一根都有值（前 n 根用簡單平均）
+function patAtr(B, n = 14) {
+  const a = new Array(B.length); let s = 0;
+  for (let i = 0; i < B.length; i++) {
+    const tr = i ? Math.max(B[i].h - B[i].l, Math.abs(B[i].h - B[i - 1].c), Math.abs(B[i].l - B[i - 1].c)) : B[i].h - B[i].l;
+    if (i < n) { s += tr; a[i] = s / (i + 1); } else a[i] = (a[i - 1] * (n - 1) + tr) / n;
+  }
+  return a;
+}
+// 轉折點 { i：在第幾根、p：價格、d：+1 高點／-1 低點、ci：在第幾根收盤時確認 }
+function patZig(B, k = PAT_K) {
+  const A = patAtr(B), P = []; if (B.length < 20) return P;
+  let d = 0, ei = 0, ep = 0, li = 0, lp = B[0].l, hi = 0, hp = B[0].h;
+  for (let i = 1; i < B.length; i++) {
+    const b = B[i], th = k * A[i];
+    if (d === 0) {
+      // 一開始：先看往哪邊走超過門檻
+      if (b.h > hp) { hp = b.h; hi = i; } if (b.l < lp) { lp = b.l; li = i; }
+      if (hp - lp >= th) { if (hi > li) { P.push({ i: li, p: lp, d: -1, ci: i }); d = 1; ei = hi; ep = hp; } else { P.push({ i: hi, p: hp, d: 1, ci: i }); d = -1; ei = li; ep = lp; } }
+      continue;
+    }
+    if (d > 0) {
+      if (b.h >= ep) { ep = b.h; ei = i; }
+      else if (ep - b.l >= th) { P.push({ i: ei, p: ep, d: 1, ci: i }); d = -1; let m = ei + 1; for (let q = ei + 1; q <= i; q++) if (B[q].l < B[m].l) m = q; ei = m; ep = B[m].l; }
+    } else {
+      if (b.l <= ep) { ep = b.l; ei = i; }
+      else if (b.h - ep >= th) { P.push({ i: ei, p: ep, d: -1, ci: i }); d = 1; let m = ei + 1; for (let q = ei + 1; q <= i; q++) if (B[q].h > B[m].h) m = q; ei = m; ep = B[m].h; }
+    }
+  }
+  return P;
+}
+// patR：c 回撤 a→b 的幾倍；patBy：v 在 ref 的 dir 方向那一邊；patAbc：一段 a-b-c（b 回撤 0.382～0.886、c 超過 a）
+const patR = (a, b, c) => Math.abs(c - b) / Math.abs(b - a);
+const patIn = (v, lo, hi) => v >= lo && v <= hi;
+const patBy = (v, ref, dir) => dir * (v - ref) > 0;
+function patAbc(o, a, b, c) { return patIn(patR(o, a, b), 0.382, 0.886) && patBy(c, a, Math.sign(a - o)); }
+/* 每個型態：pts＝已形成的轉折點（價格），最後一點 F 還沒出現。回傳 { z：F 預計的價格區 [a,b]、tgf：形成後的目標價（用 F＝價格區近端算）、sl／slx：止損價、have／wait：說明 }
+   F 的方向：最後一個轉折點是高點 → F 是低點 → 之後看漲（s＝+1）；反過來看跌（s＝-1） */
+const PAT_DEF = {
+  xabcd: { n: 4, f(p) {
+    const [X, A, B, C] = p, b = patR(X, A, B), c = patR(A, B, C);
+    if (!patIn(c, 0.382, 0.886) || b >= 1) return null;
+    const T = [['加特利', 0.58, 0.66, 0.75, 0.82], ['蝙蝠', 0.38, 0.52, 0.85, 0.92], ['蝴蝶', 0.75, 0.82, 1.25, 1.42], ['螃蟹', 0.52, 0.66, 1.55, 1.68]].find(t => patIn(b, t[1], t[2]));
+    if (!T) return null;
+    const z = [A + (X - A) * T[3], A + (X - A) * T[4]], xa = Math.abs(A - X);
+    return { z, sub: T[0], tgf: D => D + 0.382 * (A - D), slx: 0.1 * xa, have: 'X、A、B、C 已形成', wait: '等 D 點' };
+  } },
+  cypher: { n: 4, f(p) {
+    const [X, A, B, C] = p, b = patR(X, A, B), e = Math.abs(C - X) / Math.abs(A - X);
+    if (!patIn(b, 0.382, 0.618) || !patIn(e, 1.13, 1.414) || !patBy(C, A, Math.sign(A - X))) return null;
+    const z = [C + (X - C) * 0.75, C + (X - C) * 0.82];
+    return { z, tgf: D => D + 0.382 * (C - D), slx: 0.1 * Math.abs(C - X), have: 'X、A、B、C 已形成', wait: '等 D 點（XC 的 0.786）' };
+  } },
+  hs: { n: 5, f(p) {
+    // s＝+1 頭肩頂（肩、頭是高點）；ln＝頸線外側那一邊（頂：比較低的頸線點）
+    const [L0, LS, N1, H, N2] = p, s = Math.sign(LS - L0);
+    const nk = s > 0 ? Math.max(N1, N2) : Math.min(N1, N2), ln = s > 0 ? Math.min(N1, N2) : Math.max(N1, N2), h = s * (H - nk);
+    if (!(h > 0) || s * (H - LS) < 0.15 * h || s * (LS - nk) < 0.4 * h || Math.abs(N2 - N1) > 0.4 * h || s * (ln - L0) <= 0) return null;
+    let a = LS - s * 0.35 * h, b = LS + s * 0.35 * h; if (s * (b - (H - s * 0.1 * h)) > 0) b = H - s * 0.1 * h; if (s * (a - (nk + s * 0.3 * h)) < 0) a = nk + s * 0.3 * h;
+    if (s * (b - a) <= 0) return null;
+    const neck = (N1 + N2) / 2;
+    return { z: [a, b], name: s > 0 ? '頭肩頂' : '頭肩底', tgf: () => neck, sl: H, tgw: '跌破頸線', tgw2: '突破頸線', have: '左肩、頭已形成', wait: `等右肩（頸線 ${fpx(neck)}）` };
+  } },
+  abcd: { n: 3, f(p) {
+    const [A, B, C] = p, c = patR(A, B, C);
+    if (!patIn(c, 0.382, 0.886)) return null;
+    const z = [C + (B - A) * 1.0, C + (B - A) * 1.272];
+    return { z, tgf: D => D + 0.382 * (C - D), slx: 0.1 * Math.abs(B - A), have: 'A、B、C 已形成', wait: '等 D 點（AB＝CD）' };
+  } },
+  tri: { n: 4, f(p) { return patTri(p, 3, 'A、B、C 已形成', '等 D 點'); } },
+  ewtri: { n: 6, f(p) { return patTri(p, 5, '0、A、B、C、D 已形成', '等 E 浪'); } },
+  drive3: { n: 5, f(p) {
+    const [X, D1, A, D2, B] = p;
+    if (!patIn(patR(X, D1, A), 0.5, 0.886) || !patIn(Math.abs(D2 - A) / Math.abs(A - D1), 1.13, 1.618) || !patIn(patR(A, D2, B), 0.5, 0.886) || !patBy(D2, D1, Math.sign(D1 - X))) return null;
+    const z = [B + (D2 - B) * 1.272, B + (D2 - B) * 1.618];
+    return { z, tgf: D => D + 0.382 * (B - D), slx: 0.1 * Math.abs(D2 - B), have: '第 1、2 驅動已形成', wait: '等第 3 驅動' };
+  } },
+  ew5: { n: 5, f(p) {
+    const [W0, W1, W2, W3, W4] = p, u = Math.sign(W1 - W0), l1 = Math.abs(W1 - W0), l3 = Math.abs(W3 - W2);
+    if (!patIn(patR(W0, W1, W2), 0.236, 0.886) || l3 < l1 || !patBy(W3, W1, u) || !patIn(patR(W2, W3, W4), 0.236, 0.618) || !patBy(W4, W1, u)) return null;
+    let a = W4 + u * l1 * 0.618, b = W4 + u * l1 * 1.0; if (u * (a - W3) < 0) a = W3;
+    if (u * (b - a) <= 0) return null;
+    return { z: [a, b], tgf: F => F - 0.382 * (F - W0), slx: 0.1 * l1, have: '1～4 浪已形成', wait: '等第 5 浪' };
+  } },
+  ewabc: { n: 4, f(p) {
+    const [P0, O, A, B] = p, l = Math.abs(A - O);
+    if (Math.abs(O - P0) < 1.2 * l || !patIn(patR(O, A, B), 0.382, 0.886)) return null;
+    let a = B + (A - O) * 1.0, b = B + (A - O) * 1.618; if (!patBy(a, A, Math.sign(A - O))) a = A;
+    return { z: [a, b], tgf: C => C + 0.618 * (O - C), slx: 0.1 * l, have: 'A、B 浪已形成', wait: '等 C 浪' };
+  } },
+  wxy: { n: 7, f(p) {
+    const [O, a, b, W, X, ya, yb] = p, lw = Math.abs(W - O);
+    if (!patAbc(O, a, b, W) || !patIn(patR(O, W, X), 0.382, 0.886) || !patIn(patR(X, ya, yb), 0.382, 0.886)) return null;
+    const z = patZi([yb + (ya - X) * 1.0, yb + (ya - X) * 1.618], [X + (W - O) * 0.618, X + (W - O) * 1.272]); if (!z) return null;
+    return { z, tgf: F => F + 0.618 * (O - F), slx: 0.1 * lw, have: 'W、X 浪已形成，Y 浪走到一半', wait: '等 Y 浪結束' };
+  } },
+  wxyxz: { n: 11, f(p) {
+    const [O, a, b, W, X1, ya, yb, Y, X2, za, zb] = p, lw = Math.abs(W - O);
+    if (!patAbc(O, a, b, W) || !patAbc(X1, ya, yb, Y) || !patIn(patR(O, W, X1), 0.382, 0.886) || !patIn(patR(X1, Y, X2), 0.382, 0.886) || !patIn(patR(X2, za, zb), 0.382, 0.886)) return null;
+    const z = patZi([zb + (za - X2) * 1.0, zb + (za - X2) * 1.618], [X2 + (W - O) * 0.618, X2 + (W - O) * 1.272]); if (!z) return null;
+    return { z, tgf: F => F + 0.618 * (O - F), slx: 0.1 * lw, have: 'W、X、Y、X 浪已形成，Z 浪走到一半', wait: '等 Z 浪結束' };
+  } },
+};
+// 兩個價格區的交集（沒有交集回傳 null）
+function patZi(a, b) {
+  const lo = Math.max(Math.min(...a), Math.min(...b)), hi = Math.min(Math.max(...a), Math.max(...b));
+  return hi > lo ? [lo, hi] : null;
+}
+// 收斂三角形：每一段都比上一段短；進三角形之前的那段要比第一段長（有趨勢）；最後一點回撤上一段 0.5～0.9（不超過上一個點）
+function patTri(p, legs, have, wait) {
+  const P0 = p[0], q = p.slice(1), L = []; for (let i = 1; i < q.length; i++) L.push(Math.abs(q[i] - q[i - 1]));
+  if (L.length !== legs - 1 || Math.abs(q[0] - P0) < L[0]) return null;
+  for (let i = 1; i < L.length; i++) if (!patIn(L[i] / L[i - 1], 0.4, 0.95)) return null;
+  const c = q[q.length - 2], d = q[q.length - 1], z = [d + (c - d) * 0.5, d + (c - d) * 0.9];
+  return { z, tgf: () => d, sl: c, have, wait, tgw: '突破三角形上緣', tgw2: '跌破三角形下緣' };
+}
+/* 用目前確認過的轉折點找「只差最後一點」的型態（P 的最後一個＝剛確認的轉折點）。
+   s：最後一個是高點 → F 是低點 → 之後看漲；zn＝價格區的近端（先碰到的那一邊）；價格區要在最後一個轉折點的 F 那一邊 */
+function patFind(P) {
+  const out = [];
+  for (const k of PAT_LIST) {
+    const D = PAT_DEF[k]; if (P.length < D.n) continue;
+    const pts = P.slice(-D.n), r = D.f(pts.map(x => x.p)); if (!r) continue;
+    const s = pts[pts.length - 1].d;
+    const z = [Math.min(...r.z), Math.max(...r.z)], zn = s > 0 ? z[1] : z[0], zf = s > 0 ? z[0] : z[1];
+    if (s * (pts[pts.length - 1].p - zn) <= 0) continue;
+    const tg = r.tgf(zn), sl = r.sl != null ? r.sl : zf - s * r.slx;
+    if (!(s * (tg - zn) > 0) || !(s * (zn - sl) > 0)) continue;
+    out.push({ pat: k, s, sub: r.sub || '', name: r.name || '', tgw: (s > 0 ? r.tgw : r.tgw2) || '', z, zn, zf, tg, sl, have: r.have, wait: r.wait, pts: pts.map(x => ({ i: x.i, p: x.p })) });
+  }
+  return out;
+}
+// 例如「看漲 XABCD 形態（加特利）」「頭肩頂」；艾略特脈衝波用浪本身的方向叫（第 5 浪往上＝上漲脈衝波，之後預期回檔）
+function patLabel(x) {
+  if (x.name) return x.name;
+  if (x.pat === 'ew5') return `${x.s < 0 ? '上漲' : '下跌'} ${PAT_NAME.ew5}`;
+  return `${x.s > 0 ? '看漲' : '看跌'} ${PAT_NAME[x.pat]}${x.sub ? `（${x.sub}）` : ''}`;
+}
+/* 驗證：一個價格一個價格往下看（K 棒裡照 開→低→高→收／開→高→低→收 的順序走；即時價格也用這個），更新狀態。結束了回傳 true。
+   ext＝最後一點實際走到哪裡（最深的價格） */
+function patPx(g, p, ct) {
+  const s = g.s;
+  if (g.st === 'wait') {
+    if (s * (p - g.inv) > 0) return patEnd(g, 'nf', ct, p, '還沒走到價格區，就往反方向突破最後一個轉折點');
+    if (s * (g.zn - p) >= 0) { g.st = 'form'; g.formAt = ct; g.formPx = g.zn; g.nb = 0; g.mfe = 0; g.mae = 0; g.ext = g.zn; }
+  }
+  if (g.st === 'form') {
+    const pc = s * (p / g.formPx - 1) * 100; if (pc > g.mfe) g.mfe = pc; if (-pc > g.mae) g.mae = -pc;
+    if (s * (g.ext - p) > 0) g.ext = p;
+    if (s * (p - g.tg) >= 0) return patEnd(g, 'win', ct, g.tg, '到目標價');
+    if (s * (g.sl - p) >= 0) return patEnd(g, 'loss', ct, g.sl, '先到止損價');
+  }
+  return false;
+}
+// 一根收完的 K 棒
+function patStep(g, b, ct) {
+  const path = b.c >= b.o ? [b.o, b.l, b.h, b.c] : [b.o, b.h, b.l, b.c];
+  g.nb = (g.nb || 0) + 1;
+  for (const p of path) if (patPx(g, p, ct)) return true;
+  if (g.st === 'wait' && g.nb >= g.maxW) return patEnd(g, 'nf', ct, b.c, `等了 ${g.maxW} 根 K 棒還沒走到價格區`);
+  if (g.st === 'form' && g.nb >= g.maxH) return patEnd(g, 'exp', ct, b.c, `形成後 ${g.maxH} 根 K 棒都沒到目標或止損`);
+  return false;
+}
+function patEnd(g, st, ct, px, why) {
+  g.st = st; g.endAt = ct; g.endPx = px; g.why = why;
+  if (g.formPx) { g.pct = +(g.s * (px / g.formPx - 1) * 100).toFixed(3); g.mfe = +g.mfe.toFixed(3); g.mae = +g.mae.toFixed(3); }
+  return true;
+}
+/* 從一段 K 棒裡產生訊號（回測和即時都用這個）：每確認一個轉折點就找型態。
+   確認轉折點的那根收盤已經在價格區裡（或過頭）：不算「可能出現」 */
+function patSignals(B, from = 0) {
+  const P = patZig(B), out = [];
+  for (let j = 0; j < P.length; j++) {
+    const ci = P[j].ci; if (ci < from) continue;
+    const seen = P.slice(0, j + 1), leg = Math.max(3, seen[j].i - (seen[j - 1] ? seen[j - 1].i : seen[j].i - 10));
+    for (const x of patFind(seen)) {
+      if (x.s * (B[ci].c - x.zn) <= 0) continue;
+      const maxW = Math.max(10, Math.min(150, Math.round(leg * 2.5)));
+      out.push({ ...x, ci, at: B[ci].t, inv: seen[j].p, maxW, maxH: maxW * 3, st: 'wait' });
+    }
+  }
+  return out;
+}
+/* ---------- 🧩 型態雷達：前 15 大幣 × 5 個週期（5m／15m／30m／60m／240m）。開機先用歷史 K 棒回測一遍（勝率一開始就有數字），之後每根 K 棒收盤就掃；
+   Ultron AI 的預測（GitHub 上的 ultron-data、ultron-fast 分支）在訊號出現的時候記一份，統計「Ultron 也預測會走到價格區」時的勝率。
+   PAT_TFN＝畫面上的叫法；PAT_V：偵測規則改了就加 1（開機重新回測、舊的統計清掉）；PAT_FB：Ultron 讀不到的時候用 ---------- */
+const PAT_TF = { '5m': 5 * 60000, '15m': 15 * 60000, '30m': 30 * 60000, '1h': HOUR, '4h': 4 * HOUR };
+const PAT_TFN = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '60m', '4h': '240m' };
+const PAT_V = 1;
+const PAT_REPO = 'moocow0216-lab/trace-back';
+const PAT_FB = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'SOLUSDT', 'TRXUSDT', 'DOGEUSDT', 'ADAUSDT', 'HYPEUSDT', 'LINKUSDT', 'BCHUSDT', 'XLMUSDT', 'ZECUSDT', 'LTCUSDT', 'AVAXUSDT'];
+const PATR = { busy: false, slot: {}, scanAt: 0, err: '', seed: { run: false, done: 0, total: 0 }, ult: { at: 0, s: {}, syms: [] } };
+function patSt() {
+  if (!ST.pat || ST.pat.v !== PAT_V) ST.pat = { v: PAT_V, act: [], hist: [], stat: {}, last: {}, seedAt: 0, syms: [] };
+  return ST.pat;
+}
+// Ultron AI 的最新預測（兩個分支合在一起；5 分鐘讀一次）
+async function patUltron() {
+  if (Date.now() - PATR.ult.at < 5 * 60000) return PATR.ult;
+  const one = async br => { try { const r = await fetch(`https://raw.githubusercontent.com/${PAT_REPO}/${br}/ultron.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const [a, b] = await Promise.all([one('ultron-data'), one('ultron-fast')]), s = {};
+  for (const j of [a, b]) if (j && j.s) for (const [k, v] of Object.entries(j.s)) Object.assign(s[k] || (s[k] = {}), v);
+  PATR.ult = { at: Date.now(), s, syms: (a && a.syms) || PATR.ult.syms || [] };
+  return PATR.ult;
+}
+// 跟 Ultron AI 同一批幣（市值前 15 大，不含黃金），而且幣安有合約的
+async function patSyms() {
+  const U = await patUltron().catch(() => PATR.ult);
+  let all = []; try { all = await toolUniverse(1000); } catch (e) {}
+  const ok = new Set(all);
+  return [...new Set([...(U.syms || []).filter(s => s !== 'XAUUSDT'), ...PAT_FB])].filter(s => !ok.size || ok.has(s)).slice(0, 15);
+}
+const patRd = v => +(+v).toPrecision(8);
+// 引擎找到的型態 → 一筆訊號（轉折點換成時間，K 棒範圍換了也認得出是同一個）
+function patMake(sym, tf, B, x) {
+  const ms = PAT_TF[tf], at = B[x.ci].t + ms;
+  return { id: `${sym}|${tf}|${x.pat}|${B[x.pts[0].i].t}|${B[x.pts[x.pts.length - 1].i].t}`, sym, tf, pat: x.pat, label: patLabel(x), s: x.s,
+    z: x.z.map(patRd), zn: patRd(x.zn), tg: patRd(x.tg), sl: patRd(x.sl), have: x.have, wait: x.wait, tgw: x.tgw, inv: patRd(x.inv),
+    pts: x.pts.map(q => ({ t: B[q.i].t, p: patRd(q.p) })), at, chk: at, maxW: x.maxW, maxH: x.maxH, st: 'wait', nb: 0 };
+}
+// 訊號出現的時候，Ultron 對同一個幣、同一個週期的預測（太舊的不算）；reach：Ultron 預測的走勢會不會碰到價格區
+function patUlt(g) {
+  const U = PATR.ult.s[g.sym], r = U && U[g.tf]; if (!r || !(r.last > 0)) return null;
+  if (Math.abs(g.at - r.t) > Math.max(3 * PAT_TF[g.tf], 45 * 60000)) return null;
+  return { chg: r.chg, end: r.end, hi: r.hi, lo: r.lo, up: r.up, due: r.due, t: r.t, h: r.h, reach: g.s > 0 ? r.lo <= g.zn : r.hi >= g.zn };
+}
+// 結束的訊號算進統計（型態 × 週期）；u／un：Ultron 預測會／不會走到價格區時的 [次數, 形成, 達標, 失效]
+function patCount(g) {
+  const P = patSt(), k = `${g.pat}|${g.tf}`;
+  const S = P.stat[k] || (P.stat[k] = { n: 0, form: 0, nf: 0, win: 0, loss: 0, exp: 0, mfe: 0, mae: 0, pct: 0, lv: 0, u: [0, 0, 0, 0], un: [0, 0, 0, 0] });
+  S.n++; if (g.live) S.lv++;
+  if (g.st === 'nf') S.nf++; else { S.form++; S[g.st]++; S.mfe += g.mfe || 0; S.mae += g.mae || 0; S.pct += g.pct || 0; }
+  if (g.ult) { const U = g.ult.reach ? S.u : S.un; U[0]++; if (g.st !== 'nf') U[1]++; if (g.st === 'win') U[2]++; if (g.st === 'loss') U[3]++; }
+}
+// 訊號結束：拿出追蹤清單、算進統計、放到歷史（最多 300 筆）
+function patClose(g) {
+  const P = patSt(); P.act = P.act.filter(a => a !== g); patCount(g);
+  delete g.chk; delete g.inv; P.hist.unshift(g); if (P.hist.length > 300) P.hist.length = 300;
+}
+// 用收完的 K 棒把訊號往下推（只看 chk 之後的）。lf：這根 K 棒裡是即時價格先碰到價格區的 → K 棒前半段的高低點發生在形成之前，只拿收盤價判斷
+function patWalk(g, B, ms) {
+  for (const b of B) {
+    const ct = b.t + ms; if (ct <= g.chk) continue;
+    if (g.lf && g.formAt > b.t && g.formAt <= ct) { g.lf = 0; g.nb++; if (patPx(g, b.c, ct)) return true; g.chk = ct; continue; }
+    if (patStep(g, b, ct)) return true;
+    g.chk = ct;
+  }
+  return false;
+}
+// 機器人 ①：一個週期掃一輪（15 個幣）；第一次掃一個視窗只看最後一根
+async function patScan(tf) {
+  const P = patSt(), ms = PAT_TF[tf], syms = await patSyms(); if (syms.length) P.syms = syms;
+  await patUltron().catch(() => {});
+  for (const sym of P.syms) {
+    let B; try { B = await toolKl(sym, tf, 600, ms); } catch (e) { PATR.err = `${sym} ${tf}：${e.message}`; continue; }
+    if (B.length < 200) continue;
+    const key = sym + '|' + tf, last = P.last[key] || 0, from = last ? B.findIndex(b => b.t > last) : B.length - 1;
+    if (from >= 0) for (const x of patSignals(B, from)) {
+      const g = patMake(sym, tf, B, x); if (P.act.some(a => a.id === g.id) || P.hist.some(a => a.id === g.id)) continue;
+      g.ult = patUlt(g); g.live = 1; P.act.push(g);
+    }
+    for (const g of P.act.filter(a => a.sym === sym && a.tf === tf)) if (patWalk(g, B, ms)) patClose(g);
+    P.last[key] = B[B.length - 1].t;
+  }
+  if (P.act.length > 250) { P.act.sort((a, b) => b.at - a.at); P.act.length = 250; }
+  PATR.scanAt = Date.now(); dirty = true;
+}
+// 開機（或規則改版）：用歷史 K 棒回測一遍，勝率一開始就有數字；還沒結束的接著即時追蹤
+async function patSeed() {
+  const P = patSt(); if (P.seedAt || PATR.seed.run) return;
+  PATR.seed.run = true;
+  try {
+    const syms = await patSyms(); if (syms.length) P.syms = syms;
+    const jobs = []; for (const tf of Object.keys(PAT_TF)) for (const sym of P.syms) jobs.push([sym, tf]);
+    PATR.seed.total = jobs.length; PATR.seed.done = 0;
+    for (const [sym, tf] of jobs) {
+      const ms = PAT_TF[tf], n = tf === '4h' ? 1500 : 3000, now = Date.now();
+      try {
+        const B = await toolKlRange(sym, tf, ms, now - n * ms, now);
+        if (B.length >= 300) {
+          for (const x of patSignals(B, 100)) {
+            const g = patMake(sym, tf, B, x); if (P.act.some(a => a.id === g.id)) continue;
+            if (patWalk(g, B, ms)) patClose(g); else P.act.push(g);
+          }
+          P.last[sym + '|' + tf] = B[B.length - 1].t;
+        }
+      } catch (e) { log('型態雷達回測失敗', sym, tf, e.message); }
+      PATR.seed.done++; await sleep(500);
+    }
+    P.hist.sort((a, b) => (b.endAt || 0) - (a.endAt || 0)); if (P.hist.length > 300) P.hist.length = 300;
+    P.seedAt = Date.now(); dirty = true;
+    log('型態雷達回測完成', Object.values(P.stat).reduce((a, s) => a + s.n, 0), '筆，追蹤中', P.act.length);
+  } finally { PATR.seed.run = false; }
+}
+// 開機 2 分鐘後回測（讓交易的部分先跑起來）
+setTimeout(() => { patSeed().catch(e => log('型態雷達回測失敗', e.message)); }, 2 * 60000);
+// 每根 K 棒收盤後約 25 秒掃一次（回測還沒跑完就先不掃）
+setInterval(async () => {
+  if (PATR.busy || PATR.seed.run || !patSt().seedAt) return;
+  const t = Date.now() - 25000;
+  for (const tf of Object.keys(PAT_TF)) {
+    const slot = Math.floor(t / PAT_TF[tf]); if (slot <= (PATR.slot[tf] || 0)) continue;
+    PATR.slot[tf] = slot; PATR.busy = true;
+    try { PATR.err = ''; await patScan(tf); } catch (e) { PATR.err = e.message; log('型態雷達掃描失敗', tf, e.message); } finally { PATR.busy = false; }
+  }
+}, 15000);
+// 每 5 秒用即時價格看：有沒有走到價格區、到目標價、到止損價（不用等 K 棒收盤）
+setInterval(() => {
+  if (!ST.pat || PATR.seed.run) return; const now = Date.now(); let ch = false;
+  for (const g of [...ST.pat.act]) {
+    const p = PX.map[g.sym]; if (!(p > 0)) continue; const st0 = g.st;
+    if (patPx(g, p, now)) { patClose(g); ch = true; } else if (g.st !== st0) { g.lf = 1; ch = true; }
+  }
+  if (ch) dirty = true;
+}, 5000);
+// 給網頁的：追蹤中（已形成的排前面）、最近結束的、統計
+function patView(nh) {
+  const P = patSt(), S = PATR.seed, act = [...P.act].sort((a, b) => (a.st === b.st ? b.at - a.at : a.st === 'form' ? -1 : 1)).slice(0, 150);
+  const px = {}; for (const s of P.syms) if (PX.map[s] > 0) px[s] = PX.map[s];
+  return { v: PAT_V, syms: P.syms, tfs: PAT_TFN, names: PAT_NAME, act, hist: P.hist.slice(0, Math.max(10, Math.min(300, +nh || 60))), stat: P.stat,
+    seed: { run: S.run, done: S.done, total: S.total, at: P.seedAt }, scanAt: PATR.scanAt, err: PATR.err, px, ultAt: PATR.ult.at, now: Date.now() };
+}
 
 /* ======================== 💳 月費（USDT TRC20 自動確認）：方案（1／3／12 個月）、邀請碼、免費名單、到期寬限、退款、自己認領、備份 ========================
    自動確認：每張付款單的金額帶專屬 2 位小數尾數（例如 200.38），伺服器每分鐘查收款地址收到的 USDT，金額一樣的那筆就是那張單。
@@ -5331,7 +5663,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx', '/api/aihub'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx', '/api/aihub', '/api/pat'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin', '/api/mail/test'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -5476,6 +5808,8 @@ http.createServer(async (req, res) => {
         const c = C[uid]; if (b.since && c && c.at <= +b.since) return send(res, 200, { at: c.at, same: true });
         return send(res, 200, c ? { at: c.at, dev: c.dev, data: c.data } : { at: 0 });
       }
+      // 🧩 型態雷達：追蹤中、最近結束、統計（只顯示，不下單）
+      if (u.pathname === '/api/pat') return send(res, 200, patView(b.nh));
       if (u.pathname === '/api/chartlock') {             // 🔒 K 線圖／Ultron AI 暫時鎖住：輸入密碼才能打開（擁有者設定密碼；which＝'ultron' 是 Ultron AI 的鎖，密碼分開）
         const LK = b.which === 'ultron' ? 'ultLock' : 'chartLock';
         const L = ST[LK] || (ST[LK] = { on: true, salt: '', hash: '' }), op = String(b.op || 'status'), ip = ipOf(req);

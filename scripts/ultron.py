@@ -24,12 +24,19 @@ FALLBACK = ['BTC', 'ETH', 'XRP', 'BNB', 'SOL', 'DOGE', 'TRX', 'ADA', 'LINK', 'AV
 NOT_COIN = {'USDT', 'USDC', 'USDE', 'DAI', 'FDUSD', 'USDS', 'PYUSD', 'TUSD', 'USD1', 'USDD', 'BUIDL', 'USDX', 'RLUSD', 'USDF', 'USDG', 'USDTB', 'SUSDE', 'SUSDS', 'BSC-USD',
             'WBTC', 'WETH', 'WBETH', 'WEETH', 'STETH', 'WSTETH', 'CBBTC', 'RETH', 'METH', 'LBTC', 'SOLVBTC', 'JITOSOL', 'BNSOL', 'XAUT', 'PAXG', 'LEO', 'FIGR_HELOC'}
 SYMS = []                     # 每次執行開始時決定（main → pick_syms）
-TFS = {                       # 週期：一根幾毫秒、往後預測幾根、多久算一次
-    '15m': {'ms': 15 * 60000, 'h': 16},          # 未來 4 小時，每 15 分鐘
-    '1h': {'ms': 60 * 60000, 'h': 24},           # 未來 24 小時，每小時
-    '4h': {'ms': 4 * 60 * 60000, 'h': 12},       # 未來 2 天，每 4 小時
+ALL_TFS = {                   # 週期：一根幾毫秒、往後預測幾根
+    '5m': {'ms': 5 * 60000, 'h': 12},            # 未來 1 小時
+    '15m': {'ms': 15 * 60000, 'h': 16},          # 未來 4 小時
+    '30m': {'ms': 30 * 60000, 'h': 16},          # 未來 8 小時
+    '1h': {'ms': 60 * 60000, 'h': 24},           # 未來 24 小時
+    '4h': {'ms': 4 * 60 * 60000, 'h': 12},       # 未來 2 天
 }
-SLOW = ['1h', '4h']           # 這兩個一輪只算其中一個（同時到期就錯開到下一輪），避免一輪超過 15 分鐘
+# 這次執行算哪些週期（環境變數 ULTRON_TFS，用逗號分開）：第一個每一輪都算，其他的到期才算、一輪只算其中一個（避免一輪超過 15 分鐘）
+# 主要的那條（ultron.yml）：15m,1h,4h → ultron-data 分支；第二條（ultron-fast.yml）：5m,30m → ultron-fast 分支（GitHub 一台機器算不完，所以分兩台同時跑）
+TFS = {k: ALL_TFS[k] for k in (os.environ.get('ULTRON_TFS') or '15m,1h,4h').split(',') if k in ALL_TFS}
+FAST = next(iter(TFS))
+SLOW = [k for k in TFS if k != FAST]
+BRANCH = os.environ.get('ULTRON_BRANCH') or 'ultron-data'
 LOOKBACK = 512                # Kronos-small 一次最多看 512 根
 PATHS = 8                     # 每個幣模擬 8 條可能的走勢：看幾條往上＝上漲機率，中位數＝預測價
 MODEL, TOKENIZER = 'NeoQuasar/Kronos-small', 'NeoQuasar/Kronos-Tokenizer-base'
@@ -228,13 +235,13 @@ def push(cur, hist):
     g = lambda *a: subprocess.run(['git', '-C', OUT_DIR, *a], check=True, capture_output=True)
     subprocess.run(['rm', '-rf', os.path.join(OUT_DIR, '.git')], check=True)   # 每次都只留一個 commit，分支不會越長越大
     g('init', '-q')
-    g('checkout', '-q', '-b', 'ultron-data')
+    g('checkout', '-q', '-b', BRANCH)
     g('add', 'ultron.json', 'ultron-hist.json')
     g('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'Ultron AI')
     for i in range(3):
         try:
-            g('push', '-q', '-f', f'https://x-access-token:{tok}@github.com/{repo}.git', 'ultron-data')
-            log('已推到 ultron-data')
+            g('push', '-q', '-f', f'https://x-access-token:{tok}@github.com/{repo}.git', BRANCH)
+            log('已推到', BRANCH)
             return
         except subprocess.CalledProcessError as e:
             log('推送失敗，重試', (e.stderr or b'').decode()[:200])
@@ -283,7 +290,7 @@ def one_round(P, cur, hist):
         now = int(time.time() * 1000)
         due = lambda tf: any(now >= (cur['s'].get(s, {}).get(tf) or {}).get('t', 0) + TFS[tf]['ms'] + 20000 for s in SYMS)   # 有任何一個幣出現新的一根
         slow = sorted([tf for tf in SLOW if due(tf)], key=lambda tf: min(((cur['s'].get(s, {}).get(tf) or {}).get('at', 0) for s in SYMS), default=0))[:1]   # 最久沒更新的先算
-        for tf in ['15m'] + slow:
+        for tf in [FAST] + slow:
             ms = TFS[tf]['ms']
             series = {}
             for sym in SYMS:
@@ -300,7 +307,7 @@ def one_round(P, cur, hist):
                     log('K 線讀取失敗', sym, tf, e)
             keys = list(series)
             for i in range(0, len(keys), 4):                       # 4 個幣一組算（省記憶體）；1h／4h 快超過時間就把剩下的留到下一輪
-                if tf != '15m' and time.time() - t_round > 690:
+                if tf != FAST and time.time() - t_round > 690:
                     log(tf, '時間不夠，剩下', len(keys) - i, '個幣留到下一輪')
                     break
                 try:

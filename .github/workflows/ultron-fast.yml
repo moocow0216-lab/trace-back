@@ -1,0 +1,72 @@
+# 🤖 Ultron AI（第二條）：5 分鐘、30 分鐘線，結果存到 ultron-fast 分支（ultron.json）。跟 ultron.yml 同一支程式，只是週期不同、分開在另一台機器同時跑
+#    （一台 GitHub 機器 15 分鐘內算不完 5 個週期）。網站的 Ultron AI、🧩 型態雷達會把兩個分支合在一起看
+# GitHub 的排程常常延遲好幾個小時，所以一次執行會連續跑約 5 小時 40 分（模型只載入一次、每 15 分鐘算一輪），
+# 結束前自己再開下一次執行，接起來就是一直在跑。排程只是備用（萬一接不上，排程會再把它叫起來）。
+# 要停掉：GitHub → Actions → Ultron AI → 右上「⋯」→ Disable workflow。
+name: Ultron AI 5m 30m
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 這次執行最多跑幾分鐘（測試用；平常 335）
+        default: "335"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ultron-fast
+  cancel-in-progress: false
+
+jobs:
+  ultron-fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      KRONOS_SHA: 67b630e67f6a18c9e9be918d9b4337c960db1e9a   # 固定用這一版的 Kronos 程式（不會被別人改掉的內容影響）
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 快取（PyTorch、模型）
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: ultron-${{ env.KRONOS_SHA }}-v1
+
+      - name: 安裝 PyTorch（CPU 版）和 Kronos
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy pandas==2.2.2 einops==0.8.1 huggingface_hub==0.33.1 safetensors==0.6.2 tqdm
+          mkdir kronos && cd kronos
+          git init -q && git remote add origin https://github.com/shiyu-coder/Kronos.git
+          git fetch -q --depth 1 origin "$KRONOS_SHA" && git checkout -q FETCH_HEAD
+
+      - name: 讀上一次的結果（命中率要接著算）
+        run: |
+          mkdir -p /tmp/ultron
+          git fetch -q origin ultron-fast 2>/dev/null || true
+          git show origin/ultron-fast:ultron.json > /tmp/ultron/ultron.json 2>/dev/null || rm -f /tmp/ultron/ultron.json
+          git show origin/ultron-fast:ultron-hist.json > /tmp/ultron/ultron-hist.json 2>/dev/null || rm -f /tmp/ultron/ultron-hist.json
+
+      - name: 每 15 分鐘預測一輪（約 5 小時 40 分）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ULTRON_TFS: 5m,30m
+          ULTRON_BRANCH: ultron-fast
+        run: python scripts/ultron.py "$GITHUB_WORKSPACE/kronos" /tmp/ultron "${{ inputs.minutes || '335' }}"
+
+      - name: 接下一次執行（只有正常跑完才接；出錯就等排程，避免一直失敗重開）
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ultron-fast.yml --ref "${GITHUB_REF_NAME}" -R "$GITHUB_REPOSITORY" || echo "接不上，等排程"
