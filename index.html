@@ -1017,6 +1017,50 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdkv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:12.5px;color:#aab3bf}
 .rdkv b{color:#e6ebf2;font-weight:600}
 @media (prefers-reduced-motion:reduce){.rad *,.rdpanel *,.rdchart *{animation:none !important;transition:none !important}}
+/* ⚛ ② 的核心＝ Ultron AI 的入口；🔎 右下角的查詢機器人 */
+.rdcore{position:absolute;left:50%;top:90%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;cursor:pointer;pointer-events:auto;z-index:3;
+  background:radial-gradient(circle,#fff 0 9%,#ff8a8a 20%,#dc2626 44%,rgba(127,29,29,.95) 68%,transparent 71%);box-shadow:0 0 12px #ef4444,0 0 28px rgba(239,68,68,.55);animation:rdCoreP 1.6s ease-in-out infinite}
+.rdcore i{position:absolute;inset:-16%;border-radius:50%;border:2px dashed rgba(252,165,165,.85);animation:r1spin 3s linear infinite}
+.rdcore span{position:absolute;inset:0;display:grid;place-items:center;font:900 9px/1 system-ui,sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4px #7f1d1d}
+.rdcore:hover,.rdcore:focus-visible{outline:none;filter:brightness(1.35);box-shadow:0 0 18px #f87171,0 0 44px rgba(239,68,68,.9)}
+@keyframes rdCoreP{50%{box-shadow:0 0 20px #ef4444,0 0 46px rgba(239,68,68,.85)}}
+.rdstage.wide .rdcore span{font-size:11px}
+.rdum{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.74);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:14px 10px}.rdum[hidden]{display:none}
+.rdubox{width:min(1100px,100%);background:#03050b;border:1px solid rgba(239,68,68,.35);border-radius:16px;padding:12px 14px 18px;box-sizing:border-box;box-shadow:0 0 40px rgba(239,68,68,.16);animation:rdIn .2s ease-out}
+.rdubox .rdph h3{color:#fecaca}
+.rdur{border:1px solid #3b1820;border-radius:12px;padding:10px;margin-bottom:12px;background:rgba(24,6,10,.55)}
+.rdurh{font-weight:800;color:#fecaca;margin-bottom:6px}.rdurh small{display:block;font-weight:400;color:#9ca3af;font-size:11.5px;margin-top:2px}
+.rdurr{display:grid;grid-template-columns:1.3fr repeat(5,1fr) .8fr;gap:4px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #1c1f27;color:#e5e7eb;font:inherit;font-size:12px;padding:6px 4px;cursor:pointer}
+.rdurr.hd{color:#9ca3af;cursor:default;border-top:0;font-size:11px}.rdurr:not(.hd):hover{background:rgba(239,68,68,.08)}
+.rdurr .up{color:#34d399}.rdurr .dn{color:#f87171}.rdurr .mut{color:#4b5563}.rdurr em{font-style:normal;font-size:10px;color:#fbbf24;margin-left:4px}.rdurr small{color:#34d399;font-weight:800}
+@media (max-width:520px){.rdurr{font-size:10.5px;gap:2px}}
+.rdqbot{position:fixed;right:14px;bottom:14px;z-index:84;width:66px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 0 10px rgba(52,211,153,.45));animation:rdQBob 3s ease-in-out infinite}
+.rdqbot svg{width:60px;height:60px}
+.rdqbot b{font-size:11px;color:#6ee7b7;margin-top:-3px;background:#04140f;border:1px solid #065f46;border-radius:8px;padding:1px 8px}
+.rdqbot.on{animation:none}.rdqbot.on b{background:#065f46;color:#fff}
+.rdqbot:focus-visible{outline:2px solid #34d399;outline-offset:3px;border-radius:12px}
+@keyframes rdQBob{50%{transform:translateY(-5px)}}
+.rdqbot .rqant{animation:rqA 1.2s steps(2) infinite}@keyframes rqA{50%{opacity:.25}}
+.rdqbot .rqeye{transform-box:fill-box;transform-origin:center;animation:rqE 4s infinite}@keyframes rqE{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.rdqbot .rqmag{transform-origin:40px 40px;animation:rqM 2.4s ease-in-out infinite}@keyframes rqM{50%{transform:rotate(-14deg) translate(-2px,-2px)}}
+.rdq{position:fixed;right:12px;bottom:98px;z-index:85;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 130px);overflow:auto;background:#040a09;border:1px solid #065f46;border-radius:16px;padding:12px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.65),0 0 24px rgba(16,185,129,.18);animation:rdIn .2s ease-out}
+.rdq[hidden]{display:none}
+@media (min-width:761px){.rdqbot{right:94px}.rdq{right:94px}}
+.rdq .rdph{margin-bottom:8px}.rdq .rdph h3{font-size:15px;color:#a7f3d0}
+.rdqf{display:flex;gap:6px}.rdqf input{flex:1;min-width:0;background:#0b1211;border:1px solid #134e4a;border-radius:10px;color:#e5e7eb;padding:8px 10px;font:inherit;font-size:16px}
+.rdqf button{background:#047857;border:0;color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.rdqtf{display:flex;gap:4px;margin:8px 0}.rdqtf button{flex:1;background:transparent;border:1px solid #1f2937;color:#9ca3af;border-radius:8px;padding:4px 0;font:inherit;font-size:12px;cursor:pointer}.rdqtf button.on{border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,.1)}
+.rdqme{display:flex;align-items:baseline;gap:8px;font-weight:800;margin:4px 0 6px;color:#e5e7eb}.rdqme span{font-weight:400;font-size:12px;color:#9ca3af}
+.rdqsvg{width:100%;height:auto;display:block;background:#05070b;border-radius:10px}
+.rdqok{color:#34d399;font-weight:800;margin:6px 0}
+.rdqno{color:#fca5a5;font-weight:900;font-size:15px;margin:8px 0 6px;padding:8px 10px;border:1px solid #7f1d1d;border-radius:10px;background:rgba(127,29,29,.2)}
+.rdqls{display:flex;flex-wrap:wrap;gap:4px}.rdqls .rdlb{position:static;font-size:11.5px;padding:2px 6px}
+.rdqls .rdlb.ps{border-color:#047857}.rdqwhy{margin-left:4px;color:#f87171;font-size:.85em}
+.rdqsub{color:#9ca3af;font-size:12px;margin:10px 0 4px}
+.rdqu{margin-top:10px;font-size:12px;color:#d1d5db;line-height:1.8;border-top:1px solid #1f2937;padding-top:8px}.rdqu.mut{color:#6b7280}
+.rdqu button{margin-left:8px;background:transparent;border:1px solid #7f1d1d;color:#fca5a5;border-radius:8px;padding:1px 8px;font:inherit;font-size:11.5px;cursor:pointer}
+.rdqu .up{color:#34d399}.rdqu .dn{color:#f87171}
+@media (prefers-reduced-motion:reduce){.rdcore,.rdcore i,.rdqbot,.rdqbot *{animation:none!important}}
 /* ⚛ Ultron AI 反應爐 */
 .mnsheet.ultbg{background:radial-gradient(ellipse 70% 55% at 50% 58%,rgba(30,95,210,.20),transparent 70%),linear-gradient(rgba(2,4,9,.72),rgba(2,4,9,.92)),url(assets/ultron-bg.webp) center/cover no-repeat,#02040a !important}
 .mnsheet.ultbg .mnsheethead{background:rgba(2,5,11,.96) !important;border-bottom:1px solid rgba(90,170,255,.22) !important}
@@ -4856,7 +4900,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26f';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26g';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10645,7 +10689,7 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
 const RD_BOT = [['① 偵測機器人', '45 30 110 110'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '45 30 110 110']];
 function rdShell() {                                   // 頁面骨架（只畫一次；之後只更新文字、幣、線）
   const tfs = [['all', '全部'], ...Object.entries(RD_TFN)];
-  const bot = (k, [nm]) => `<div class="rdrb r${k}" id="rdS${k}"><div class="rdstk"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div></div>`;
+  const bot = (k, [nm]) => `<div class="rdrb r${k}" id="rdS${k}"><div class="rdstk"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div></div>`;
   const msg = (k, [nm, vb]) => `<div class="rdmsg r${k}"><span class="rdav" aria-hidden="true">${rdBotSvg(k, 'ra' + k, vb)}</span><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
   $('mnpRadar').innerHTML = `<div class="rad" id="radRoot">
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
@@ -10657,10 +10701,20 @@ function rdShell() {                                   // 頁面骨架（只畫�
     <p class="rdfoot">只是型態偵測和統計，不會下單。① 找到的全部送給 Ultron；Ultron 預測同方向的才「✓通過」送到 ③。線上的 % 是那個型態在那個週期的累積達標率（含回測）。<br>點線上的型態可以看圖；點幣只看那個幣；右上角「🕘 歷史回顧」看過去出現過的型態和勝率統計。</p>
   </div>
   <div class="rdpanel" id="rdPanel" hidden role="dialog" aria-modal="true" aria-labelledby="rdPT"><div class="rdpbox" id="rdPBox"></div></div>
-  <div class="rdchart" id="rdChart" hidden role="dialog" aria-modal="true" aria-labelledby="rdCT"><div class="rdcbox" id="rdCBox"></div></div>`;
+  <div class="rdchart" id="rdChart" hidden role="dialog" aria-modal="true" aria-labelledby="rdCT"><div class="rdcbox" id="rdCBox"></div></div>
+  <div class="rdum" id="rdUM" hidden role="dialog" aria-modal="true" aria-labelledby="rdUT"><div class="rdubox"><div class="rdph"><h3 id="rdUT">⚛ Ultron AI</h3><button id="rdUX">✕ 關閉</button></div><div id="rdURad"></div><div id="rdUHost"></div></div></div>
+  <button class="rdqbot" id="rdQBot" aria-haspopup="dialog" aria-expanded="false" title="查詢幣種" aria-label="查詢機器人：輸入幣種看圖和 Ultron 有沒有通過">${rdQSvg()}<b>查詢</b></button>
+  <div class="rdq" id="rdQ" hidden role="dialog" aria-labelledby="rdQT"><div class="rdph"><h3 id="rdQT">🔎 查詢機器人</h3><button id="rdQX">✕</button></div>
+    <form class="rdqf" id="rdQF" autocomplete="off"><input id="rdQI" list="rdQL" placeholder="輸入幣種，例如 BTC、SOL、PEPE" aria-label="輸入幣種"><datalist id="rdQL"></datalist><button type="submit">查詢</button></form>
+    <div class="rdqtf" role="group" aria-label="週期">${Object.entries(RD_TFN).map(([k, t]) => `<button type="button" data-qtf="${k}">${t}</button>`).join('')}</div>
+    <div id="rdQR" aria-live="polite"><p class="rdmut">嗨！輸入幣種，我幫你畫 K 線、標出正在進行的型態，再告訴你 Ultron 有沒有放行。</p></div></div>`;
   $('mnpRadar').querySelectorAll('.radtfs [data-tf]').forEach(b => b.onclick = () => { RD.tf = b.dataset.tf; RD.i = 0; RD.sym = ''; $('mnpRadar').querySelectorAll('.radtfs [data-tf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); rdCoins(); rdLabels(); rdSay(); });
   $('radListBtn').onclick = () => rdPanel(true, 'list');
   $('radRevBtn').onclick = () => rdPanel(true, 'rev');
+  $('rdCore').onclick = () => rdUltOpen(); $('rdUX').onclick = rdUltClose; $('rdUM').onclick = e => { if (e.target.id === 'rdUM') rdUltClose(); };
+  $('rdQBot').onclick = () => $('rdQ').hidden ? rdQOpen() : rdQClose(); $('rdQX').onclick = rdQClose;
+  $('rdQF').onsubmit = e => { e.preventDefault(); rdQuery($('rdQI').value); };
+  $('rdQ').querySelectorAll('[data-qtf]').forEach(b => b.onclick = () => { RD.qtf = b.dataset.qtf; if (RD.q) rdQuery(RD.q); else rdQTf(); });
   $('rdPanel').onclick = e => { if (e.target.id === 'rdPanel') rdPanel(false); };
   $('rdChart').onclick = e => { if (e.target.id === 'rdChart') rdChartClose(); };
   $('rdLbl').onclick = e => {
@@ -10851,7 +10905,12 @@ function rdMini(g) {                                   // 型態的小圖：轉�
     ${P.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2" fill="#93c5fd"/>`).join('')}</svg>`;
 }
 const RD_ST = { wait: ['w', '等最後一點'], form: ['f', '已形成'], win: ['y', '達標'], loss: ['n', '失效'], nf: ['x', '沒形成'], exp: ['x', '逾時'] };
-function rdEsc(e) { if (e.key !== 'Escape') return; if (RD.ch) { e.stopPropagation(); e.preventDefault(); rdChartClose(); } else if (RD.open) { e.stopPropagation(); e.preventDefault(); rdPanel(false); } }   // Esc 先關圖、再關列表，不要連型態雷達頁一起關
+function rdEsc(e) {
+  if (e.key !== 'Escape' || MN_PAGE !== 'radar' || ($('ultDlg') && !$('ultDlg').hidden)) return;   // Ultron 的幣明細開著：讓它自己關
+  const st = () => { e.stopPropagation(); e.preventDefault(); };
+  if (RD.ch) { st(); rdChartClose(); } else if (RD.um) { st(); rdUltClose(); } else if (RD.open) { st(); rdPanel(false); } else if ($('rdQ') && !$('rdQ').hidden) { st(); rdQClose(); }
+}
+window.addEventListener('keydown', rdEsc, true);   // Esc 先關圖、再關列表，不要連型態雷達頁一起關
 function rdSig(g, d) {                                 // 列表裡的一筆訊號（點了看圖）
   const U = rdUlt(g), [c, t] = RD_ST[g.st] || ['x', g.st], tf = RD_TFN[g.tf], zone = `${fpx(Math.min(...g.z))}～${fpx(Math.max(...g.z))}`, px = (d.px || {})[g.sym];
   const res = g.formPx ? `形成後最多跑 <span class="rdok">+${(g.mfe || 0).toFixed(2)}%</span>、最多逆 <span class="rdbad">−${(g.mae || 0).toFixed(2)}%</span>${g.pct != null ? `，結束 <b class="${g.pct >= 0 ? 'rdok' : 'rdbad'}">${rdPct(g.pct)}</b>` : px > 0 ? `，現在 <b>${rdPct(g.s * (px / g.formPx - 1) * 100)}</b>` : ''}` : '';
@@ -10861,8 +10920,8 @@ function rdSig(g, d) {                                 // 列表裡的一筆訊�
     ${U ? `<div class="rdult"><b>⚛ Ultron ${tf} 預測</b>${U.now ? '' : '（訊號出現時）'}：未來 ${RD_ULTH[g.tf]} <span class="${U.chg >= 0 ? 'rdok' : 'rdbad'}">${rdPct(U.chg)}</span>・最高 ${fpx(U.hi)}／最低 ${fpx(U.lo)}・${U.reach ? '<span class="rdok">會碰到價格區 ✓</span>' : '<span class="rdbad">碰不到價格區 ✕</span>'}</div>` : ''}</div>`;
 }
 function rdPanel(open, mode) {                         // 右上角：☰ 列表（追蹤中／最近結果／勝率統計）、🕘 歷史回顧（過去的型態＋看圖＋勝率統計）
-  if (open === false) { rdChartClose(); $('rdPanel').hidden = true; RD.open = false; window.removeEventListener('keydown', rdEsc, true); $(RD.pm === 'rev' ? 'radRevBtn' : 'radListBtn').focus(); return; }
-  if (open === true) { RD.open = true; RD.pm = mode || 'list'; $('rdPanel').hidden = false; window.removeEventListener('keydown', rdEsc, true); window.addEventListener('keydown', rdEsc, true); }
+  if (open === false) { rdChartClose(); $('rdPanel').hidden = true; RD.open = false; $(RD.pm === 'rev' ? 'radRevBtn' : 'radListBtn').focus(); return; }
+  if (open === true) { RD.open = true; RD.pm = mode || 'list'; $('rdPanel').hidden = false; }
   if (!RD.open || !RD.d) return;
   if (RD.pm === 'rev') return rdRev(open === true);
   const d = RD.d, tab = RD.tab, L = rdList(), H = (d.hist || []).filter(g => RD.tf === 'all' || g.tf === RD.tf);
@@ -10959,7 +11018,7 @@ async function rdKl(g) {
 function rdChartClose() { if (!RD.ch) return; const back = RD.ch.back; RD.ch = null; $('rdChart').hidden = true; if (back && back.isConnected) back.focus(); }
 async function rdChart(g) {
   RD.ch = { g, back: document.activeElement }; const el = $('rdChart'), box = $('rdCBox'); el.hidden = false;
-  window.removeEventListener('keydown', rdEsc, true); window.addEventListener('keydown', rdEsc, true);
+  
   const [c, t] = RD_ST[g.st] || ['x', g.st], U = g.ult, px = ((RD.d && RD.d.px) || {})[g.sym];
   const now = g.formPx && g.pct == null && px > 0 ? g.s * (px / g.formPx - 1) * 100 : null;
   const kv = [['出現時間', rdT(g.at, 1)], ['價格區', `${fpx(Math.min(...g.z))}～${fpx(Math.max(...g.z))}`], ['形成', g.formAt ? `${rdT(g.formAt, 1)}・${fpx(g.formPx)}` : g.st === 'nf' ? '沒有走到價格區' : '還沒'], [g.tgw || '目標價', fpx(g.tg)], ['止損', fpx(g.sl)],
@@ -11005,10 +11064,89 @@ async function rdLoad() {                              // 每 20 秒拿一次最
   try { RD.d = await srvFetch('/api/pat', { nh: 120 }); }
   catch (e) { if (!RD.d) { host.innerHTML = `<p class="mnmsg bad">${esc(e.message)}</p>`; return; } }
   if (MN_PAGE !== 'radar') return;
-  ultGet().then(u => { RD.ult = u; if ($('rdLbl')) rdLabels(); }).catch(() => {});
+  ultGet().then(u => { RD.ult = u; if ($('rdLbl')) rdLabels(); if (RD.um) rdURad(); }).catch(() => {});
   if (!$('radRoot')) rdShell(); else rdAnim();
   rdStatus(); rdCoins(); rdLabels(); if (RD.open && RD.pm === 'list') rdPanel();
   if (!RD.tick) { rdSay(); RD.tick = setInterval(() => { if (MN_PAGE !== 'radar') { clearInterval(RD.tick); RD.tick = null; return; } if (document.visibilityState === 'visible') rdSay(); }, 6500); }
+}
+/* ⚛ 點 ② Ultron 的核心：在型態雷達上打開完整的 Ultron AI（同一套畫面），上面多一區「型態雷達正在檢測的幣」 */
+function rdUltOpen() {
+  if (MN_PAGE !== 'ultron' && $('mnpUltron')) $('mnpUltron').innerHTML = '';   // 同一套 id 只能有一份
+  RD.um = { back: document.activeElement }; ULT.host = $('rdUHost'); ULT.host.innerHTML = '<p class="rdmut">Ultron AI 載入中…</p>';
+  $('rdUM').hidden = false; $('rdUX').focus(); rdURad(); ultLoad();
+}
+function rdUltClose() {
+  if (!RD.um) return; const back = RD.um.back; RD.um = null; ULT.host = null;
+  if ($('rdUM')) { $('rdUM').hidden = true; $('rdUHost').innerHTML = ''; }
+  if (back && back.isConnected) back.focus();
+}
+function rdURad() {                                    // 型態雷達正在檢測的幣：Ultron 每個週期的預測＋現在有幾個型態（✓＝通過幾個）
+  const el = $('rdURad'); if (!el) return;
+  const S = (ULT.d || RD.ult || {}).s || {}, syms = rdSyms(), A = (RD.d && RD.d.act) || [], tfs = Object.keys(RD_TFN);
+  if (!syms.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="rdur"><div class="rdurh">🧩 型態雷達正在檢測的 ${syms.length} 個幣<small>Ultron 對每個週期的預測・型態＝現在進行中幾個（✓＝Ultron 通過幾個）・點一下看完整分析</small></div>
+    <div class="rdurr hd" aria-hidden="true"><span>幣</span>${tfs.map(t => `<span>${RD_TFN[t]}</span>`).join('')}<span>型態</span></div>
+    ${syms.map(s => { const P = S[s], a = A.filter(g => g.sym === s), ok = a.filter(g => rdPass(g) === true).length;
+      return `<button class="rdurr" data-us="${esc(s)}" aria-label="${esc(rdSym(s))}：${a.length} 個型態，Ultron 通過 ${ok} 個，看完整分析"><span><b>${esc(rdSym(s))}</b>${P ? '' : '<em>Ultron 沒有</em>'}</span>${tfs.map(t => { const r = P && P[t]; return `<span class="${r ? (r.chg >= 0 ? 'up' : 'dn') : 'mut'}">${r ? (r.chg >= 0 ? '▲' : '▼') + rdPct(r.chg).replace(/^[+−]/, '') : '—'}</span>`; }).join('')}<span>${a.length}${ok ? `<small> ✓${ok}</small>` : ''}</span></button>`; }).join('')}</div>`;
+  el.querySelectorAll('[data-us]').forEach(b => b.onclick = () => { const s = b.dataset.us; if (ULT.d && ULT.d.s && ULT.d.s[s]) ultDetail(s); else { rdQOpen(); rdQuery(s); } });
+}
+/* 🔎 右下角的查詢機器人：輸入幣種 → K 線＋正在進行的型態＋ Ultron 有沒有放行 */
+function rdQSvg() {
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecfff8"/><stop offset="1" stop-color="#7dd3c0"/></linearGradient></defs>
+    <line x1="32" y1="6" x2="32" y2="13" stroke="#6ee7b7" stroke-width="2"/><circle class="rqant" cx="32" cy="5" r="3" fill="#34d399"/>
+    <rect x="12" y="13" width="40" height="32" rx="14" fill="url(#rqg)"/><rect x="17" y="20" width="30" height="16" rx="8" fill="#062a22"/>
+    <g class="rqeye"><circle cx="26" cy="28" r="3.2" fill="#34d399"/><circle cx="38" cy="28" r="3.2" fill="#34d399"/></g>
+    <rect x="22" y="46" width="20" height="10" rx="5" fill="#a7f3d0"/>
+    <g class="rqmag"><circle cx="49" cy="46" r="7" fill="rgba(52,211,153,.22)" stroke="#10b981" stroke-width="3"/><line x1="54" y1="51" x2="60" y2="57" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/></g></svg>`;
+}
+function rdQOpen() {
+  const q = $('rdQ'); if (!q) return; q.hidden = false; $('rdQBot').setAttribute('aria-expanded', 'true'); $('rdQBot').classList.add('on'); rdQTf();
+  $('rdQL').innerHTML = [...new Set([...rdSyms(), ...Object.keys((RD.ult || ULT.d || {}).s || {})])].map(s => `<option value="${esc(rdSym(s))}">`).join('');
+  $('rdQI').focus();
+}
+function rdQClose() { const q = $('rdQ'); if (!q || q.hidden) return; q.hidden = true; $('rdQBot').setAttribute('aria-expanded', 'false'); $('rdQBot').classList.remove('on'); }
+function rdQTf() { RD.qtf = RD.qtf || (RD.tf !== 'all' ? RD.tf : '15m'); $('rdQ').querySelectorAll('[data-qtf]').forEach(b => { b.classList.toggle('on', b.dataset.qtf === RD.qtf); b.setAttribute('aria-pressed', String(b.dataset.qtf === RD.qtf)); }); }
+async function rdQuery(q) {
+  const out = $('rdQR'); if (!out) return; rdQTf();
+  const tf = RD.qtf, U = (RD.ult || ULT.d || {}).s || {};
+  let sym = ultFind(q, U); if (!sym) { const u = String(q || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/USDT$/, ''); if (!u) return; sym = u + 'USDT'; }
+  RD.q = sym; $('rdQI').value = '';
+  const nm = rdSym(sym), tok = RD.qtok = (RD.qtok || 0) + 1, A = ((RD.d && RD.d.act) || []).filter(g => g.sym === sym), here = A.filter(g => g.tf === tf);
+  const need = here.length ? Math.ceil((Date.now() - Math.min(...here.map(g => g.pts[0].t))) / RD_MS[tf]) + 8 : 0;
+  out.innerHTML = `<div class="rdqme">${esc(nm)} ${RD_TFN[tf]}</div><p class="rdmut">正在抓 ${esc(nm)} 的 K 棒…</p>`;
+  let K;
+  const get = async s => { const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}&interval=${tf}&limit=${Math.min(400, Math.max(120, need))}`), j = await r.json();
+    if (!Array.isArray(j) || !j.length) throw new Error((j && j.msg) || '拿不到 K 棒'); return j.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] })); };
+  try { try { K = await get(sym); } catch (e) { if (/^1000/.test(sym)) throw e; K = await get('1000' + sym); RD.q = '1000' + sym; } }   // PEPE、SHIB 這種在幣安合約叫 1000PEPEUSDT
+  catch (e) { if (tok === RD.qtok) out.innerHTML = `<div class="rdqme">${esc(nm)}</div><p class="rdqno">找不到「${esc(nm)}」</p><p class="rdmut">幣安合約拿不到這個幣的 K 棒（${esc(e.message)}）。換個寫法試試，例如 BTC、SOL、PEPE。</p>`; return; }
+  if (tok !== RD.qtok) return;
+  const ok = A.filter(g => rdPass(g) === true), no = A.filter(g => rdPass(g) !== true), P = U[sym];
+  const wr = g => { const w = rdWr(g); return `<i class="rdw ${w == null ? '' : w >= 55 ? 'g' : w >= 45 ? 'm' : 'b'}">${w == null ? '—' : w + '%'}</i>`; };
+  const lab = g => { const k = rdPass(g); return `<button class="rdlb${k ? ' ps' : ''}" data-qg="${esc(g.id)}" title="看圖"><b>${RD_TFN[g.tf]}</b> <span class="${g.s > 0 ? 'up' : 'dn'}">${esc(rdShort(g))}</span> ${wr(g)}${k ? '' : `<small class="rdqwhy">${k === false ? '反方向' : '沒有預測'}</small>`}</button>`; };
+  const why = A.length ? `有 ${A.length} 個型態，但 Ultron 的預測跟型態方向相反，或還沒有那個週期的預測。` : rdSyms().includes(sym) ? '現在沒有正在進行的型態，沒有東西可以送給 Ultron。' : '這個幣不在型態雷達檢測的前 10 大幣裡，沒有型態可以送給 Ultron。';
+  const verdict = ok.length ? `<div class="rdqok">✓ Ultron 放行 ${ok.length} 個型態（同方向）</div><div class="rdqls">${ok.map(lab).join('')}</div>`
+    : `<p class="rdqno">⛔ Ultron 未允許該幣種通行</p><p class="rdmut" style="font-size:12px;margin:0">${why}</p>`;
+  const ult = P ? `<div class="rdqu"><b>⚛ Ultron 現在的預測</b><br>${Object.keys(RD_TFN).filter(t => P[t]).map(t => `${RD_TFN[t]} <span class="${P[t].chg >= 0 ? 'up' : 'dn'}">${P[t].chg >= 0 ? '▲' : '▼'} ${rdPct(P[t].chg)}</span>`).join('　')}<button data-qd>完整分析</button></div>` : '<div class="rdqu mut">⚛ Ultron 沒有預測這個幣</div>';
+  out.innerHTML = `<div class="rdqme">${esc(nm)} ${RD_TFN[tf]}<span>現價 ${fpx(K[K.length - 1].c)}</span></div>${rdQChart(sym, tf, K, here)}
+    <p class="rdmut" style="font-size:11px;margin:4px 0 8px">${here.length ? `線＝這個週期正在進行的 ${here.length} 個型態（藍＝看漲、紫＝看跌），黃色＝價格區` : `${RD_TFN[tf]} 沒有正在進行的型態${A.length ? `；其他週期有 ${A.length} 個` : ''}`}</p>
+    ${verdict}${no.length && ok.length ? `<div class="rdqsub">沒通過的 ${no.length} 個</div><div class="rdqls">${no.map(lab).join('')}</div>` : !ok.length && no.length ? `<div class="rdqls" style="margin-top:6px">${no.map(lab).join('')}</div>` : ''}${ult}`;
+  out.querySelectorAll('[data-qg]').forEach(b => b.onclick = () => { const g = A.find(x => x.id === b.dataset.qg); if (g) rdChart(g); });
+  const d = out.querySelector('[data-qd]'); if (d) d.onclick = () => ultGet().then(() => ultDetail(sym)).catch(() => {});
+}
+function rdQChart(sym, tf, K, gs) {                    // 查詢用的小 K 線圖＋型態的轉折點
+  const W = 360, H = 210, PR = 54, PB = 16, PT = 8, n = K.length, ms = RD_MS[tf], t0 = K[0].t, cw = (W - PR - 4) / n, G = gs.filter(g => g.pts[0].t >= t0);
+  const ys = [...K.flatMap(k => [k.h, k.l]), ...G.flatMap(g => g.z)], lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * .05 || hi * .01;
+  const y = v => PT + (hi + pad - v) / (hi - lo + 2 * pad) * (H - PT - PB), x = t => 2 + ((t - t0) / ms + .5) * cw;
+  let s = `<svg class="rdqsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rdSym(sym) + ' ' + RD_TFN[tf])} K 線圖">`;
+  for (let q = 0; q <= 3; q++) { const v = lo - pad + (hi - lo + 2 * pad) * q / 3, yy = y(v); s += `<line x1="0" x2="${W - PR}" y1="${yy}" y2="${yy}" stroke="#141922"/><text x="${W - PR + 3}" y="${yy + 3}" fill="#6b7280" font-size="9">${fpx(v)}</text>`; }
+  s += `<text x="2" y="${H - 4}" fill="#6b7280" font-size="9">${rdT(K[0].t, 1)}</text>`;
+  for (const g of G) { const z0 = x(g.pts[g.pts.length - 1].t); s += `<rect x="${z0}" y="${y(Math.max(...g.z))}" width="${Math.max(3, W - PR - z0)}" height="${Math.max(2, y(Math.min(...g.z)) - y(Math.max(...g.z)))}" fill="rgba(250,204,21,.12)" stroke="rgba(250,204,21,.35)"/>`; }
+  const bw = Math.max(1, cw * .62);
+  for (const k of K) { const col = k.c >= k.o ? '#26a69a' : '#ef5350', xx = x(k.t); s += `<line x1="${xx}" x2="${xx}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${xx - bw / 2}" y="${y(Math.max(k.o, k.c))}" width="${bw}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}"/>`; }
+  for (const g of G) { const c = g.s > 0 ? '#60a5fa' : '#c084fc', P = g.pts.map(p => `${x(p.t).toFixed(1)},${y(p.p).toFixed(1)}`), L = g.pts[g.pts.length - 1];
+    s += `<polyline points="${P.join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" opacity=".95"/>${g.pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.p).toFixed(1)}" r="2" fill="${c}"/>`).join('')}<text x="${Math.min(W - PR - 4, x(L.t) + 4)}" y="${y(L.p) + (g.s > 0 ? 12 : -5)}" fill="${c}" font-size="9" font-weight="700">${esc(rdShort(g))}</text>`; }
+  const c = K[n - 1].c; s += `<line x1="0" x2="${W - PR}" y1="${y(c)}" y2="${y(c)}" stroke="#e5e7eb" stroke-dasharray="2 3" opacity=".5"/><text x="${W - PR + 3}" y="${y(c) + 3}" fill="#e5e7eb" font-size="9" font-weight="700">${fpx(c)}</text>`;
+  return s + '</svg>';
 }
 /* 🔒 Ultron AI 密碼鎖（跟 K 線圖的鎖一樣，密碼分開）：擁有者第一次打開時設定密碼；每個人每次開瀏覽器要輸入一次 */
 const ULK = { on: false, owner: false };
@@ -11144,9 +11282,10 @@ function ultInfo(sym) {                                // 反應爐下面那一�
 }
 function ultStop() {}                                  // 動畫現在全用 CSS（離開頁面就跟著元素一起消失），這裡留著給舊的呼叫
 async function ultLoad(force) {
-  const host = $('mnpUltron'); if (!host) return;
+  const host = ULT.host || $('mnpUltron'); if (!host) return;
   let d; try { d = await ultGet(force); } catch (e) { ultStop(); host.innerHTML = `<div class="ult"><h2>Ultron AI</h2><p class="mnmsg bad">${esc(e.message)}</p></div>`; return; }
-  if (MN_PAGE !== 'ultron') return;
+  if (MN_PAGE !== 'ultron' && !ULT.host) return;
+  if (ULT.host && RD.um) rdURad();
   if (ULT.view !== 'list') return ultReactor(host, d);   // ⚛ 預設：反應爐
   const S = d.s || {}, sc = d.score || {}, stale = Date.now() - (d.updated || 0) > 45 * 60000, tf = ULT_TF[ULT.tf] ? ULT.tf : '15m';
   const order = (d.syms || []).filter(k => S[k]).concat(Object.keys(S).filter(k => !(d.syms || []).includes(k)));   // 照市值排名
@@ -11508,7 +11647,7 @@ function mnOpen(k) {
   const it = MN_ITEMS.find(x => x[0] === k); if (!it) return;
   if (MN_OWNER.includes(k) && !OWN()) { alert('這個頁面只有擁有者看得到。'); return; }   // 📨 發送訊息：擁有者專用
   if (MN_PAGE === 'heat' && k !== 'heat') htStop();
-  if (k !== 'radar') { if (RD.open) rdPanel(false); else rdChartClose(); }
+  if (k !== 'radar') { rdUltClose(); rdQClose(); if (RD.open) rdPanel(false); else rdChartClose(); }
   MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline' || k === 'aihub'); $('mnSheet').classList.toggle('ultbg', k === 'ultron'); $('mnSheet').classList.toggle('radbg', k === 'radar');   // ⚛ Ultron AI：整頁換成反應爐的暗黑背景   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
   for (const pg of $('mnSheetBody').children) pg.hidden = pg.dataset.p !== k;
   $('mnTitle').textContent = it[1] + ' ' + it[2];
@@ -11554,7 +11693,7 @@ function mnOpen(k) {
   $('mnBack').focus({ preventScroll: true });
 }
 function mnClose() {
-  if (RD.open) rdPanel(false); else rdChartClose();   // 🧩 型態雷達的列表開著就先關（Esc 的攔截一起拿掉）
+  rdUltClose(); rdQClose(); if (RD.open) rdPanel(false); else rdChartClose();   // 🧩 型態雷達的列表開著就先關（Esc 的攔截一起拿掉）
   klClose();   // 🕯 關掉 K 線圖的即時連線
   if (MN_PAGE === 'heat') htStop();
   clearInterval(TL.timer); MN_PAGE = ''; $('mnSheet').hidden = true; document.body.classList.remove('mn-sheet'); mnMark('');
@@ -11646,6 +11785,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26g', title: '2026/12/26 更新（🧩 型態雷達：查詢機器人、Ultron 核心）', items: [
+    { ic: '🔎', t: '型態雷達右下角新增「查詢機器人」：輸入幣種就畫出 K 線和正在進行的型態，並告訴你 Ultron 有沒有放行；沒有同方向的就顯示「Ultron 未允許該幣種通行」。' },
+    { ic: '⚛', t: 'Ultron AI 搬進中間紅色機器人的核心：點核心就打開完整的 Ultron AI（反應爐、每個幣的預測），上面多一區列出型態雷達正在檢測的幣。' }
+  ] },
   { id: '2026-12-26e', title: '2026/12/26 更新（🧩 型態雷達：前 10 大幣、幣放在機器人中間）', items: [
     { ic: '🔟', t: '型態雷達改成只看前 10 大幣，訊號少很多、比較好看。同一個幣同週期同型態的訊號合成一條，後面標 ×2。' },
     { ic: '🤖', t: '電腦上改回橫向：① 偵測 → Ultron → ③ 驗證排一排，幣和型態分支放在機器人中間；訊號多的時候往下捲，機器人會黏在上面。' }
