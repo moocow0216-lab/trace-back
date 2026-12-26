@@ -34,7 +34,7 @@ const DEF_SET = { flat: 2, range: 6, minVol: 500, win: 4, sens: 1, zSum: 5, zBar
 const DEF_TRADE = { tp: 250, sl: 250, lev: 100, hold: 24, exit: 'lock', step: 50, tpCut: 50 };   // step：達標後浮盈每多幾 %，鎖利線就往上調一格（0＝固定鎖在達標線）   // tpCut：到 1:1 先平幾 %，剩下的讓套保線跟（100＝到 1:1 全平＝舊行為；0＝不固定止盈，全部交給套保跟）
 // 鎖利線：最高浮盈 peak（%）→ 鎖在哪裡（%）。例：達標 250、間距 50 → 最高 260 鎖 250、最高 300 鎖 300、最高 349 鎖 300
 const lockAt = (peak, T = ST.trade) => (T.step > 0 && peak > T.tp ? T.tp + Math.floor((peak - T.tp) / T.step + 1e-9) * T.step : T.tp);
-const DEF_NOTIFY = { webhook: '', name: '', enabled: true, entry: true, exit: true };
+const DEF_NOTIFY = { webhook: '', name: '', enabled: true, entry: true, exit: true, pat: true };   // pat：🧩 型態雷達（Ultron 放行＋勝率 > 50%）
 const DEF_EQ = { mode: 'fixed', amt: 0.3, fee: 0.05, max: 0 };
 const DEF_BX = { key: '', secret: '', notify: true, liq: true, liqPct: 3 };
 const SP_ONLY = true;                                    // 🗡 特級專用版：沒有一般交易（不掃 CVD、不開一般單；所有帳號都能用特級交易）
@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2998,6 +2998,22 @@ function patWalk(g, B, ms) {
   }
   return false;
 }
+// 🔔 型態雷達 Discord 通知：24 小時內即時找到、還沒結束的型態，Ultron 預測同方向（放行）而且這個型態在這個週期累積勝率 > 50%（至少 5 筆有結果）→ 每個帳號的 Discord 各傳一次（同一筆只傳一次）
+function patWr(g) { const S = patSt().stat[`${g.pat}|${g.tf}`], dn = S ? S.win + S.loss : 0; return dn >= 5 ? { w: S.win / dn * 100, win: S.win, loss: S.loss } : null; }
+function patDc(g) {
+  if (g.dc || !g.live || (g.st !== 'wait' && g.st !== 'form') || Date.now() - g.at > 24 * HOUR) return;
+  const u = g.ult || patUlt(g); if (!u || (u.chg >= 0) !== (g.s > 0)) return;
+  const W = patWr(g); if (!W || W.w <= 50) return;
+  g.dc = Date.now(); dirty = true;
+  const up = g.s > 0, nm = g.sym.replace(/USDT$/, ''), lo = Math.min(...g.z), hi = Math.max(...g.z), px = PX.map[g.sym];
+  dcAll(`🧩 **型態雷達｜Ultron 放行** ${up ? '🟢 做多' : '🔴 做空'}\n` +
+    `**${mdEsc(nm)} ${PAT_TFN[g.tf]}**　${mdEsc(g.label)}\n` +
+    `累積勝率 **${W.w.toFixed(0)}%**（達標 ${W.win}／失效 ${W.loss}）\n` +
+    `進場區 **${fpx(lo)}～${fpx(hi)}**${g.st === 'form' ? '（已經走到價格區）' : '（等價格走到這裡）'}${px > 0 ? `　現價 ${fpx(px)}` : ''}\n` +
+    `止盈 **${fpx(g.tg)}**　止損 **${fpx(g.sl)}**\n` +
+    `Ultron 預測：${u.chg >= 0 ? '▲ +' : '▼ −'}${Math.abs(u.chg).toFixed(2)}%，到 ${fpx(u.end)}\n` +
+    `時間 ${tw(Date.now())}（台北）\n-# 只是型態偵測和統計，不是投資建議，系統不會自動下單`, N => N.enabled && N.pat !== false);
+}
 // 機器人 ①：一個週期掃一輪（15 個幣）；第一次掃一個視窗只看最後一根
 async function patScan(tf) {
   const P = patSt(), ms = PAT_TF[tf], syms = await patSyms(); if (syms.length) P.syms = syms;
@@ -3010,7 +3026,7 @@ async function patScan(tf) {
       const g = patMake(sym, tf, B, x); if (P.act.some(a => a.id === g.id) || P.hist.some(a => a.id === g.id)) continue;
       g.ult = patUlt(g); g.live = 1; P.act.push(g);
     }
-    for (const g of P.act.filter(a => a.sym === sym && a.tf === tf)) if (patWalk(g, B, ms)) patClose(g);
+    for (const g of P.act.filter(a => a.sym === sym && a.tf === tf)) if (patWalk(g, B, ms)) patClose(g); else patDc(g);
     P.last[key] = B[B.length - 1].t;
   }
   if (P.act.length > 250) { P.act.sort((a, b) => b.at - a.at); P.act.length = 250; }
@@ -5648,7 +5664,7 @@ http.createServer(async (req, res) => {
       const out = {
         time: Date.now(), ver: VER, spOnly: SP_ONLY, notice: ST.notice || null, cv: CV, bv: BV * 2 + (X.A.lt.btcF ? 1 : 0), set: ST.set, trade: ST.trade, canWrite: !!ADMIN_KEY,
         scan: { ...SCAN, pause: RL.pause }, bt: { at: ST.bt.at, coins: ST.bt.coins, n: btActive().length, cmp: btCompare() }, btp: BTP, bstat: { busy: BSTAT.busy, msg: BSTAT.msg, v: BSTAT.v || ST.bstat || null },
-        notify: { enabled: X.A.notify.enabled, entry: X.A.notify.entry, exit: X.A.notify.exit, hasHook: !!X.A.notify.webhook, name: X.A.notify.name, last: dcStat(X.A.notify.webhook) },
+        notify: { enabled: X.A.notify.enabled, entry: X.A.notify.entry, exit: X.A.notify.exit, pat: X.A.notify.pat !== false, hasHook: !!X.A.notify.webhook, name: X.A.notify.name, last: dcStat(X.A.notify.webhook) },
         me: { uid: me ? me.uid : '管理金鑰', admin: !!admin, owner: !!owner, ref: (() => { const R = REF(); if (!R.on || !me) return null; if (refExempt(me)) return { st: 'exempt' }; const r = me.ref || { st: 'pending' }, v = refVia(me); return { st: r.st, note: r.note || '', via: v ? v.name : '', viaLock: !!(me.ref && me.ref.via), vol: Math.round(refVol(me.uid)), minVol: R.minVol, low: !!r.low }; })() },
         eq: ST.eq, rep: { ...ST.rep, busy: REP.busy, msg: REP.msg }, rv: RV,
         bx: { set: hasKey(X), notify: X.A.bx.notify, liq: X.A.bx.liq, liqPct: X.A.bx.liqPct, at: X.BX.at, err: X.BX.err, acct: X.BX.acct,
@@ -6545,7 +6561,7 @@ http.createServer(async (req, res) => {
           if (!r || !r.ok) return send(res, 400, { error: 'Discord 找不到這個 Webhook，可能被刪掉了或網址複製不完整' });
           N.webhook = url; N.name = j.name || 'Webhook';
         }
-        for (const k of ['enabled', 'entry', 'exit']) if (typeof b[k] === 'boolean') N[k] = b[k];
+        for (const k of ['enabled', 'entry', 'exit', 'pat']) if (typeof b[k] === 'boolean') N[k] = b[k];
         if (b.clear) Object.assign(N, DEF_NOTIFY);
         dirty = true;
         return send(res, 200, { ok: true, name: N.name });

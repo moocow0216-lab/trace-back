@@ -2672,7 +2672,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
           <b>💬 Discord 通知</b><span id="qtg_stat">（還沒設定）</span>
           <div class="params">
             <label class="field">頻道的 Webhook 網址<input id="qtg_hook" type="password" autocomplete="new-password" data-lpignore="true" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/..."></label>
-            <label class="field">通知<span class="qtgck"><label><input type="checkbox" id="qtg_on"> 開啟通知</label><label><input type="checkbox" id="qtg_entry"> 新訊號</label><label><input type="checkbox" id="qtg_exit"> 結單</label></span></label>
+            <label class="field">通知<span class="qtgck"><label><input type="checkbox" id="qtg_on"> 開啟通知</label><label><input type="checkbox" id="qtg_entry"> 新訊號</label><label><input type="checkbox" id="qtg_exit"> 結單</label><label title="Ultron 放行、累積勝率 > 50% 的型態"><input type="checkbox" id="qtg_pat"> 🧩 型態雷達</label></span></label>
           </div>
           <div class="qbt" style="margin:8px 0 0">
             <button class="btn" id="qtg_save">儲存</button>
@@ -4939,7 +4939,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26v';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26w';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11812,6 +11812,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26w', title: '2026/12/26 更新（🔔 型態雷達 Discord 通知）', items: [
+    { ic: '🔔', t: '型態雷達找到新的型態，Ultron 放行（預測同方向）而且這個型態在這個週期的累積勝率 > 50%（至少 5 筆有結果），就傳到你的 Discord：什麼型態、勝率、進場區、止盈、止損。' },
+    { ic: '⚙', t: '不想收可以到「設定 → Discord 通知」把「🧩 型態雷達」取消勾選。（伺服器要更新到 2026-12-26f）' }
+  ] },
   { id: '2026-12-26t', title: '2026/12/26 更新（🧩 型態雷達：前面的機器人列出它放行的）', items: [
     { ic: '🤖', t: '① 偵測機器人換成白色寫實裝甲 AI 人形（正面、兩側大耳盤、全身數位光點）、③ 驗證機器人換成金色同款；① 手上拿的幣拿掉。' },
     { ic: '📋', t: '拿掉連線，改成列出「前面那個機器人」放行的型態：① 找到的全部、② Ultron 放行的（預測同方向）、③ 驗證通過的（Ultron 放行＋累積達標率 ≥ 50%）。點後面的機器人轉到前面，列表就跟著換。' }
@@ -13679,6 +13683,7 @@ $('qsv_up').onclick = async () => {
 function tgShow(n) {
   if (document.activeElement !== $('qtg_entry')) $('qtg_entry').checked = n.entry;
   if (document.activeElement !== $('qtg_exit')) $('qtg_exit').checked = n.exit;
+  if (document.activeElement !== $('qtg_pat')) $('qtg_pat').checked = n.pat !== false;
   if (document.activeElement !== $('qtg_on')) $('qtg_on').checked = n.enabled;
   const L = n.last, last = !L ? '' : L.ok ? `・✅ 上次傳送成功 ${fmtT(L.at).slice(-5)}` : `・❌ 上次傳送失敗：${L.err}`;   // 最後一次傳送的結果
   $('qtg_stat').innerHTML = !n.hasHook ? '還沒設定' : `會用「${esc(n.name || '')}」傳到你設定的頻道${n.enabled ? '' : '<b class="qr">（通知目前關閉，收不到新訊號）</b>'}${n.enabled && !n.entry ? '<b class="qy">（新訊號通知沒勾）</b>' : ''}<span class="${L && !L.ok ? 'qr' : ''}">${esc(last)}</span>`;
@@ -13696,7 +13701,7 @@ $('qtg_save').onclick = () => {
 };
 $('qtg_test').onclick = () => tgCall('/api/notify/test', {}, '已送出，看看 Discord 頻道有沒有收到。');
 $('qtg_clear').onclick = () => { if (confirm('要清除 Discord 網址嗎？清除後就不會收到任何通知。')) tgCall('/api/notify', { clear: true }, '已清除，之後不會再傳通知到 Discord。'); };
-['entry', 'exit', 'on'].forEach(k => $('qtg_' + k).onchange = () => tgCall('/api/notify', { [k === 'on' ? 'enabled' : k]: $('qtg_' + k).checked }));
+['entry', 'exit', 'pat', 'on'].forEach(k => $('qtg_' + k).onchange = () => tgCall('/api/notify', { [k === 'on' ? 'enabled' : k]: $('qtg_' + k).checked }));
 /* ---------- 📊 回測報告：伺服器每兩週結算一次，每期都用固定本金重新開始 ---------- */
 var SRVREP = { list: [], rep: null };
 function pushEq() {
