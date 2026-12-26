@@ -4921,7 +4921,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26q';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26r';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11578,8 +11578,7 @@ async function aihubTool(name, args) {                  // 回傳 { text, img?, 
     case 'eco': return { text: '【經濟數據】' + (SRVECO ? aiJ(SRVECO, 5000) : '（伺服器還沒給經濟數據）') };
     case 'market': return { text: await aihubMarketSummary() };
     case 'news': return { text: aihubNewsSummary() };
-    case 'ultron': { let lk = { on: false }; try { lk = await srvFetch('/api/chartlock', { op: 'status', which: 'ultron' }); } catch (e) {}
-      if (lk.on && !lk.owner && sessionStorage.getItem('ultUnlocked') !== '1') return { err: 'Ultron AI 目前鎖住了，先到「Ultron AI」頁輸入密碼解鎖一次再試' };
+    case 'ultron': {                                    // 🔓 Ultron AI 開放給所有用戶，不再檢查密碼鎖
       return { text: await aihubUltron(A[0]) }; }
     case 'chart': { const r = await aihubChart(A[0], A[1]); return r.err ? { err: r.err } : { text: r.text, img: r.img, title: r.title }; }
   }
@@ -11879,7 +11878,7 @@ const CHANGELOG = [
   ] },
   { id: '2026-12-26n', title: '2026/12/26 更新（手機往右滑返回、Ultron 開放給所有人）', items: [
     { ic: '📱', t: '手機從螢幕最左邊往右滑＝返回上一步（跟電腦按 Esc 一樣，一次關一層）；手機的返回鍵也可以。' },
-    { ic: '🔓', t: 'Ultron AI／🧩 型態雷達拿掉密碼鎖，所有用戶都能用。' }
+    { ic: '🔓', t: 'Ultron AI／🧩 型態雷達拿掉密碼鎖，所有用戶都能用（AI聚集地問 Ultron 也不用解鎖）。' }
   ] },
   { id: '2026-12-26h', title: '2026/12/26 更新（Ultron AI 收進型態雷達）', items: [
     { ic: '⚛', t: '選單裡的「Ultron AI」拿掉了：Ultron 現在住在 🧩 型態雷達中間紅色機器人的核心，點核心就能打開。' },

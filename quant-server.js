@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -5818,6 +5818,7 @@ http.createServer(async (req, res) => {
       if (u.pathname === '/api/chartlock') {             // 🔒 K 線圖／Ultron AI 暫時鎖住：輸入密碼才能打開（擁有者設定密碼；which＝'ultron' 是 Ultron AI 的鎖，密碼分開）
         const LK = b.which === 'ultron' ? 'ultLock' : 'chartLock';
         const L = ST[LK] || (ST[LK] = { on: true, salt: '', hash: '' }), op = String(b.op || 'status'), ip = ipOf(req);
+        if (b.which === 'ultron' && op !== 'set') return send(res, 200, { ok: true, on: false, hasPw: !!L.hash, owner: !!owner });   // 🔓 2026-12-26 擁有者要求：Ultron AI／型態雷達開放給所有用戶（舊版網頁問鎖的狀態也回「沒鎖」）
         if (op === 'status') return send(res, 200, { on: !!L.on, hasPw: !!L.hash, owner: !!owner });
         if (op === 'unlock') { if (!L.on) return send(res, 200, { ok: true }); if (!L.hash) return send(res, 400, { error: '擁有者還沒設定解鎖密碼' }); if (locked(ip)) return send(res, 429, { error: '錯太多次了，請稍後再試' });
           if (!pwOk(L, String(b.pw || ''))) { failed(ip); return send(res, 401, { error: '密碼不對' }); } return send(res, 200, { ok: true }); }
