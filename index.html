@@ -853,7 +853,8 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdstage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .rdrb{position:absolute;top:0;bottom:0;width:20%;max-width:170px;z-index:2;pointer-events:none}
 .rdrb{width:32%}.rdstk{position:relative;height:170px}
-@media (min-width:640px){.rdrb{width:24%}.rdstk{height:280px}.radbtns{max-width:none}}
+.rdstage.wide .rdrb{width:15%}.rdstage.wide .rdstk{position:sticky;top:6px;height:300px}
+@media (min-width:640px){.radbtns{max-width:none}}
 .rdrb.r1{left:0}.rdrb.r2{left:50%;transform:translateX(-50%)}.rdrb.r3{right:0}
 .rdclip{position:absolute;inset:0 0 22px 0;overflow:hidden;display:flex;justify-content:center}
 .rdclip:before{content:"";position:absolute;left:10%;right:10%;top:8%;bottom:20%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.22;filter:blur(8px);animation:rdAura 3.4s ease-in-out infinite}
@@ -930,14 +931,16 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdlb{border:1px solid rgba(196,181,253,.28);background:rgba(10,8,20,.85);border-radius:6px;padding:0 4px;font-size:9px;color:#e9e5ff}
 .rdlb b{font-weight:800;color:#ddd6fe}.rdlb .up{color:#6ee7b7}.rdlb .dn{color:#fda4af}
 .rdlb .rdw{font-style:normal;font-weight:800;color:#9ca3af}.rdlb .rdw.g{color:#34d399}.rdlb .rdw.m{color:#facc15}.rdlb .rdw.b{color:#f87171}
-.rdlb em{font-style:normal;color:#34d399;font-weight:800;margin-left:3px}
+.rdcn em{font-style:normal;color:#34d399;font-weight:800;margin-right:4px;font-size:.85em}
+.rdcn.ps{border-color:#047857}
 .rdlb.ps{border-color:rgba(52,211,153,.35)}
 .rdlb.cur{border-color:#facc15;box-shadow:0 0 10px rgba(250,204,21,.6);z-index:2}
 .rdcn{border:1px solid #a16207;background:radial-gradient(circle at 35% 30%,#3b2f0b,#140f03);color:#fde68a;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;box-shadow:0 0 8px rgba(250,204,21,.25)}
 .rdcn b{display:inline-block;margin-left:3px;background:#ef4444;color:#fff;border-radius:999px;font-size:8.5px;padding:0 4px;vertical-align:1px}
 .rdcn.cur{border-color:#facc15;box-shadow:0 0 12px rgba(250,204,21,.7)}
 .rdnone{position:absolute;left:0;top:0;font-size:11px;color:#6b7280;white-space:nowrap}
-@media (min-width:640px){.rdlb{font-size:11.5px;padding:1px 6px}.rdcn{font-size:12px;padding:2px 8px}.rdcn b{font-size:10px}}
+.rdlb small{font-size:.85em;color:#c4b5fd;margin-left:2px}
+.rdstage.wide .rdlb{font-size:10px;padding:1px 4px}.rdstage.wide .rdcn{font-size:11.5px;padding:2px 7px}.rdstage.wide .rdcn b{font-size:9.5px}
 .rdchat{display:grid;gap:8px;margin-top:28px}
 .rdmsg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
 .rdav{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--c);box-shadow:0 0 10px var(--c);background:#000;display:block}.rdav svg{width:100%;height:100%}
@@ -4852,7 +4855,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26d';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26e';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10534,7 +10537,8 @@ function rdShort(g) {                                  // 線上的短名字：�
   const m = /（(.+)）/.exec(g.label || ''), nm = m ? m[1] : g.pat === 'tri' ? '三角形' : (rdNames()[g.pat] || g.pat).replace(/\s*\(.+\)$/, '').replace(/\s*形態$/, '').replace(/^艾略特/, '');
   return (g.s > 0 ? '▲' : '▼') + nm;
 }
-const rdList = () => ((RD.d && RD.d.act) || []).filter(g => RD.tf === 'all' || g.tf === RD.tf);
+const rdSyms = () => ((RD.d && RD.d.syms) || []).slice(0, 10);   // 只看前 10 大幣
+const rdList = () => { const on = new Set(rdSyms()); return ((RD.d && RD.d.act) || []).filter(g => (!on.size || on.has(g.sym)) && (RD.tf === 'all' || g.tf === RD.tf)); };
 function rdUlt(g) {                                    // Ultron 對這個幣、這個週期現在的預測（太舊就用訊號出現時記下來的那一份）
   const r = RD.ult && RD.ult.s && RD.ult.s[g.sym] && RD.ult.s[g.sym][g.tf];
   if (r && Date.now() - (r.at || r.t) < Math.max(3 * RD_MS[g.tf], 45 * 60000)) return { ...r, reach: g.s > 0 ? r.lo <= g.zn : r.hi >= g.zn, now: 1 };
@@ -10673,6 +10677,7 @@ function rdWr(g) { const S = ((RD.d && RD.d.stat) || {})[`${g.pat}|${g.tf}`], dn
 function rdPass(g) { const U = rdUlt(g); return U ? (U.chg >= 0) === (g.s > 0) : null; }   // Ultron 預測的方向跟型態一樣＝通過
 function rdGroups(L) {
   const m = new Map(); for (const g of L) { if (!m.has(g.sym)) m.set(g.sym, []); m.get(g.sym).push(g); }
+  for (const [s, a] of m) { const u = new Map(); for (const g of a) { const k = `${g.tf}|${g.pat}|${g.s}|${rdShort(g)}`; if (u.has(k)) u.get(k)._n++; else { g._n = 1; u.set(k, g); } } m.set(s, [...u.values()]); }   // 同一個幣、同週期、同型態、同方向的合成一條（標 ×2）
   return [...m.entries()].map(([sym, a]) => ({ sym, a: a.sort((x, y) => RD_TFO.indexOf(x.tf) - RD_TFO.indexOf(y.tf) || x.pat.localeCompare(y.pat)) })).sort((x, y) => y.a.length - x.a.length || x.sym.localeCompare(y.sym));
 }
 const RD_COL = [[125, 200, 255], [150, 140, 255], [196, 120, 250], [236, 110, 200], [245, 150, 95]];
@@ -10681,8 +10686,8 @@ function rdLabels() {                                  // 兩段線上的幣（�
   const host = $('rdLbl'); if (!host || !RD.d) return;
   const L = rdList().filter(g => !RD.sym || g.sym === RD.sym), G = [rdGroups(L), rdGroups(L.filter(g => rdPass(g) === true))];
   const wr = g => { const w = rdWr(g); return `<i class="rdw ${w == null ? '' : w >= 55 ? 'g' : w >= 45 ? 'm' : 'b'}">${w == null ? '—' : w + '%'}</i>`; };
-  const lab = (g, k) => `<button class="rdlb${k ? ' ps' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-label="${esc(`${rdSym(g.sym)} ${RD_TFN[g.tf]} ${g.label}，累積達標率 ${rdWr(g) ?? '—'}%${k ? '，Ultron 通過' : ''}，看圖`)}"><b>${RD_TFN[g.tf]}</b> <span class="${g.s > 0 ? 'up' : 'dn'}">${esc(rdShort(g))}</span> ${wr(g)}${k ? '<em>✓通過</em>' : ''}</button>`;
-  host.innerHTML = G.map((Gk, k) => Gk.map(c => `<button class="rdcn" data-s="${c.sym}" data-k="${k}" aria-label="${esc(rdSym(c.sym))}：${c.a.length} 個型態，只看這個幣">${esc(rdSym(c.sym))}<b>${c.a.length}</b></button>` + c.a.map(g => lab(g, k)).join('')).join('')).join('')
+  const lab = (g, k) => `<button class="rdlb${k ? ' ps' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-label="${esc(`${rdSym(g.sym)} ${RD_TFN[g.tf]} ${g.label}，累積達標率 ${rdWr(g) ?? '—'}%${k ? '，Ultron 通過' : ''}，看圖`)}"><b>${RD_TFN[g.tf]}</b> <span class="${g.s > 0 ? 'up' : 'dn'}">${esc(rdShort(g))}</span>${g._n > 1 ? `<small>×${g._n}</small>` : ''} ${wr(g)}</button>`;
+  host.innerHTML = G.map((Gk, k) => Gk.map(c => `<button class="rdcn${k ? ' ps' : ''}" data-s="${c.sym}" data-k="${k}" aria-label="${esc(rdSym(c.sym))}：${c.a.reduce((s, g) => s + g._n, 0)} 個型態${k ? '，Ultron 通過' : ''}，只看這個幣">${k ? '<em>✓通過</em>' : ''}${esc(rdSym(c.sym))}<b>${c.a.reduce((s, g) => s + g._n, 0)}</b></button>` + c.a.map(g => lab(g, k)).join('')).join('')).join('')
     + (G[1].length ? '' : `<span class="rdnone" id="rdNone">${L.length ? 'Ultron 還沒有同方向的' : ''}</span>`);
   RD.lay = G.map((Gk, k) => ({ groups: Gk, chips: [...host.querySelectorAll(`.rdcn[data-k="${k}"]`)], labs: Object.fromEntries([...host.querySelectorAll(`.rdlb[data-k="${k}"]`)].map(e => [e.dataset.id, e])), w: {} }));
   rdLayout(); rdHi();
@@ -10690,13 +10695,14 @@ function rdLabels() {                                  // 兩段線上的幣（�
 function rdCols() { const c = k => { const e = $('rdS' + k); return { l: e.offsetLeft, w: e.offsetWidth }; }; return [c(1), c(2), c(3)]; }
 function rdLayout() {                                  // 排好標籤的位置；標籤多就把舞台拉高（機器人會黏在上面跟著捲）
   const st = $('rdStage'); if (!st || !RD.lay) return;
-  const W = st.clientWidth, mob = RD.mob = true, big = W >= 640, rowH = big ? 22 : 16, gap = big ? 10 : 6, rH = st.querySelector('.rdstk').offsetHeight, ny = (rH - 22) * .62;
-  const [c1, c2, c3] = rdCols(), spans = mob ? [[4, W * .53], [W * .55, W]] : [[c1.l + c1.w * .82, c2.l + c2.w * .18], [c2.l + c2.w * .82, c3.l + c3.w * .18]];   // 手機：機器人排在上面，下面兩欄（左＝① 找到的全部、右＝Ultron 通過的）
+  const W = st.clientWidth, wide = W >= 700; st.classList.toggle('wide', wide);
+  const mob = RD.mob = !wide, big = wide, rowH = big ? 21 : 16, gap = big ? 10 : 6, rH = st.querySelector('.rdstk').offsetHeight, ny = (rH - 22) * .62;
+  const [c1, c2, c3] = rdCols(), spans = mob ? [[4, W * .53], [W * .55, W]] : [[c1.l + c1.w * .86, c2.l + c2.w * .14], [c2.l + c2.w * .86, c3.l + c3.w * .14]];   // 手機：機器人排在上面，下面兩欄（左＝① 找到的全部、右＝Ultron 通過的）
   let Hmax = rH + 16;
   RD.lay.forEach((Lk, k) => {
     const [x0, x1] = spans[k], n = Lk.groups.reduce((a, G) => a + G.a.length, 0), Hc = n * rowH + Math.max(0, Lk.groups.length - 1) * gap;
     const cw = Math.max(0, ...Lk.chips.map(e => e.offsetWidth));
-    const cx = mob ? x0 + cw / 2 : x0 + Math.max(cw / 2 + 16, (x1 - x0) * .26), lx = Math.max(cx + cw / 2 + (mob ? 8 : 26), x0 + (x1 - x0) * (mob ? 0 : .46));
+    const cx = mob ? x0 + cw / 2 : x0 + cw / 2 + 4, lx = cx + cw / 2 + (mob ? 8 : 12);
     let y = (mob ? rH + 12 : Math.max(10, ny - Hc / 2)) + rowH / 2;
     Object.assign(Lk, { x0, x1, cx, lx, cw });
     Lk.groups.forEach((G, gi) => {
@@ -10783,15 +10789,15 @@ function rdStatus() {
   const ago = d.scanAt ? Math.max(0, Math.round((d.now - d.scanAt) / 1000)) : null;
   $('radSt').textContent = S.run ? `正在用歷史 K 棒回測，算出一開始的勝率…（${S.done}/${S.total}）`
     : !S.at ? '伺服器剛開機，等一下就開始回測（大約 2 分鐘後）'
-    : `盯 ${(d.syms || []).length} 個幣 × 5 個週期・${ago == null ? '等第一輪掃描' : `上次掃描 ${ago < 90 ? ago + ' 秒' : Math.round(ago / 60) + ' 分鐘'}前`}・追蹤中 ${L.length} 個`;
+    : `盯 ${rdSyms().length} 個幣 × 5 個週期・${ago == null ? '等第一輪掃描' : `上次掃描 ${ago < 90 ? ago + ' 秒' : Math.round(ago / 60) + ' 分鐘'}前`}・追蹤中 ${L.length} 個`;
   $('radN').textContent = L.length;
 }
-function rdCoins() {                                   // ① 手上拿著的幣（有訊號的前 4 個）＋下面 15 個幣的列（有訊號的右上角紅色警示）
+function rdCoins() {                                   // ① 手上拿著的幣（有訊號的前 4 個）＋下面 10 個幣的列（有訊號的右上角紅色警示）
   const d = RD.d; if (!d) return; const L = rdList(), cnt = {};
   for (const g of L) cnt[g.sym] = (cnt[g.sym] || 0) + 1;
   const hot = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 4), cur = RD.cur && RD.cur.sym;
   $('rdHold').innerHTML = hot.map(s => `<span class="rdcoin${s === cur ? ' hot' : ''}">${esc(rdSym(s).slice(0, 4))}<b class="rdbadge">${cnt[s]}</b></span>`).join('');
-  $('rdStrip').innerHTML = (d.syms || []).map(s => `<button class="rdcoin${cnt[s] ? ' has' : ''}${s === RD.sym ? ' cur' : ''}" data-s="${s}" aria-pressed="${s === RD.sym}" title="${cnt[s] ? `${cnt[s]} 個型態進行中` : '目前沒有型態'}">${esc(rdSym(s))}${cnt[s] ? `<b class="rdbadge">${cnt[s]}</b>` : ''}</button>`).join('');
+  $('rdStrip').innerHTML = rdSyms().map(s => `<button class="rdcoin${cnt[s] ? ' has' : ''}${s === RD.sym ? ' cur' : ''}" data-s="${s}" aria-pressed="${s === RD.sym}" title="${cnt[s] ? `${cnt[s]} 個型態進行中` : '目前沒有型態'}">${esc(rdSym(s))}${cnt[s] ? `<b class="rdbadge">${cnt[s]}</b>` : ''}</button>`).join('');
   $('rdStrip').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { RD.sym = RD.sym === b.dataset.s ? '' : b.dataset.s; RD.i = 0; rdCoins(); rdLabels(); rdSay(); });
 }
 function rdStatTxt(g) {                                // ③ 這個型態、這個週期過去的成績
@@ -11341,7 +11347,7 @@ const AIHUB_GUIDE = () => `QEVRAX 是一套加密貨幣合約（Bitunix 實盤�
 ・🔔 額外進場：其他來源的訊號。
 ・📈 資金曲線、🎯 成功率、📋 歷史紀錄、💵 資金進出紀錄：績效統計。
 ・🤖 Ultron AI：Kronos K 線預測模型，預測市值前 15 大主流幣＋黃金的 5 分鐘線（未來 1 小時）、15 分鐘線（未來 4 小時）、30 分鐘線（未來 8 小時）、1 小時線（未來 24 小時）、4 小時線（未來 2 天）走勢（附命中率），只是參考。
-・🧩 型態雷達：三個機器人接力看前 15 大幣的 5m／15m／30m／60m／240m 型態（XABCD、賽福、頭肩、ABCD、三角形、三驅動、艾略特 5 種）：① 偵測型態只差最後一點時說「可能出現」→ Ultron AI 說同一個週期的預測 → ③ 驗證有沒有形成、達標，累積勝率和形成後跑了幾 %。只顯示、不下單。
+・🧩 型態雷達：三個機器人接力看前 10 大幣的 5m／15m／30m／60m／240m 型態（XABCD、賽福、頭肩、ABCD、三角形、三驅動、艾略特 5 種）：① 偵測型態只差最後一點時說「可能出現」→ Ultron AI 說同一個週期的預測 → ③ 驗證有沒有形成、達標，累積勝率和形成後跑了幾 %。只顯示、不下單。
 ・📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
 ・（🕯 K 線圖、🔥 熱力圖已經從選單拿掉；要看圖表用 chart 工具，系統會在背景畫圖給你）
 ・📅 經濟數據：美國重要數據公布前後會暫停開單，公布後判斷利多／利空。`;
@@ -11639,6 +11645,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26e', title: '2026/12/26 更新（🧩 型態雷達：前 10 大幣、幣放在機器人中間）', items: [
+    { ic: '🔟', t: '型態雷達改成只看前 10 大幣，訊號少很多、比較好看。同一個幣同週期同型態的訊號合成一條，後面標 ×2。' },
+    { ic: '🤖', t: '電腦上改回橫向：① 偵測 → Ultron → ③ 驗證排一排，幣和型態分支放在機器人中間；訊號多的時候往下捲，機器人會黏在上面。' }
+  ] },
   { id: '2026-12-26d', title: '2026/12/26 更新（🧩 型態雷達：分支線、全部一次顯示、Ultron 放行）', items: [
     { ic: '🌿', t: '型態雷達的線改成「一個幣一條主線、有幾個型態就分幾條支線」，全部訊號一次顯示、不再輪播換下一張；字和線縮小，訊號多的時候舞台會變長，機器人黏在上面跟著捲。' },
     { ic: '📊', t: '每個型態後面直接接累積達標率（綠 ≥55%、黃 45～55%、紅 <45%）。' },

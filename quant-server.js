@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2954,7 +2954,7 @@ async function patSyms() {
   const U = await patUltron().catch(() => PATR.ult);
   let all = []; try { all = await toolUniverse(1000); } catch (e) {}
   const ok = new Set(all);
-  return [...new Set([...(U.syms || []).filter(s => s !== 'XAUUSDT'), ...PAT_FB])].filter(s => !ok.size || ok.has(s)).slice(0, 15);
+  return [...new Set([...(U.syms || []).filter(s => s !== 'XAUUSDT'), ...PAT_FB])].filter(s => !ok.size || ok.has(s)).slice(0, 10);   // 前 10 大幣
 }
 const patRd = v => +(+v).toPrecision(8);
 // 引擎找到的型態 → 一筆訊號（轉折點換成時間，K 棒範圍換了也認得出是同一個）
@@ -3066,7 +3066,7 @@ setInterval(() => {
 }, 5000);
 // 給網頁的：追蹤中（已形成的排前面）、最近結束的、統計
 function patView(nh) {
-  const P = patSt(), S = PATR.seed, act = [...P.act].sort((a, b) => (a.st === b.st ? b.at - a.at : a.st === 'form' ? -1 : 1)).slice(0, 150);
+  const P = patSt(), S = PATR.seed, on = new Set(P.syms), act = P.act.filter(g => !on.size || on.has(g.sym)).sort((a, b) => (a.st === b.st ? b.at - a.at : a.st === 'form' ? -1 : 1)).slice(0, 150);
   const px = {}; for (const s of P.syms) if (PX.map[s] > 0) px[s] = PX.map[s];
   return { v: PAT_V, syms: P.syms, tfs: PAT_TFN, names: PAT_NAME, act, hist: P.hist.slice(0, Math.max(10, Math.min(1000, +nh || 60))), stat: P.stat,
     seed: { run: S.run, done: S.done, total: S.total, at: P.seedAt }, scanAt: PATR.scanAt, err: PATR.err, px, ultAt: PATR.ult.at, now: Date.now() };
