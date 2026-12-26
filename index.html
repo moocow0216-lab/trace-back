@@ -1326,17 +1326,18 @@ header{align-items:center}
 .wxlogo{font-size:22px;font-weight:900;letter-spacing:.02em;color:#fff}.wxlogo i{font-style:normal;color:var(--pk)}
 .wxtag{font:600 11.5px ui-monospace,Menlo,monospace;color:#a79f8b;letter-spacing:.04em}
 /* 「特級交易 × Ultron AI」：金紅流光繞框＋字的光澤掃過 */
-.wxsps{flex:1 0 auto;display:flex;justify-content:center;gap:12px}.wxsps .wxsp{flex:none;white-space:nowrap}
+.wxsps{flex:1 0 auto;display:flex;justify-content:center;gap:10px}.wxsps .wxsp{flex:none;white-space:nowrap}
 @media (max-width:760px){.wxsps{flex-basis:100%;order:5}}
 @media (min-width:1300px){.wxtop{position:relative}.wxsps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
-.wxsp{position:relative;display:inline-block;padding:5px 16px;border-radius:9px;overflow:hidden;isolation:isolate;vertical-align:middle;text-decoration:none;cursor:pointer;box-shadow:0 0 10px rgba(239,68,68,.35),0 0 18px rgba(212,175,55,.25);animation:wxspG 2.4s ease-in-out infinite}
-.wxsp::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#f5d77a,#ef4444 18%,transparent 32%,#f5d77a 50%,#ef4444 68%,transparent 82%,#f5d77a);animation:wxspR 2.6s linear infinite;z-index:-2}
-.wxsp::after{content:'';position:absolute;inset:1.8px;border-radius:7.5px;background:linear-gradient(180deg,#17110a,#0b0709);z-index:-1}
-.wxsp span{font:800 14px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:linear-gradient(100deg,#f5d77a 0 38%,#fff 48%,#fca5a5 56%,#f5d77a 66% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wxspT 3.2s linear infinite}
-.wxsp+.wxsp::before{animation-delay:-1.3s}.wxsp+.wxsp span{animation-delay:-1.6s}
-.wxsp:hover,.wxsp:focus-visible{outline:none;transform:translateY(-1px);box-shadow:0 0 14px rgba(239,68,68,.6),0 0 26px rgba(245,215,122,.45)}
-@keyframes wxspR{to{rotate:360deg}}@keyframes wxspT{from{background-position:130% 0}to{background-position:-130% 0}}@keyframes wxspG{50%{box-shadow:0 0 16px rgba(239,68,68,.55),0 0 26px rgba(212,175,55,.4)}}
-@media (prefers-reduced-motion:reduce){.wxsp,.wxsp::before,.wxsp span{animation:none}}
+.wxsp{position:relative;display:flex;align-items:center;gap:6px;padding:5px 13px 6px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(255,255,255,.035);font:700 11.5px/1.3 system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;letter-spacing:.06em;color:#ece6d6;text-decoration:none;overflow:hidden;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.wxsp+.wxsp{border-color:rgba(239,68,68,.34)}
+.wxsp small{font:600 10px/1 system-ui,sans-serif;color:#8b8579;letter-spacing:.04em}
+/* 底部流光線：一道金紅光沿著底邊來回滑 */
+.wxsp::after{content:'';position:absolute;left:0;bottom:0;width:60%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#f5d77a,#ef4444,transparent);box-shadow:0 0 8px #ef4444;animation:wxspL 3.2s ease-in-out infinite alternate}
+.wxsp+.wxsp::after{animation-delay:-1.6s}
+@keyframes wxspL{from{transform:translateX(-30%)}to{transform:translateX(97%)}}
+.wxsp:hover,.wxsp:focus-visible{outline:none;transform:translateY(-1px);background:rgba(255,255,255,.07);border-color:rgba(245,215,122,.6)}
+@media (prefers-reduced-motion:reduce){.wxsp::after{animation:none;left:12%;width:76%}}
 .wxprog{display:flex;align-items:center;gap:8px;margin-left:auto;font:600 12px ui-monospace,Menlo,monospace;color:#e0dacc}
 .wxbar{width:180px;height:12px;border:1px solid #584f3b;border-radius:3px;overflow:hidden;background:repeating-linear-gradient(135deg,#23221f 0 6px,#1a1a1a 6px 12px)}.wxbar i{display:block;height:100%;background:repeating-linear-gradient(135deg,#e0dacc 0 6px,#b8ad94 6px 12px)}
 .wxclock{font:800 15px ui-monospace,Menlo,monospace;background:#000;border:1px solid #584f3b;border-radius:6px;padding:3px 10px;color:#fff}
@@ -4912,7 +4913,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26k';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26l';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -8791,7 +8792,7 @@ function warRender() {
   const D = warData(), K = warCards(D);
   if (!$('wxScene')) {                                 // 第一次：畫外框；之後只更新內容（動畫不中斷）
     box.innerHTML = `<div class="wx">
-      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單</span><span class="wxsps"><a href="#" class="wxsp" data-go="tool" title="打開 🗡 特級咒具"><span>特級交易</span></a><a href="#" class="wxsp" data-go="radar" title="打開 🧩 型態雷達（Ultron AI 在中間紅色機器人的核心）"><span>Ultron AI</span></a></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
+      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單</span><span class="wxsps"><a href="#" class="wxsp" data-go="tool" title="打開 🗡 特級咒具">🗡 特級交易 <small>特級</small></a><a href="#" class="wxsp" data-go="radar" title="打開 🧩 型態雷達（Ultron AI 在中間紅色機器人的核心）">⚛ Ultron AI <small>型態</small></a></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
       <div class="wxcards" id="wxCards"></div>
       <div class="wxx" id="wxX"></div>
       <div class="wxmid"><div class="wxscene"><div class="wxtick" id="wxTick"></div><canvas id="wxScene" aria-label="作戰室動畫：中間是金色核心，8 個角色是金邊終端機模組，用電路走線接到核心；接力時金色資料封包沿著走線從一個角色經過核心傳到下一個"></canvas></div>
