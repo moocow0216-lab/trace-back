@@ -849,10 +849,10 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .radtfs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .radtfs button{flex:1;min-width:48px;border:1px solid #2a2f38;background:transparent;color:#aab3bf;border-radius:999px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
 .radtfs button.on{border-color:#a78bfa;color:#ddd6fe;background:rgba(139,92,246,.12)}
-.rdstage{position:relative;height:262px;margin:6px 0 4px;user-select:none}
+.rdstage{position:relative;height:250px;margin:6px 0 4px;user-select:none}
 @media (min-width:640px){.rdstage{height:400px}}
 .rdstage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.rdrb{position:absolute;top:0;bottom:24px;width:20%;max-width:170px;z-index:2}
+.rdrb{position:absolute;top:0;bottom:24px;width:27%;max-width:170px;z-index:2}
 @media (min-width:640px){.rdrb{width:23%}.radbtns{max-width:none}}
 .rdrb.r1{left:0}.rdrb.r2{left:50%;transform:translateX(-50%)}.rdrb.r3{right:0}
 .rdclip{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center}
@@ -861,12 +861,58 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdim{position:relative;height:100%;flex:none;animation:rdFloat 4.6s ease-in-out infinite}
 .r2 .rdim{animation-delay:-1.5s}.r3 .rdim{animation-delay:-3s}
 @keyframes rdFloat{50%{transform:translateY(-5px)}}
-.rdim img{height:100%;display:block;-webkit-mask-image:radial-gradient(ellipse 48% 54% at 50% 47%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 48% 54% at 50% 47%,#000 62%,transparent 100%);transition:filter .3s}
-.rdeye{position:absolute;width:20%;aspect-ratio:2.4;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff,var(--c) 45%,transparent);mix-blend-mode:screen;animation:rdEye 3.8s ease-in-out infinite}
-@keyframes rdEye{0%,100%{opacity:.65}45%{opacity:1}90%{opacity:.15}}
-.rdrb.talk .rdim img{filter:brightness(1.35) saturate(1.2)}
-.rdrb.talk .rdeye{animation:rdEyeT .35s ease-in-out infinite alternate}
-@keyframes rdEyeT{from{opacity:.8;transform:translate(-50%,-50%) scale(1)}to{opacity:1;transform:translate(-50%,-50%) scale(1.6)}}
+.rdim svg{height:100%;width:auto;aspect-ratio:2/3;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);transition:filter .3s}
+.rdclip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+/* 三個 AI 機器人的專屬動畫 */
+.rbx{display:block;overflow:visible}
+.rbx *{transform-box:view-box}
+.r1head{transform-origin:100px 190px;animation:r1look 7s ease-in-out infinite}
+@keyframes r1look{0%,100%{transform:rotate(0)}22%{transform:rotate(-5deg)}30%{transform:rotate(-5deg)}62%{transform:rotate(5deg)}70%{transform:rotate(5deg)}}
+.r1scan{animation:r1scan 1.8s ease-in-out infinite alternate}
+@keyframes r1scan{to{transform:translateX(66px)}}
+.r1sweep{transform-origin:0 0;animation:r1spin 3s linear infinite}
+@keyframes r1spin{to{transform:rotate(360deg)}}
+.r1blip{animation:r1blip 3s ease-out infinite;opacity:0}
+@keyframes r1blip{0%,8%{opacity:0}12%{opacity:1}60%,100%{opacity:0}}
+.r1ear{animation:r1ear 2.4s ease-in-out infinite}
+@keyframes r1ear{50%{opacity:.35}}
+.r1core{animation:r1ear 1.8s ease-in-out infinite}
+.r1voice rect{transform-box:fill-box;transform-origin:center;opacity:.35}
+.talk .r1voice rect{opacity:1;animation:r1v .22s ease-in-out infinite alternate}
+@keyframes r1v{to{transform:scaleY(2.6)}}
+.talk .r1vis{opacity:1;filter:brightness(1.6)}
+.r2circ{animation:r2flow 1.6s linear infinite}
+@keyframes r2flow{to{stroke-dashoffset:-32}}
+.r2ring{transform-origin:100px 270px;animation:r1spin 4s linear infinite}
+.r2core{transform-box:fill-box;transform-origin:center;animation:r2core 1.4s ease-in-out infinite}
+@keyframes r2core{50%{transform:scale(1.18);opacity:.75}}
+.r2eye{animation:r2eye 5s ease-in-out infinite}
+@keyframes r2eye{0%,100%{opacity:.85}45%{opacity:1}48%{opacity:.25}51%{opacity:1}}
+.r2eyeg{animation-name:r2eyeg}
+@keyframes r2eyeg{0%,100%{opacity:.5}45%{opacity:1}48%{opacity:0}51%{opacity:1}}
+.r2head{animation:r2gl 6s steps(1) infinite}
+@keyframes r2gl{0%,91%,100%{transform:none}92%{transform:translate(2.5px,0) skewX(-2deg)}93%{transform:translate(-2px,1px)}94%{transform:none}96%{transform:translate(1.5px,0)}97%{transform:none}}
+.r2glitch{opacity:0;animation:r2g2 6s steps(1) infinite}
+@keyframes r2g2{0%,91%,98%,100%{opacity:0;transform:none}92%{opacity:1;transform:translate(-4px,0)}94%{opacity:1;transform:translate(3px,1px)}96%{opacity:0}}
+.r2mouth rect{transform-box:fill-box;transform-origin:center;opacity:.55}
+.talk .r2mouth rect{opacity:1;animation:r1v .16s ease-in-out infinite alternate}
+.talk .r2eye{animation-duration:.6s}
+.r3halo{animation:r1spin 18s linear infinite}
+.r3halo2{animation:r1spin 11s linear infinite reverse}
+.r3n{transform-box:fill-box;transform-origin:center;animation:r3n 2.6s ease-in-out infinite;opacity:.45}
+@keyframes r3n{0%,100%{opacity:.35;transform:scale(.7)}12%{opacity:1;transform:scale(1.5)}30%{opacity:.5;transform:scale(1)}}
+.r3net line{animation:r2flow 2.2s linear infinite;opacity:.55}
+.r3eye{animation:r3eye 4.6s ease-in-out infinite}
+@keyframes r3eye{0%,100%{opacity:.9}50%{opacity:.55}}
+.r3dat{transform-box:fill-box;transform-origin:center;animation:r3dat 3.3s ease-in-out infinite}
+@keyframes r3dat{50%{transform:translateY(-7px) rotate(45deg);opacity:.35}}
+.r3chk{opacity:.18;transform-box:fill-box;transform-origin:center}
+.talk .r3chk{animation:r3chk .7s ease-out forwards}
+@keyframes r3chk{0%{opacity:0;transform:scale(2)}60%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+.talk .r3n{animation-duration:.9s}
+.talk .r3lip{animation:r1ear .25s ease-in-out infinite}
+
+.rdrb.talk .rdim svg{filter:brightness(1.18) drop-shadow(0 0 10px var(--c))}
 .rdrb.talk .rdclip:after{content:"";position:absolute;left:50%;top:40%;width:30%;aspect-ratio:1;border-radius:50%;border:2px solid var(--c);transform:translate(-50%,-50%);animation:rdWave 1s ease-out infinite}
 @keyframes rdWave{to{width:120%;opacity:0}}
 .rdrn{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--c);text-shadow:0 0 8px var(--c)}
@@ -888,7 +934,7 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 @media (min-width:640px){.rdlb{padding:3px 9px}.rdlb b{font-size:12.5px}.rdlb span{font-size:11.5px}}
 .rdchat{display:grid;gap:8px;margin-top:28px}
 .rdmsg{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
-.rdav{width:40px;height:40px;border-radius:50%;background-size:280% auto;background-repeat:no-repeat;border:2px solid var(--c);box-shadow:0 0 10px var(--c);background-color:#000}
+.rdav{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--c);box-shadow:0 0 10px var(--c);background:#000;display:block}.rdav svg{width:100%;height:100%}
 .rdbub{position:relative;min-height:44px;background:#0d0f16;border:1px solid #262c37;border-left:3px solid var(--c);border-radius:12px;padding:8px 11px;font-size:14px;line-height:1.6;opacity:.4;transition:opacity .35s,transform .35s;transform:translateY(3px)}
 .rdbub.on{opacity:1;transform:none}
 .rdbub .who{display:block;font-size:11.5px;font-weight:800;color:var(--c);margin-bottom:1px}
@@ -4800,7 +4846,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26b';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10488,11 +10534,108 @@ function rdUlt(g) {                                    // Ultron 對這個幣、
   if (r && Date.now() - (r.at || r.t) < Math.max(3 * RD_MS[g.tf], 45 * 60000)) return { ...r, reach: g.s > 0 ? r.lo <= g.zn : r.hi >= g.zn, now: 1 };
   return g.ult ? { ...g.ult, now: 0 } : null;
 }
-const RD_BOT = [['assets/rd-bot1.webp', 64, 12, '① 偵測機器人'], ['assets/rd-bot2.webp', 55, 13.5, '② Ultron AI'], ['assets/rd-bot3.webp', 50.5, 13, '③ 驗證機器人']];
+/* 三個 AI 機器人（向量畫的、各自有專屬動畫）：① Sentinel 偵測（銀白＋藍，轉頭掃描、全像雷達）② Ultron（暗鉻＋紅，迴路能量、反應爐、故障閃爍）③ Oracle 驗證（白瓷＋金，玻璃頭裡的神經網路、光環、全像打勾）。p＝id 前綴（同一頁畫兩次不會撞名），vb＝要看的範圍（頭像只看頭） */
+function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
+  const A = `<svg viewBox="${vb}" class="rbx rb${k}" ${lab ? `role="img" aria-label="${lab}"` : 'aria-hidden="true"'}>`;
+  if (k === 1) {
+    const N = [[0, -54], [30, -40], [-38, -22], [46, 10], [-20, 30]];
+    return A + `<defs>
+      <linearGradient id="${p}sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f9ff"/><stop offset=".3" stop-color="#cfdae8"/><stop offset=".62" stop-color="#76869f"/><stop offset="1" stop-color="#1a2232"/></linearGradient>
+      <linearGradient id="${p}sh2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef7"/><stop offset=".5" stop-color="#8a99b0"/><stop offset="1" stop-color="#202a3b"/></linearGradient>
+      <linearGradient id="${p}dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2840"/><stop offset="1" stop-color="#04070d"/></linearGradient>
+      <linearGradient id="${p}vi" x1="0" x2="1"><stop offset="0" stop-color="#0c4a6e" stop-opacity=".2"/><stop offset=".5" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#0c4a6e" stop-opacity=".2"/></linearGradient>
+      <radialGradient id="${p}gl"><stop offset="0" stop-color="#f0f9ff"/><stop offset=".35" stop-color="#38bdf8"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${p}sw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8" stop-opacity="0"/><stop offset="1" stop-color="#7dd3fc" stop-opacity=".7"/></linearGradient>
+      <filter id="${p}bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <clipPath id="${p}vc"><rect x="62" y="95" width="76" height="17" rx="8.5"/></clipPath></defs>
+      <g class="r1holo"><ellipse cx="100" cy="286" rx="62" ry="12" fill="#38bdf8" opacity=".12" filter="url(#${p}bl)"/>
+        <g transform="translate(100 282) scale(1 .3)"><circle r="66" fill="none" stroke="#38bdf8" stroke-opacity=".5" stroke-width="2"/><circle r="44" fill="none" stroke="#38bdf8" stroke-opacity=".35" stroke-width="2"/><circle r="22" fill="none" stroke="#38bdf8" stroke-opacity=".3" stroke-width="2"/>
+          <g class="r1sweep"><path d="M0 0 L0 -66 A66 66 0 0 1 57 -33Z" fill="url(#${p}sw)"/></g>${N.map(([x, y], i) => `<circle class="r1blip" style="animation-delay:${-i * .6}s" cx="${x}" cy="${y}" r="5" fill="#bae6fd"/>`).join('')}</g></g>
+      <path d="M18 300 C20 250 48 226 82 217 L118 217 C152 226 180 250 182 300Z" fill="url(#${p}sh)"/>
+      <path d="M18 300 C20 250 48 226 82 217 L86 226 C58 236 40 258 38 300Z" fill="#fff" opacity=".25"/>
+      <path d="M62 300 C64 262 80 242 100 238 C120 242 136 262 138 300Z" fill="url(#${p}dk)"/>
+      <path d="M38 262 C52 244 66 236 80 232 M162 262 C148 244 134 236 120 232 M70 300 C74 276 86 262 100 258 C114 262 126 276 130 300" fill="none" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.2"/>
+      <path class="r1core" d="M100 250 l10 16 h-20Z" fill="#7dd3fc"/><path d="M100 250 l10 16 h-20Z" fill="#38bdf8" filter="url(#${p}bl)" opacity=".9"/>
+      <rect x="86" y="166" width="28" height="56" rx="9" fill="url(#${p}dk)"/>
+      <g stroke="#38bdf8" stroke-opacity=".55" stroke-width="1.5"><line x1="88" x2="112" y1="186" y2="186"/><line x1="88" x2="112" y1="198" y2="198"/><line x1="88" x2="112" y1="210" y2="210"/></g>
+      <g class="r1head">
+        <path d="M44 92 L30 80 L34 104Z M156 92 L170 80 L166 104Z" fill="url(#${p}sh2)"/>
+        <ellipse cx="52" cy="110" rx="10" ry="20" fill="url(#${p}dk)" stroke="#38bdf8" stroke-opacity=".7" stroke-width="1.5"/><ellipse cx="148" cy="110" rx="10" ry="20" fill="url(#${p}dk)" stroke="#38bdf8" stroke-opacity=".7" stroke-width="1.5"/>
+        <ellipse class="r1ear" cx="52" cy="110" rx="3.5" ry="8" fill="#7dd3fc"/><ellipse class="r1ear" cx="148" cy="110" rx="3.5" ry="8" fill="#7dd3fc"/>
+        <path d="M100 38 C140 38 152 74 150 110 C148 150 130 176 100 179 C70 176 52 150 50 110 C48 74 60 38 100 38Z" fill="url(#${p}sh)"/>
+        <path d="M68 120 C70 152 86 168 100 170 C114 168 130 152 132 120 C120 126 80 126 68 120Z" fill="url(#${p}dk)" opacity=".9"/>
+        <path d="M100 40 V88 M58 84 C74 78 126 78 142 84" fill="none" stroke="#5b6b84" stroke-width="1.2"/>
+        <rect x="62" y="95" width="76" height="17" rx="8.5" fill="#01040a"/><rect x="62" y="95" width="76" height="17" rx="8.5" fill="url(#${p}vi)" class="r1vis"/>
+        <rect x="62" y="95" width="76" height="17" rx="8.5" fill="#38bdf8" opacity=".3" filter="url(#${p}bl)" class="r1vis"/>
+        <g clip-path="url(#${p}vc)"><rect class="r1scan" x="56" y="93" width="16" height="21" fill="url(#${p}gl)"/></g>
+        <g class="r1voice" fill="#7dd3fc">${[0, 1, 2, 3, 4].map(i => `<rect x="${86 + i * 6}" y="140" width="3.5" height="6" rx="1.5" style="animation-delay:${-i * .09}s"/>`).join('')}</g>
+        <ellipse cx="80" cy="62" rx="22" ry="11" fill="#fff" opacity=".55" filter="url(#${p}bl)" transform="rotate(-20 80 62)"/>
+      </g></svg>`;
+  }
+  if (k === 2) {
+    return A + `<defs>
+      <linearGradient id="${p}ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#07080b"/><stop offset=".26" stop-color="#3b4252"/><stop offset=".44" stop-color="#a7b0c2"/><stop offset=".52" stop-color="#4a5262"/><stop offset=".78" stop-color="#1c2029"/><stop offset="1" stop-color="#050608"/></linearGradient>
+      <linearGradient id="${p}cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6272"/><stop offset=".45" stop-color="#1a1e26"/><stop offset="1" stop-color="#06070a"/></linearGradient>
+      <radialGradient id="${p}co"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#ff6b6b"/><stop offset=".62" stop-color="#b91c1c"/><stop offset="1" stop-color="#450a0a"/></radialGradient>
+      <filter id="${p}bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>
+      <path d="M6 300 L16 248 L54 222 L84 230 L100 252 L116 230 L146 222 L184 248 L194 300Z" fill="url(#${p}cv)"/>
+      <path d="M16 248 L2 220 L46 228Z M184 248 L198 220 L154 228Z" fill="url(#${p}ch)"/>
+      <path d="M16 248 L54 222 L84 230 L100 252 L116 230 L146 222 L184 248" fill="none" stroke="#ef4444" stroke-opacity=".55" stroke-width="1.3"/>
+      <path d="M40 300 L48 262 L78 248 M160 300 L152 262 L122 248" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
+      <circle cx="100" cy="270" r="19" fill="#0a0b0f" stroke="#7f1d1d" stroke-width="2"/>
+      <circle class="r2ring" cx="100" cy="270" r="15.5" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle class="r2core" cx="100" cy="270" r="10" fill="url(#${p}co)"/><circle cx="100" cy="270" r="14" fill="#ef4444" opacity=".5" filter="url(#${p}bl)" class="r2core"/>
+      <path d="M84 166 L116 166 L120 228 L80 228Z" fill="url(#${p}cv)"/><path d="M90 170 V226 M100 170 V228 M110 170 V226" stroke="#ef4444" stroke-opacity=".5" stroke-width="1.2" class="r2circ"/>
+      <g class="r2head">
+        <path d="M100 28 L136 42 L152 84 L147 128 L128 162 L100 178 L72 162 L53 128 L48 84 L64 42Z" fill="url(#${p}ch)"/>
+        <path d="M100 28 L136 42 L152 84 L100 70 L48 84 L64 42Z" fill="url(#${p}cv)" opacity=".7"/>
+        <path d="M53 128 L74 118 L86 152 L72 162Z M147 128 L126 118 L114 152 L128 162Z" fill="#0b0d12" opacity=".85"/>
+        <path d="M56 88 L100 100 L144 88 L138 74 L100 84 L62 74Z" fill="#06070a"/>
+        <path class="r2eye" d="M62 92 L93 101 L90 110 L66 103Z M138 92 L107 101 L110 110 L134 103Z" fill="#ff2a2a"/>
+        <path class="r2eye r2eyeg" d="M62 92 L93 101 L90 110 L66 103Z M138 92 L107 101 L110 110 L134 103Z" fill="#ff3030" filter="url(#${p}bl)"/>
+        <path d="M100 104 L107 132 L100 140 L93 132Z" fill="#b6bfd0" opacity=".55"/>
+        <g class="r2mouth" fill="#ff4d4d"><rect x="83" y="148" width="34" height="2.6" rx="1"/><rect x="86" y="153" width="28" height="2.2" rx="1"/><rect x="89" y="157.5" width="22" height="2" rx="1"/></g>
+        <path d="M100 50 L109 63 L100 75 L91 63Z" fill="url(#${p}co)"/><path d="M100 50 L109 63 L100 75 L91 63Z" fill="#ef4444" filter="url(#${p}bl)" opacity=".8" class="r2core"/>
+        <path class="r2circ" d="M100 75 V98 M91 63 L74 56 L66 72 M109 63 L126 56 L134 72 M64 106 L56 124 L62 142 L74 150 M136 106 L144 124 L138 142 L126 150" fill="none" stroke="#ff3b3b" stroke-width="1.4" stroke-dasharray="7 9"/>
+        <path d="M64 42 L100 28 L84 46 L58 70Z" fill="#fff" opacity=".22"/>
+        <g class="r2glitch"><path d="M100 28 L136 42 L152 84 L147 128 L128 162 L100 178 L72 162 L53 128 L48 84 L64 42Z" fill="none" stroke="#ff2a2a" stroke-width="1.5" opacity=".8"/></g>
+      </g></svg>`;
+  }
+  const NN = [[100, 50], [80, 60], [120, 60], [68, 80], [92, 74], [112, 78], [132, 82], [78, 98], [100, 94], [124, 100], [88, 108], [114, 108]];
+  const EE = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [3, 7], [4, 8], [5, 8], [6, 9], [7, 10], [8, 10], [8, 11], [9, 11], [4, 5], [3, 4], [5, 6], [10, 11]];
+  return A + `<defs>
+    <linearGradient id="${p}po" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".4" stop-color="#ece2cc"/><stop offset=".78" stop-color="#9c8762"/><stop offset="1" stop-color="#2e2619"/></linearGradient>
+    <linearGradient id="${p}go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".4" stop-color="#e0a924"/><stop offset="1" stop-color="#6b4a08"/></linearGradient>
+    <radialGradient id="${p}gs" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff7d6" stop-opacity=".32"/><stop offset=".6" stop-color="#f59e0b" stop-opacity=".1"/><stop offset="1" stop-color="#f59e0b" stop-opacity=".03"/></radialGradient>
+    <radialGradient id="${p}nd"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+    <filter id="${p}bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+    <g transform="translate(100 92)"><g class="r3halo"><circle r="80" fill="none" stroke="url(#${p}go)" stroke-width="1.6" stroke-dasharray="3 6" opacity=".8"/></g><g class="r3halo2"><circle r="70" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="26 10 4 10" opacity=".55"/></g></g>
+    <path d="M14 300 C22 252 54 230 86 223 L114 223 C146 230 178 252 186 300Z" fill="url(#${p}po)"/>
+    <path d="M14 300 C22 252 54 230 86 223 L90 230 C62 238 40 262 36 300Z" fill="#fff" opacity=".35"/>
+    <path d="M58 236 C76 250 88 258 100 262 C112 258 124 250 142 236" fill="none" stroke="url(#${p}go)" stroke-width="3"/>
+    <path d="M100 262 V300" stroke="url(#${p}go)" stroke-width="1.5"/>
+    <g transform="translate(100 280)"><g class="r3chk"><circle r="15" fill="#1c1404" stroke="#fbbf24" stroke-width="2"/><path d="M-7 0 L-2 6 L8 -6" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    ${[[28, 226], [176, 214], [160, 276]].map(([x, y], i) => `<path class="r3dat" style="animation-delay:${-i * 1.1}s" d="M${x} ${y - 6} l6 6 l-6 6 l-6 -6Z" fill="#fcd34d" opacity=".8"/>`).join('')}
+    <path d="M88 168 L112 168 L114 226 L86 226Z" fill="url(#${p}po)"/><path d="M86 192 H114 M86 206 H114" stroke="url(#${p}go)" stroke-width="2"/>
+    <g class="r3head">
+      <path d="M60 112 C60 150 80 176 100 179 C120 176 140 150 140 112 Z" fill="url(#${p}po)"/>
+      <path d="M60 112 C56 58 80 34 100 34 C120 34 144 58 140 112Z" fill="#1a1205" opacity=".55"/>
+      <g class="r3net">${EE.map(([a, b], i) => `<line x1="${NN[a][0]}" y1="${NN[a][1]}" x2="${NN[b][0]}" y2="${NN[b][1]}" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" style="animation-delay:${-i * .21}s"/>`).join('')}
+        ${NN.map(([x, y], i) => `<circle class="r3n" style="animation-delay:${-(i * 0.37) % 2.6}s" cx="${x}" cy="${y}" r="6" fill="url(#${p}nd)"/>`).join('')}</g>
+      <path d="M60 112 C56 58 80 34 100 34 C120 34 144 58 140 112Z" fill="url(#${p}gs)" stroke="#fde9b0" stroke-opacity=".7" stroke-width="1.4"/>
+      <path d="M72 58 C80 44 92 40 102 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" filter="url(#${p}bl)"/>
+      <path d="M60 112 C80 118 120 118 140 112" fill="none" stroke="url(#${p}go)" stroke-width="2.2"/>
+      <path class="r3eye" d="M70 126 Q81 117 92 126 Q81 131 70 126Z M130 126 Q119 117 108 126 Q119 131 130 126Z" fill="#fde68a"/>
+      <path d="M70 126 Q81 117 92 126 Q81 131 70 126Z M130 126 Q119 117 108 126 Q119 131 130 126Z" fill="#fbbf24" filter="url(#${p}bl)" class="r3eye"/>
+      <path d="M100 130 L97 146 L101 148 M92 158 Q100 162 108 158" fill="none" stroke="#8a7550" stroke-width="1.3" stroke-linecap="round" opacity=".7" class="r3lip"/>
+      <path d="M64 140 C70 160 84 172 100 175" fill="none" stroke="url(#${p}go)" stroke-width="1.2" opacity=".8"/>
+    </g></svg>`;
+}
+const RD_BOT = [['① 偵測機器人', '45 30 110 110'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '45 30 110 110']];
 function rdShell() {                                   // 頁面骨架（只畫一次；之後只更新文字、幣、線）
   const tfs = [['all', '全部'], ...Object.entries(RD_TFN)];
-  const bot = (k, [src, ex, ey, nm]) => `<div class="rdrb r${k}" id="rdS${k}"><div class="rdclip"><div class="rdim"><img src="${src}" alt="${nm}" draggable="false"><i class="rdeye" style="left:${ex}%;top:${ey}%"></i></div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div>`;
-  const msg = (k, [src, ex, ey, nm]) => `<div class="rdmsg r${k}"><i class="rdav" style="background-image:url(${src});background-position:${ex}% ${ey - 4}%" aria-hidden="true"></i><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
+  const bot = (k, [nm]) => `<div class="rdrb r${k}" id="rdS${k}"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div>`;
+  const msg = (k, [nm, vb]) => `<div class="rdmsg r${k}"><span class="rdav" aria-hidden="true">${rdBotSvg(k, 'ra' + k, vb)}</span><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
   $('mnpRadar').innerHTML = `<div class="rad" id="radRoot">
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
       <div class="radbtns"><button id="radRevBtn" aria-haspopup="dialog">🕘 歷史回顧</button><button id="radListBtn" aria-haspopup="dialog">☰ 列表 <span class="rdn" id="radN">0</span></button></div></div>
@@ -10524,8 +10667,8 @@ function rdCol(x, al) { const f = Math.min(.999, Math.abs(x)) * (RD_COL.length -
 function rdGeo() {                                     // 兩段線的起點、終點（機器人胸口）
   const st = $('rdStage'); if (!st) return null; const W = st.clientWidth, H = st.clientHeight;
   const box = k => { const e = $('rdS' + k); return { l: e.offsetLeft, w: e.offsetWidth }; };
-  const b1 = box(1), b2 = box(2), b3 = box(3), y = H * .4;
-  return { W, H, S: H * .44, L: [[b1.l + b1.w * .78, y, b2.l + b2.w * .2, y], [b2.l + b2.w * .8, y, b3.l + b3.w * .22, y]] };
+  const b1 = box(1), b2 = box(2), b3 = box(3), y = (H - 24) * .62;
+  return { W, H, S: H * .4, L: [[b1.l + b1.w * .8, y, b2.l + b2.w * .2, y], [b2.l + b2.w * .8, y, b3.l + b3.w * .2, y]] };
 }
 function rdBez(x0, y0, x1, y1, k1, k2, t) {            // 三次貝茲曲線上的一點
   const c1x = x0 + (x1 - x0) * .33, c2x = x0 + (x1 - x0) * .67, c1y = y0 + k1, c2y = y1 + k2, m = 1 - t;
@@ -10607,7 +10750,7 @@ function rdStatTxt(g) {                                // ③ 這個型態、這
 function rdSay() {                                     // 三個機器人輪流說話（同一筆訊號）：① 說型態 → 光點沿著線傳給 Ultron 說預測 → 傳給 ③ 說驗證
   if (!RD.d || !$('rdB1')) return;
   const L = rdList().filter(g => !RD.sym || g.sym === RD.sym), tok = ++RD.tok, B = [$('rdB1'), $('rdB2'), $('rdB3')], S = ['rdS1', 'rdS2', 'rdS3'].map($);
-  const who = k => `<span class="who">${RD_BOT[k][3]}</span>`;
+  const who = k => `<span class="who">${RD_BOT[k][0]}</span>`;
   B.forEach((b, i) => { b.classList.remove('on'); if (i) b.innerHTML = who(i) + '<span class="rdmut">…</span>'; }); S.forEach(s => s.classList.remove('talk'));   // ②③ 先清掉上一輪的話，三個機器人才不會同時在講不同的幣
   const nl = innerWidth < 640 ? 3 : 4;
   let t1, t2, t3;
@@ -11446,6 +11589,9 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26c', title: '2026/12/26 更新（🧩 型態雷達：三個 AI 機器人新造型）', items: [
+    { ic: '🤖', t: '型態雷達的三個機器人改成三種完全不同的 AI 造型，各有自己的動畫：① 偵測 Sentinel（銀白＋藍）會轉頭掃描，面罩有掃描光，腳下有全像雷達在轉；② Ultron（暗鉻＋紅）臉上迴路有能量流過，胸口反應爐在轉，偶爾會故障閃一下；③ 驗證 Oracle（白瓷＋金）玻璃頭裡的神經網路在放電，背後兩圈光環反向轉，說話時會蓋上全像的打勾。' }
+  ] },
   { id: '2026-12-26b', title: '2026/12/26 更新（🧩 型態雷達新外觀、歷史型態回顧）', items: [
     { ic: '🤖', t: '型態雷達的三個機器人換成新造型，改成橫向排：① 偵測（藍）→ ② Ultron AI（紅）→ ③ 驗證（金），中間用一束一束的光線連起來，線上直接標「BTC 15m 頭肩頂」這樣的幣種、週期、型態，點一下就看圖。' },
     { ic: '🕘', t: '右上角新增「🕘 歷史回顧」：列出什麼時間、什麼幣出現什麼型態，結果是達標還是失效、結束跑了幾 %；點開會畫出那段 K 棒、型態的轉折點、價格區、目標和止損。可以照週期、結果、幣種、型態篩選。' },
