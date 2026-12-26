@@ -1327,6 +1327,8 @@ header{align-items:center}
 .wxlogo{font-size:22px;font-weight:900;letter-spacing:.02em;color:#fff}.wxlogo i{font-style:normal;color:var(--pk)}
 .wxtag{font:600 11.5px ui-monospace,Menlo,monospace;color:#a79f8b;letter-spacing:.04em}
 /* 「特級交易 × Ultron AI」：金紅流光繞框＋字的光澤掃過 */
+.bktip{position:fixed;left:0;top:50%;z-index:99990;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 26px/1 system-ui;color:#f5d77a;background:rgba(20,20,24,.92);border:1px solid rgba(212,175,55,.5);box-shadow:0 4px 18px rgba(0,0,0,.6);opacity:0;transform:translate(-46px,-50%);pointer-events:none;transition:background .15s}
+.bktip.go{background:#d4af37;color:#111}
 .wxsps{flex:1 0 auto;display:flex;justify-content:center;gap:10px}.wxsps .wxsp{flex:none;white-space:nowrap}
 @media (max-width:760px){.wxsps{flex-basis:100%;order:5}}
 @media (min-width:1300px){.wxtop{position:relative}.wxsps{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
@@ -4914,7 +4916,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26m';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26n';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11166,6 +11168,7 @@ function rdQChart(sym, tf, K, gs) {                    // 查詢用的小 K 線�
 /* 🔒 Ultron AI 密碼鎖（跟 K 線圖的鎖一樣，密碼分開）：擁有者第一次打開時設定密碼；每個人每次開瀏覽器要輸入一次 */
 const ULK = { on: false, owner: false };
 async function ultGate(hostId = 'mnpUltron') {           // hostId：鎖畫在哪一頁（🧩 型態雷達跟 Ultron AI 用同一組密碼）
+  ULK.on = false; ULK.owner = false; return true;        // 🔓 2026-12-26 擁有者要求：Ultron AI／型態雷達不上鎖，所有用戶都能用（下面的密碼鎖程式留著備用）
   let st; try { st = await srvFetch('/api/chartlock', { op: 'status', which: 'ultron' }); } catch (e) { st = { on: false }; }
   ULK.on = !!st.on; ULK.owner = !!st.owner;
   if (!st.on || sessionStorage.getItem('ultUnlocked') === '1') return true;
@@ -11755,6 +11758,34 @@ for (const id of ['mnList', 'mnRail']) {                // 滑鼠移過去：膠
 }
 $('mnBack').onclick = mnClose;
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('mnDrawer').hidden) mnDrawer(false); else if (!$('mnSheet').hidden && !document.querySelector('dialog[open]') && !document.fullscreenElement) mnClose(); });
+/* 📱 手機「往回一步」：從螢幕最左邊往右滑（或手機的返回鍵／返回手勢）＝電腦按 Esc。
+   開著頁面或視窗時，在瀏覽器歷史多放一格；按返回時只關最上面那一層，不會直接離開網站 */
+const BK = { guard: false };
+function bkOpen() { return !!(document.querySelector('dialog[open]') || !$('mnDrawer').hidden || !$('mnSheet').hidden || ($('ultDlg') && !$('ultDlg').hidden)); }
+function bkStep() {                                     // 關掉最上面一層（跟按 Esc 一樣）
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  const dl = [...document.querySelectorAll('dialog[open]')].pop(); if (dl) { dl.close(); return; }
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+}
+function bkArm() { if (!BK.guard && bkOpen()) { try { history.pushState({ qbk: 1 }, ''); BK.guard = true; } catch (e) {} } }
+document.addEventListener('click', () => setTimeout(bkArm, 0), true);      // 點了東西、打開了頁面或視窗：多放一格
+window.addEventListener('popstate', () => {
+  if (!BK.guard) return; BK.guard = false;
+  if (!bkOpen()) return;
+  bkStep(); setTimeout(bkArm, 60);                       // 還有下一層開著：再放一格，下次返回關下一層
+});
+function bkBack() { if (BK.guard) history.back(); else if (bkOpen()) bkStep(); }
+(() => {                                               // 從最左邊往右滑（iPhone 的 Safari 本身就有這個手勢，會走上面的返回；這裡補給其他瀏覽器、加到主畫面的 App）
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const app = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (ios && !app) return;
+  let s = null, done = false; const tip = document.createElement('div'); tip.className = 'bktip'; tip.setAttribute('aria-hidden', 'true'); tip.textContent = '‹'; document.body.appendChild(tip);
+  const show = x => { tip.style.transform = `translate(${Math.min(x, 90) - 46}px,-50%)`; tip.style.opacity = Math.min(1, x / 90); tip.classList.toggle('go', x >= 90); };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; s = e.touches.length === 1 && t.clientX <= 22 && bkOpen() ? { x: t.clientX, y: t.clientY } : null; done = false; if (s) tip.style.top = t.clientY + 'px'; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!s || done) return; const t = e.touches[0], dx = t.clientX - s.x, dy = Math.abs(t.clientY - s.y); if (dy > 70 && dy > dx) { s = null; show(0); return; } show(Math.max(0, dx)); }, { passive: true });
+  document.addEventListener('touchend', e => { if (!s) return; const t = e.changedTouches[0], dx = t.clientX - s.x; s = null; show(0); if (dx >= 90 && !done) { done = true; bkBack(); } }, { passive: true });
+  document.addEventListener('touchcancel', () => { s = null; show(0); }, { passive: true });
+})();
 $('mnLogout').onclick = () => $('qLogout').click();
 $('mnPwGo').onclick = async () => {
   const o = $('mnPwOld').value, a = $('mnPw1').value, c = $('mnPw2').value, m = $('mnPwMsg');
@@ -11800,6 +11831,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26n', title: '2026/12/26 更新（手機往右滑返回、Ultron 開放給所有人）', items: [
+    { ic: '📱', t: '手機從螢幕最左邊往右滑＝返回上一步（跟電腦按 Esc 一樣，一次關一層）；手機的返回鍵也可以。' },
+    { ic: '🔓', t: 'Ultron AI／🧩 型態雷達拿掉密碼鎖，所有用戶都能用。' }
+  ] },
   { id: '2026-12-26h', title: '2026/12/26 更新（Ultron AI 收進型態雷達）', items: [
     { ic: '⚛', t: '選單裡的「Ultron AI」拿掉了：Ultron 現在住在 🧩 型態雷達中間紅色機器人的核心，點核心就能打開。' },
     { ic: '✨', t: '首頁標語改成「訊號偵測 × 自動下單」＋流光框「特級交易」「Ultron AI」兩個流光框（放在中間）：點「特級交易」打開 🗡 特級咒具，點「Ultron AI」打開型態雷達。' },
