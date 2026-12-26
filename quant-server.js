@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26b';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2978,10 +2978,15 @@ function patCount(g) {
   if (g.st === 'nf') S.nf++; else { S.form++; S[g.st]++; S.mfe += g.mfe || 0; S.mae += g.mae || 0; S.pct += g.pct || 0; }
   if (g.ult) { const U = g.ult.reach ? S.u : S.un; U[0]++; if (g.st !== 'nf') U[1]++; if (g.st === 'win') U[2]++; if (g.st === 'loss') U[3]++; }
 }
-// 訊號結束：拿出追蹤清單、算進統計、放到歷史（最多 300 筆）
+// 歷史回顧要看比較久：有形成的（達標／失效／逾時）留 800 筆，沒形成的只留 200 筆
+function patTrim(P) {
+  let f = 0, n = 0;
+  P.hist = P.hist.filter(g => g.st === 'nf' ? ++n <= 200 : ++f <= 800);
+}
+// 訊號結束：拿出追蹤清單、算進統計、放到歷史
 function patClose(g) {
   const P = patSt(); P.act = P.act.filter(a => a !== g); patCount(g);
-  delete g.chk; delete g.inv; P.hist.unshift(g); if (P.hist.length > 300) P.hist.length = 300;
+  delete g.chk; delete g.inv; P.hist.unshift(g); if (P.hist.length > 1000) patTrim(P);
 }
 // 用收完的 K 棒把訊號往下推（只看 chk 之後的）。lf：這根 K 棒裡是即時價格先碰到價格區的 → K 棒前半段的高低點發生在形成之前，只拿收盤價判斷
 function patWalk(g, B, ms) {
@@ -3033,7 +3038,7 @@ async function patSeed() {
       } catch (e) { log('型態雷達回測失敗', sym, tf, e.message); }
       PATR.seed.done++; await sleep(500);
     }
-    P.hist.sort((a, b) => (b.endAt || 0) - (a.endAt || 0)); if (P.hist.length > 300) P.hist.length = 300;
+    P.hist.sort((a, b) => (b.endAt || 0) - (a.endAt || 0)); patTrim(P);
     P.seedAt = Date.now(); dirty = true;
     log('型態雷達回測完成', Object.values(P.stat).reduce((a, s) => a + s.n, 0), '筆，追蹤中', P.act.length);
   } finally { PATR.seed.run = false; }
@@ -3063,7 +3068,7 @@ setInterval(() => {
 function patView(nh) {
   const P = patSt(), S = PATR.seed, act = [...P.act].sort((a, b) => (a.st === b.st ? b.at - a.at : a.st === 'form' ? -1 : 1)).slice(0, 150);
   const px = {}; for (const s of P.syms) if (PX.map[s] > 0) px[s] = PX.map[s];
-  return { v: PAT_V, syms: P.syms, tfs: PAT_TFN, names: PAT_NAME, act, hist: P.hist.slice(0, Math.max(10, Math.min(300, +nh || 60))), stat: P.stat,
+  return { v: PAT_V, syms: P.syms, tfs: PAT_TFN, names: PAT_NAME, act, hist: P.hist.slice(0, Math.max(10, Math.min(1000, +nh || 60))), stat: P.stat,
     seed: { run: S.run, done: S.done, total: S.total, at: P.seedAt }, scanAt: PATR.scanAt, err: PATR.err, px, ultAt: PATR.ult.at, now: Date.now() };
 }
 
