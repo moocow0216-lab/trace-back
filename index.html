@@ -860,7 +860,15 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdrb{width:32%}.rdstk{position:relative;height:170px}
 .rdstage.wide .rdrb{width:15%}.rdstage.wide .rdstk{position:sticky;top:6px;height:300px}
 @media (min-width:640px){.radbtns{max-width:none}}
-.rdrb.r1{left:0}.rdrb.r2{left:50%;transform:translateX(-50%)}.rdrb.r3{right:0}
+.rdrb{left:50%;transform:translateX(-50%);transition:left .7s cubic-bezier(.4,0,.2,1)}   /* 三個機器人轉盤：s0＝前面、s1＝左後方、s2＝右後方 */
+.rdrb.s0{z-index:3}.rdrb.s1{left:calc(50% - 25%)}.rdrb.s2{left:calc(50% + 25%)}
+.rdstage.wide .rdrb.s1{left:calc(50% - min(11.7%,133px))}.rdstage.wide .rdrb.s2{left:calc(50% + min(11.7%,133px))}
+.rdrb .rdstk{transform-origin:50% 35%;transition:transform .7s cubic-bezier(.4,0,.2,1),filter .7s}
+.rdrb.s1 .rdcore,.rdrb.s2 .rdcore{pointer-events:none}
+.rdrb.s1 .rdstk,.rdrb.s2 .rdstk{transform:scale(.72) translateY(-8%);filter:brightness(.5) saturate(.75);pointer-events:auto;cursor:pointer}
+.rdrb.s1 .rdstk:hover,.rdrb.s2 .rdstk:hover,.rdrb.s1 .rdstk:focus-visible,.rdrb.s2 .rdstk:focus-visible{filter:brightness(.8);outline:none}
+.rdrb.s1 .rdrn:after,.rdrb.s2 .rdrn:after{content:" ・點我";font-weight:600;opacity:.8}
+.r2hd{transform-origin:100px 175px;animation:r2hd 6s ease-in-out infinite}@keyframes r2hd{50%{transform:rotate(1.4deg) translateY(-1px)}}
 .rdclip{position:absolute;inset:0 0 22px 0;overflow:hidden;display:flex;justify-content:center}
 .rdclip:before{content:"";position:absolute;left:10%;right:10%;top:8%;bottom:20%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.22;filter:blur(8px);animation:rdAura 3.4s ease-in-out infinite}
 @keyframes rdAura{50%{opacity:.42;transform:scale(1.08)}}
@@ -922,7 +930,7 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdrb.talk .rdclip:after{content:"";position:absolute;left:50%;top:40%;width:30%;aspect-ratio:1;border-radius:50%;border:2px solid var(--c);transform:translate(-50%,-50%);animation:rdWave 1s ease-out infinite}
 @keyframes rdWave{to{width:120%;opacity:0}}
 .rdrn{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--c);text-shadow:0 0 8px var(--c)}
-.r1{--c:#60a5fa}.r2{--c:#f43f5e}.r3{--c:#fbbf24}
+.r1{--c:#60a5fa}.r2{--c:#22d3ee}.r3{--c:#fbbf24}
 .rdhold{position:absolute;left:-2px;bottom:30px;pointer-events:auto;display:flex;flex-direction:column-reverse;gap:3px;z-index:3}
 .rdhold .rdcoin{animation:rdHold 2.4s ease-in-out infinite}
 .rdhold .rdcoin:nth-child(2){animation-delay:-.6s}.rdhold .rdcoin:nth-child(3){animation-delay:-1.2s}.rdhold .rdcoin:nth-child(4){animation-delay:-1.8s}
@@ -1024,11 +1032,11 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 @media (prefers-reduced-motion:reduce){.rad *,.rdpanel *,.rdchart *{animation:none !important;transition:none !important}}
 /* ⚛ ② 的核心＝ Ultron AI 的入口；🔎 右下角的查詢機器人 */
 .rdcore{position:absolute;left:50%;top:90%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;cursor:pointer;pointer-events:auto;z-index:3;
-  background:radial-gradient(circle,#fff 0 9%,#ff8a8a 20%,#dc2626 44%,rgba(127,29,29,.95) 68%,transparent 71%);box-shadow:0 0 12px #ef4444,0 0 28px rgba(239,68,68,.55);animation:rdCoreP 1.6s ease-in-out infinite}
-.rdcore i{position:absolute;inset:-16%;border-radius:50%;border:2px dashed rgba(252,165,165,.85);animation:r1spin 3s linear infinite}
-.rdcore span{position:absolute;inset:0;display:grid;place-items:center;font:900 9px/1 system-ui,sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4px #7f1d1d}
-.rdcore:hover,.rdcore:focus-visible{outline:none;filter:brightness(1.35);box-shadow:0 0 18px #f87171,0 0 44px rgba(239,68,68,.9)}
-@keyframes rdCoreP{50%{box-shadow:0 0 20px #ef4444,0 0 46px rgba(239,68,68,.85)}}
+  background:radial-gradient(circle,#fff 0 9%,#7dd3fc 20%,#0284c7 44%,rgba(8,47,73,.95) 68%,transparent 71%);box-shadow:0 0 12px #38bdf8,0 0 28px rgba(56,189,248,.55);animation:rdCoreP 1.6s ease-in-out infinite}
+.rdcore i{position:absolute;inset:-16%;border-radius:50%;border:2px dashed rgba(165,230,252,.85);animation:r1spin 3s linear infinite}
+.rdcore span{position:absolute;inset:0;display:grid;place-items:center;font:900 9px/1 system-ui,sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4px #082f49}
+.rdcore:hover,.rdcore:focus-visible{outline:none;filter:brightness(1.35);box-shadow:0 0 18px #7dd3fc,0 0 44px rgba(56,189,248,.9)}
+@keyframes rdCoreP{50%{box-shadow:0 0 20px #38bdf8,0 0 46px rgba(56,189,248,.85)}}
 .rdstage.wide .rdcore span{font-size:11px}
 .rdum{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.74);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:14px 10px}.rdum[hidden]{display:none}
 .rdubox{width:min(1100px,100%);background:#03050b;border:1px solid rgba(239,68,68,.35);border-radius:16px;padding:12px 14px 18px;box-sizing:border-box;box-shadow:0 0 40px rgba(239,68,68,.16);animation:rdIn .2s ease-out}
@@ -1039,10 +1047,11 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdurr.hd{color:#9ca3af;cursor:default;border-top:0;font-size:11px}.rdurr:not(.hd):hover{background:rgba(239,68,68,.08)}
 .rdurr .up{color:#34d399}.rdurr .dn{color:#f87171}.rdurr .mut{color:#4b5563}.rdurr em{font-style:normal;font-size:10px;color:#fbbf24;margin-left:4px}.rdurr small{color:#34d399;font-weight:800}
 @media (max-width:520px){.rdurr{font-size:10.5px;gap:2px}}
-.rdqbot{position:fixed;right:14px;bottom:14px;z-index:84;width:66px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 0 10px rgba(52,211,153,.45));animation:rdQBob 3s ease-in-out infinite}
+.rdqbot{position:fixed;right:14px;bottom:14px;z-index:84;width:66px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 0 10px rgba(59,130,246,.55));animation:rdQBob 3s ease-in-out infinite}
 .rdqbot svg{width:60px;height:60px}
-.rdqbot b{font-size:11px;color:#6ee7b7;margin-top:-3px;background:#04140f;border:1px solid #065f46;border-radius:8px;padding:1px 8px}
-.rdqbot.on{animation:none}.rdqbot.on b{background:#065f46;color:#fff}
+.rdqbot b{font-size:11px;color:#bfdbfe;margin-top:-3px;background:#06102a;border:1px solid #1d4ed8;border-radius:8px;padding:1px 8px}
+.rdqbot.on{animation:none}.rdqbot.on b{background:#1d4ed8;color:#fff}
+.rdqbot .rqch{animation:r1ear 1.8s ease-in-out infinite}.rdqbot .rqfl{animation:r1ear 2.6s ease-in-out infinite}
 .rdqbot:focus-visible{outline:2px solid #34d399;outline-offset:3px;border-radius:12px}
 @keyframes rdQBob{50%{transform:translateY(-5px)}}
 .rdqbot .rqant{animation:rqA 1.2s steps(2) infinite}@keyframes rqA{50%{opacity:.25}}
@@ -4921,7 +4930,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26r';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26s';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10682,33 +10691,46 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
         <ellipse cx="80" cy="62" rx="22" ry="11" fill="#fff" opacity=".55" filter="url(#${p}bl)" transform="rotate(-20 80 62)"/>
       </g></svg>`;
   }
-  if (k === 2) {
+  if (k === 2) {                                       // ② Ultron AI：正面的藍色 AI 人形（頭頂神經網路、兩側耳盤、胸口核心）
+    const N = [[100,40],[82,46],[118,46],[68,58],[90,56],[110,56],[132,58],[60,74],[80,68],[100,64],[120,68],[140,74],[72,80],[128,80]], E = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[3,8],[4,8],[4,9],[5,9],[5,10],[6,10],[6,11],[7,12],[8,12],[10,13],[11,13],[0,9],[8,9],[9,10]];
     return A + `<defs>
-      <linearGradient id="${p}ch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#07080b"/><stop offset=".26" stop-color="#3b4252"/><stop offset=".44" stop-color="#a7b0c2"/><stop offset=".52" stop-color="#4a5262"/><stop offset=".78" stop-color="#1c2029"/><stop offset="1" stop-color="#050608"/></linearGradient>
-      <linearGradient id="${p}cv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6272"/><stop offset=".45" stop-color="#1a1e26"/><stop offset="1" stop-color="#06070a"/></linearGradient>
-      <radialGradient id="${p}co"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#ff6b6b"/><stop offset=".62" stop-color="#b91c1c"/><stop offset="1" stop-color="#450a0a"/></radialGradient>
-      <filter id="${p}bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>
-      <path d="M6 300 L16 248 L54 222 L84 230 L100 252 L116 230 L146 222 L184 248 L194 300Z" fill="url(#${p}cv)"/>
-      <path d="M16 248 L2 220 L46 228Z M184 248 L198 220 L154 228Z" fill="url(#${p}ch)"/>
-      <path d="M16 248 L54 222 L84 230 L100 252 L116 230 L146 222 L184 248" fill="none" stroke="#ef4444" stroke-opacity=".55" stroke-width="1.3"/>
-      <path d="M40 300 L48 262 L78 248 M160 300 L152 262 L122 248" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
-      <circle cx="100" cy="270" r="19" fill="#0a0b0f" stroke="#7f1d1d" stroke-width="2"/>
-      <circle class="r2ring" cx="100" cy="270" r="15.5" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
-      <circle class="r2core" cx="100" cy="270" r="10" fill="url(#${p}co)"/><circle cx="100" cy="270" r="14" fill="#ef4444" opacity=".5" filter="url(#${p}bl)" class="r2core"/>
-      <path d="M84 166 L116 166 L120 228 L80 228Z" fill="url(#${p}cv)"/><path d="M90 170 V226 M100 170 V228 M110 170 V226" stroke="#ef4444" stroke-opacity=".5" stroke-width="1.2" class="r2circ"/>
-      <g class="r2head">
-        <path d="M100 28 L136 42 L152 84 L147 128 L128 162 L100 178 L72 162 L53 128 L48 84 L64 42Z" fill="url(#${p}ch)"/>
-        <path d="M100 28 L136 42 L152 84 L100 70 L48 84 L64 42Z" fill="url(#${p}cv)" opacity=".7"/>
-        <path d="M53 128 L74 118 L86 152 L72 162Z M147 128 L126 118 L114 152 L128 162Z" fill="#0b0d12" opacity=".85"/>
-        <path d="M56 88 L100 100 L144 88 L138 74 L100 84 L62 74Z" fill="#06070a"/>
-        <path class="r2eye" d="M62 92 L93 101 L90 110 L66 103Z M138 92 L107 101 L110 110 L134 103Z" fill="#ff2a2a"/>
-        <path class="r2eye r2eyeg" d="M62 92 L93 101 L90 110 L66 103Z M138 92 L107 101 L110 110 L134 103Z" fill="#ff3030" filter="url(#${p}bl)"/>
-        <path d="M100 104 L107 132 L100 140 L93 132Z" fill="#b6bfd0" opacity=".55"/>
-        <g class="r2mouth" fill="#ff4d4d"><rect x="83" y="148" width="34" height="2.6" rx="1"/><rect x="86" y="153" width="28" height="2.2" rx="1"/><rect x="89" y="157.5" width="22" height="2" rx="1"/></g>
-        <path d="M100 50 L109 63 L100 75 L91 63Z" fill="url(#${p}co)"/><path d="M100 50 L109 63 L100 75 L91 63Z" fill="#ef4444" filter="url(#${p}bl)" opacity=".8" class="r2core"/>
-        <path class="r2circ" d="M100 75 V98 M91 63 L74 56 L66 72 M109 63 L126 56 L134 72 M64 106 L56 124 L62 142 L74 150 M136 106 L144 124 L138 142 L126 150" fill="none" stroke="#ff3b3b" stroke-width="1.4" stroke-dasharray="7 9"/>
-        <path d="M64 42 L100 28 L84 46 L58 70Z" fill="#fff" opacity=".22"/>
-        <g class="r2glitch"><path d="M100 28 L136 42 L152 84 L147 128 L128 162 L100 178 L72 162 L53 128 L48 84 L64 42Z" fill="none" stroke="#ff2a2a" stroke-width="1.5" opacity=".8"/></g>
+      <radialGradient id="${p}sk" cx=".5" cy=".58" r=".62"><stop offset="0" stop-color="#f2f9ff"/><stop offset=".45" stop-color="#bcdcf7"/><stop offset=".8" stop-color="#5f93c9"/><stop offset="1" stop-color="#1d3f72"/></radialGradient>
+      <linearGradient id="${p}cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f4d"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".75"/></linearGradient>
+      <linearGradient id="${p}bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3f7"/><stop offset=".25" stop-color="#5b7fae"/><stop offset=".7" stop-color="#16294a"/><stop offset="1" stop-color="#060b18"/></linearGradient>
+      <linearGradient id="${p}nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a1428"/><stop offset=".5" stop-color="#3b5f92"/><stop offset="1" stop-color="#0a1428"/></linearGradient>
+      <radialGradient id="${p}co"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#7dd3fc"/><stop offset=".65" stop-color="#0284c7"/><stop offset="1" stop-color="#082f49"/></radialGradient>
+      <radialGradient id="${p}nd"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+      <clipPath id="${p}hc"><path d="M54 88 C54 52 74 30 100 30 C126 30 146 52 146 88 C130 79 116 75 100 75 C84 75 70 79 54 88Z"/></clipPath>
+      <filter id="${p}bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+      <path d="M6 300 L14 254 C28 236 56 226 84 223 L116 223 C144 226 172 236 186 254 L194 300Z" fill="url(#${p}bd)"/>
+      <path d="M14 254 C28 236 56 226 84 223 L116 223 C144 226 172 236 186 254" fill="none" stroke="#7dd3fc" stroke-opacity=".7" stroke-width="1.4"/>
+      <path class="r2circ" d="M30 300 L36 270 L62 252 L80 252 M170 300 L164 270 L138 252 L120 252 M52 300 L58 282 L76 276 M148 300 L142 282 L124 276" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="6 4" opacity=".8"/>
+      <circle cx="100" cy="270" r="19" fill="#06122a" stroke="#1e3a8a" stroke-width="2"/>
+      <circle class="r2ring" cx="100" cy="270" r="15.5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle class="r2core" cx="100" cy="270" r="10" fill="url(#${p}co)"/><circle cx="100" cy="270" r="14" fill="#38bdf8" opacity=".5" filter="url(#${p}bl)" class="r2core"/>
+      <path d="M85 166 L115 166 L120 228 L80 228Z" fill="url(#${p}nk)"/>
+      <path d="M84 184 H116 M83 198 H117 M82 212 H118" stroke="#93c5fd" stroke-opacity=".35" stroke-width="1.6"/>
+      <path class="r2circ" d="M92 170 V226 M100 170 V228 M108 170 V226" stroke="#38bdf8" stroke-opacity=".85" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <g class="r2hd">
+        <path d="M100 30 C126 30 146 52 146 88 C146 104 144 118 140 130 C134 152 120 172 100 178 C80 172 66 152 60 130 C56 118 54 104 54 88 C54 52 74 30 100 30Z" fill="url(#${p}sk)"/>
+        <path d="M54 88 C54 52 74 30 100 30 C126 30 146 52 146 88 C130 79 116 75 100 75 C84 75 70 79 54 88Z" fill="url(#${p}cr)"/>
+        <g clip-path="url(#${p}hc)"><g class="r3net">${E.map(([a, b], i) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="4 4" style="animation-delay:${-i * .21}s"/>`).join('')}
+          ${N.map(([x, y], i) => `<circle class="r3n" style="animation-delay:${-(i * .37) % 2.6}s" cx="${x}" cy="${y}" r="5.5" fill="url(#${p}nd)"/>`).join('')}</g></g>
+        <path d="M54 88 C70 79 84 75 100 75 C116 75 130 79 146 88" fill="none" stroke="#7dd3fc" stroke-width="1.8"/><path d="M54 88 C70 79 84 75 100 75 C116 75 130 79 146 88" fill="none" stroke="#38bdf8" stroke-width="3" filter="url(#${p}bl)" opacity=".8"/>
+        <path d="M100 30 C126 30 146 52 146 88 C146 104 144 118 140 130 C134 152 120 172 100 178 C80 172 66 152 60 130 C56 118 54 104 54 88 C54 52 74 30 100 30Z" fill="none" stroke="#bae6fd" stroke-opacity=".55" stroke-width="1.2"/>
+        <path d="M68 104 Q81 98 93 103 M132 104 Q119 98 107 103" fill="none" stroke="#3b6aa0" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+        <path d="M70 116 Q81 108 92 116 Q81 121 70 116Z M130 116 Q119 108 108 116 Q119 121 130 116Z" fill="#e0f2fe"/>
+        <circle cx="81" cy="115.3" r="3.6" fill="#0ea5e9"/><circle cx="119" cy="115.3" r="3.6" fill="#0ea5e9"/>
+        <path class="r2eye" d="M70 116 Q81 108 92 116 Q81 121 70 116Z M130 116 Q119 108 108 116 Q119 121 130 116Z" fill="#38bdf8" opacity=".55"/>
+        <path class="r2eye r2eyeg" d="M70 116 Q81 108 92 116 Q81 121 70 116Z M130 116 Q119 108 108 116 Q119 121 130 116Z" fill="#38bdf8" filter="url(#${p}bl)"/>
+        <circle cx="82.2" cy="114" r="1.1" fill="#fff"/><circle cx="120.2" cy="114" r="1.1" fill="#fff"/>
+        <path d="M100 120 L97 138 Q100 141 104 139" fill="none" stroke="#4c7fb8" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>
+        <path d="M89 152 Q100 157 111 152" fill="none" stroke="#4c7fb8" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+        <g class="r2mouth" fill="#38bdf8"><rect x="92" y="150.5" width="16" height="1.6" rx=".8"/><rect x="94" y="154" width="12" height="1.4" rx=".7"/></g>
+        <path d="M60 128 C68 150 84 166 100 171 C116 166 132 150 140 128" fill="none" stroke="#7dd3fc" stroke-width="1" opacity=".4"/>
+        <path class="r2circ" d="M58 112 L66 116 L66 136 L74 146 M142 112 L134 116 L134 136 L126 146" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 4" opacity=".75"/>
+        <ellipse cx="80" cy="96" rx="12" ry="6" fill="#fff" opacity=".22" filter="url(#${p}bl)"/>
+        ${[52, 148].map(x => `<ellipse cx="${x}" cy="112" rx="8" ry="16" fill="#0b1f4d" stroke="#1e3a8a" stroke-width="1.5"/><ellipse class="r2core" cx="${x}" cy="112" rx="5" ry="11" fill="none" stroke="#7dd3fc" stroke-width="1.8"/><ellipse cx="${x}" cy="112" rx="3.2" ry="7" fill="url(#${p}co)"/><ellipse cx="${x}" cy="112" rx="7" ry="14" fill="#38bdf8" opacity=".45" filter="url(#${p}bl)" class="r2core"/>`).join('')}
       </g></svg>`;
   }
   const NN = [[100, 50], [80, 60], [120, 60], [68, 80], [92, 74], [112, 78], [132, 82], [78, 98], [100, 94], [124, 100], [88, 108], [114, 108]];
@@ -10744,7 +10766,7 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
 const RD_BOT = [['① 偵測機器人', '45 30 110 110'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '45 30 110 110']];
 function rdShell() {                                   // 頁面骨架（只畫一次；之後只更新文字、幣、線）
   const tfs = [['all', '全部'], ...Object.entries(RD_TFN)];
-  const bot = (k, [nm]) => `<div class="rdrb r${k}" id="rdS${k}"><div class="rdstk"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div></div>`;
+  const bot = (k, [nm]) => `<div class="rdrb r${k} s${rdOrd().indexOf(k)}" id="rdS${k}"><div class="rdstk" data-k="${k}" aria-label="${nm}"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div></div>`;
   const msg = (k, [nm, vb]) => `<div class="rdmsg r${k}"><span class="rdav" aria-hidden="true">${rdBotSvg(k, 'ra' + k, vb)}</span><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
   $('mnpRadar').innerHTML = `<div class="rad" id="radRoot">
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
@@ -10766,7 +10788,9 @@ function rdShell() {                                   // 頁面骨架（只畫�
   $('mnpRadar').querySelectorAll('.radtfs [data-tf]').forEach(b => b.onclick = () => { RD.tf = b.dataset.tf; RD.i = 0; RD.sym = ''; $('mnpRadar').querySelectorAll('.radtfs [data-tf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); rdCoins(); rdLabels(); rdSay(); });
   $('radListBtn').onclick = () => rdPanel(true, 'list');
   $('radRevBtn').onclick = () => rdPanel(true, 'rev');
-  $('rdCore').onclick = () => rdUltOpen(); $('rdUX').onclick = rdUltClose; $('rdUM').onclick = e => { if (e.target.id === 'rdUM') rdUltClose(); };
+  $('rdCore').onclick = e => { if (rdOrd()[0] !== 2) return; e.stopPropagation(); rdUltOpen(); };
+  document.querySelectorAll('#rdStage .rdstk').forEach(e => { e.onclick = () => rdFront(+e.dataset.k); e.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && rdOrd()[0] !== +e.dataset.k) { ev.preventDefault(); rdFront(+e.dataset.k); } }; });
+  rdFront(0); $('rdUX').onclick = rdUltClose; $('rdUM').onclick = e => { if (e.target.id === 'rdUM') rdUltClose(); };
   $('rdQBot').onclick = () => $('rdQ').hidden ? rdQOpen() : rdQClose(); $('rdQX').onclick = rdQClose;
   $('rdQF').onsubmit = e => { e.preventDefault(); rdQuery($('rdQI').value); };
   $('rdQ').querySelectorAll('[data-qtf]').forEach(b => b.onclick = () => { RD.qtf = b.dataset.qtf; if (RD.q) rdQuery(RD.q); else rdQTf(); });
@@ -10802,24 +10826,32 @@ function rdLabels() {                                  // 兩段線上的幣（�
   RD.lay = G.map((Gk, k) => ({ groups: Gk, chips: [...host.querySelectorAll(`.rdcn[data-k="${k}"]`)], labs: Object.fromEntries([...host.querySelectorAll(`.rdlb[data-k="${k}"]`)].map(e => [e.dataset.id, e])), w: {} }));
   rdLayout(); rdHi();
 }
-function rdCols() { const c = k => { const e = $('rdS' + k); return { l: e.offsetLeft, w: e.offsetWidth }; }; return [c(1), c(2), c(3)]; }
-function rdLayout() {                                  // 排好標籤的位置；標籤多就把舞台拉高（機器人會黏在上面跟著捲）
+function rdOrd() { return RD.ord || (RD.ord = [2, 1, 3]); }   // 三個機器人的位置：[前面, 左後方, 右後方]；一開始 Ultron 在前面、① 左後方、③ 右後方
+function rdFront(k) {                                  // 點後面的機器人：它轉到前面；點左後方 → 前面的去右後方、右後方的來左後方（點右後方就反過來）
+  const o = rdOrd(), i = o.indexOf(k);
+  if (i === 1) RD.ord = [k, o[2], o[0]]; else if (i === 2) RD.ord = [k, o[0], o[1]];
+  RD.ord.forEach((n, s) => { const e = $('rdS' + n); if (!e) return; e.classList.remove('s0', 's1', 's2'); e.classList.add('s' + s);
+    const st = e.querySelector('.rdstk'); if (s) { st.setAttribute('role', 'button'); st.tabIndex = 0; st.setAttribute('aria-label', `${RD_BOT[n - 1][0]}：換到前面`); } else { st.removeAttribute('role'); st.removeAttribute('tabindex'); st.setAttribute('aria-label', RD_BOT[n - 1][0]); } });
+  const c = $('rdCore'); if (c) c.tabIndex = RD.ord[0] === 2 ? 0 : -1;
+}
+function rdLayout() {                                  // 排好標籤的位置：機器人在中間（電腦：左欄＝① 找到的全部流進來、右欄＝Ultron 通過的流出去；手機：機器人在上面、下面兩欄）
   const st = $('rdStage'); if (!st || !RD.lay) return;
   const W = st.clientWidth, wide = W >= 700; st.classList.toggle('wide', wide);
-  const mob = RD.mob = !wide, big = wide, rowH = big ? 21 : 16, gap = big ? 10 : 6, rH = st.querySelector('.rdstk').offsetHeight, ny = (rH - 22) * .62;
-  const [c1, c2, c3] = rdCols(), spans = mob ? [[4, W * .53], [W * .55, W]] : [[c1.l + c1.w * .86, c2.l + c2.w * .14], [c2.l + c2.w * .86, c3.l + c3.w * .14]];   // 手機：機器人排在上面，下面兩欄（左＝① 找到的全部、右＝Ultron 通過的）
+  const mob = RD.mob = !wide, rowH = wide ? 21 : 16, gap = wide ? 10 : 6, rH = st.querySelector('.rdstk').offsetHeight, ny = (rH - 22) * .62;
+  const fw = $('rdS2').offsetWidth, half = fw * .78 + fw * .36 + 6;
+  const spans = mob ? [[14, W * .53], [W * .55, W]] : [[6, W / 2 - half], [W / 2 + half, W - 4]];
   let Hmax = rH + 16;
   RD.lay.forEach((Lk, k) => {
-    const [x0, x1] = spans[k], n = Lk.groups.reduce((a, G) => a + G.a.length, 0), Hc = n * rowH + Math.max(0, Lk.groups.length - 1) * gap;
+    const [x0, x1] = spans[k], mir = !mob && k === 0, n = Lk.groups.reduce((a, G) => a + G.a.length, 0), Hc = n * rowH + Math.max(0, Lk.groups.length - 1) * gap;
     const cw = Math.max(0, ...Lk.chips.map(e => e.offsetWidth));
-    const cx = mob ? x0 + cw / 2 : x0 + cw / 2 + 4, lx = cx + cw / 2 + (mob ? 8 : 12);
+    const cx = mob ? x0 + cw / 2 : mir ? x1 - cw / 2 - 4 : x0 + cw / 2 + 4, lx = mir ? cx - cw / 2 - 12 : cx + cw / 2 + (mob ? 8 : 12);   // mir：左欄反過來排（標籤在幣的左邊，lx＝標籤的右邊）
     let y = (mob ? rH + 12 : Math.max(10, ny - Hc / 2)) + rowH / 2;
-    Object.assign(Lk, { x0, x1, cx, lx, cw });
+    Object.assign(Lk, { x0, x1, cx, lx, cw, mir });
     Lk.groups.forEach((G, gi) => {
-      G.ys = G.a.map(() => { const v = y; y += rowH; return v; }); y += gap - rowH * 0 ;
+      G.ys = G.a.map(() => { const v = y; y += rowH; return v; }); y += gap;
       G.cy = (G.ys[0] + G.ys[G.ys.length - 1]) / 2;
       Lk.chips[gi].style.transform = `translate(${cx.toFixed(1)}px,${G.cy.toFixed(1)}px) translate(-50%,-50%)`;
-      G.a.forEach((g, j) => { const el = Lk.labs[g.id]; el.style.transform = `translate(${lx.toFixed(1)}px,${G.ys[j].toFixed(1)}px) translateY(-50%)`; Lk.w[g.id] = el.offsetWidth; });
+      G.a.forEach((g, j) => { const el = Lk.labs[g.id]; Lk.w[g.id] = el.offsetWidth; el.style.transform = `translate(${(mir ? lx - Lk.w[g.id] : lx).toFixed(1)}px,${G.ys[j].toFixed(1)}px) translateY(-50%)`; });
     });
     Hmax = Math.max(Hmax, y + 8);
   });
@@ -10832,17 +10864,20 @@ function rdHi() {                                      // 正在說的那一筆�
   host.querySelectorAll('.rdlb').forEach(e => e.classList.toggle('cur', !!c && e.dataset.id === c.id));
   host.querySelectorAll('.rdcn').forEach(e => e.classList.toggle('cur', !!c && e.dataset.s === c.sym));
 }
-const rdS = (x0, y0, x1, y1, t) => { const m = 1 - t, mx = (x0 + x1) / 2; return [m * m * m * x0 + 3 * m * m * t * mx + 3 * m * t * t * mx + t * t * t * x1, m * m * m * y0 + 3 * m * m * t * y0 + 3 * m * t * t * y1 + t * t * t * y1]; };
-function rdGeo() {                                     // 機器人胸口的位置（機器人會黏在畫面上方跟著捲，所以每一格都重算）
-  const st = $('rdStage'); if (!st) return null; const sr = st.getBoundingClientRect(), [c1, c2, c3] = rdCols();
-  const ny = k => { const r = $('rdS' + k).querySelector('.rdstk').getBoundingClientRect(); return r.top - sr.top + (RD.mob ? r.height - 30 : (r.height - 22) * .62); };
-  const y1 = ny(1), y2 = ny(2), y3 = ny(3), m = c => c.l + c.w / 2;
-  if (RD.mob) return { W: st.clientWidth, H: st.clientHeight, A: [[m(c1), y1], [m(c2) + 8, y2]], B: [[m(c2) - 8, y2], [m(c3), y3]] };   // 手機：線從機器人腳下出來
-  return { W: st.clientWidth, H: st.clientHeight, A: [[c1.l + c1.w * .8, y1], [c2.l + c2.w * .8, y2]], B: [[c2.l + c2.w * .2, y2], [c3.l + c3.w * .2, y3]] };
+const rdS = (...a) => { const t = a.pop(), [x0, y0, ax, ay, bx, by, x1, y1] = a.length > 4 ? a : [a[0], a[1], (a[0] + a[2]) / 2, a[1], (a[0] + a[2]) / 2, a[3], a[2], a[3]], m = 1 - t;   // 線段：4 個數＝水平出入的曲線；8 個數＝自己指定控制點
+  return [m * m * m * x0 + 3 * m * m * t * ax + 3 * m * t * t * bx + t * t * t * x1, m * m * m * y0 + 3 * m * m * t * ay + 3 * m * t * t * by + t * t * t * y1]; };
+function rdGeo() {                                     // 線接在前面那個機器人身上（機器人會黏在畫面上方跟著捲，所以每一格都重算）
+  const st = $('rdStage'); if (!st) return null; const sr = st.getBoundingClientRect(), f = rdOrd()[0], r = $('rdS' + f).querySelector('.rdstk').getBoundingClientRect();
+  const W = st.clientWidth, cx = r.left - sr.left + r.width / 2, col = RD_RC[f];
+  if (RD.mob) { const y = r.top - sr.top + r.height - 30; return { W, H: st.clientHeight, col, A: [[cx - 10, y], [cx + 10, y]] }; }   // 手機：線從機器人腳下出來
+  const y = r.top - sr.top + (r.height - 22) * .62; return { W, H: st.clientHeight, col, A: [[cx - r.width * .26, y], [cx + r.width * .26, y]] };
 }
-function rdPath(Lk, gi, j, A, B) {                     // 一筆訊號走的三段：主線（機器人→幣）、支線（幣→型態）、匯流（型態→下一個機器人）
-  const G = Lk.groups[gi], g = G.a[j], y = G.ys[j], w = Lk.w[g.id] || 60;
-  return [[A[0], A[1], Lk.cx - Lk.cw / 2, G.cy], [Lk.cx + Lk.cw / 2, G.cy, Lk.lx - 2, y], [Lk.lx + w + 2, y, B[0], B[1]]];
+const RD_RC = { 1: '96,165,250', 2: '34,211,238', 3: '251,191,36' };
+function rdPath(Lk, gi, j, A) {                        // 一筆訊號照流的方向走兩段：左欄（① 找到的）＝型態→幣→機器人；右欄（Ultron 通過的）＝機器人→幣→型態
+  const G = Lk.groups[gi], g = G.a[j], y = G.ys[j], w = Lk.w[g.id] || 60, cl = Lk.cx - Lk.cw / 2, cr = Lk.cx + Lk.cw / 2;
+  if (Lk.mir) return [[Lk.lx + 2, y, cl, G.cy], [cr, G.cy, A[0], A[1]]];
+  if (Lk === RD.lay[0]) return [[Lk.lx - 2, y, cr, G.cy], [cl, G.cy, cl - 9, G.cy, cl - 9, A[1] + 26, A[0], A[1]]];   // 手機左欄：也是流向機器人（沿著左邊往上繞，不要穿過標籤）
+  return [[A[0], A[1], cl, G.cy], [cr, G.cy, Lk.lx - 2, y]];
 }
 function rdAnim() {                                    // 每一格畫主線、支線、光點
   if (RD.raf) return; let last = performance.now();
@@ -10855,26 +10890,24 @@ function rdAnim() {                                    // 每一格畫主線、�
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(G.W * dpr) || cv.height !== Math.round(G.H * dpr)) { cv.width = Math.round(G.W * dpr); cv.height = Math.round(G.H * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    const seg = ([x0, y0, x1, y1], dy = 0) => { const mx = (x0 + x1) / 2; c.moveTo(x0, y0); c.bezierCurveTo(mx, y0 + dy, mx, y1 + dy, x1, y1); };
+    const seg = (s, dy = 0) => { if (s.length > 4) { c.moveTo(s[0], s[1]); c.bezierCurveTo(s[2] + dy, s[3], s[4] + dy, s[5], s[6], s[7]); return; } const [x0, y0, x1, y1] = s, mx = (x0 + x1) / 2; c.moveTo(x0, y0); c.bezierCurveTo(mx, y0 + dy, mx, y1 + dy, x1, y1); };
     const cur = RD.cur && RD.cur.id;
     RD.lay.forEach((Lk, k) => {
-      const A = G.A[k], B = G.B[k], ng = Lk.groups.length;
+      const A = G.A[k], ng = Lk.groups.length, mi = k ? 0 : 1, bi = k ? 1 : 0;   // mi＝主線（機器人↔幣）、bi＝支線（幣↔型態）
       Lk.groups.forEach((Gr, gi) => {
         const u = ng > 1 ? gi / (ng - 1) : .3, hot = Gr.a.some(g => g.id === cur);
         for (let q = -1; q <= 1; q++) {                // 主線（三條擺動的光線疊在一起）
-          const P = rdPath(Lk, gi, 0, A, B)[0];
+          const P = rdPath(Lk, gi, 0, A)[mi];
           c.strokeStyle = hot && !q ? 'rgba(250,204,21,.9)' : rdCol(u, q ? .18 : .55); c.lineWidth = q ? .8 : hot ? 2 : 1.3;
           c.beginPath(); seg(P, q * (4 + 3 * Math.sin(t * .9 + gi + q))); c.stroke();
         }
         Gr.a.forEach((g, j) => {
-          const P = rdPath(Lk, gi, j, A, B), on = g.id === cur;
+          const P = rdPath(Lk, gi, j, A), on = g.id === cur;
           c.strokeStyle = on ? 'rgba(250,204,21,.95)' : k ? 'rgba(110,231,183,.5)' : rdCol(u, .5); c.lineWidth = on ? 1.8 : .9;
-          c.beginPath(); seg(P[1]); c.stroke();
-          c.strokeStyle = on ? 'rgba(250,204,21,.7)' : rdCol(u, .16); c.lineWidth = on ? 1.4 : .7;
-          c.beginPath(); seg(P[2]); c.stroke();
+          c.beginPath(); seg(P[bi]); c.stroke();
         });
       });
-      for (const [nx, ny, col] of [[A[0], A[1], k ? '244,63,94' : '96,165,250'], [B[0], B[1], k ? '251,191,36' : '244,63,94']]) {   // 兩端的光點（機器人胸口）
+      for (const [nx, ny, col] of [[A[0], A[1], G.col]]) {   // 接在機器人身上的光點
         const gr = c.createRadialGradient(nx, ny, 0, nx, ny, 16); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.25, `rgba(${col},.8)`); gr.addColorStop(1, `rgba(${col},0)`);
         c.fillStyle = gr; c.beginPath(); c.arc(nx, ny, 16, 0, 6.29); c.fill();
       }
@@ -10884,8 +10917,8 @@ function rdAnim() {                                    // 每一格畫主線、�
     for (let q = RD.pt.length - 1; q >= 0; q--) {      // 光點沿著「主線→支線→匯流」跑
       const p = RD.pt[q], Lk = RD.lay[p.k]; p.t += p.sp * dt; let gi = -1, j = -1;
       if (Lk) Lk.groups.some((Gr, a) => { const b = Gr.a.findIndex(g => g.id === p.id); if (b >= 0) { gi = a; j = b; return true; } return false; });
-      if (p.t >= 3 || gi < 0) { RD.pt.splice(q, 1); continue; }
-      const P = rdPath(Lk, gi, j, G.A[p.k], G.B[p.k]), s = Math.floor(p.t), [px, py] = rdS(...P[s], p.t - s), r = p.big ? 7 : 4.5;
+      if (p.t >= 2 || gi < 0) { RD.pt.splice(q, 1); continue; }
+      const P = rdPath(Lk, gi, j, G.A[p.k]), s = Math.floor(p.t), [px, py] = rdS(...P[s], p.t - s), r = p.big ? 7 : 4.5;
       const gr = c.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, p.big ? 'rgba(255,245,200,1)' : 'rgba(220,235,255,.9)'); gr.addColorStop(1, p.big ? 'rgba(250,204,21,0)' : 'rgba(160,120,255,0)');
       c.fillStyle = gr; c.beginPath(); c.arc(px, py, r, 0, 6.29); c.fill();
     }
@@ -11145,13 +11178,22 @@ function rdURad() {                                    // 型態雷達正在檢�
   el.querySelectorAll('[data-us]').forEach(b => b.onclick = () => { const s = b.dataset.us; if (ULT.d && ULT.d.s && ULT.d.s[s]) ultDetail(s); else { rdQOpen(); rdQuery(s); } });
 }
 /* 🔎 右下角的查詢機器人：輸入幣種 → K 線＋正在進行的型態＋ Ultron 有沒有放行 */
-function rdQSvg() {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="rqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecfff8"/><stop offset="1" stop-color="#7dd3c0"/></linearGradient></defs>
-    <line x1="32" y1="6" x2="32" y2="13" stroke="#6ee7b7" stroke-width="2"/><circle class="rqant" cx="32" cy="5" r="3" fill="#34d399"/>
-    <rect x="12" y="13" width="40" height="32" rx="14" fill="url(#rqg)"/><rect x="17" y="20" width="30" height="16" rx="8" fill="#062a22"/>
-    <g class="rqeye"><circle cx="26" cy="28" r="3.2" fill="#34d399"/><circle cx="38" cy="28" r="3.2" fill="#34d399"/></g>
-    <rect x="22" y="46" width="20" height="10" rx="5" fill="#a7f3d0"/>
-    <g class="rqmag"><circle cx="49" cy="46" r="7" fill="rgba(52,211,153,.22)" stroke="#10b981" stroke-width="3"/><line x1="54" y1="51" x2="60" y2="57" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/></g></svg>`;
+function rdQSvg() {                                   // 🔎 查詢機器人：白色圓頭、黑色面罩、藍色發光眼睛
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="rqw" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e2e8f0"/><stop offset="1" stop-color="#8a99ad"/></radialGradient>
+    <radialGradient id="rqf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".8"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+    <filter id="rqb" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
+    <ellipse class="rqfl" cx="32" cy="61" rx="16" ry="3" fill="url(#rqf)"/>
+    <rect x="24" y="49" width="6.5" height="10" rx="3" fill="url(#rqw)"/><rect x="33.5" y="49" width="6.5" height="10" rx="3" fill="url(#rqw)"/>
+    <ellipse cx="17" cy="44" rx="3.6" ry="6" fill="url(#rqw)" transform="rotate(18 17 44)"/><ellipse cx="47" cy="44" rx="3.6" ry="6" fill="url(#rqw)" transform="rotate(-18 47 44)"/>
+    <rect x="21" y="35" width="22" height="17" rx="8" fill="url(#rqw)"/>
+    <rect x="27" y="40.5" width="10" height="2.4" rx="1.2" fill="#60a5fa"/><rect x="27" y="40.5" width="10" height="2.4" rx="1.2" fill="#3b82f6" filter="url(#rqb)" class="rqch"/>
+    <ellipse cx="32" cy="20" rx="18" ry="16" fill="url(#rqw)"/>
+    <path d="M20 11 Q32 5 44 11" fill="none" stroke="#475569" stroke-width="1" opacity=".55"/>
+    <rect x="12" y="15" width="4" height="11" rx="2" fill="#93c5fd"/><rect x="48" y="15" width="4" height="11" rx="2" fill="#93c5fd"/>
+    <rect x="12" y="15" width="4" height="11" rx="2" fill="#3b82f6" filter="url(#rqb)"/><rect x="48" y="15" width="4" height="11" rx="2" fill="#3b82f6" filter="url(#rqb)"/>
+    <rect x="18.5" y="12.5" width="27" height="17" rx="8.5" fill="#05070d"/><path d="M21 15 Q26 13.5 31 14" stroke="#fff" stroke-width="1" opacity=".35" fill="none" stroke-linecap="round"/>
+    <g class="rqeye"><ellipse cx="26.5" cy="21.5" rx="3" ry="3.6" fill="#bfdbfe"/><ellipse cx="37.5" cy="21.5" rx="3" ry="3.6" fill="#bfdbfe"/>
+      <ellipse cx="26.5" cy="21.5" rx="3.6" ry="4.2" fill="#3b82f6" filter="url(#rqb)"/><ellipse cx="37.5" cy="21.5" rx="3.6" ry="4.2" fill="#3b82f6" filter="url(#rqb)"/></g></svg>`;
 }
 function rdQOpen() {
   const q = $('rdQ'); if (!q) return; q.hidden = false; $('rdQBot').setAttribute('aria-expanded', 'true'); $('rdQBot').classList.add('on'); rdQTf();
@@ -11867,6 +11909,10 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26s', title: '2026/12/26 更新（🧩 型態雷達：機器人轉盤、新造型）', items: [
+    { ic: '⚛', t: '型態雷達畫面中間只放 Ultron AI；① 偵測機器人在左後方、③ 驗證機器人在右後方。點後面的機器人，它就轉到前面。' },
+    { ic: '🎨', t: 'Ultron AI 換成藍色 AI 人形的正面造型；右下角的查詢機器人換成白色圓頭、藍眼睛的小機器人。' }
+  ] },
   { id: '2026-12-26q', title: '2026/12/26 更新（🗡 特級：斐波那契改成 0.5 定型）', items: [
     { ic: '📐', sp: true, t: '斐波那契框改成回調到 0.5 才定型（原本 0.236）：還沒回調到 0.5 之前，價格創新高（做空＝創新低）時 0 會跟著跑。' },
     { ic: '🛡', sp: true, t: '定型之後，只有小週期「實體 K 收破」最高點（做空＝最低點）才取消；只有插針穿過不算。' },
