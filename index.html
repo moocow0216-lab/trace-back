@@ -4921,7 +4921,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26p';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26q';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5748,7 +5748,7 @@ const tlObEdge = c => c.dir > 0 ? (c.obLo || c.lo) : (c.obHi || c.hi);
 function tlFib(c) {                                   // 📐 小週期斐波那契框：1＝回踩大週期框後的最低點（做空＝最高點）、0＝之後的最高點；進場區 0.5～0.786
   if (c.fA == null || c.fE == null) return '';
   const lv = r => c.fE + (c.fA - c.fE) * r, up = c.dir > 0;
-  return `📐 斐波那契 1 ${tlPr(c.fA)} → 0 ${tlPr(c.fE)}${c.st === 'brk' ? (c.fz ? '（已定型）' : `（還沒定型：${up ? '創新高' : '創新低'}時 0 跟著跑）`) : ''}<br>進場區 0.5～0.786：<b>${tlPr(lv(0.5))}～${tlPr(lv(0.786))}</b>`;
+  return `📐 斐波那契 1 ${tlPr(c.fA)} → 0 ${tlPr(c.fE)}${c.st === 'brk' ? (c.fz ? '（已定型）' : `（還沒定型：回調到 0.5 前，${up ? '創新高' : '創新低'}時 0 跟著跑）`) : ''}<br>進場區 0.5～0.786：<b>${tlPr(lv(0.5))}～${tlPr(lv(0.786))}</b>`;
 }
 const TL_FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 function tlFibBox(c, px) {                             // 📐 卡片上的斐波那契框：左邊 1（回踩後的最低點，做空＝最高點）→ 右邊 0；金色＝進場區
@@ -5761,7 +5761,7 @@ function tlFibBox(c, px) {                             // 📐 卡片上的斐�
     <rect x="${x(0.786)}" y="16" width="${x(0.5) - x(0.786)}" height="14" rx="3" fill="rgba(245,215,122,.35)" stroke="#f5d77a"/>`;
   for (const r of TL_FIB) { const xx = x(r); s += `<line x1="${xx}" x2="${xx}" y1="14" y2="32" stroke="${r === 0.5 || r === 0.786 ? '#f5d77a' : '#6b6250'}" stroke-width="1"/>${lab[r] ? `<text x="${xx}" y="10" text-anchor="middle" fill="${r === 0.5 || r === 0.786 ? '#f5d77a' : '#9b927d'}" font-size="9">${lab[r]}</text><text x="${xx}" y="44" text-anchor="${r === 1 ? 'start' : r === 0 ? 'end' : 'middle'}" fill="#a39a85" font-size="8.5">${tlPr(lv(r))}</text>` : ''}`; }
   if (xc != null) s += `<circle cx="${xc}" cy="23" r="5" fill="${inZ ? '#22c55e' : '#e5e7eb'}" stroke="#0b0b0b" stroke-width="1.5"/><text x="${xc}" y="53" text-anchor="middle" fill="${inZ ? '#4ade80' : '#d1d5db'}" font-size="8.5" font-weight="700">▲現價 ${rc.toFixed(2)}</text>`;
-  return `<div class="tlfib"><div class="tlfibh">📐 ${TL_PN[c.pair].ln} 斐波那契框${c.st === 'brk' ? (c.fz ? '<em>已定型</em>' : '<em class="mv">0 還在跟著跑</em>') : ''}<span>進場區 ${tlPr(lv(0.5))}～${tlPr(lv(0.786))}</span></div>${s}</svg></div>`;
+  return `<div class="tlfib"><div class="tlfibh">📐 ${TL_PN[c.pair].ln} 斐波那契框${c.st === 'brk' ? (c.fz ? '<em>已定型</em>' : '<em class="mv">0 還在跟著跑（回調到 0.5 定型）</em>') : ''}<span>進場區 ${tlPr(lv(0.5))}～${tlPr(lv(0.786))}</span></div>${s}</svg></div>`;
 }
 function tlCard(c) {
   const N = TL_PN[c.pair], px = (TL.d.px || {})[c.sym] || {}, up = c.dir > 0, ord = { touch0: 2, touch: 3, brk: 4, entry: 5 }[c.st] || 2;   // ord＝正在做第幾步
@@ -5771,7 +5771,7 @@ function tlCard(c) {
   const [s2t, s2d] = tlStep2(c, N);
   const next = c.st === 'touch0' ? `等這根 ${N.hn} 收盤：實體 K 收在 FVG 裡＝回踩 FVG；收破 FVG＝回踩 OB；連 OB 都收破就失效`
     : c.st === 'touch' ? `等待 ${N.ln} 出現同方向 CHoCH 或 BOS（先出現反方向就失效）`
-    : c.st === 'brk' ? `等待回調到斐波那契 0.5～0.786，碰到區內的 ${N.ln} FVG 就進場（碰到區外的 FVG、回調超過 0.786、沒到 0.5 就${c.dir > 0 ? '突破最高點' : '跌破最低點'}、出現反方向 CHoCH／BOS 都會失效）`
+    : c.st === 'brk' ? `等待回調到斐波那契 0.5～0.786，碰到區內的 ${N.ln} FVG 就進場（回調到 0.5 定型；定型後 ${N.ln} 實體收${c.dir > 0 ? '破最高點' : '破最低點'}、碰到區外的 FVG、回調超過 0.786、出現反方向 CHoCH／BOS 都會失效）`
     : `已進場：等待止盈 ${tlPr(c.tp)} 或${c.lk ? `套保線 <b>${tlPr(c.lk)}</b>（🛡 已套保）` : `止損 ${tlPr(c.sl)}`}${pnl != null ? `・目前 <b class="${pnl >= 0 ? 'qg' : 'qr'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}R</b>` : ''}`;
   return `<article class="fvcard ${up ? 'up' : 'dn'}" aria-label="${esc(c.sym)} ${up ? '做多' : '做空'} ${N.nm}">
     <header class="fvch"><div><b class="tlsym">${esc(c.sym.replace(/USDT$/, ''))}</b><span class="fvdir">${up ? '做多' : '做空'}・${N.nm}</span></div>
@@ -11868,6 +11868,11 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-26q', title: '2026/12/26 更新（🗡 特級：斐波那契改成 0.5 定型）', items: [
+    { ic: '📐', sp: true, t: '斐波那契框改成回調到 0.5 才定型（原本 0.236）：還沒回調到 0.5 之前，價格創新高（做空＝創新低）時 0 會跟著跑。' },
+    { ic: '🛡', sp: true, t: '定型之後，只有小週期「實體 K 收破」最高點（做空＝最低點）才取消；只有插針穿過不算。' },
+    { ic: '🧪', sp: true, t: '回測和停損×進場最佳化的舊結果已清掉，請重新跑一次看新規則的成績。（伺服器要更新到 2026-12-26d）' }
+  ] },
   { id: '2026-12-26p', title: '2026/12/26 更新（🗡 特級：斐波那契框畫出來）', items: [
     { ic: '📐', sp: true, t: '特級卡片多一條斐波那契框：左邊 1、右邊 0，金色是進場區 0.5～0.786，圓點是現價（在金色區內會變綠）。第 ④ 步改叫「回調到斐波 0.5～0.786 進場」。' },
     { ic: '📈', sp: true, t: '卡片的「圖表」、首頁 ANALYSIS 的 K 線圖都會畫出斐波那契的線和金色進場區；ANALYSIS 的條件多一條「斐波回調 0.5～0.786」。' }

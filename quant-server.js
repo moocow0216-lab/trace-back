@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-26d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2361,8 +2361,8 @@ async function ltReconcile(X, pos) {
 /* ================= 🗡 特級咒具：設定、權限、狀態（策略本身在下面的「FVG／OB 回踩策略」） ================= */
 const DEF_TOOL = { pw: null, grants: [], hooks: {}, px: {}, set: { n: 10, h4: true, h1: true, vmin: 0, vmax: 0.5 }, cards: {}, hist: [], wait: {}, scan: { at: 0, coins: 0, err: '', n: 0 } };
 ST.tool = { ...DEF_TOOL, ...(ST.tool || {}) }; ST.tool.set = { ...DEF_TOOL.set, ...(ST.tool.set || {}) }; ST.tool.scan = { ...DEF_TOOL.scan };
-if (ST.tool.bt && ST.tool.bt.v !== 3) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉（v3：加了小週期斐波那契框）
-if (ST.tool.sweep && ST.tool.sweep.v !== 2) { ST.tool.sweep = null; dirty = true; }
+if (ST.tool.bt && ST.tool.bt.v !== 4) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉（v3：加了小週期斐波那契框；v4：斐波那契改成回調到 0.5 定型、實體收破才取消）
+if (ST.tool.sweep && ST.tool.sweep.v !== 3) { ST.tool.sweep = null; dirty = true; }
 if (!ST.tool.v2) {                                     // 🗡 特級咒具 v2（FVG／OB 回踩策略）：舊的三種進場訊號、設定清掉，掃描改成前 10 個幣
   const o = ST.tool.set; ST.tool.set = { ...DEF_TOOL.set, h4: o.h4 !== false, h1: o.h1 !== false };
   delete ST.tool.sigs; delete ST.tool.seen; ST.tool.cards = {}; ST.tool.hist = []; ST.tool.wait = {}; ST.tool.v2 = true; dirty = true;
@@ -2451,7 +2451,7 @@ async function toolSweep(X, cfg) {
     TSW.done++;
   }
   const ok = cells.filter(c => c.n >= 5), best = (ok.length ? ok : cells).slice().sort((a, b) => b.net - a.net)[0], cur = cells.find(c => c.slK === 0 && c.ent === 'close');
-  ST.tool.sweep = { v: 2, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
+  ST.tool.sweep = { v: 3, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
   dirty = true; TOOLV++; TSW.msg = '完成';
 }
 
@@ -2536,10 +2536,10 @@ function toolStrat(H, L, P, o) {
         // 📐 斐波那契＋小週期 FVG（兩個都要滿足，任何一個沒滿足就取消）：從第一次突破的下一根開始看，之後再出現同方向突破也不重畫
         if (z.st === 'brk' && i > z.fI) {
           const lv = r => z.fE + (z.fA - z.fE) * r, dep = p => (z.fE - p) / (z.fE - z.fA);   // dep：回調深度（0＝最高點、1＝最低點）
-          if (z.fz && (z.dir > 0 ? b.h > z.fE : b.l < z.fE)) { end(z, 'fail', ct, `回調沒碰到斐波那契 0.5～0.786，價格就${z.dir > 0 ? '突破' : '跌破'}框架${z.dir > 0 ? '最高點' : '最低點'} ${fpx(z.fE)}`, 'fib'); continue; }
+          if (z.fz && z.dir * (b.c - z.fE) > 0) { end(z, 'fail', ct, `斐波那契定型後，${P.ln} 實體收${z.dir > 0 ? '破框架最高點' : '破框架最低點'} ${fpx(z.fE)}`, 'fib'); continue; }   // 定型後只有實體 K 收破 0（最高點／做空＝最低點）才取消；只有插針穿過不算
           if (!z.fz && z.dir * ((z.dir > 0 ? b.h : b.l) - z.fE) > 0) z.fE = z.dir > 0 ? b.h : b.l;   // 還沒定型：頂部跟著價格跑
           const d = dep(z.dir > 0 ? b.l : b.h);
-          if (!z.fz && d >= 0.236) { z.fz = true; z.fzAt = ct; }   // 插針收到 0.236 以下（做空＝以上）→ 斐波那契定型
+          if (!z.fz && d >= 0.5) { z.fz = true; z.fzAt = ct; }   // 回調到 0.5（插針也算）→ 斐波那契定型（2026-12-26：原本是 0.236）
           if (d > 0.786) { end(z, 'fail', ct, `回調超過斐波那契 0.786（${fpx(lv(0.786))}）還沒進場`, 'fib'); continue; }
           const zl = Math.min(lv(0.5), lv(0.786)), zh = Math.max(lv(0.5), lv(0.786)), inZ = g => g.bot <= zh && g.top >= zl;
           const Z = z.dir > 0 ? bz : sz, touched = Z.filter(g => g.i !== i && b.h >= g.bot && b.l <= g.top && !(bl <= g.bot && bh >= g.top)), fin = touched.find(inZ);
@@ -2649,7 +2649,7 @@ async function toolBacktest(X, cfg) {
     return { n: L.length, done: done.length, win, rate: done.length ? +(win / done.length * 100).toFixed(1) : null, avg: done.length ? +(done.reduce((a, t) => a + t.net, 0) / done.length).toFixed(1) : null, sum: +L.reduce((a, t) => a + t.pnl, 0).toFixed(3), tp: cnt('tp'), sl: cnt('sl'), lock: cnt('lock'), hold: cnt('hold') }; };
   const R = sim(cand), trades = R.trades, sl = cand.map(c => c.slRoe).sort((a, b) => a - b);
   ST.tool.bt = {
-    v: 3, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
+    v: 4, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
     rule: { hold: T.hold, lev, m, cap0, fee: fee * 100, vmin: +S.vmin || 0, vmax: S.vmax > 0 ? +S.vmax : 0.5 },
     all: grp(trades), byPair: { h4: grp(trades.filter(t => t.pair === 'h4')), h1: grp(trades.filter(t => t.pair === 'h1')) }, byDir: { long: grp(trades.filter(t => t.dir > 0)), short: grp(trades.filter(t => t.dir < 0)) },
     endCap: +R.endCap.toFixed(3), realCap: +R.realCap.toFixed(3), mdd: +R.mdd.toFixed(1), maxOpen: R.maxOpen, skipCoin: R.skipCoin, skipCash: R.skipCash, found: cand.length,
