@@ -4939,7 +4939,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26u';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26v';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -10709,53 +10709,53 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
       </g></svg>`;
   }
 }
-function rdArmor(p, k) {                              // ① 白色／③ 金色：寫實裝甲 AI 人形（3/4 側面、大耳盤、發光眼縫、全身數位光點）；③ 左右相反、面向另一邊
+function rdArmor(p, k) {                              // ① 白色／③ 金色：寫實裝甲 AI 人形正面（兩側大耳盤、發光眼縫、全身數位光點）
   const C = k === 1 ? { a: '#ffffff', b: '#d5dde8', c: '#6f7d93', d: '#0c121c', g: '#dff3ff', e: '#ffffff', x: '#f4fbff', r: '#bfe6ff' }
                     : { a: '#fff6cf', b: '#eab308', c: '#8a5a06', d: '#1c1002', g: '#fde68a', e: '#fffbe6', x: '#fff3c4', r: '#fcd34d' };
-  const head = 'M68 74 C76 44 110 30 136 40 C154 48 162 70 160 92 L163 108 C163 123 154 140 141 151 L121 167 C108 174 92 171 84 161 C70 147 63 122 65 100Z';
-  const body = 'M0 300 L2 262 C6 226 30 208 62 206 C80 205 92 214 100 226 L118 224 C142 226 166 236 184 252 C194 262 198 280 198 300Z';
-  const neck = 'M88 160 L118 158 L124 230 L94 234Z';
-  let s = 11 + k * 7, dots = '';
+  const head = 'M100 32 C128 32 146 54 147 86 C148 108 145 128 138 146 C130 162 116 174 100 177 C84 174 70 162 62 146 C55 128 52 108 53 86 C54 54 72 32 100 32Z';
+  const body = 'M0 300 L2 266 C4 236 22 218 50 212 C66 209 80 214 90 222 L110 222 C120 214 134 209 150 212 C178 218 196 236 198 266 L200 300Z';
+  const neck = 'M84 164 L116 164 L121 228 L79 228Z';
+  let s = 23 + k * 5, dots = '';
   const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let y = 30; y < 300; y += 3.6) for (let x = 0; x < 200; x += 3.6) { const r = rnd(); if (r < .34) { const big = rnd() < .12; dots += `<rect x="${(x + rnd() * 1.5).toFixed(1)}" y="${(y + rnd() * 1.5).toFixed(1)}" width="${big ? 2.2 : 1.3}" height="${big ? 1.3 : 1.3}" fill="${C.x}" opacity="${(.18 + rnd() * .7).toFixed(2)}"${r < .025 ? ` class="rdpx" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"` : ''}/>`; } }
-  const art = `
-    <path d="${body}" fill="url(#${p}bd)"/>
-    <path d="M100 226 L118 224 C142 226 166 236 184 252 C176 262 160 272 140 276 C124 278 110 270 104 258Z" fill="url(#${p}ch)"/>
-    <path d="M118 236 C138 236 158 244 172 256 M108 262 C122 274 142 280 162 276 M140 278 L146 300 M118 280 L120 300" fill="none" stroke="${C.d}" stroke-opacity=".55" stroke-width="1.6"/>
-    <path d="M2 262 C6 226 30 208 62 206 C88 205 106 222 108 248 C110 274 92 296 60 300 L0 300Z" fill="url(#${p}sh)"/>
-    <path d="M14 238 C28 222 50 216 70 220 M8 268 C24 252 52 248 80 256 M30 300 C40 284 62 276 90 280" fill="none" stroke="${C.d}" stroke-opacity=".45" stroke-width="1.5"/>
-    <path d="M6 250 C14 224 36 210 62 208 C86 207 104 224 107 246" fill="none" stroke="${C.r}" stroke-width="2" opacity=".8"/><path d="M6 250 C14 224 36 210 62 208 C86 207 104 224 107 246" fill="none" stroke="${C.r}" stroke-width="5" opacity=".45" filter="url(#${p}bl)"/>
-    <path d="${neck}" fill="url(#${p}nk)"/>
-    <path d="M96 166 L101 232 M104 164 L109 232 M112 162 L117 230" stroke="${C.d}" stroke-opacity=".7" stroke-width="2.4"/>
-    <path d="M90 180 L119 177 M91 196 L120 193 M92 212 L122 209" stroke="${C.r}" stroke-opacity=".35" stroke-width="1"/>
-    <path d="${head}" fill="url(#${p}hd)"/>
-    <path d="M136 40 C154 48 162 70 160 92 L163 108 C163 123 154 140 141 151 L121 167" fill="none" stroke="${C.r}" stroke-width="2.2" opacity=".85"/><path d="M136 40 C154 48 162 70 160 92 L163 108 C163 123 154 140 141 151" fill="none" stroke="${C.r}" stroke-width="6" opacity=".4" filter="url(#${p}bl)"/>
-    <path d="M78 52 C96 36 124 32 146 46 M118 64 C132 70 146 76 158 84 M124 132 C134 138 144 142 152 140 M104 150 C112 160 122 164 134 158" fill="none" stroke="${C.d}" stroke-opacity=".5" stroke-width="1.4"/>
-    <path d="M126 90 C138 84 152 84 161 90 L161 102 C150 100 138 100 128 104Z" fill="#04060b"/>
-    <path class="r2eye" d="M136 92 C144 89 152 89 159 92 L158 96 C151 95 144 95 137 97Z" fill="${C.e}"/>
-    <path class="r2eye r2eyeg" d="M136 92 C144 89 152 89 159 92 L158 96 C151 95 144 95 137 97Z" fill="${C.g}" filter="url(#${p}bl)"/>
-    <g class="r2mouth" fill="${C.g}"><rect x="140" y="138" width="12" height="1.6" rx=".8"/><rect x="142" y="141.5" width="9" height="1.4" rx=".7"/></g>
-    <g clip-path="url(#${p}ck)">${dots}</g>
-    <circle cx="98" cy="104" r="27" fill="${C.d}" stroke="${C.c}" stroke-width="2"/>
-    <circle cx="98" cy="104" r="22" fill="none" stroke="${C.g}" stroke-width="3" opacity=".9"/><circle cx="98" cy="104" r="22" fill="none" stroke="${C.g}" stroke-width="7" opacity=".45" filter="url(#${p}bl)" class="r2core"/>
-    <circle class="r2ring" cx="98" cy="104" r="16.5" fill="none" stroke="${C.r}" stroke-width="1.6" stroke-dasharray="4 3" style="transform-origin:98px 104px"/>
-    <circle cx="98" cy="104" r="11" fill="${C.d}" stroke="${C.g}" stroke-width="1.6"/>
-    <circle cx="94.5" cy="103" r="1.8" fill="${C.e}"/><circle cx="101.5" cy="103" r="1.8" fill="${C.e}"/><path d="M93.5 107.5 Q98 110 102.5 107.5" fill="none" stroke="${C.e}" stroke-width="1.2" stroke-linecap="round"/>
-    <ellipse cx="104" cy="52" rx="20" ry="7" fill="#fff" opacity=".35" filter="url(#${p}bl)" transform="rotate(-14 104 52)"/>`;
+  for (let y = 30; y < 300; y += 3.6) for (let x = 0; x < 200; x += 3.6) { const r = rnd(); if (r < .34) { const big = rnd() < .12; dots += `<rect x="${(x + rnd() * 1.5).toFixed(1)}" y="${(y + rnd() * 1.5).toFixed(1)}" width="${big ? 2.2 : 1.3}" height="1.3" fill="${C.x}" opacity="${(.18 + rnd() * .7).toFixed(2)}"${r < .025 ? ` class="rdpx" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"` : ''}/>`; } }
+  const sh = x => `<path d="M${x < 100 ? '2 266 C4 236 22 218 50 212 C74 208 94 222 96 246 C98 272 82 294 52 300 L0 300Z' : '198 266 C196 236 178 218 150 212 C126 208 106 222 104 246 C102 272 118 294 148 300 L200 300Z'}" fill="url(#${p}sh)"/>`;
+  const rim = (d, w = 2.2) => `<path d="${d}" fill="none" stroke="${C.r}" stroke-width="${w}" opacity=".85"/><path d="${d}" fill="none" stroke="${C.r}" stroke-width="6" opacity=".4" filter="url(#${p}bl)"/>`;
+  const disc = x => `<circle cx="${x}" cy="104" r="15" fill="${C.d}" stroke="${C.c}" stroke-width="1.8"/><circle cx="${x}" cy="104" r="11.5" fill="none" stroke="${C.g}" stroke-width="2.4"/><circle cx="${x}" cy="104" r="12" fill="none" stroke="${C.g}" stroke-width="6" opacity=".45" filter="url(#${p}bl)" class="r2core"/>
+    <circle class="r2ring" cx="${x}" cy="104" r="8" fill="none" stroke="${C.r}" stroke-width="1.3" stroke-dasharray="3 2.4" style="transform-origin:${x}px 104px"/><circle cx="${x}" cy="104" r="4" fill="${C.g}"/><circle cx="${x}" cy="104" r="6" fill="${C.g}" opacity=".6" filter="url(#${p}bl)"/>`;
   return `<defs>
-      <radialGradient id="${p}hd" cx=".42" cy=".3" r=".85"><stop offset="0" stop-color="${C.a}"/><stop offset=".35" stop-color="${C.b}"/><stop offset=".78" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></radialGradient>
-      <radialGradient id="${p}sh" cx=".42" cy=".22" r=".9"><stop offset="0" stop-color="${C.a}"/><stop offset=".3" stop-color="${C.b}"/><stop offset=".72" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></radialGradient>
-      <linearGradient id="${p}ch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.b}"/><stop offset=".55" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></linearGradient>
+      <radialGradient id="${p}hd" cx=".4" cy=".28" r=".85"><stop offset="0" stop-color="${C.a}"/><stop offset=".35" stop-color="${C.b}"/><stop offset=".78" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></radialGradient>
+      <radialGradient id="${p}sh" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="${C.a}"/><stop offset=".3" stop-color="${C.b}"/><stop offset=".72" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></radialGradient>
+      <linearGradient id="${p}ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.b}"/><stop offset=".6" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></linearGradient>
       <linearGradient id="${p}bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></linearGradient>
-      <linearGradient id="${p}nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.d}"/><stop offset=".55" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></linearGradient>
+      <linearGradient id="${p}nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.d}"/><stop offset=".5" stop-color="${C.c}"/><stop offset="1" stop-color="${C.d}"/></linearGradient>
       <clipPath id="${p}ck"><path d="${head}"/><path d="${body}"/><path d="${neck}"/></clipPath>
       <filter id="${p}bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
-    ${k === 3 ? `<g transform="translate(200 0) scale(-1 1)">${art}</g><g transform="translate(64 256)"><g class="r3chk"><circle r="12" fill="${C.d}" stroke="${C.g}" stroke-width="2"/><path d="M-5.5 0 L-1.8 4.6 L6.5 -4.6" fill="none" stroke="${C.e}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>` : art}`;
+    <path d="${body}" fill="url(#${p}bd)"/>
+    <path d="M90 222 L110 222 C116 232 128 240 140 244 C138 268 122 284 100 286 C78 284 62 268 60 244 C72 240 84 232 90 222Z" fill="url(#${p}ch)"/>
+    <path d="M100 236 V300 M66 252 C80 262 92 266 100 266 C108 266 120 262 134 252 M74 286 L78 300 M126 286 L122 300" fill="none" stroke="${C.d}" stroke-opacity=".55" stroke-width="1.6"/>
+    ${sh(0)}${sh(200)}
+    <path d="M12 240 C26 224 46 218 66 222 M8 270 C24 256 50 252 76 260 M188 240 C174 224 154 218 134 222 M192 270 C176 256 150 252 124 260" fill="none" stroke="${C.d}" stroke-opacity=".45" stroke-width="1.5"/>
+    ${rim('M6 252 C12 228 32 214 56 211 C78 210 94 224 96 244')}${rim('M194 252 C188 228 168 214 144 211 C122 210 106 224 104 244')}
+    <path d="${neck}" fill="url(#${p}nk)"/>
+    <path d="M91 168 V226 M100 168 V228 M109 168 V226" stroke="${C.d}" stroke-opacity=".7" stroke-width="2.6"/>
+    <path d="M83 182 H117 M82 198 H118 M81 214 H119" stroke="${C.r}" stroke-opacity=".35" stroke-width="1"/>
+    <path d="${head}" fill="url(#${p}hd)"/>
+    ${rim('M100 32 C128 32 146 54 147 86 C148 108 145 128 138 146 C130 162 116 174 100 177', 2)}
+    <path d="M100 32 V84 M70 48 C62 66 58 80 58 96 M130 48 C138 66 142 80 142 96 M64 138 C74 156 86 166 100 168 C114 166 126 156 136 138 M78 146 L88 132 L112 132 L122 146" fill="none" stroke="${C.d}" stroke-opacity=".45" stroke-width="1.4"/>
+    <path d="M60 96 C78 88 122 88 140 96 L137 114 C120 108 80 108 63 114Z" fill="#04060b"/>
+    <path class="r2eye" d="M68 100 L93 103 L92 108 L69 106Z M132 100 L107 103 L108 108 L131 106Z" fill="${C.e}"/>
+    <path class="r2eye r2eyeg" d="M68 100 L93 103 L92 108 L69 106Z M132 100 L107 103 L108 108 L131 106Z" fill="${C.g}" filter="url(#${p}bl)"/>
+    <g class="r2mouth" fill="${C.g}"><rect x="91" y="150" width="18" height="1.8" rx=".9"/><rect x="93" y="154.5" width="14" height="1.6" rx=".8"/></g>
+    <g clip-path="url(#${p}ck)">${dots}</g>
+    ${disc(52)}${disc(148)}
+    <ellipse cx="86" cy="54" rx="18" ry="7" fill="#fff" opacity=".35" filter="url(#${p}bl)" transform="rotate(-12 86 54)"/>
+    <g transform="translate(100 258)">${k === 3 ? `<g class="r3chk"><circle r="12" fill="${C.d}" stroke="${C.g}" stroke-width="2"/><path d="M-5.5 0 L-1.8 4.6 L6.5 -4.6" fill="none" stroke="${C.e}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`
+      : `<circle r="10" fill="${C.d}" stroke="${C.c}" stroke-width="2"/><circle class="r2core" r="5.5" fill="${C.g}"/><circle r="8" fill="${C.g}" opacity=".5" filter="url(#${p}bl)"/>`}</g>`;
 }
-const RD_BOT = [['① 偵測機器人', '50 30 115 115'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '35 30 115 115']];
+const RD_BOT = [['① 偵測機器人', '45 30 110 110'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '45 30 110 110']];
 function rdShell() {                                   // 頁面骨架（只畫一次；之後只更新文字、幣、線）
   const tfs = [['all', '全部'], ...Object.entries(RD_TFN)];
-  const bot = (k, [nm]) => `<div class="rdrb r${k} s${rdOrd().indexOf(k)}" id="rdS${k}"><div class="rdstk" data-k="${k}" aria-label="${nm}"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div>${k === 1 ? '<div class="rdhold" id="rdHold"></div>' : ''}<b class="rdrn">${nm}</b></div></div>`;
+  const bot = (k, [nm]) => `<div class="rdrb r${k} s${rdOrd().indexOf(k)}" id="rdS${k}"><div class="rdstk" data-k="${k}" aria-label="${nm}"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div><b class="rdrn">${nm}</b></div></div>`;
   const msg = (k, [nm, vb]) => `<div class="rdmsg r${k}"><span class="rdav" aria-hidden="true">${rdBotSvg(k, 'ra' + k, vb)}</span><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
   $('mnpRadar').innerHTML = `<div class="rad" id="radRoot">
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
@@ -10842,7 +10842,7 @@ function rdCoins() {                                   // ① 手上拿著的幣
   const d = RD.d; if (!d) return; const L = rdList(), cnt = {};
   for (const g of L) cnt[g.sym] = (cnt[g.sym] || 0) + 1;
   const hot = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 4), cur = RD.cur && RD.cur.sym;
-  $('rdHold').innerHTML = hot.map(s => `<span class="rdcoin${s === cur ? ' hot' : ''}">${esc(rdSym(s).slice(0, 4))}<b class="rdbadge">${cnt[s]}</b></span>`).join('');
+  if ($('rdHold')) $('rdHold').innerHTML = hot.map(s => `<span class="rdcoin${s === cur ? ' hot' : ''}">${esc(rdSym(s).slice(0, 4))}<b class="rdbadge">${cnt[s]}</b></span>`).join('');
   $('rdStrip').innerHTML = rdSyms().map(s => `<button class="rdcoin${cnt[s] ? ' has' : ''}${s === RD.sym ? ' cur' : ''}" data-s="${s}" aria-pressed="${s === RD.sym}" title="${cnt[s] ? `${cnt[s]} 個型態進行中` : '目前沒有型態'}">${esc(rdSym(s))}${cnt[s] ? `<b class="rdbadge">${cnt[s]}</b>` : ''}</button>`).join('');
   $('rdStrip').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { RD.sym = RD.sym === b.dataset.s ? '' : b.dataset.s; RD.i = 0; rdCoins(); rdLabels(); rdSay(); });
 }
@@ -11813,7 +11813,7 @@ $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
   { id: '2026-12-26t', title: '2026/12/26 更新（🧩 型態雷達：前面的機器人列出它放行的）', items: [
-    { ic: '🤖', t: '① 偵測機器人換成白色寫實裝甲 AI 人形（側面、大耳盤、全身數位光點）、③ 驗證機器人換成金色同款（面向另一邊）。' },
+    { ic: '🤖', t: '① 偵測機器人換成白色寫實裝甲 AI 人形（正面、兩側大耳盤、全身數位光點）、③ 驗證機器人換成金色同款；① 手上拿的幣拿掉。' },
     { ic: '📋', t: '拿掉連線，改成列出「前面那個機器人」放行的型態：① 找到的全部、② Ultron 放行的（預測同方向）、③ 驗證通過的（Ultron 放行＋累積達標率 ≥ 50%）。點後面的機器人轉到前面，列表就跟著換。' }
   ] },
   { id: '2026-12-26s', title: '2026/12/26 更新（🧩 型態雷達：機器人轉盤、新造型）', items: [
