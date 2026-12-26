@@ -1326,11 +1326,12 @@ header{align-items:center}
 .wxlogo{font-size:22px;font-weight:900;letter-spacing:.02em;color:#fff}.wxlogo i{font-style:normal;color:var(--pk)}
 .wxtag{font:600 11.5px ui-monospace,Menlo,monospace;color:#a79f8b;letter-spacing:.04em}
 /* 「特級進場 × Ultron AI」：金紅流光繞框＋字的光澤掃過 */
-.wxsp{position:relative;display:inline-block;margin-left:6px;padding:3px 11px;border-radius:8px;text-decoration:none;overflow:hidden;isolation:isolate;vertical-align:middle;cursor:pointer;box-shadow:0 0 10px rgba(239,68,68,.35),0 0 18px rgba(212,175,55,.25);animation:wxspG 2.4s ease-in-out infinite}
+.wxsp{position:relative;display:inline-block;margin-left:6px;padding:3px 11px;border-radius:8px;overflow:hidden;isolation:isolate;vertical-align:middle;box-shadow:0 0 10px rgba(239,68,68,.35),0 0 18px rgba(212,175,55,.25);animation:wxspG 2.4s ease-in-out infinite}
 .wxsp::before{content:'';position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#f5d77a,#ef4444 18%,transparent 32%,#f5d77a 50%,#ef4444 68%,transparent 82%,#f5d77a);animation:wxspR 2.6s linear infinite;z-index:-2}
 .wxsp::after{content:'';position:absolute;inset:1.6px;border-radius:6.5px;background:linear-gradient(180deg,#17110a,#0b0709);z-index:-1}
 .wxsp span{font-weight:800;letter-spacing:.06em;background:linear-gradient(100deg,#f5d77a 0 38%,#fff 48%,#fca5a5 56%,#f5d77a 66% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wxspT 3.2s linear infinite}
-.wxsp:hover,.wxsp:focus-visible{outline:none;box-shadow:0 0 14px rgba(239,68,68,.6),0 0 26px rgba(245,215,122,.45)}
+.wxsp a{color:inherit;text-decoration:none;cursor:pointer;border-radius:4px}.wxsp a:hover,.wxsp a:focus-visible{outline:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#f5d77a}
+.wxsp:hover,.wxsp:focus-within{box-shadow:0 0 14px rgba(239,68,68,.6),0 0 26px rgba(245,215,122,.45)}
 @keyframes wxspR{to{rotate:360deg}}@keyframes wxspT{from{background-position:130% 0}to{background-position:-130% 0}}@keyframes wxspG{50%{box-shadow:0 0 16px rgba(239,68,68,.55),0 0 26px rgba(212,175,55,.4)}}
 @media (prefers-reduced-motion:reduce){.wxsp,.wxsp::before,.wxsp span{animation:none}}
 .wxprog{display:flex;align-items:center;gap:8px;margin-left:auto;font:600 12px ui-monospace,Menlo,monospace;color:#e0dacc}
@@ -4908,7 +4909,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-26h';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-26i';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5666,7 +5667,8 @@ const MN_ITEMS = [                                    // [代號, 圖示, 名稱
   ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['ultron', '🤖', 'Ultron AI', 'mnpUltron', '#ef4444', '市場'], ['radar', '🧩', '型態雷達', 'mnpRadar', '#22d3ee', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
   ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['aihub', '🤖', 'AI聚集地', 'mnpAihub', '#4f8df5', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
 const MN_HIDE = ['kline', 'heat', 'ultron'];   // 🤖 Ultron AI（2026-12-26）：搬進 🧩 型態雷達中間紅色機器人的核心，選單不再列出                  // 🙈 擁有者要求拿掉（2026-12-19）：🕯 K 線圖、🔥 熱力圖不放在選單和說明裡。程式還留著：AI聚集地 看圖表（chart 工具）會在背景用 K 線圖拍圖
-const MN_VIS = () => MN_ITEMS.filter(x => !MN_HIDE.includes(x[0]));
+const MN_NOLIST = ['tool'];                         // 🗡 特級咒具（2026-12-26）：選單不列出，從首頁標語的「特級進場」打開（頁面還在）
+const MN_VIS = () => MN_ITEMS.filter(x => !MN_HIDE.includes(x[0]) && !MN_NOLIST.includes(x[0]));
 const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（🤖 AI聚集地改成每位登入者都能用、各自私人聊天室）
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
@@ -8786,7 +8788,7 @@ function warRender() {
   const D = warData(), K = warCards(D);
   if (!$('wxScene')) {                                 // 第一次：畫外框；之後只更新內容（動畫不中斷）
     box.innerHTML = `<div class="wx">
-      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單 <a href="#" class="wxsp" title="打開 🧩 型態雷達（Ultron AI 在中間紅色機器人的核心）"><span>特級進場 × Ultron AI</span></a></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
+      <div class="wxtop"><b class="wxlogo"><span class="qvx" role="img" aria-label="QEVRAX"></span></b><span class="wxtag">訊號偵測 × 自動下單 <span class="wxsp"><span><a href="#" data-go="tool" title="打開 🗡 特級咒具">特級進場</a> × <a href="#" data-go="radar" title="打開 🧩 型態雷達（Ultron AI 在中間紅色機器人的核心）">Ultron AI</a></span></span></span><span class="wxprog"><span id="wxProgT"></span><span class="wxbar"><i id="wxProg"></i></span><b id="wxProgP"></b></span><span class="wxclock" id="wxClock"></span></div>
       <div class="wxcards" id="wxCards"></div>
       <div class="wxx" id="wxX"></div>
       <div class="wxmid"><div class="wxscene"><div class="wxtick" id="wxTick"></div><canvas id="wxScene" aria-label="作戰室動畫：中間是金色核心，8 個角色是金邊終端機模組，用電路走線接到核心；接力時金色資料封包沿著走線從一個角色經過核心傳到下一個"></canvas></div>
@@ -11369,7 +11371,7 @@ function ultDetail(sym) {
   $('ultDx').onclick = close; el.onclick = e => { if (e.target === el) close(); }; window.removeEventListener('keydown', ULT.esc || (() => {}), true); ULT.esc = esc1; window.addEventListener('keydown', esc1, true); $('ultDx').focus();
 }
 document.addEventListener('click', e => {               // 戰情室標語的「🤖 Ultron AI」：打開 Ultron AI 頁
-  if (e.target.closest && e.target.closest('.wxsp')) { e.preventDefault(); mnOpen('radar'); }
+  const go = e.target.closest && e.target.closest('.wxsp [data-go]'); if (go) { e.preventDefault(); mnOpen(go.dataset.go); }   // 特級進場 → 🗡 特級咒具；Ultron AI → 🧩 型態雷達
 });
 window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron' && !$('ultLock')) ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 async function aihubUltron(a) {                        // 給 AI 看的文字版
@@ -11795,7 +11797,8 @@ $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，
 const CHANGELOG = [
   { id: '2026-12-26h', title: '2026/12/26 更新（Ultron AI 收進型態雷達）', items: [
     { ic: '⚛', t: '選單裡的「Ultron AI」拿掉了：Ultron 現在住在 🧩 型態雷達中間紅色機器人的核心，點核心就能打開。' },
-    { ic: '✨', t: '首頁標語改成「訊號偵測 × 自動下單」＋流光框「特級進場 × Ultron AI」，點它直接打開型態雷達。' }
+    { ic: '✨', t: '首頁標語改成「訊號偵測 × 自動下單」＋流光框「特級進場 × Ultron AI」：點「特級進場」打開 🗡 特級咒具，點「Ultron AI」打開型態雷達。' },
+    { ic: '🗡', t: '特級咒具從選單拿掉，改從首頁標語的「特級進場」進去。' }
   ] },
   { id: '2026-12-26g', title: '2026/12/26 更新（🧩 型態雷達：查詢機器人、Ultron 核心）', items: [
     { ic: '🔎', t: '型態雷達右下角新增「查詢機器人」：輸入幣種就畫出 K 線和正在進行的型態，並告訴你 Ultron 有沒有放行；沒有同方向的就顯示「Ultron 未允許該幣種通行」。' },
