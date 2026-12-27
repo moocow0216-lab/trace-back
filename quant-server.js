@@ -994,7 +994,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-26f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-27a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -2361,8 +2361,9 @@ async function ltReconcile(X, pos) {
 /* ================= 🗡 特級咒具：設定、權限、狀態（策略本身在下面的「FVG／OB 回踩策略」） ================= */
 const DEF_TOOL = { pw: null, grants: [], hooks: {}, px: {}, set: { n: 10, h4: true, h1: true, vmin: 0, vmax: 0.5 }, cards: {}, hist: [], wait: {}, scan: { at: 0, coins: 0, err: '', n: 0 } };
 ST.tool = { ...DEF_TOOL, ...(ST.tool || {}) }; ST.tool.set = { ...DEF_TOOL.set, ...(ST.tool.set || {}) }; ST.tool.scan = { ...DEF_TOOL.scan };
-if (ST.tool.bt && ST.tool.bt.v !== 4) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉（v3：加了小週期斐波那契框；v4：斐波那契改成回調到 0.5 定型、實體收破才取消）
-if (ST.tool.sweep && ST.tool.sweep.v !== 3) { ST.tool.sweep = null; dirty = true; }
+const FIB_FZ = 0.382, FIB_LO = 0.382, FIB_HI = 1;   // 📐 特級咒具斐波那契：回調到 FIB_FZ 定型；進場區（小週期 FVG 要在這裡面）＝FIB_LO～FIB_HI
+if (ST.tool.bt && ST.tool.bt.v !== 5) { ST.tool.bt = null; dirty = true; }   // 舊版策略的回測結果清掉（v3：加了小週期斐波那契框；v4：0.5 定型、實體收破才取消；v5：0.382 定型、進場區 0.382～1）
+if (ST.tool.sweep && ST.tool.sweep.v !== 4) { ST.tool.sweep = null; dirty = true; }
 if (!ST.tool.v2) {                                     // 🗡 特級咒具 v2（FVG／OB 回踩策略）：舊的三種進場訊號、設定清掉，掃描改成前 10 個幣
   const o = ST.tool.set; ST.tool.set = { ...DEF_TOOL.set, h4: o.h4 !== false, h1: o.h1 !== false };
   delete ST.tool.sigs; delete ST.tool.seen; ST.tool.cards = {}; ST.tool.hist = []; ST.tool.wait = {}; ST.tool.v2 = true; dirty = true;
@@ -2451,7 +2452,7 @@ async function toolSweep(X, cfg) {
     TSW.done++;
   }
   const ok = cells.filter(c => c.n >= 5), best = (ok.length ? ok : cells).slice().sort((a, b) => b.net - a.net)[0], cur = cells.find(c => c.slK === 0 && c.ent === 'close');
-  ST.tool.sweep = { v: 3, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
+  ST.tool.sweep = { v: 4, at: Date.now(), days, coins: syms.length, pairs, sets: data.length, fee: fee * 100, grid: { sl: SW_SL, ent: SW_ENT }, cells, best, cur };
   dirty = true; TOOLV++; TSW.msg = '完成';
 }
 
@@ -2539,13 +2540,13 @@ function toolStrat(H, L, P, o) {
           if (z.fz && z.dir * (b.c - z.fE) > 0) { end(z, 'fail', ct, `斐波那契定型後，${P.ln} 實體收${z.dir > 0 ? '破框架最高點' : '破框架最低點'} ${fpx(z.fE)}`, 'fib'); continue; }   // 定型後只有實體 K 收破 0（最高點／做空＝最低點）才取消；只有插針穿過不算
           if (!z.fz && z.dir * ((z.dir > 0 ? b.h : b.l) - z.fE) > 0) z.fE = z.dir > 0 ? b.h : b.l;   // 還沒定型：頂部跟著價格跑
           const d = dep(z.dir > 0 ? b.l : b.h);
-          if (!z.fz && d >= 0.5) { z.fz = true; z.fzAt = ct; }   // 回調到 0.5（插針也算）→ 斐波那契定型（2026-12-26：原本是 0.236）
-          if (d > 0.786) { end(z, 'fail', ct, `回調超過斐波那契 0.786（${fpx(lv(0.786))}）還沒進場`, 'fib'); continue; }
-          const zl = Math.min(lv(0.5), lv(0.786)), zh = Math.max(lv(0.5), lv(0.786)), inZ = g => g.bot <= zh && g.top >= zl;
+          if (!z.fz && d >= FIB_FZ) { z.fz = true; z.fzAt = ct; }   // 回調到 0.382（插針也算）→ 斐波那契定型（2026-12-26：0.236→0.5；2026-12-27：0.5→0.382）
+          if (d > FIB_HI) { end(z, 'fail', ct, `回調${z.dir > 0 ? '跌破' : '漲破'}斐波那契 1（${fpx(lv(FIB_HI))}）還沒進場`, 'fib'); continue; }
+          const zl = Math.min(lv(FIB_LO), lv(FIB_HI)), zh = Math.max(lv(FIB_LO), lv(FIB_HI)), inZ = g => g.bot <= zh && g.top >= zl;
           const Z = z.dir > 0 ? bz : sz, touched = Z.filter(g => g.i !== i && b.h >= g.bot && b.l <= g.top && !(bl <= g.bot && bh >= g.top)), fin = touched.find(inZ);
-          if (d >= 0.5 && fin) f = fin;                 // ④ 回調到 0.5～0.786，碰到區內的小週期 FVG → 進場
-          else if (touched.length && !fin) { end(z, 'fail', ct, `碰到的 ${P.ln} FVG 不在斐波那契 0.5～0.786 裡`, 'fib'); continue; }
-          else if (d >= 0.5 && !Z.some(inZ)) { end(z, 'fail', ct, `回調到斐波那契 0.5～0.786，但區內沒有 ${P.ln} FVG`, 'fib'); continue; }
+          if (d >= FIB_LO && fin) f = fin;              // ④ 回調到 0.382～1，碰到區內的小週期 FVG → 進場
+          else if (touched.length && !fin) { end(z, 'fail', ct, `碰到的 ${P.ln} FVG 不在斐波那契 0.382～1 裡`, 'fib'); continue; }
+          else if (d >= FIB_LO && !Z.some(inZ)) { end(z, 'fail', ct, `回調到斐波那契 0.382～1，但區內沒有 ${P.ln} FVG`, 'fib'); continue; }
         }
         if (z.st === 'brk' && i > z.bI && f) {          // ④ 回踩小週期 FVG → 進場
           const ob = Math.abs(z.obHi - z.obLo), byF = z.rt === 'fvg', edge = byF ? (z.dir > 0 ? z.fvgLo : z.fvgHi) : (z.dir > 0 ? z.lo : z.hi), sl = edge - z.dir * (o.slK || 0) * ob;   // 止損：只回踩到 FVG（失衡區）就進場＝FVG 外緣；回踩到 OB（實體收破 FVG、或插針碰到 OB）＝OB 外緣（最佳化時可以再往外／往內移「OB 高度 × slK」）
@@ -2649,7 +2650,7 @@ async function toolBacktest(X, cfg) {
     return { n: L.length, done: done.length, win, rate: done.length ? +(win / done.length * 100).toFixed(1) : null, avg: done.length ? +(done.reduce((a, t) => a + t.net, 0) / done.length).toFixed(1) : null, sum: +L.reduce((a, t) => a + t.pnl, 0).toFixed(3), tp: cnt('tp'), sl: cnt('sl'), lock: cnt('lock'), hold: cnt('hold') }; };
   const R = sim(cand), trades = R.trades, sl = cand.map(c => c.slRoe).sort((a, b) => a - b);
   ST.tool.bt = {
-    v: 4, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
+    v: 5, at: Date.now(), start, end: Date.now(), days, coins: syms.length, pairs,
     rule: { hold: T.hold, lev, m, cap0, fee: fee * 100, vmin: +S.vmin || 0, vmax: S.vmax > 0 ? +S.vmax : 0.5 },
     all: grp(trades), byPair: { h4: grp(trades.filter(t => t.pair === 'h4')), h1: grp(trades.filter(t => t.pair === 'h1')) }, byDir: { long: grp(trades.filter(t => t.dir > 0)), short: grp(trades.filter(t => t.dir < 0)) },
     endCap: +R.endCap.toFixed(3), realCap: +R.realCap.toFixed(3), mdd: +R.mdd.toFixed(1), maxOpen: R.maxOpen, skipCoin: R.skipCoin, skipCash: R.skipCash, found: cand.length,
