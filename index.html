@@ -860,22 +860,24 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .rdrb{width:32%}.rdstk{position:relative;height:170px}
 .rdstage.wide .rdrb{width:15%}.rdstage.wide .rdstk{height:300px}
 @media (min-width:640px){.radbtns{max-width:none}}
-.rdrb{left:50%;transform:translateX(-50%);transition:left .7s cubic-bezier(.4,0,.2,1)}   /* 三個機器人轉盤：s0＝前面、s1＝左後方、s2＝右後方 */
-.rdrb.s0{z-index:3}.rdrb.s1{left:calc(50% - 25%)}.rdrb.s2{left:calc(50% + 25%)}
-.rdstage.wide .rdrb.s1{left:calc(50% - min(11.7%,133px))}.rdstage.wide .rdrb.s2{left:calc(50% + min(11.7%,133px))}
-.rdrb .rdstk{transform-origin:50% 35%;transition:transform .7s cubic-bezier(.4,0,.2,1),filter .7s}
+.rdrb{left:50%;transform:translateX(-50%);transition:transform .7s cubic-bezier(.4,0,.2,1);will-change:transform}   /* 三個機器人轉盤：s0＝前面、s1＝左後方、s2＝右後方（只動 transform／opacity，交給 GPU，不會卡） */
+.rdrb.s0{z-index:3}.rdrb.s1{transform:translateX(-128%)}.rdrb.s2{transform:translateX(28%)}
+.rdrb .rdstk{transform-origin:50% 35%;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .7s;will-change:transform,opacity}
+.rdrb.s1 *,.rdrb.s2 *,.rdav *,.rdrb.s1 .rdclip:before,.rdrb.s2 .rdclip:before,.rdrb.s1 .rdclip:after,.rdrb.s2 .rdclip:after{animation-play-state:paused!important}   /* 後面的機器人、對話框的小頭像：動畫暫停（省效能） */
+.rbx [filter]{animation:none!important}   /* 有模糊光暈的部分不跑動畫（每一格重算模糊很吃效能） */
 .rdrb.s1 .rdcore,.rdrb.s2 .rdcore{pointer-events:none}
-.rdrb.s1 .rdstk,.rdrb.s2 .rdstk{transform:scale(.72) translateY(-8%);filter:brightness(.5) saturate(.75);pointer-events:auto;cursor:pointer}
-.rdrb.s1 .rdstk:hover,.rdrb.s2 .rdstk:hover,.rdrb.s1 .rdstk:focus-visible,.rdrb.s2 .rdstk:focus-visible{filter:brightness(.8);outline:none}
+.rdrb.s1 .rdstk,.rdrb.s2 .rdstk{transform:scale(.72) translateY(-8%);opacity:.5;pointer-events:auto;cursor:pointer}
+.rdrb.s1 .rdstk:hover,.rdrb.s2 .rdstk:hover,.rdrb.s1 .rdstk:focus-visible,.rdrb.s2 .rdstk:focus-visible{opacity:.8;outline:none}
 .rdrb.s1 .rdrn:after,.rdrb.s2 .rdrn:after{content:" ・點我";font-weight:600;opacity:.8}
-.r2hd{transform-origin:100px 175px;animation:r2hd 6s ease-in-out infinite}@keyframes r2hd{50%{transform:rotate(1.4deg) translateY(-1px)}}
+
 .rdclip{position:absolute;inset:0 0 22px 0;overflow:hidden;display:flex;justify-content:center}
 .rdclip:before{content:"";position:absolute;left:10%;right:10%;top:8%;bottom:20%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.22;filter:blur(8px);animation:rdAura 3.4s ease-in-out infinite}
 @keyframes rdAura{50%{opacity:.42;transform:scale(1.08)}}
-.rdim{position:relative;height:100%;flex:none;animation:rdFloat 4.6s ease-in-out infinite}
+.rdim{position:relative;height:100%;flex:none;animation:rdFloat 4.6s ease-in-out infinite;will-change:transform}
 .r2 .rdim{animation-delay:-1.5s}.r3 .rdim{animation-delay:-3s}
 @keyframes rdFloat{50%{transform:translateY(-5px)}}
-.rdim svg{height:100%;width:auto;aspect-ratio:2/3;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);transition:filter .3s}
+.rdim .rbo{position:absolute;left:0;top:0}.rdim .rbi{display:block}
+.rdim svg,.rdim .rbi{height:100%;width:auto;aspect-ratio:2/3;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .rdclip{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 /* 三個 AI 機器人的專屬動畫 */
 .rbx{display:block;overflow:visible}
@@ -915,7 +917,8 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .r3halo2{animation:r1spin 11s linear infinite reverse}
 .r3n{transform-box:fill-box;transform-origin:center;animation:r3n 2.6s ease-in-out infinite;opacity:.45}
 @keyframes r3n{0%,100%{opacity:.35;transform:scale(.7)}12%{opacity:1;transform:scale(1.5)}30%{opacity:.5;transform:scale(1)}}
-.r3net line{animation:r2flow 2.2s linear infinite;opacity:.55}
+.r3net{animation:r2flow 2.2s linear infinite}.r3net line{opacity:.55}   /* 整組一起流動（一個動畫，不要每條線各跑一個） */
+.r3ng{animation:r3ng 2.6s ease-in-out infinite;opacity:.5}@keyframes r3ng{0%,100%{opacity:.4}15%{opacity:1}40%{opacity:.6}}
 .r3eye{animation:r3eye 4.6s ease-in-out infinite}
 @keyframes r3eye{0%,100%{opacity:.9}50%{opacity:.55}}
 .r3dat{transform-box:fill-box;transform-origin:center;animation:r3dat 3.3s ease-in-out infinite}
@@ -926,9 +929,9 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 .talk .r3n{animation-duration:.9s}
 .talk .r3lip{animation:r1ear .25s ease-in-out infinite}
 
-.rdrb.talk .rdim svg{filter:brightness(1.18) drop-shadow(0 0 10px var(--c))}
-.rdrb.talk .rdclip:after{content:"";position:absolute;left:50%;top:40%;width:30%;aspect-ratio:1;border-radius:50%;border:2px solid var(--c);transform:translate(-50%,-50%);animation:rdWave 1s ease-out infinite}
-@keyframes rdWave{to{width:120%;opacity:0}}
+
+.rdrb.talk .rdclip:after{content:"";position:absolute;left:50%;top:40%;width:30%;aspect-ratio:1;border-radius:50%;border:2px solid var(--c);transform:translate(-50%,-50%);animation:rdWave 1s ease-out infinite;will-change:transform,opacity}
+@keyframes rdWave{to{transform:translate(-50%,-50%) scale(4);opacity:0}}   /* 用 transform 放大（不要改 width，會一直重新排版） */
 .rdrn{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--c);text-shadow:0 0 8px var(--c)}
 .r1{--c:#e2e8f0}.r2{--c:#22d3ee}.r3{--c:#fbbf24}
 .rdpx{animation:r1ear 1.6s ease-in-out infinite}
@@ -1041,11 +1044,12 @@ body.quant-on.mn .col.left,body.quant-on.mn .col.right{display:none!important}
 @media (prefers-reduced-motion:reduce){.rad *,.rdpanel *,.rdchart *{animation:none !important;transition:none !important}}
 /* ⚛ ② 的核心＝ Ultron AI 的入口；🔎 右下角的查詢機器人 */
 .rdcore{position:absolute;left:50%;top:90%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;cursor:pointer;pointer-events:auto;z-index:3;
-  background:radial-gradient(circle,#fff 0 9%,#7dd3fc 20%,#0284c7 44%,rgba(8,47,73,.95) 68%,transparent 71%);box-shadow:0 0 12px #38bdf8,0 0 28px rgba(56,189,248,.55);animation:rdCoreP 1.6s ease-in-out infinite}
-.rdcore i{position:absolute;inset:-16%;border-radius:50%;border:2px dashed rgba(165,230,252,.85);animation:r1spin 3s linear infinite}
+  background:radial-gradient(circle,#fff 0 9%,#7dd3fc 20%,#0284c7 44%,rgba(8,47,73,.95) 68%,transparent 71%);box-shadow:0 0 12px #38bdf8,0 0 28px rgba(56,189,248,.55)}
+.rdcore:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 20px #38bdf8,0 0 46px rgba(56,189,248,.85);animation:rdCoreP 1.6s ease-in-out infinite;will-change:opacity;pointer-events:none}   /* 光暈呼吸：只改透明度（交給 GPU） */
+.rdcore i{position:absolute;inset:-16%;border-radius:50%;border:2px dashed rgba(165,230,252,.85);animation:r1spin 3s linear infinite;will-change:transform}
 .rdcore span{position:absolute;inset:0;display:grid;place-items:center;font:900 9px/1 system-ui,sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 4px #082f49}
 .rdcore:hover,.rdcore:focus-visible{outline:none;filter:brightness(1.35);box-shadow:0 0 18px #7dd3fc,0 0 44px rgba(56,189,248,.9)}
-@keyframes rdCoreP{50%{box-shadow:0 0 20px #38bdf8,0 0 46px rgba(56,189,248,.85)}}
+@keyframes rdCoreP{0%,100%{opacity:0}50%{opacity:1}}
 .rdstage.wide .rdcore span{font-size:11px}
 .rdum{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.74);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:14px 10px}.rdum[hidden]{display:none}
 .rdubox{width:min(1100px,100%);background:#03050b;border:1px solid rgba(239,68,68,.35);border-radius:16px;padding:12px 14px 18px;box-sizing:border-box;box-shadow:0 0 40px rgba(239,68,68,.16);animation:rdIn .2s ease-out}
@@ -2411,6 +2415,13 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .gdcheck{background:rgba(255,255,255,.06) !important;border-color:rgba(235,238,242,.7) !important;color:#eef1f5 !important}
 #gdDlg::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
 </style>
+<style>
+/* ⚡ 手機效能：一大堆卡片、按鈕各自做背景模糊，捲動時每一格都要重算 → 手機上關掉，卡片改成不透明一點（看起來差不多） */
+@media (hover:none){
+  .panel,.qcfg,.warc,.bc,.mnacct,.mnpw,.mnsim,.tatile,.msgcard,.tarep,.taeqwrap,.taworst,.nw,.btn,.iconbtn,.sxkpi{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .panel,.qcfg,.warc,.bc,.mnacct,.mnpw,.mnsim,.tatile,.msgcard,.tarep,.taeqwrap,.taworst,.nw{background:rgba(24,26,31,.86) !important}
+}
+</style>
 </head>
 <body class="quant-on mn">
 <div class="qgate" id="qGate">
@@ -3749,11 +3760,13 @@ function pill(x, y, txt, a, strong, rgb) {
 }
 const short = (t, n = 13) => t.length > n ? t.slice(0, n) + '…' : t;
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-let raf = 0, drag = null;
+let raf = 0, drag = null, lastF = 0;
 function frame(now) {
   raf = 0;
   if (wrap.hidden || document.hidden) return;
-  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!drag && cam.ty === null && Math.abs(cam.td - cam.dist) < .5 && now - lastF < 33) { raf = requestAnimationFrame(frame); return; }   // ⚡ 沒在拖、沒在轉鏡頭：最多 30 FPS（省一半效能）
+  lastF = now;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
   if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4939,7 +4952,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-27a';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-27c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -9524,7 +9537,7 @@ function warAnim() {
   let last = 0;
   const draw = now => {
     if (!document.body.contains(cv)) return;
-    if (now - last < 33 || WAR.vis === false) { WAR.raf = requestAnimationFrame(draw); return; }   // 最多 30 FPS；捲到看不到時不畫
+    if (now - last < 33 || WAR.vis === false || !$('mnSheet').hidden) { WAR.raf = requestAnimationFrame(draw); return; }   // 最多 30 FPS；捲到看不到、或上面開著選單頁面時不畫（被蓋住了，畫了也看不到）
     last = now;
     const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(1.5, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -10665,7 +10678,7 @@ function rdUlt(g) {                                    // Ultron 對這個幣、
 /* 三個 AI 機器人（向量畫的、各自有專屬動畫）：① Sentinel 偵測（銀白＋藍，轉頭掃描、全像雷達）② Ultron（暗鉻＋紅，迴路能量、反應爐、故障閃爍）③ Oracle 驗證（白瓷＋金，玻璃頭裡的神經網路、光環、全像打勾）。p＝id 前綴（同一頁畫兩次不會撞名），vb＝要看的範圍（頭像只看頭） */
 function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
   const A = `<svg viewBox="${vb}" class="rbx rb${k}" ${lab ? `role="img" aria-label="${lab}"` : 'aria-hidden="true"'}>`;
-  if (k !== 2) return A + rdArmor(p, k) + '</svg>';
+  if (k !== 2) return A + rdArmor(p, k, vb !== '0 0 200 300') + '</svg>';
   if (k === 2) {                                       // ② Ultron AI：正面的藍色 AI 人形（頭頂神經網路、兩側耳盤、胸口核心）
     const N = [[100,40],[82,46],[118,46],[68,58],[90,56],[110,56],[132,58],[60,74],[80,68],[100,64],[120,68],[140,74],[72,80],[128,80]], E = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[3,8],[4,8],[4,9],[5,9],[5,10],[6,10],[6,11],[7,12],[8,12],[10,13],[11,13],[0,9],[8,9],[9,10]];
     return A + `<defs>
@@ -10689,8 +10702,8 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
       <g class="r2hd">
         <path d="M100 30 C126 30 146 52 146 88 C146 104 144 118 140 130 C134 152 120 172 100 178 C80 172 66 152 60 130 C56 118 54 104 54 88 C54 52 74 30 100 30Z" fill="url(#${p}sk)"/>
         <path d="M54 88 C54 52 74 30 100 30 C126 30 146 52 146 88 C130 79 116 75 100 75 C84 75 70 79 54 88Z" fill="url(#${p}cr)"/>
-        <g clip-path="url(#${p}hc)"><g class="r3net">${E.map(([a, b], i) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="4 4" style="animation-delay:${-i * .21}s"/>`).join('')}
-          ${N.map(([x, y], i) => `<circle class="r3n" style="animation-delay:${-(i * .37) % 2.6}s" cx="${x}" cy="${y}" r="5.5" fill="url(#${p}nd)"/>`).join('')}</g></g>
+        <g clip-path="url(#${p}hc)"><g class="r3net">${E.map(([a, b], i) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="4 4"/>`).join('')}
+          ${[0, 1, 2].map(q => `<g class="r3ng" style="animation-delay:${-q * .87}s">${N.filter((_, i) => i % 3 === q).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="url(#${p}nd)"/>`).join('')}</g>`).join('')}</g></g>
         <path d="M54 88 C70 79 84 75 100 75 C116 75 130 79 146 88" fill="none" stroke="#7dd3fc" stroke-width="1.8"/><path d="M54 88 C70 79 84 75 100 75 C116 75 130 79 146 88" fill="none" stroke="#38bdf8" stroke-width="3" filter="url(#${p}bl)" opacity=".8"/>
         <path d="M100 30 C126 30 146 52 146 88 C146 104 144 118 140 130 C134 152 120 172 100 178 C80 172 66 152 60 130 C56 118 54 104 54 88 C54 52 74 30 100 30Z" fill="none" stroke="#bae6fd" stroke-opacity=".55" stroke-width="1.2"/>
         <path d="M68 104 Q81 98 93 103 M132 104 Q119 98 107 103" fill="none" stroke="#3b6aa0" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
@@ -10709,15 +10722,17 @@ function rdBotSvg(k, p, vb = '0 0 200 300', lab = '') {
       </g></svg>`;
   }
 }
-function rdArmor(p, k) {                              // ① 白色／③ 金色：寫實裝甲 AI 人形正面（兩側大耳盤、發光眼縫、全身數位光點）
+function rdArmor(p, k, lite) {                              // ① 白色／③ 金色：寫實裝甲 AI 人形正面（兩側大耳盤、發光眼縫、全身數位光點）
   const C = k === 1 ? { a: '#ffffff', b: '#d5dde8', c: '#6f7d93', d: '#0c121c', g: '#dff3ff', e: '#ffffff', x: '#f4fbff', r: '#bfe6ff' }
                     : { a: '#fff6cf', b: '#eab308', c: '#8a5a06', d: '#1c1002', g: '#fde68a', e: '#fffbe6', x: '#fff3c4', r: '#fcd34d' };
   const head = 'M100 32 C128 32 146 54 147 86 C148 108 145 128 138 146 C130 162 116 174 100 177 C84 174 70 162 62 146 C55 128 52 108 53 86 C54 54 72 32 100 32Z';
   const body = 'M0 300 L2 266 C4 236 22 218 50 212 C66 209 80 214 90 222 L110 222 C120 214 134 209 150 212 C178 218 196 236 198 266 L200 300Z';
   const neck = 'M84 164 L116 164 L121 228 L79 228Z';
-  let s = 23 + k * 5, dots = '';
-  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  for (let y = 30; y < 300; y += 3.6) for (let x = 0; x < 200; x += 3.6) { const r = rnd(); if (r < .34) { const big = rnd() < .12; dots += `<rect x="${(x + rnd() * 1.5).toFixed(1)}" y="${(y + rnd() * 1.5).toFixed(1)}" width="${big ? 2.2 : 1.3}" height="1.3" fill="${C.x}" opacity="${(.18 + rnd() * .7).toFixed(2)}"${r < .025 ? ` class="rdpx" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"` : ''}/>`; } }
+  let s = 23 + k * 5, dots = '', tw = '';
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280, D = ['', '', ''];
+  if (!lite) { for (let y = 30; y < 300; y += 3.6) for (let x = 0; x < 200; x += 3.6) { const r = rnd(); if (r < .34) { const w = rnd() < .12 ? 2.2 : 1.3, X = (x + rnd() * 1.5).toFixed(1), Y = (y + rnd() * 1.5).toFixed(1);   // 數位光點：全部畫在 3 條 path 裡（深淺三種），不要一顆一個元素
+      if (r < .012 && tw.length < 1200) tw += `<rect class="rdpx" x="${X}" y="${Y}" width="2" height="2" fill="${C.x}" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"/>`; else D[Math.floor(rnd() * 3)] += `M${X} ${Y}h${w}v1.3h-${w}z`; } }
+    dots = D.map((d, i) => `<path d="${d}" fill="${C.x}" opacity="${[.3, .55, .85][i]}"/>`).join('') + tw; }
   const sh = x => `<path d="M${x < 100 ? '2 266 C4 236 22 218 50 212 C74 208 94 222 96 246 C98 272 82 294 52 300 L0 300Z' : '198 266 C196 236 178 218 150 212 C126 208 106 222 104 246 C102 272 118 294 148 300 L200 300Z'}" fill="url(#${p}sh)"/>`;
   const rim = (d, w = 2.2) => `<path d="${d}" fill="none" stroke="${C.r}" stroke-width="${w}" opacity=".85"/><path d="${d}" fill="none" stroke="${C.r}" stroke-width="6" opacity=".4" filter="url(#${p}bl)"/>`;
   const disc = x => `<circle cx="${x}" cy="104" r="15" fill="${C.d}" stroke="${C.c}" stroke-width="1.8"/><circle cx="${x}" cy="104" r="11.5" fill="none" stroke="${C.g}" stroke-width="2.4"/><circle cx="${x}" cy="104" r="12" fill="none" stroke="${C.g}" stroke-width="6" opacity=".45" filter="url(#${p}bl)" class="r2core"/>
@@ -10752,10 +10767,26 @@ function rdArmor(p, k) {                              // ① 白色／③ 金色
     <g transform="translate(100 258)">${k === 3 ? `<g class="r3chk"><circle r="12" fill="${C.d}" stroke="${C.g}" stroke-width="2"/><path d="M-5.5 0 L-1.8 4.6 L6.5 -4.6" fill="none" stroke="${C.e}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`
       : `<circle r="10" fill="${C.d}" stroke="${C.c}" stroke-width="2"/><circle class="r2core" r="5.5" fill="${C.g}"/><circle r="8" fill="${C.g}" opacity=".5" filter="url(#${p}bl)"/>`}</g>`;
 }
+function rdSplit(html, lab) {                          // ⚡ 效能：機器人拆成「靜態圖片」（漸層、模糊光暈只算一次）＋「會動的部分」（眼睛、核心、轉圈、神經網路）一小層疊在上面
+  try {
+    const s = new DOMParser().parseFromString(html, 'image/svg+xml').documentElement; if (s.nodeName !== 'svg') return html;
+    s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.removeAttribute('role'); s.removeAttribute('aria-label');
+    const ov = s.cloneNode(false), defs = s.querySelector('defs'); if (defs) ov.appendChild(defs.cloneNode(true));
+    ov.setAttribute('class', s.getAttribute('class') + ' rbo'); ov.setAttribute('aria-hidden', 'true');
+    for (const e of [...s.querySelectorAll('.r2circ,.r2ring,.r2core,.r3net,.r3ng,.r2eye,.r2mouth,.rdpx,.r3chk')]) {
+      if (e.hasAttribute('filter') || !s.contains(e) || e.parentNode.closest && e.parentNode.closest('.r3net')) continue;
+      let node = e, a = e.parentNode; e.remove();
+      while (a && a !== s) { const w = a.cloneNode(false); w.removeAttribute('class'); w.appendChild(node); node = w; a = a.parentNode; }   // 保留外層的位移、裁切
+      ov.appendChild(node);
+    }
+    const X = new XMLSerializer();
+    return `<img class="rbi" alt="${esc(lab)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.serializeToString(s))}">${X.serializeToString(ov)}`;
+  } catch (e) { return html; }
+}
 const RD_BOT = [['① 偵測機器人', '45 30 110 110'], ['② Ultron AI', '45 25 110 110'], ['③ 驗證機器人', '45 30 110 110']];
 function rdShell() {                                   // 頁面骨架（只畫一次；之後只更新文字、幣、線）
   const tfs = [['all', '全部'], ...Object.entries(RD_TFN)];
-  const bot = (k, [nm]) => `<div class="rdrb r${k} s${rdOrd().indexOf(k)}" id="rdS${k}"><div class="rdstk" data-k="${k}" aria-label="${nm}"><div class="rdclip"><div class="rdim">${rdBotSvg(k, 'rs' + k, undefined, nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div><b class="rdrn">${nm}</b></div></div>`;
+  const bot = (k, [nm]) => `<div class="rdrb r${k} s${rdOrd().indexOf(k)}" id="rdS${k}"><div class="rdstk" data-k="${k}" aria-label="${nm}"><div class="rdclip"><div class="rdim">${rdSplit(rdBotSvg(k, 'rs' + k, undefined, nm), nm)}${k === 2 ? '<button class="rdcore" id="rdCore" title="打開 Ultron AI" aria-label="打開 Ultron AI（反應爐、所有預測、型態雷達正在看的幣）"><i></i><span>AI</span></button>' : ''}</div></div><b class="rdrn">${nm}</b></div></div>`;
   const msg = (k, [nm, vb]) => `<div class="rdmsg r${k}"><span class="rdav" aria-hidden="true">${rdBotSvg(k, 'ra' + k, vb)}</span><div class="rdbub" id="rdB${k}" aria-live="polite"></div></div>`;
   $('mnpRadar').innerHTML = `<div class="rad" id="radRoot">
     <div class="radhead"><div><h2>🧩 型態雷達</h2><span class="radst" id="radSt">載入中…</span></div>
@@ -11812,6 +11843,11 @@ $('wgNew').onclick = async () => { try { await wgKey('new'); wgMsg('已換新金
 $('wgDel').onclick = async () => { try { await wgKey('del'); wgMsg('已停用，現有的小工具會顯示「金鑰不對」', true); } catch (err) { wgMsg(err.message); } };
 /* ---------- 📰 版本更新：登入後第一次進畫面跳一次（只列這次更新了哪裡）；之後在使用說明的「更新紀錄」看。sp: true 的項目只有特級咒具權限的人看得到 ---------- */
 const CHANGELOG = [
+  { id: '2026-12-27c', title: '2026/12/27 更新（⚡ 流暢度）', items: [
+    { ic: '⚡', t: '型態雷達：切換機器人不卡了（換成只用 GPU 的動畫）；後面的機器人和小頭像動畫暫停；機器人改成靜態圖片＋會動的部分，畫面更新的負擔少一大半。' },
+    { ic: '📰', t: '加密新聞的星圖沒在操作時最多 30 FPS；首頁的分析圖在打開其他頁面時暫停。' },
+    { ic: '📱', t: '手機上卡片、按鈕不再各自做背景模糊，捲動更順。' }
+  ] },
   { id: '2026-12-27a', title: '2026/12/27 更新（🗡 特級卡片寫清楚小週期 FVG）', items: [
     { ic: '📝', sp: true, t: '第 ④ 步改叫「回調到斐波 0.5～0.786＋小週期 FVG 進場」，說明寫清楚要碰到斐波區內的小週期 FVG 才進場；進場後也會寫是哪一個 FVG。（規則本來就是這樣，只是補上說明）' }
   ] },
