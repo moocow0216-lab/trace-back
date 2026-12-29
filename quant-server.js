@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1367,23 +1367,24 @@ async function goldPoll() {
 }
 function gold30Closed(c30, g) {
   const last = c30.length - 1;
-  const su = gldFindSetup(c30, GOLD.levels, last);
+  const su = gldFindSetup(c30, gldActiveLevels(c30.slice(0, -2), g.pct), last);   // 要用「1號K 突破之前」還有效的支撐壓力去比；GOLD.levels 已經把剛被突破的那條拿掉，拿它比永遠找不到
   if (su && !g.setups.some(s => s.dir === su.dir && s.twoT === su.twoT)) {
     g.setups.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 100), dir: su.dir, level: su.level, top: su.top, bot: su.bot, sl: su.sl, oneT: su.oneT, twoT: su.twoT, at: Date.now(), armed: false });
     if (g.setups.length > 20) g.setups = g.setups.slice(-20);
     dirty = true; try { dcX(ctx(ownerUid()), goldSetupMsg(g.setups[g.setups.length - 1])); } catch (e) {}
   }
   const bar = c30[last];
-  for (const s of g.setups) if (!s.armed && bar.l <= s.top && bar.h >= s.bot) { s.armed = true; dirty = true; }
+  for (const s of g.setups) if (!s.armed && bar.t > s.twoT && bar.l <= s.top && bar.h >= s.bot) { s.armed = true; dirty = true; }
 }
 function gold5Closed(c5, g) {
   if (c5.length < 5) return; const prev = c5[c5.length - 2], last = c5[c5.length - 1];
+  for (const s of g.setups) if (!s.armed && last.t >= s.twoT + 1800000 && last.l <= s.top && last.h >= s.bot) { s.armed = true; dirty = true; }   // 2號K 收盤之後碰到框就算回框（2號K 自己不算）
   for (const s of g.setups.filter(x => x.armed && !x.done)) {
     if (!(last.l <= s.top && last.h >= s.bot)) continue;              // 這根 5m 要碰到框
     const eng = gldEngulf(prev, last, s.dir), str = gldStruct(c5, s.dir, g.swingL);
     if (!eng && !str) continue;
     const entry = last.c, sl = s.sl; if (!(s.dir === 'short' ? entry < sl : entry > sl)) continue;
-    const tr = { id: s.id, dir: s.dir, entry, sl, tp: gldTp(entry, sl, s.dir, g.rr), trig: eng ? '吞沒' : '結構轉換', at: Date.now(), status: 'open', level: s.level, top: s.top, bot: s.bot };
+    const tr = { id: s.id, dir: s.dir, entry, sl, tp: gldTp(entry, sl, s.dir, g.rr), trig: eng ? '吞沒' : '結構轉換', at: Date.now(), status: 'open', level: s.level, top: s.top, bot: s.bot, oneT: s.oneT, twoT: s.twoT };
     g.trades.unshift(tr); if (g.trades.length > 300) g.trades = g.trades.slice(0, 300);
     s.done = true; dirty = true; try { dcX(ctx(ownerUid()), goldEntryMsg(tr)); } catch (e) {}
   }
@@ -1406,10 +1407,23 @@ function goldStats(g) {
 function goldSetupMsg(s) { return `🥇 **黃金策略｜新設定（${s.dir === 'short' ? '空' : '多'}）**\n收破 ${gfmt(s.level)}，進場框 ${gfmt(s.bot)}～${gfmt(s.top)}，止損 ${gfmt(s.sl)}。\n等價格回到框內、5m 出現結構轉換或吞沒就會通知進場。`; }
 function goldEntryMsg(t) { return `🥇 **黃金策略｜進場訊號（${t.dir === 'short' ? '做空' : '做多'}）**\n方式：${t.trig}\n進場 ${gfmt(t.entry)}　止損 ${gfmt(t.sl)}　止盈 ${gfmt(t.tp)}（1.5R）\n⚠️ 只是訊號提醒，沒有自動下單。`; }
 function goldCloseMsg(t) { return `🥇 黃金策略｜${t.status === 'win' ? '✅ 止盈 1.5R' : '❌ 止損'}（${t.dir === 'short' ? '空' : '多'}）進場 ${gfmt(t.entry)} → 出場 ${gfmt(t.exitPx)}`; }
+// 圖表用：關鍵價位線（含已經被突破的，end＝突破那根的時間）、過去出現過的進場框（end＝30m 收盤打穿止損那根）；30m 收盤或門檻改了才重算
+function goldDraw(g) {
+  const c = GOLD.k30.slice(0, -1), key = (c.length ? c[c.length - 1].t : 0) + '|' + c.length + '|' + g.pct;
+  if (GOLD.draw && GOLD.draw.key === key) return GOLD.draw;
+  const lines = gldLevels(c, g.pct).map(L => { const b = c.slice(L.idx + 1).find(k => L.side === 'res' ? k.c > L.price : k.c < L.price); return { price: L.price, side: L.side, t: L.t, end: b ? b.t : 0 }; });
+  const boxes = [];
+  for (let i = 2; i < c.length; i++) {
+    const w = c.slice(0, i + 1), su = gldFindSetup(w, gldActiveLevels(w.slice(0, -2), g.pct), i); if (!su) continue;
+    const x = c.slice(i + 1).find(k => su.dir === 'short' ? k.c > su.sl : k.c < su.sl);
+    boxes.push({ dir: su.dir, level: su.level, top: su.top, bot: su.bot, sl: su.sl, oneT: su.oneT, twoT: su.twoT, end: x ? x.t : 0 });
+  }
+  return (GOLD.draw = { key, lines, boxes });
+}
 function goldView() {
-  const g = goldInit();
+  const g = goldInit(), dr = goldDraw(g);
   return { on: g.on, pct: g.pct, swingL: g.swingL, rr: g.rr, px: GOLD.px, pxAt: GOLD.pxAt, dataOk: GOLD.dataOk, lastErr: GOLD.lastErr, lastPoll: GOLD.lastPoll,
-    levels: GOLD.levels.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50), stats: goldStats(g),
+    levels: GOLD.levels.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50), stats: goldStats(g), now: Date.now(), lines: dr.lines.slice(-30), boxes: dr.boxes.slice(-12),
     k30: GOLD.k30.slice(-80).map(k => [k.t, k.o, k.h, k.l, k.c]) };
 }
 setInterval(() => { const g = ST.gold; if (!g || !g.on) return; if (Date.now() - GOLD.lastPoll < 1300) return; goldPoll().catch(() => {}); }, 1000);
