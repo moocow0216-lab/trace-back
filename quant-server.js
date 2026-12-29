@@ -1285,7 +1285,7 @@ const allX = () => Object.keys(ST.accts).map(ctx);
 srxInit();   // 🔮 仙人指路初始化
 goldInit();  // 🥇 黃金策略初始化
 /* 🥇 黃金策略：只看幣安 XAUUSDT，30m 找結構＋5m 進場，只發訊號＋做勝率統計（不自動下單）。擁有者專用、鎖密碼
-   支撐壓力＝30m 收盤的 ZigZag 轉折（突破就消失）；1號K 實體收破 S/R＋2號K 反向收 → 進場框；
+   支撐壓力＝30m 收盤的 ZigZag 轉折（突破就消失）；1號K 實體收破 S/R＋2號K 同方向收（跌破後續跌、突破後續漲） → 進場框；
    框＝1號K開盤↔2號K極值，止損＝框外緣，盈虧比 1.5；2號K 之後任一根碰框 → 5m 用「結構轉換(收盤)」或「實體吞沒」觸發。 */
 const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, busy: false, unlock: {} };
 function goldInit() {
