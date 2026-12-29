@@ -2313,26 +2313,31 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .srxchul li{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .srxcd{width:10px;height:10px;border-radius:2px;flex:none}
 .srxcd.wh{background:#e5e7eb}.srxcd.rd{background:#ef4444}.srxcd.gr{background:#22c55e}.srxcd.yl{background:#f5b041}.srxcd.pu{background:#a78bfa}.srxcd.bl{background:#60a5fa}
-.mnsheet.mnfull .mnpage[data-p="aihub"]{max-width:none;width:100%;flex:1;min-height:0}
-.mnsheet.mnfull #mnpAihub{flex:1;min-height:0;display:flex;flex-direction:column}
-#mnpAihub iframe{flex:1;width:100%;min-height:360px;border:0;display:block;background:#06070a}
-#mnpAihub{position:relative}
-#mnpAihub .aihubcfg{position:absolute;z-index:6;left:50%;top:14px;transform:translateX(-50%);width:min(680px,94%);max-height:calc(100% - 28px);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
-.aihubcfg .achead{display:flex;align-items:center;gap:10px;margin:0 0 10px}.aihubcfg .achead b{font-size:15px;color:#eef1f5}.aihubcfg .achead .aihubstate{flex:1}
-.aihubcfg .acx{border:1px solid rgba(255,255,255,.16);background:none;color:#cbd5e1;border-radius:8px;padding:3px 10px;cursor:pointer}
-.aihubbar{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(10,12,16,.6);flex:none}
-.aihubbar .btn{padding:6px 12px;font-size:13px}
-.aihubstate{font-size:11.5px;color:#9aa3ad}
-.aihubcfg{flex:none;max-height:52vh;overflow:auto;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(12,15,20,.9)}
-.aihubcfg .acgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.aihubcfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9aa3ad}
-.aihubcfg input,.aihubcfg select,.aihubcfg textarea{padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.26);color:#eef1f5;font-size:13px}
-.aihubcfg textarea{min-height:52px;resize:vertical}
-.aihubcfg .acbtns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.aihubcfg .acnote{font-size:11.5px;color:#8b93a0;line-height:1.6;margin:8px 0 0}
-.aihubcfg .acout{margin-top:10px;font-size:12.5px;color:#cbd5e1;white-space:pre-wrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;max-height:180px;overflow:auto}
-.aihubtog{flex-direction:row!important;align-items:center;gap:8px!important;color:#eef1f5!important;font-size:13.5px!important}
-.aihubtog input{width:17px;height:17px;accent-color:#4f8df5}
+/* 🥇 黃金策略 */
+.mngold{display:flex;flex-direction:column;gap:14px}
+.gdhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gdpx{font-size:26px;font-weight:700;letter-spacing:.3px}.gdpx small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.gddot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.gddot.ok{background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 30%,transparent)}.gddot.bad{background:var(--orange)}
+.gdstat{font-size:12px;color:var(--muted)}
+.gdtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.gdtile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
+.gdtile .k{font-size:11px;color:var(--muted)}.gdtile .v{font-size:19px;font-weight:700}.gdtile .v.g{color:var(--up)}.gdtile .v.r{color:var(--down)}
+.gdsvg{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#0a0c12;display:block}
+.gdsec{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 12px}
+.gdsec h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.gdrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
+.gdrow:first-of-type{border-top:0}
+.gdchip{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.gdchip.short{background:rgba(239,68,68,.16);color:#fda4af}.gdchip.long{background:rgba(34,197,94,.16);color:#86efac}
+.gdchip.win{background:rgba(34,197,94,.2);color:#86efac}.gdchip.loss{background:rgba(239,68,68,.2);color:#fda4af}.gdchip.open{background:rgba(96,165,250,.18);color:#93c5fd}.gdchip.wait{background:rgba(245,196,81,.18);color:#fcd34d}
+.gdmut{color:var(--muted)}
+.gdcfg{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.gdcfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.gdcfg input[type=range]{width:160px}
+.gdcfg input[type=password],.gdcfg input[type=number]{padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.26);color:var(--text);font-size:13px;width:140px}
+.gdwarn{font-size:11.5px;color:#fcd34d;line-height:1.6}
+.gdlock{max-width:360px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px}
+.gdlock input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.26);color:var(--text);font-size:15px;text-align:center}
 .srxwtf{font-size:12.5px;color:#b9b3d3;align-self:center;margin-right:auto}.srxwnote{font-size:11.5px;color:#8f89aa;margin:.6em 0 0!important}
 .srxexp{color:#f5b041}.srxhsum{font-size:12px;color:#aab2bd;margin:0 0 8px;line-height:1.7}.srxhint2{font-size:11px;color:#7d8590;margin:8px 0 0;line-height:1.6}
 .srxrow:focus-visible{outline:2px solid #a78bfa;outline-offset:-2px}
@@ -2973,14 +2978,6 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
         </div>
       </details>
     </div>
-    <div class="panel whale" id="whalePanel">
-      <div class="whead"><h2>幣安鯨魚大單</h2>
-        <label class="tzsel coinsel">幣種 <select id="coinSel" aria-label="幣種"></select>
-    <input id="coinCustom" type="text" placeholder="例如 PEPEUSDT" hidden size="11" autocomplete="off"><button class="iconbtn" id="coinGo" hidden>載入</button></label>
-        <label class="tzsel">門檻 <select id="wThr"><option value="250000">25 萬美元以上</option><option value="500000" selected>50 萬美元以上</option><option value="1000000">100 萬美元以上</option><option value="3000000">300 萬美元以上</option></select></label></div>
-      <div class="wstat" id="wStat">連線中…</div>
-      <div id="whaleBody"></div>
-    </div>
   </section>
 </main>
 
@@ -3037,7 +3034,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 <div id="mnpSrx" class="mnsrx"></div>
 <div id="mnpUltron" class="mnultron"></div>
 <div id="mnpRadar" class="mnradar"></div>
-<div id="mnpAihub" class="mnaihub"><div class="aihubcfg" id="aihubCfg" hidden role="dialog" aria-label="排程看單通知"></div><iframe id="aihubFrame" title="AI聚集地" referrerpolicy="no-referrer"></iframe></div>
+<div id="mnpGold" class="mngold"></div>
 <div id="mnpSetup" class="mnsetup"></div>
 <div id="mnpKline" class="mnkline"></div>
 <div id="mnpEq" class="mneq"></div>
@@ -4037,108 +4034,7 @@ setInterval(refresh, 10 * 60 * 1000);   // 開著的時候每 10 分鐘重抓一
 })();
 
 </script>
-<script>
-/* ---------- 🐋 鯨魚大單：雲端伺服器 24 小時收集幣安逐筆成交，這裡每 2 秒去拿新的大單 ---------- */
-(() => {
-'use strict';
-const $ = id => document.getElementById(id);
-const sym = () => window.appSymbol || 'BTCUSDT';
-const MIN = 60000, KEEP = 60;
-let GEN = 0;
-const W = { ok: null, err: '', busy: false, dirty: false, aid: 0, trades: [], bk: [], ratio: [], since: 0, last: 0, live: false, srvErr: '', gaps: [], at: 0, next: 0 };
-const p2 = x => String(x).padStart(2, '0');
-const tpe = (t, sec) => { const d = new Date(t + (window.appTz ? window.appTz.off(t) : 8 * 3600000)); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + (sec ? ':' + p2(d.getUTCSeconds()) : ''); };
-const tzn = () => (window.appTz ? window.appTz.name() : '台北');
-const usd = v => { const a = Math.abs(v); return a >= 1e8 ? (a / 1e8).toFixed(2) + ' 億' : (a / 1e4).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' 萬'; };
-const thr = () => +$('wThr').value;
-const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-async function cycle() {
-  const f = window.qWhaleFetch;                        // 登入完成後主程式才會提供
-  if (W.busy || !f) return;
-  W.busy = true; const g = GEN, s = sym();
-  try {
-    const j = await f(s, W.aid);
-    if (g !== GEN) return;                             // 中途換了幣種，這次的結果不要
-    if (j.full) W.trades = j.trades; else if (j.trades.length) W.trades = W.trades.concat(j.trades);
-    Object.assign(W, { aid: j.aid, bk: j.bk, ratio: j.ratio || [], since: j.since, last: j.last, live: j.live, srvErr: j.err || '', gaps: j.gaps || [], ok: true, err: '', at: Date.now() });
-    const cut = Date.now() - KEEP * MIN; W.trades = W.trades.filter(x => x.t >= cut);
-    W.dirty = true;
-  } catch (e) {
-    if (g === GEN) { W.err = e.message || '連線失敗'; if (W.ok === null) W.ok = false; W.dirty = true; }
-  } finally {
-    W.busy = false;
-    W.next = Date.now() + (document.hidden ? 15000 : W.ok === false ? 10000 : 2000);   // 分頁在背景就放慢，省流量
-  }
-}
-
-function render() {
-  const el = $('whaleBody');
-  if (!window.qWhaleFetch) { el.innerHTML = '<div class="wempty">登入後會顯示雲端伺服器收集的大單。</div>'; return; }
-  if (W.ok === null) { el.innerHTML = '<div class="wempty">正在向雲端伺服器讀取…</div>'; return; }
-  if (!W.ok) {
-    el.innerHTML = `<div class="wempty err"><b>讀不到大單資料。</b><br>${escH(W.err)}<br><span class="wsmall">每 10 秒會自動重試。</span></div>`;
-    return;
-  }
-  const T = thr(), list = W.trades.filter(x => x.v >= T);
-  const bigBuy = list.filter(x => !x.sell), bigSell = list.filter(x => x.sell);
-  const sb = bigBuy.reduce((a, x) => a + x.v, 0), ss = bigSell.reduce((a, x) => a + x.v, 0), net = sb - ss;
-  const now = Math.floor(Date.now() / MIN) * MIN, mins = [];
-  for (let k = now - 29 * MIN; k <= now; k += MIN) {
-    let b = 0, s = 0; for (const x of list) if (x.t >= k && x.t < k + MIN) x.sell ? s += x.v : b += x.v;
-    mins.push({ k, b, s });
-  }
-  const mx = Math.max(1, ...mins.map(m => Math.max(m.b, m.s)));
-  let allB = 0, allS = 0; for (const [, b, s] of W.bk) { allB += b; allS += s; }
-  const R = W.ratio[W.ratio.length - 1];
-  const fresh = W.since && Date.now() - W.since < KEEP * MIN;
-  const gaps = W.gaps.filter(g => g[1] - g[0] > 5000).map(g => `${tpe(g[0])}～${tpe(g[1])}`);
-  el.innerHTML = `
-    <div class="wkpi">
-      <div><span>大單買進</span><b class="pos">${usd(sb)}</b><em>${bigBuy.length} 筆</em></div>
-      <div><span>大單賣出</span><b class="neg">${usd(ss)}</b><em>${bigSell.length} 筆</em></div>
-      <div><span>大單淨額</span><b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${usd(net)}</b><em>${net >= 0 ? '買方較強' : '賣方較強'}</em></div>
-    </div>
-    <div class="wcap">近 30 分鐘每分鐘大單（綠色買進在上、紅色賣出在下，單位美元）</div>
-    <div class="wbars">${mins.map(m => `<div class="wb" title="${tpe(m.k)}　買 ${usd(m.b)}　賣 ${usd(m.s)}"><div class="wup" style="height:${(m.b / mx * 50).toFixed(1)}%"></div><div class="wdn" style="height:${(m.s / mx * 50).toFixed(1)}%"></div></div>`).join('')}</div>
-    <div class="wbx"><span>${tpe(mins[0].k)}</span><span>${tpe(now)}</span></div>
-    ${R ? `<div class="wratio"><div class="wrh"><span>大戶多空比（持倉，幣安前 20% 帳戶）</span><b>${R.r.toFixed(2)}</b></div>
-      <div class="wrbar"><div style="width:${(R.L * 100).toFixed(1)}%">多 ${(R.L * 100).toFixed(1)}%</div><div style="width:${(R.S * 100).toFixed(1)}%">空 ${(R.S * 100).toFixed(1)}%</div></div>
-      <div class="wsmall">每 5 分鐘一筆，最新為 ${tpe(R.t)}。近一小時：${W.ratio.map(x => x.r.toFixed(2)).join(' → ')}</div></div>` : ''}
-    <div class="wsmall">全市場主動成交（近 ${Math.min(KEEP, W.bk.length)} 分鐘）：主動買 ${usd(allB)}、主動賣 ${usd(allS)}。${fresh ? `伺服器從 ${tpe(W.since)} 開始收集這個幣，還不滿 1 小時。` : ''}${gaps.length ? `${gaps.join('、')} 伺服器和幣安的連線中斷過，這段沒有資料。` : ''}</div>
-    <div class="wcap">大單明細（${tzn()}時間，最新在上）</div>
-    <div class="wlist">${list.length ? list.slice().reverse().slice(0, 150).map(x => `<div class="wr"><span class="wt">${tpe(x.t, true)}</span><span class="chip ${x.sell ? 'short' : 'long'}">${x.sell ? '主動賣' : '主動買'}</span><span class="wp">${x.p.toLocaleString('en-US', { maximumFractionDigits: x.p >= 1000 ? 1 : x.p >= 1 ? 3 : 6 })}</span><span class="wq">${x.q >= 1000 ? Math.round(x.q).toLocaleString() : x.q.toFixed(3)} ${sym().replace('USDT', '')}</span><b class="${x.sell ? 'neg' : 'pos'}">${usd(x.v)}</b></div>`).join('') : '<div class="wempty">這段時間還沒有超過門檻的大單。</div>'}</div>`;
-}
-function tick() {
-  const s = $('wStat'); if (!s) return;
-  if (!window.qWhaleFetch) { s.textContent = '等待登入'; return; }
-  if (W.ok === null) { s.textContent = '讀取中…'; return; }
-  if (W.ok === false && !W.at) { s.textContent = '讀不到雲端伺服器'; return; }
-  const stale = Date.now() - W.at > 20000;
-  s.innerHTML = stale
-    ? `連不到雲端伺服器，顯示的是 ${tpe(W.at, true)} 的資料，會自動重試${W.err ? `（${escH(W.err)}）` : ''}`
-    : W.live
-      ? `<span class="wlive"></span>雲端伺服器即時收集中，每 2 秒更新。幣安 ${sym()} 永續合約，最新成交 ${W.last ? tpe(W.last, true) : '—'}（${tzn()}）`
-      : `伺服器正在重新連線幣安${W.srvErr ? `（${escH(W.srvErr)}）` : ''}，連上後會繼續收集`;
-}
-function reset() {
-  GEN++;
-  Object.assign(W, { ok: null, err: '', aid: 0, trades: [], bk: [], ratio: [], since: 0, last: 0, live: false, srvErr: '', gaps: [], at: 0, next: 0 });
-  render(); tick();
-}
-$('wThr').onchange = render;
-window.addEventListener('tzchange', () => { render(); tick(); });
-window.addEventListener('symbolchange', reset);
-window.addEventListener('whaleready', () => { W.next = 0; cycle(); });
-render(); tick();
-setInterval(() => {
-  if (Date.now() >= W.next && !W.busy) cycle();
-  if (W.dirty) { W.dirty = false; render(); }
-  tick();
-}, 1000);
-})();
-
-</script>
 <script>
 (() => {
 'use strict';
@@ -4838,7 +4734,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 const COINS = [['BTCUSDT', 'BTC 比特幣'], ['ETHUSDT', 'ETH 以太坊'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE'],
   ['ADAUSDT', 'ADA'], ['AVAXUSDT', 'AVAX'], ['LINKUSDT', 'LINK'], ['SUIUSDT', 'SUI'], ['LTCUSDT', 'LTC'], ['TRXUSDT', 'TRX'], ['HYPEUSDT', 'HYPE']];
 // 兩個幣種選單：首頁鯨魚大單旁一個、「📈 歷史走勢」畫線區一個，選的是同一個幣
-const COIN_UI = [['coinSel', 'coinCustom', 'coinGo'], ['coinSel2', 'coinCustom2', 'coinGo2']];
+const COIN_UI = [['coinSel2', 'coinCustom2', 'coinGo2']];   // 🐋 幣安鯨魚大單已移除，首頁那個幣種選單也拿掉了，只留「歷史走勢」的
 COIN_UI.forEach(([s]) => { $(s).innerHTML = COINS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('') + '<option value="__custom">其他（自己輸入）…</option>'; });
 function syncCoinUI(busy) {
   const v = COINS.some(c => c[0] === SYM) ? SYM : '__custom', custom = v === '__custom';
@@ -4952,7 +4848,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-27d';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30c';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -5707,12 +5603,12 @@ var MN_PAGE = '';
 const MN_ITEMS = [                                    // [代號, 圖示, 名稱, 頁面元素, 顏色, 分類]
   ['pos', '💼', '持倉', 'qBx', '#d4af37', '交易'], ['tool', '🗡', '特級咒具', 'mnpTool', '#ef4444', '交易'], ['xent', '🔔', '額外進場', 'mnpXent', '#a78bfa', '交易'], ['srx', '🔮', '仙人指路', 'mnpSrx', '#c084fc', '交易'], ['cards', '📡', '訊號卡片', 'qSidePanel', '#22d3ee', '交易'],
   ['stats', '🎯', '成功率', 'mnpStats', '#34d399', '數據'], ['eq', '📈', '資金曲線', 'mnpEq', '#60a5fa', '數據'], ['flow', '💵', '資金進出紀錄', 'mnpFlow', '#4ade80', '數據'], ['hist', '📋', '歷史紀錄', 'qTabPanel', '#fbbf24', '數據'], ['bt', '📊', '回測數據', 'qBtHost', '#2dd4bf', '數據'],
-  ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['ultron', '🤖', 'Ultron AI', 'mnpUltron', '#ef4444', '市場'], ['radar', '🧩', '型態雷達', 'mnpRadar', '#22d3ee', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'], ['whale', '🐋', '幣安鯨魚大單', 'whalePanel', '#38bdf8', '市場'],
-  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['aihub', '🤖', 'AI聚集地', 'mnpAihub', '#4f8df5', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
+  ['kline', '🕯', 'K 線圖', 'mnpKline', '#f59e0b', '市場'], ['heat', '🔥', '熱力圖', 'qHeatHost', '#fb923c', '市場'], ['pat', '📉', '歷史走勢', '', '#a78bfa', '市場'], ['ultron', '🤖', 'Ultron AI', 'mnpUltron', '#ef4444', '市場'], ['radar', '🧩', '型態雷達', 'mnpRadar', '#22d3ee', '市場'], ['gold', '🥇', '黃金策略', 'mnpGold', '#f5c451', '市場'], ['news', '📰', '加密新聞', 'newsPanel', '#f472b6', '市場'],
+  ['bill', SPONLY ? '🎟' : '💳', SPONLY ? '審核註冊' : '方案與繳費', 'mnpBill', '#34d399', '其他'], ['uprofit', '💹', '用戶盈利狀態', 'mnpUprofit', '#f5c451', '其他'], ['setup', '🎬', '註冊與設定資金', 'mnpSetup', '#d4af37', '其他'], ['msg', '📨', '發送訊息', 'mnpMsg', '#f0abfc', '其他'], ['set', '👤', '設定', 'mnpSet', '#7aa2ff', '其他'], ['guide', '📖', '使用說明', '', '#94a3b8', '其他']].filter(x => !(SPONLY && x[0] === 'cards'));   // 🗡 特級專用版：沒有 CVD 訊號卡片
 const MN_HIDE = ['kline', 'heat', 'ultron'];   // 🤖 Ultron AI（2026-12-26）：搬進 🧩 型態雷達中間紅色機器人的核心，選單不再列出                  // 🙈 擁有者要求拿掉（2026-12-19）：🕯 K 線圖、🔥 熱力圖不放在選單和說明裡。程式還留著：AI聚集地 看圖表（chart 工具）會在背景用 K 線圖拍圖
 const MN_NOLIST = ['tool'];                         // 🗡 特級咒具（2026-12-26）：選單不列出，從首頁標語的「特級交易」打開（頁面還在）
 const MN_VIS = () => MN_ITEMS.filter(x => !MN_HIDE.includes(x[0]) && !MN_NOLIST.includes(x[0]));
-const MN_OWNER = ['msg', 'bt'];                       // 📨 發送訊息、📊 回測數據：只有擁有者看得到（🤖 AI聚集地改成每位登入者都能用、各自私人聊天室）
+const MN_OWNER = ['msg', 'bt', 'gold'];               // 📨 發送訊息、📊 回測數據、🥇 黃金策略：只有擁有者看得到
 /* ---------- 🗡 特級咒具：上鎖（擁有者或輸入密碼的人才能用）；一個幣一張卡片；設定收在「⚙ 設定」裡 ---------- */
 const TL = { d: null, timer: null, hf: 'all', hn: 60, q: '', ex: false };   // q／ex：特級咒具查詢的幣種（ex＝點標籤，只看完全一樣的幣）
 const TL_PN = { h4: { hn: '4H', ln: '15M', nm: '4H→15M', hms: 4 * 3600000 }, h1: { hn: '1H', ln: '5M', nm: '1H→5M', hms: 3600000 } };
@@ -10589,22 +10485,6 @@ async function srxChartLoad(tf) {
     $('srxChMsg').hidden = true;
   } catch (e) { $('srxChMsg').textContent = e.message; $('srxChMsg').hidden = false; if (SRXCH.se) { try { SRXCH.se.setData([]); SRXCH.se.setMarkers([]); } catch (x) {} } }
 }
-/* 🤖 AI聚集地：把我的持倉整理成文字，透過 postMessage 給 iframe 裡的 AI 看 */
-function aihubTradeSummary() {
-  const open = (SRVLT.trades || []).filter(t => t.status === 'open');
-  const eq = SRVLT.acctEq, day = SRVLT.day, tz = (typeof tzName === 'function') ? tzName() : '台北';
-  const price = p => (Number.isFinite(p) && p > 0) ? (typeof fpx === 'function' ? fpx(p) : String(p)) : '—';
-  const head = `【我在 QEVRAX 的持倉｜${tz}】` + (Number.isFinite(eq) ? `帳戶權益約 ${(+eq).toFixed(2)}U，` : '') + (Number.isFinite(day) ? `今日已實現 ${day >= 0 ? '+' : ''}${(+day).toFixed(2)}U，` : '') + `目前 ${open.length} 筆持倉。`;
-  if (!open.length) return head + '（沒有持有中的單）';
-  const srcName = t => t.src === 'tool' ? '特級咒具' : t.src === 'srx' ? '仙人指路' : '一般';
-  const lines = open.map(t => {
-    const qty = t.qty0 || t.qty || 0, lev = t.lev || 0;
-    const margin = (t.entry > 0 && qty > 0 && lev > 0) ? t.entry * qty / lev : (t.m0 || 0);
-    const up = t.upnl || 0, roe = margin > 0 ? up / margin * 100 : 0;
-    return `・${esc(t.sym || '')} ${t.dir > 0 ? '做多' : '做空'}（${srcName(t)}）進場 ${price(t.entry)} 現價 ${price(t.cur)} 浮動 ${roe >= 0 ? '+' : ''}${roe.toFixed(1)}%（${up >= 0 ? '+' : ''}${up.toFixed(2)}U）保證金 ${margin.toFixed(2)}U・${lev}x${t.pSl ? `、止損 ${price(t.pSl)}` : ''}`;
-  });
-  return head + '\n' + lines.join('\n');
-}
 /* ---------- 🤖 Ultron AI：Kronos（K 線預測模型）每 15 分鐘預測市值前 15 大主流幣＋黃金（GitHub Actions 跑，結果在 ultron-data 分支）。只是參考，不影響自動下單 ---------- */
 const ULT = { d: null, at: 0, err: '', busy: null, view: (() => { try { return localStorage.getItem('ultView') || 'reactor'; } catch (e) { return 'reactor'; } })(), tf: (() => { try { return localStorage.getItem('ultTf') || '15m'; } catch (e) { return '15m'; } })() };
 const ULT_TF = { '5m': ['5 分鐘線', '未來 1 小時', '每 15 分鐘'], '15m': ['15 分鐘線', '未來 4 小時', '每 15 分鐘'], '30m': ['30 分鐘線', '未來 8 小時', '每 30 分鐘'], '1h': ['1 小時線', '未來 24 小時', '每小時'], '4h': ['4 小時線', '未來 2 天', '每 4 小時'] };
@@ -11396,237 +11276,89 @@ document.addEventListener('click', e => {               // 戰情室標語的「
   const go = e.target.closest && e.target.closest('.wxsp[data-go]'); if (go) { e.preventDefault(); mnOpen(go.dataset.go); }   // 特級交易 → 🗡 特級咒具；Ultron AI → 🧩 型態雷達
 });
 window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron' && !$('ultLock')) ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
-async function aihubUltron(a) {                        // 給 AI 看的文字版
-  const d = await ultGet(); const S = d.s || {}, want = String(a || '').toUpperCase().replace(/[^A-Z]/g, '');
-  const keys = Object.keys(S).filter(k => want ? (k === want || k === want + 'USDT' || (want === 'GOLD' || want === 'XAU') && k === 'XAUUSDT') : k === 'BTCUSDT' || k === 'ETHUSDT');   // 沒指定幣：只給 BTC、ETH（全部太長），要別的幣用 [[ultron SOL]]
-  const line = (k, tf) => { const r = S[k][tf]; if (!r) return `  ${ULT_TF[tf][0]}：還沒有預測`; return `  ${ULT_TF[tf][0]}（${ULT_TF[tf][1]}，${ultAgo(r.at || r.t)}算的）：算的時候 ${fpx(r.last)} → 預測 ${fpx(r.end)}（${ultPct(r.chg)}），${Math.round(r.up * 100)}% 的模擬走勢往上；10%～90% 範圍 ${fpx(r.p10)}～${fpx(r.p90)}；期間最高 ${fpx(r.hi)}、最低 ${fpx(r.lo)}`; };
-  const sc = tf => { const a = ((d.score || {})[tf] || {}).all; return a ? `${ULT_TF[tf][0]} 方向猜對 ${Math.round(a.hit * 100)}%（${a.n} 次）` : `${ULT_TF[tf][0]} 還沒有足夠的到期紀錄`; };
-  return `【Ultron AI｜Kronos K 線預測模型，預測市值前 15 大主流幣＋黃金，上次更新 ${d.updated ? ultAgo(d.updated) : '—'}】只是統計模型的參考，方向命中率不高時不要太相信。\n最近 7 天：${Object.keys(ULT_TF).map(sc).join('；')}\n`
-    + `目前有預測的幣：${Object.keys(S).map(ultSym).join('、')}\n`
-    + (keys.length ? keys.map(k => `${ultSym(k)}：\n${Object.keys(ULT_TF).map(tf => line(k, tf)).join('\n')}`).join('\n') : `沒有 ${want} 的預測（只有 ${Object.keys(S).map(ultSym).join('、')}）`);
+/* 🥇 黃金策略頁面（擁有者＋密碼；每 1.5 秒更新即時價、設定、持倉、勝率） */
+const GLD = { d: null, timer: 0 };
+const gldF = n => Number.isFinite(+n) ? (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+async function goldOpen() {
+  const host = $('mnpGold'); host.innerHTML = '<p class="tlsub">載入中…</p>';
+  let lk; try { lk = await srvFetch('/api/gold', { op: 'lockstatus' }); } catch (e) { host.innerHTML = `<p class="tlsub">${esc(e.message)}</p>`; return; }
+  if (lk.on && lk.hasPw && !lk.unlocked) return goldLockUI(host, false);
+  if (lk.on && !lk.hasPw) return goldLockUI(host, true);
+  goldTick();
 }
-async function aihubMarketSummary() {   // 🌐 市場概況：直接抓幣安合約公開資料（跟熱力圖開不開沒關係）
-  try {
-    const bURL = 'https://fapi.binance.com/fapi/v1', sig = AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
-    const [tk, fd] = await Promise.all([
-      fetch(bURL + '/ticker/24hr', { signal: sig }).then(r => r.json()),
-      fetch(bURL + '/premiumIndex', { signal: sig }).then(r => r.json()).catch(() => [])
-    ]);
-    const U = (Array.isArray(tk) ? tk : []).filter(t => t.symbol.endsWith('USDT') && +t.quoteVolume > 1e7);
-    if (!U.length) throw new Error('no data');
-    const pc = t => +t.priceChangePercent, lp = t => +t.lastPrice;
-    const num = n => n >= 1000 ? Math.round(n).toLocaleString('en-US') : n >= 1 ? n.toFixed(2) : (+n).toPrecision(4);
-    const sc = t => `${t.symbol.replace('USDT', '')} ${pc(t) >= 0 ? '+' : ''}${pc(t).toFixed(1)}%`;
-    const sorted = [...U].sort((a, b) => pc(b) - pc(a));
-    const btc = U.find(t => t.symbol === 'BTCUSDT'), eth = U.find(t => t.symbol === 'ETHUSDT');
-    const fund = (Array.isArray(fd) ? fd : []).filter(f => f.symbol && f.symbol.endsWith('USDT') && Number.isFinite(+f.lastFundingRate));
-    const fs = [...fund].sort((a, b) => +b.lastFundingRate - +a.lastFundingRate);
-    const ff = f => `${f.symbol.replace('USDT', '')} ${(+f.lastFundingRate * 100).toFixed(3)}%`;
-    let out = `【市場概況｜幣安合約・24h｜${new Date().toLocaleString('zh-TW', { hour12: false })}】`;
-    if (btc) out += `\nBTC ${num(lp(btc))}（${pc(btc) >= 0 ? '+' : ''}${pc(btc).toFixed(1)}%）` + (eth ? `　ETH ${num(lp(eth))}（${pc(eth) >= 0 ? '+' : ''}${pc(eth).toFixed(1)}%）` : '');
-    out += `\n漲幅前五：${sorted.slice(0, 5).map(sc).join('、')}`;
-    out += `\n跌幅前五：${sorted.slice(-5).reverse().map(sc).join('、')}`;
-    if (fs.length) out += `\n資金費率最高（偏多擁擠）：${fs.slice(0, 3).map(ff).join('、')}\n資金費率最低（偏空擁擠）：${fs.slice(-3).reverse().map(ff).join('、')}`;
-    return out;
-  } catch (e) { return '（拿不到市場概況：可能暫時連不到幣安，稍後再試）'; }
+function goldLockUI(host, setMode) {
+  host.innerHTML = `<div class="gdlock"><h2>🥇 黃金策略</h2><p class="gdmut">${setMode ? '第一次使用：先設定一組解鎖密碼（至少 4 個字）' : '輸入密碼解鎖'}</p>
+    <input id="gdPw" type="password" placeholder="${setMode ? '設定密碼' : '密碼'}" autocomplete="off">
+    <button class="btn primary" id="gdGo">${setMode ? '設定並進入' : '解鎖'}</button><p class="mnmsg" id="gdLkMsg" role="status"></p></div>`;
+  const go = async () => { try { await srvFetch('/api/gold', setMode ? { op: 'setpw', pw: $('gdPw').value, on: true } : { op: 'unlock', pw: $('gdPw').value }); goldTick(); } catch (e) { $('gdLkMsg').className = 'mnmsg bad'; $('gdLkMsg').textContent = e.message; } };
+  $('gdGo').onclick = go; $('gdPw').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('gdPw') && $('gdPw').focus(), 50);
 }
-function aihubNewsSummary() {   // 📰 加密新聞＋幣安鯨魚大單
-  let out = '';
-  try {
-    const src = (typeof ITEMS !== 'undefined' && ITEMS.length) ? ITEMS : (typeof SNAP !== 'undefined' ? SNAP : []);
-    const ns = src.slice(0, 8).map(n => `・[${n.tag || '新聞'}] ${n.t}${n.src ? `（${n.src}）` : ''}`);
-    out += '【加密新聞（最近）】\n' + (ns.length ? ns.join('\n') : '（暫時沒有新聞資料，請在 QEVRAX 打開一次「加密新聞」）');
-  } catch (e) { out += '【加密新聞】（拿不到）'; }
-  try {
-    if (typeof W !== 'undefined' && Array.isArray(W.trades) && W.trades.length) {
-      const cut = Date.now() - 30 * 60000, recent = W.trades.filter(x => x.t >= cut);
-      let buy = 0, sell = 0; recent.forEach(x => x.sell ? sell += x.v : buy += x.v);
-      const net = buy - sell, fmtU = v => v >= 1e8 ? (v / 1e8).toFixed(2) + '億' : (v / 1e4).toFixed(0) + '萬';
-      const big = [...recent].sort((a, b) => b.v - a.v).slice(0, 5).map(x => `${x.sym ? String(x.sym).replace(/USDT$/, '') + ' ' : ''}${x.sell ? '賣' : '買'} ${fmtU(x.v)}U`);
-      out += `\n\n【幣安鯨魚大單（近30分）】\n大單買進 ${fmtU(buy)}U、大單賣出 ${fmtU(sell)}U、淨額 ${net >= 0 ? '+' : '−'}${fmtU(Math.abs(net))}U（${net >= 0 ? '買方較強' : '賣方較強'}）`;
-      if (big.length) out += `\n最大幾筆：${big.join('、')}`;
-    } else {
-      out += '\n\n【幣安鯨魚大單】（請先在 QEVRAX 打開一次「幣安鯨魚大單」頁面讓資料載入）';
-    }
-  } catch (e) {}
-  return out;
+async function goldTick() {
+  if (MN_PAGE !== 'gold') return;
+  try { GLD.d = await srvFetch('/api/gold', { op: 'status' }); goldRender(); }
+  catch (e) { if (e.message && /解鎖/.test(e.message)) return goldOpen(); if ($('mnpGold')) $('mnpGold').innerHTML = `<p class="tlsub">${esc(e.message)}</p>`; }
+  clearTimeout(GLD.timer); if (MN_PAGE === 'gold') GLD.timer = setTimeout(goldTick, 1500);
 }
-async function aihubChart(sym, tf0) {   // 📈 把「🕯 K 線圖」（含自己畫的線、指標）拍成圖片＋整理成文字給 AI 看；sym／tf0：AI 指定要看哪個幣、哪個週期（不給＝K 線圖目前開的）
-  let lk = { on: false }; try { lk = await srvFetch('/api/chartlock', { op: 'status' }); } catch (e) {}
-  if (lk.on && !OWN() && sessionStorage.getItem('klUnlocked') !== '1') return { err: 'K 線圖目前鎖住了，先到「🕯 K 線圖」輸入密碼解鎖一次再試' };
-  const pg = $('mnpKline'), wr = pg.closest('.mnpage') || pg, off = MN_PAGE !== 'kline', css = wr.style.cssText, hid = wr.hidden, hid2 = pg.hidden;
-  if (off) { wr.hidden = false; pg.hidden = false; wr.style.cssText = 'position:fixed;left:-30000px;top:0;width:1100px;height:680px;max-width:none;display:flex;flex-direction:column;visibility:visible;pointer-events:none'; }   // K 線圖沒開著：在畫面外面偷偷畫一張
-  const klEl = () => pg.querySelector('.kl'), prev = [KL.sym, KL.tf];
-  const raw = String(sym || ''); sym = raw.toUpperCase().replace(/\.P$|PERP$/, '').replace(/[^A-Z0-9]/g, '');   // AI 寫的幣種整理成幣安合約代號：XAUUSD／GOLD／黃金 → XAUUSDT、BTCUSD → BTCUSDT、ETH → ETHUSDT
-  if (/^(XAU|GOLD|XAUUSD)$/.test(sym) || /黃金/.test(raw)) sym = 'XAUUSDT'; else if (/^(XAG|SILVER|XAGUSD)$/.test(sym) || /白銀/.test(raw)) sym = 'XAGUSDT';
-  else if (sym && /USD$/.test(sym)) sym += 'T'; else if (sym && !/(USDT|USDC)$/.test(sym)) sym += 'USDT';
-  const tfx = KL_TF.find(x => x[0] === String(tf0 || '').trim() || x[1] === String(tf0 || '').trim()), want = [sym || KL.sym, tfx ? tfx[0] : KL.tf], swap = want[0] !== KL.sym || want[1] !== KL.tf;
-  try {
-    if (!KL.open || !KL.ch) { if (swap && off) { KL.sym = want[0]; KL.tf = want[1]; } await klInit(); }
-    if (KL.sym !== want[0] || KL.tf !== want[1]) klSet(want[0], want[1], true);
-    if (off && klEl()) klEl().style.height = '660px';
-    for (let i = 0; i < 60 && !(KL.data.length && KL.want === KL.sym + KL.tf && !$('klSt').textContent) && !/失敗/.test($('klSt').textContent); i++) await sleep(200);
-    if (!KL.data.length || /失敗/.test($('klSt').textContent) || KL.want !== KL.sym + KL.tf) return { err: `K 線讀不到（${KL.sym} ${KL.tf}）：` + ($('klSt').textContent || '逾時') + '。幣種要是幣安 USDT 永續合約有的' };
-    await sleep(800);                                    // 等圖表、指標、自己畫的線重畫完
-    const tf = (KL_TF.find(x => x[0] === KL.tf) || [])[1] || KL.tf, title = `${KL.sym}・${tf}`;
-    let img = '';
-    try {                                                // 把圖表區裡所有畫布（背景、K 線、指標、繪圖）疊成一張圖
-      const box = $('klChart').closest('.klbox') || $('klChart').parentElement, R = box.getBoundingClientRect();
-      if (R.width > 50 && R.height > 50) {
-        const sc = Math.min(1.5, 1600 / R.width), cv = document.createElement('canvas'); cv.width = Math.round(R.width * sc); cv.height = Math.round(R.height * sc);
-        const g = cv.getContext('2d'); g.fillStyle = klTheme().bg; g.fillRect(0, 0, cv.width, cv.height);
-        for (const c of box.querySelectorAll('canvas')) { const r = c.getBoundingClientRect(); if (!c.width || !c.height || r.width < 2 || r.height < 2 || getComputedStyle(c).visibility === 'hidden') continue; g.drawImage(c, (r.left - R.left) * sc, (r.top - R.top) * sc, r.width * sc, r.height * sc); }
-        g.font = `bold ${Math.round(15 * sc)}px sans-serif`; g.fillStyle = klDark() ? 'rgba(209,212,220,.85)' : 'rgba(19,23,34,.85)'; g.fillText(`${title}（幣安合約，台北時間）`, 10 * sc, 22 * sc);
-        img = cv.toDataURL('image/jpeg', 0.85);
-      }
-    } catch (e) {}
-    const D = KL.data, V = KL.ch.timeScale().getVisibleLogicalRange(), a = V ? Math.max(0, Math.floor(V.from)) : Math.max(0, D.length - 150), b = V ? Math.min(D.length - 1, Math.ceil(V.to)) : D.length - 1;
-    const vis = D.slice(a, b + 1), hi = Math.max(...vis.map(x => x.high)), lo = Math.min(...vis.map(x => x.low)), L = D[D.length - 1];
-    const tt = t => { const d = new Date(t * 1000 + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-    const vf = v => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : (+v).toFixed(2);
-    const ind = KI.list.filter(x => x.on && KI_DEF[x.id]).map(x => KI_DEF[x.id].n + (KI.res && KI.res[x.id] && KI.res[x.id].note ? `（${KI.res[x.id].note}）` : ''));
-    const drw = (KD.list || []).filter(x => KD_TOOLS[x.type]).slice(-30).map(x => `${KD_TOOLS[x.type][0]}${x.text ? `「${String(x.text).slice(0, 40)}」` : ''}：` + (x.pts || []).map(q => `${q.t ? tt(q.t) + ' ' : ''}${klFmt(q.p)}`).join(' → '));
-    const text = [`【K 線圖｜${title}｜幣安 USDT 永續｜台北時間 ${tt(Date.now() / 1000)}】` + (img ? '（另外附了一張這個圖表的截圖）' : ''),
-      `最新價 ${klFmt(L.close)}；畫面上 ${vis.length} 根 K 棒（${tt(vis[0].time)}～${tt(L.time)}），最高 ${klFmt(hi)}、最低 ${klFmt(lo)}`,
-      `開著的指標：${ind.length ? ind.join('、') : '沒有'}`,
-      `我自己畫的線（${drw.length} 個）：${drw.length ? '\n' + drw.map(x => '・' + x).join('\n') : '沒有'}`,
-      `最近 ${Math.min(30, D.length)} 根 K 線（時間, 開, 高, 低, 收, 量；舊→新）：`, ...D.slice(-30).map(x => `${tt(x.time)}, ${klFmt(x.open)}, ${klFmt(x.high)}, ${klFmt(x.low)}, ${klFmt(x.close)}, ${vf(x.vol)}`)].join('\n');
-    return { title, text, img };
-  } finally {
-    if (off) { if (klEl()) klEl().style.height = ''; wr.style.cssText = css; if (MN_PAGE !== 'kline') { wr.hidden = hid; pg.hidden = hid2; klClose(); if (swap) { KL.sym = prev[0]; KL.tf = prev[1]; LS.set('klSym', prev[0]); LS.set('klTf', prev[1]); } } }   // AI 看別的幣：看完把使用者自己的 K 線圖設定改回來
-  }
-}
-/* 🔎 AI聚集地的 AI 可以自己來查 QEVRAX 的資料（AI 回覆 [[工具 參數]]，AI聚集地透過 postMessage 問這裡） */
-function aiJ(o, max = 6000) {                           // 給 AI 看的 JSON：去掉金鑰類欄位、時間戳換成台北時間、陣列只留前面幾筆、太長就截斷
-  const bad = /key|secret|webhook|token|pw|pass|hash|salt|mail|phone|cookie|sess|uid/i;
-  const tt = ms => { const d = new Date(ms + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-  const f = (v, d) => {
-    if (v == null || typeof v === 'boolean') return v;
-    if (typeof v === 'number') return v > 1.5e12 && v < 2.5e12 ? tt(v) : Number.isInteger(v) ? v : +v.toPrecision(6);
-    if (typeof v === 'string') return v.length > 200 ? v.slice(0, 200) + '…' : v;
-    if (typeof v !== 'object' || d > 5) return '…';
-    if (Array.isArray(v)) return v.slice(0, 15).map(x => f(x, d + 1)).concat(v.length > 15 ? [`…另外 ${v.length - 15} 筆`] : []);
-    const o2 = {}; for (const [k, x] of Object.entries(v)) if (!bad.test(k) && typeof x !== 'function') o2[k] = f(x, d + 1); return o2;
-  };
-  const s = JSON.stringify(f(o, 0)); return s.length > max ? s.slice(0, max) + '…（太長，後面截掉了）' : s;
-}
-const AIHUB_GUIDE = () => `QEVRAX 是一套加密貨幣合約（Bitunix 實盤／模擬盤）自動交易系統，伺服器 24 小時掃描、自動下單、發 Discord 通知。選單頁面：
-` + MN_VIS().filter(x => !MN_OWNER.includes(x[0]) || OWN()).map(x => `・${x[1]} ${x[2]}（${x[5]}）`).join('\n') + `
-重點功能：
-・一般訊號（CVD 訊號卡片）：掃描器找到的進場訊號，自動開倉，浮盈到達成功線後鎖利、浮虧到失敗線止損、最長持有時間到期平倉。
-・🗡 特級咒具：4H→15M、1H→5M 的高勝率進場，自己的出場規則（到 1:1 先平一部分、剩下套保跟）。
-・🔮 仙人指路：18D→日、日→3H 兩種模式，止損用 K8 影線（或 0.6），到 2.5R 止損移到開倉價（保本），5R 出 50%、6R 出 30%、8R 出 20%，18D 出現反向吞噬全出；跟 BTC 走勢相似度 30% 以上不下單。
-・🔔 額外進場：其他來源的訊號。
-・📈 資金曲線、🎯 成功率、📋 歷史紀錄、💵 資金進出紀錄：績效統計。
-・🤖 Ultron AI：Kronos K 線預測模型，預測市值前 15 大主流幣＋黃金的 5 分鐘線（未來 1 小時）、15 分鐘線（未來 4 小時）、30 分鐘線（未來 8 小時）、1 小時線（未來 24 小時）、4 小時線（未來 2 天）走勢（附命中率），只是參考。
-・🧩 型態雷達：三個機器人接力看前 10 大幣的 5m／15m／30m／60m／240m 型態（XABCD、賽福、頭肩、ABCD、三角形、三驅動、艾略特 5 種）：① 偵測型態只差最後一點時說「可能出現」→ Ultron AI 說同一個週期的預測 → ③ 驗證有沒有形成、達標，累積勝率和形成後跑了幾 %。只顯示、不下單。
-・📰 加密新聞、🐋 幣安鯨魚大單：市場資訊。
-・（🕯 K 線圖、🔥 熱力圖已經從選單拿掉；要看圖表用 chart 工具，系統會在背景畫圖給你）
-・📅 經濟數據：美國重要數據公布前後會暫停開單，公布後判斷利多／利空。`;
-async function aihubTool(name, args) {                  // 回傳 { text, img?, err? }
-  const A = String(args || '').trim().split(/\s+/).filter(Boolean), now = Date.now();
-  const aiT = ms => { if (!(ms > 0)) return '—'; const d = new Date(ms + 8 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
-  const net = t => (t.realized || 0) - Math.abs(t.fee || 0) + (t.funding || 0), srcN = t => t.src === 'tool' ? '特級咒具' : t.src === 'srx' ? '仙人指路' : t.src === 'xent' ? '額外進場' : '一般';
-  switch (name) {
-    case 'guide': return { text: AIHUB_GUIDE() };
-    case 'positions': {
-      const B = SRVBX || {}, ex = (B.pos || []).map(p => `・${p.sym}${/^(XAU|PAXG)/.test(p.sym) ? '（黃金）' : /^XAG/.test(p.sym) ? '（白銀）' : ''} ${p.dir > 0 ? '多' : '空'} ${p.lev}x 數量 ${p.qty} 均價 ${p.entry} 現價 ${p.px || '—'} 浮盈 ${(+p.upnl || 0).toFixed(2)}U 保證金 ${(+p.margin || 0).toFixed(2)}U 強平 ${p.liq}${p.bot ? '（機器人開的）' : '（手動開的）'}`);
-      const src = !B.set ? '（這個帳號還沒設定 Bitunix API，讀不到交易所的倉位）' : B.err ? `（讀取 Bitunix 失敗：${B.err}）` : B.at ? `（${Math.max(0, Math.round((now - B.at) / 1000))} 秒前從 Bitunix 讀的）` : '';
-      const simOn = !!(SRV.sim && SRV.sim.on), mode = simOn ? '⚠️ 使用者的網站現在是「模擬盤」模式：下面全部都是模擬帳戶的假倉位，不是他真的 Bitunix 帳戶。他實盤（真的帳戶）上的單，包括手動開的，要他在 QEVRAX 切回「實盤」才查得到。使用者問的單如果這裡沒有，要提醒他這一點，不要直接說他沒有這張單。\n' : '（使用者的網站現在是「實盤」模式，下面是他真的 Bitunix 帳戶）\n';
-      return { text: mode + `【${simOn ? '模擬帳戶' : 'Bitunix 合約帳戶'}上的全部倉位，手動開的也在這裡（${ex.length} 個）】${simOn ? '' : src}\n` + (ex.join('\n') || '（沒有）') + '\n\n' + aihubTradeSummary() + '\n（上面這段是機器人在管理的單；手動單只會出現在「Bitunix 合約帳戶上的全部倉位」）' };
-    }
-    case 'history': {
-      const days = Math.min(90, Math.max(1, +A[0] || 7)), done = (SRVLT.trades || []).filter(t => t.status !== 'open' && (t.exitAt || t.et || 0) >= now - days * 864e5);
-      const by = {}; for (const t of done) { const k = srcN(t), b = by[k] || (by[k] = { n: 0, w: 0, net: 0 }); b.n++; if (net(t) > 0) b.w++; b.net += net(t); }
-      const head = `【最近 ${days} 天平倉 ${done.length} 筆】` + Object.entries(by).map(([k, b]) => `${k}：${b.n} 筆、贏 ${b.w} 筆（勝率 ${(b.w / b.n * 100).toFixed(0)}%）、淨盈虧 ${b.net >= 0 ? '+' : ''}${b.net.toFixed(2)}U`).join('；');
-      const L = done.sort((a, b) => (b.exitAt || 0) - (a.exitAt || 0)).slice(0, 30).map(t => `・${t.sym} ${t.dir > 0 ? '多' : '空'}（${srcN(t)}）進場 ${t.entry} 開 ${aiT(t.et)} 平 ${aiT(t.exitAt)} 淨 ${net(t) >= 0 ? '+' : ''}${net(t).toFixed(2)}U 原因 ${t.reason || '—'}`);
-      return { text: head + '\n' + (L.join('\n') || '（這段時間沒有平倉）') };
-    }
-    case 'account': {
-      let fl = null; try { fl = await srvFetch('/api/flow', { op: 'get' }); } catch (e) {}
-      const B = SRVBX || {};
-      return { text: `【帳戶】今日已實現 ${(+SRVLT.day || 0).toFixed(2)}U；交易所帳戶：${aiJ(B.acct || null, 800)}；自動交易設定：${aiJ(SRVLT.cfg || null, 2500)}\n【資金進出（今天、最近紀錄）】${fl ? aiJ({ today: fl.today, list: (fl.list || []).slice(0, 10) }, 2000) : '（拿不到）'}` };
-    }
-    case 'srx': { const d = await srvFetch('/api/srx', { op: 'get' }); if (d.locked) return { text: '仙人指路還沒解鎖（要先在「🔮 仙人指路」輸入密碼），看不到資料。' };
-      return { text: '【仙人指路】' + aiJ({ 設定: d.cfg, 持倉: d.open, 等待進場: d.waits, 實盤交易: (d.trades || []).slice(0, 20), 兩種止損比較: d.cmp, 訊號歷史: (d.hist || []).slice(0, 20) }, 9000) }; }
-    case 'tool': return { text: '【特級咒具】' + aiJ(await srvFetch('/api/tool', { op: 'get' }), 8000) };
-    case 'xent': return { text: '【額外進場】' + aiJ(await srvFetch('/api/xent', { op: 'get' }), 6000) };
-    case 'signals': return { text: `【BTC 方向】${aiJ(WAR.btc || null, 600)}\n【最近訊號卡片】` + aiJ((Q.cards || []).slice(0, 20), 7000) };
-    case 'eco': return { text: '【經濟數據】' + (SRVECO ? aiJ(SRVECO, 5000) : '（伺服器還沒給經濟數據）') };
-    case 'market': return { text: await aihubMarketSummary() };
-    case 'news': return { text: aihubNewsSummary() };
-    case 'ultron': {                                    // 🔓 Ultron AI 開放給所有用戶，不再檢查密碼鎖
-      return { text: await aihubUltron(A[0]) }; }
-    case 'chart': { const r = await aihubChart(A[0], A[1]); return r.err ? { err: r.err } : { text: r.text, img: r.img, title: r.title }; }
-  }
-  return { err: '沒有這個工具：' + name };
-}
-window.addEventListener('message', async e => {
-  if (e.origin !== location.origin) return;
-  const d = e.data; if (!d) return;
-  if (d.type === 'aihub-tool') {                        // 🔎 AI 自己來查資料
-    let payload = null; try { payload = await aihubTool(String(d.name || ''), d.args); } catch (err) { payload = { err: err.message || String(err) }; }
-    try { e.source.postMessage({ type: 'aihub-tool-reply', id: d.id, payload }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-owner') { try { e.source.postMessage({ type: 'aihub-owner-reply', id: d.id, payload: { owner: OWN() } }, location.origin); } catch (err) {} return; }
-  if (d.type === 'aihub-sched') { aihubCfgToggle(); return; }
-  if (d.type === 'aihub-chart') {                       // 📈 給 AI 看 K 線圖（截圖＋數據）
-    let payload = null; try { payload = await aihubChart(); } catch (err) { payload = { err: err.message || String(err) }; }
-    try { e.source.postMessage({ type: 'aihub-chart-reply', id: d.id, payload }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-trades') {                      // 📊 給 AI 看我的單：回傳目前登入者自己的持倉
-    try { e.source.postMessage({ type: 'aihub-trades-reply', id: d.id, payload: aihubTradeSummary() }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-market') {                      // 🌐 給 AI 看市場概況（幣安合約漲跌、資金費率）
-    let payload = null; try { payload = await aihubMarketSummary(); } catch (err) {}
-    try { e.source.postMessage({ type: 'aihub-market-reply', id: d.id, payload }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-news') {                        // 📰 給 AI 看新聞＋鯨魚大單
-    let payload = null; try { payload = aihubNewsSummary(); } catch (err) {}
-    try { e.source.postMessage({ type: 'aihub-news-reply', id: d.id, payload }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-pull') {                        // 🔄 跨裝置同步：抓這個帳號在伺服器上的聊天室＋金鑰（私人）
-    let payload = null;
-    try { const r = await srvFetch('/api/aihub', { op: 'pull' }); payload = (r && r.data) || null; } catch (err) {}
-    try { e.source.postMessage({ type: 'aihub-pull-reply', id: d.id, payload }, location.origin); } catch (err) {}
-    return;
-  }
-  if (d.type === 'aihub-push') {                        // 🔄 把這個帳號的聊天室＋金鑰存到伺服器（只有自己看得到）
-    try { if (d.data) srvFetch('/api/aihub', { op: 'push', data: d.data }); } catch (err) {}
-    return;
-  }
-});
-/* 🤖 AI聚集地・排程看單設定（擁有者，呼叫 /api/aihub） */
-const AIHUB = { d: null };
-function aihubBarState() { const d = AIHUB.d, el = $('aihubState'); if (!d || !el) return; el.textContent = (d.on ? `🟢 每 ${d.everyH} 小時自動看單` : '⏸ 排程未開啟') + (d.lastRun ? `・上次 ${srxAgo(d.lastRun)}` : '') + (d.lastErr ? `・⚠️ ${d.lastErr}` : ''); }
-async function aihubCfgLoad() { try { AIHUB.d = await srvFetch('/api/aihub', { op: 'get' }); aihubBarState(); if ($('aihubCfg') && !$('aihubCfg').hidden) aihubCfgRender(); } catch (e) { if ($('aihubState')) $('aihubState').textContent = e.message; } }
-function aihubMsg(ok, t) { const m = $('ahMsg'); if (m) { m.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); m.textContent = t; } }
-function aihubCfgRender() {
-  const d = AIHUB.d || {}, box = $('aihubCfg'); if (!box) return;
-  box.innerHTML = `<div class="achead"><b>📲 排程看單通知</b><span class="aihubstate" id="aihubState"></span><button class="acx" id="ahClose" type="button" aria-label="關閉">✕</button></div><label class="aihubtog"><input type="checkbox" id="ahOn"${d.on ? ' checked' : ''}> 開啟排程：每隔幾小時自動看單、發 Discord（不用開網頁）</label>
-    <div class="acgrid" style="margin-top:10px">
-      <label>供應商<select id="ahProvider"><option value="gemini"${d.provider !== 'compat' ? ' selected' : ''}>Gemini（Google）</option><option value="compat"${d.provider === 'compat' ? ' selected' : ''}>OpenAI 相容（Groq／OpenRouter…）</option></select></label>
-      <label>模型名稱<input id="ahModel" value="${esc(d.model || '')}" placeholder="gemini-2.0-flash"></label>
-      <label>每幾小時看一次（0＝只手動）<input id="ahEvery" type="number" min="0" max="72" value="${d.everyH ?? 4}"></label>
+function goldRender() {
+  const d = GLD.d, host = $('mnpGold'); if (!d || !host) return;
+  const s = d.stats || {}, dz = x => x === 'short' ? '空' : '多';
+  const fresh = d.pxAt && Date.now() - d.pxAt < 10000;
+  const tile = (k, v, c) => `<div class="gdtile"><div class="k">${k}</div><div class="v ${c || ''}">${v}</div></div>`;
+  const setups = (d.setups || []).slice().reverse();
+  const open = (d.trades || []).filter(t => t.status === 'open'), done = (d.trades || []).filter(t => t.status !== 'open');
+  const live = t => { const px = d.px; if (!px) return ''; const pnl = t.dir === 'short' ? (t.entry - px) : (px - t.entry); const r = Math.abs(t.entry - t.sl); const rr = r ? pnl / r : 0; return `<span class="${pnl >= 0 ? '' : 'gdmut'}">現價 ${gldF(px)}・${rr >= 0 ? '+' : ''}${rr.toFixed(2)}R</span>`; };
+  host.innerHTML = `
+    <div class="gdhead">
+      <div class="gdpx">🥇 ${gldF(d.px)}<small>XAUUSDT 幣安永續</small></div>
+      <div class="gdstat"><span class="gddot ${d.dataOk && fresh ? 'ok' : 'bad'}"></span>${d.dataOk && fresh ? '即時更新中' : (d.lastErr ? '資料異常：' + esc(d.lastErr) : '連線中…')}${d.lastPoll ? '・' + srxAgo(d.lastPoll) : ''}</div>
+      <label class="gdstat" style="margin-left:auto;display:flex;gap:6px;align-items:center"><input type="checkbox" id="gdOn" ${d.on ? 'checked' : ''}> 開啟掃描</label>
     </div>
-    <label style="margin-top:10px">API 網址（只有「OpenAI 相容」要填，結尾 /chat/completions）<input id="ahUrl" value="${esc(d.url || '')}" placeholder="https://api.groq.com/openai/v1/chat/completions"></label>
-    <label style="margin-top:10px">AI 金鑰（${d.hasKey ? '已設定，留空＝不變' : '尚未設定'}）<input id="ahKey" type="password" autocomplete="off" placeholder="${d.hasKey ? '留空不改；要換就貼新金鑰' : '貼上你的 AI 金鑰'}"></label>
-    <label style="margin-top:10px">額外指示（可留空）<textarea id="ahPrompt" placeholder="例如：特別注意槓桿超過 20x 的單">${esc(d.prompt || '')}</textarea></label>
-    <div class="acbtns"><button class="btn primary" id="ahSave" type="button">儲存</button><button class="btn" id="ahTest" type="button">測試連線</button><button class="btn" id="ahRun" type="button">立即看一次（發 Discord）</button><span class="mnmsg" id="ahMsg" role="status"></span></div>
-    <p class="acnote">⚠️ 這把金鑰會存在你的伺服器（跟 Bitunix 金鑰同等級）。排程會把你的持倉送給這個 AI，請用你自己的帳號。只有擁有者看得到這頁。</p>
-    ${d.lastOut ? `<div class="acout">上次 AI 回覆（${d.lastRun ? srxAgo(d.lastRun) : ''}）：\n${esc(d.lastOut)}</div>` : ''}`;
-  aihubBarState(); $('ahClose').onclick = () => { box.hidden = true; };
-  const saveKey = async () => { const k = $('ahKey').value.trim(); if (k) { await srvFetch('/api/aihub', { op: 'setkey', key: k }); $('ahKey').value = ''; } };
-  $('ahSave').onclick = async () => { try { await saveKey(); const r = await srvFetch('/api/aihub', { op: 'set', on: $('ahOn').checked, provider: $('ahProvider').value, model: $('ahModel').value, url: $('ahUrl').value, everyH: +$('ahEvery').value || 0, prompt: $('ahPrompt').value }); AIHUB.d = r.view || AIHUB.d; aihubMsg(1, '已儲存'); aihubBarState(); } catch (e) { aihubMsg(0, e.message); if (e.view) { AIHUB.d = e.view; aihubBarState(); } } };
-  $('ahTest').onclick = async () => { try { await saveKey(); aihubMsg(1, '測試中…'); const r = await srvFetch('/api/aihub', { op: 'test' }); aihubMsg(1, '✔ ' + (r.out || '連線成功')); } catch (e) { aihubMsg(0, '✘ ' + e.message); } };
-  $('ahRun').onclick = async () => { try { await saveKey(); aihubMsg(1, 'AI 看單中…'); const r = await srvFetch('/api/aihub', { op: 'run' }); AIHUB.d = null; await aihubCfgLoad(); aihubMsg(r.lastErr ? 0 : 1, r.lastErr ? '✘ ' + r.lastErr : '已發到 Discord'); } catch (e) { aihubMsg(0, e.message); } };
+    <div class="gdtiles">
+      ${tile('總訊號', s.n ?? 0)}${tile('勝率', s.wr == null ? '—' : s.wr + '%', s.wr == null ? '' : (s.wr >= 50 ? 'g' : 'r'))}
+      ${tile('止盈', s.win ?? 0, 'g')}${tile('止損', s.loss ?? 0, 'r')}${tile('進行中', s.open ?? 0)}
+      ${tile('累積 R', (s.R >= 0 ? '+' : '') + (s.R ?? 0), (s.R ?? 0) >= 0 ? 'g' : 'r')}
+    </div>
+    <svg class="gdsvg" id="gdSvg" viewBox="0 0 900 260" preserveAspectRatio="none"></svg>
+    <div class="gdsec"><h3>⏳ 等待中的設定（${setups.length}）</h3>${setups.length ? setups.map(x => `<div class="gdrow"><span class="gdchip ${x.dir}">${dz(x.dir)}</span><span>收破 <b>${gldF(x.level)}</b></span><span class="gdmut">框 ${gldF(x.bot)}～${gldF(x.top)}</span><span class="gdmut">止損 ${gldF(x.sl)}</span><span class="gdchip ${x.armed ? 'open' : 'wait'}">${x.armed ? '已回框・等 5m 觸發' : '等價格回框'}</span><span class="gdmut">${srxAgo(x.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有等待中的設定。</p>'}</div>
+    <div class="gdsec"><h3>🎯 進場訊號（進行中 ${open.length}）</h3>${open.length ? open.map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip open">進行中</span><span>進場 <b>${gldF(t.entry)}</b></span><span class="gdmut">止損 ${gldF(t.sl)}・止盈 ${gldF(t.tp)}</span><span>${live(t)}</span><span class="gdmut">${t.trig}・${srxAgo(t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有進行中的單。</p>'}</div>
+    <div class="gdsec"><h3>📋 已結束（最近 ${Math.min(done.length, 30)}）</h3>${done.length ? done.slice(0, 30).map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip ${t.status}">${t.status === 'win' ? '✅ 止盈' : '❌ 止損'}</span><span>進場 ${gldF(t.entry)} → ${gldF(t.exitPx)}</span><span class="gdmut">${t.trig}・${srxAgo(t.exitAt || t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">還沒有結束的單。</p>'}</div>
+    <div class="gdsec"><h3>⚙️ 設定</h3>
+      <div class="gdcfg">
+        <label>ZigZag 轉折門檻：<b id="gdPctV">${d.pct}%</b><input type="range" id="gdPct" min="0.1" max="15" step="0.1" value="${d.pct}"></label>
+        <label>5m 擺動強度<input type="number" id="gdSw" min="1" max="6" value="${d.swingL}"></label>
+        <button class="btn" id="gdSave" type="button">儲存</button>
+        <button class="btn" id="gdPwBtn" type="button">換密碼</button>
+        <button class="btn" id="gdReset" type="button">清空訊號與統計</button>
+        <span class="mnmsg" id="gdMsg" role="status"></span>
+      </div>
+      <p class="gdwarn">⚠️ 黃金 30m 很少有 15% 的擺動——門檻 15% 幾乎不會畫出支撐壓力。建議先調到 <b>1~3%</b> 看看，再依黃金的波動微調。</p>
+    </div>`;
+  goldChart(d);
+  const msg = (ok, t) => { const m = $('gdMsg'); if (m) { m.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); m.textContent = t; } };
+  $('gdPct').oninput = () => { $('gdPctV').textContent = (+$('gdPct').value).toFixed(1) + '%'; };
+  $('gdSave').onclick = async () => { try { GLD.d = await srvFetch('/api/gold', { op: 'set', pct: +$('gdPct').value, swingL: +$('gdSw').value }); msg(1, '已儲存'); } catch (e) { msg(0, e.message); } };
+  $('gdOn').onchange = async () => { try { GLD.d = await srvFetch('/api/gold', { op: 'set', on: $('gdOn').checked }); } catch (e) { msg(0, e.message); } };
+  $('gdReset').onclick = async () => { if (!confirm('確定清空所有黃金策略的訊號和勝率統計嗎？')) return; try { GLD.d = await srvFetch('/api/gold', { op: 'reset' }); goldRender(); } catch (e) { msg(0, e.message); } };
+  $('gdPwBtn').onclick = async () => { const pw = prompt('設定新的解鎖密碼（至少 4 個字）：'); if (pw == null) return; try { await srvFetch('/api/gold', { op: 'setpw', pw, on: true }); msg(1, '密碼已更新'); } catch (e) { msg(0, e.message); } };
 }
-function aihubCfgToggle() { const p = $('aihubCfg'); if (!p || !OWN()) return; p.hidden = !p.hidden; if (!p.hidden) { if (AIHUB.d) aihubCfgRender(); else aihubCfgLoad(); } }   // 從 AI聚集地左側「📲 排程看單通知」叫出來
+function goldChart(d) {
+  const svg = $('gdSvg'); if (!svg) return; const W = 900, H = 260, padR = 54, padB = 16, padT = 10;
+  const ks = d.k30 || []; if (ks.length < 2) { svg.innerHTML = '<text x="12" y="24" fill="#64748b" font-size="12">還沒有 30m K 線資料</text>'; return; }
+  const lows = ks.map(k => k[3]), highs = ks.map(k => k[2]);
+  let lo = Math.min(...lows), hi = Math.max(...highs);
+  (d.levels || []).forEach(l => { lo = Math.min(lo, l.price); hi = Math.max(hi, l.price); });
+  (d.setups || []).forEach(s => { lo = Math.min(lo, s.bot); hi = Math.max(hi, s.top); });
+  if (d.px) { lo = Math.min(lo, d.px); hi = Math.max(hi, d.px); }
+  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const y = p => padT + (H - padT - padB) * (1 - (p - lo) / (hi - lo));
+  const n = ks.length, cw = (W - padR) / n, x = i => i * cw + cw / 2;
+  let g = '';
+  (d.setups || []).forEach(s => { const yt = y(s.top), yb = y(s.bot); g += `<rect x="0" y="${yt.toFixed(1)}" width="${W - padR}" height="${Math.max(1, yb - yt).toFixed(1)}" fill="${s.dir === 'short' ? 'rgba(239,68,68,.13)' : 'rgba(34,197,94,.13)'}" stroke="${s.dir === 'short' ? '#ef4444' : '#22c55e'}" stroke-width="1" stroke-dasharray="4 3"/><text x="4" y="${(yt + 11).toFixed(1)}" fill="#cbd5e1" font-size="10">進場框 ${gldF(s.bot)}~${gldF(s.top)}</text>`; });
+  (d.levels || []).forEach(l => { const yy = y(l.price); g += `<line x1="0" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="${l.side === 'res' ? '#f87171' : '#4ade80'}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><text x="${W - padR + 3}" y="${(yy + 3).toFixed(1)}" fill="${l.side === 'res' ? '#f87171' : '#4ade80'}" font-size="10">${gldF(l.price)}</text>`; });
+  ks.forEach((k, i) => { const up = k[4] >= k[1], col = up ? '#22c55e' : '#ef4444', cx = x(i); g += `<line x1="${cx.toFixed(1)}" y1="${y(k[2]).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${y(k[3]).toFixed(1)}" stroke="${col}" stroke-width="1"/><rect x="${(cx - cw * 0.3).toFixed(1)}" y="${Math.min(y(k[1]), y(k[4])).toFixed(1)}" width="${(cw * 0.6).toFixed(1)}" height="${Math.max(1, Math.abs(y(k[1]) - y(k[4]))).toFixed(1)}" fill="${col}"/>`; });
+  if (d.px) { const yy = y(d.px); g += `<line x1="0" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#eab308" stroke-width="1"/><rect x="${W - padR}" y="${(yy - 8).toFixed(1)}" width="${padR}" height="16" fill="#eab308"/><text x="${W - padR + 3}" y="${(yy + 4).toFixed(1)}" fill="#1a1a1a" font-size="10" font-weight="700">${gldF(d.px)}</text>`; }
+  svg.innerHTML = g;
+}
 function mnGo(k, fromDrawer) {                         // 點選單：膠囊先滑過去，再換頁（頁面已經開著就先淡出）
   if (k === 'guide' || k === 'pat') { mnOpen(k); return; }
   mnMark(k); clearTimeout(mnGoT);
@@ -11679,7 +11411,7 @@ function mnOpen(k) {
   if (MN_OWNER.includes(k) && !OWN()) { alert('這個頁面只有擁有者看得到。'); return; }   // 📨 發送訊息：擁有者專用
   if (MN_PAGE === 'heat' && k !== 'heat') htStop();
   if (k !== 'radar') { rdUltClose(); rdQClose(); if (RD.open) rdPanel(false); else rdChartClose(); }
-  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline' || k === 'aihub'); $('mnSheet').classList.toggle('ultbg', k === 'ultron'); $('mnSheet').classList.toggle('radbg', k === 'radar');   // ⚛ Ultron AI：整頁換成反應爐的暗黑背景   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
+  MN_PAGE = k; $('mnSheet').classList.toggle('mnfull', k === 'kline'); $('mnSheet').classList.toggle('ultbg', k === 'ultron'); $('mnSheet').classList.toggle('radbg', k === 'radar');   // ⚛ Ultron AI：整頁換成反應爐的暗黑背景   // 🕯 K 線圖、🤖 AI聚集地填滿整個視窗
   for (const pg of $('mnSheetBody').children) pg.hidden = pg.dataset.p !== k;
   $('mnTitle').textContent = it[1] + ' ' + it[2];
   const el = it[3] && $(it[3]); if (el) el.hidden = false;
@@ -11706,13 +11438,10 @@ function mnOpen(k) {
     $('mnpSrx').innerHTML = '<p class="tlsub">載入中…</p>'; srxLoad();
     TL.timer = setInterval(() => { if (MN_PAGE === 'srx' && document.visibilityState === 'visible' && !(document.activeElement && document.activeElement.closest('#mnpSrx input,#mnpSrx select'))) srxLoad(true); }, 30000);
   }
-  if (k === 'aihub') {   // 🤖 AI聚集地：第一次打開才載入 iframe；排程看單通知只有擁有者看得到（看的是擁有者的單）
-    const f = $('aihubFrame'); if (f && !f.getAttribute('src')) f.setAttribute('src', 'aihub.html');
-    if (!OWN() && $('aihubCfg')) $('aihubCfg').hidden = true;
-  }
   if (k === 'flow') { $('mnpFlow').innerHTML = '<p class="tlsub">載入中…</p>'; flLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'flow') flLoad(); }, 30000); }
   if (k === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultGate().then(ok => { if (ok && MN_PAGE === 'ultron') { $('mnpUltron').innerHTML = '<p class="tlsub">載入中…</p>'; ultLoad(); } }); TL.timer = setInterval(() => { if (MN_PAGE === 'ultron' && document.visibilityState === 'visible' && !$('ultLock')) ultLoad(); }, 60000); }   // 🤖 Ultron AI：每分鐘看一次有沒有新預測
   if (k === 'radar') { if (!$('radRoot')) $('mnpRadar').innerHTML = '<p class="tlsub">載入中…</p>'; ultGate('mnpRadar').then(ok => { if (ok && MN_PAGE === 'radar') { if ($('ultLock')) $('mnpRadar').innerHTML = ''; rdLoad(); } }); TL.timer = setInterval(() => { if (MN_PAGE === 'radar' && document.visibilityState === 'visible' && !$('ultLock')) rdLoad(); }, 20000); }   // 🧩 型態雷達：每 20 秒拿一次最新資料
+  if (k === 'gold') { clearTimeout(GLD.timer); goldOpen(); }   // 🥇 黃金策略：解鎖後每 1.5 秒更新
   if (k === 'msg') { $('msgLog').innerHTML = '<p class="tlsub">載入中…</p>'; msgLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'msg' && document.visibilityState === 'visible') msgLoad(true); }, 30000); }   // 📨 發送訊息紀錄：每 30 秒更新
   if (k === 'xent') { XE.dirty = false; $('mnpXent').innerHTML = '<p class="tlsub">載入中…</p>'; xeLoad(); TL.timer = setInterval(() => { if (MN_PAGE === 'xent' && !XE.dirty && !($('xeDlg') && $('xeDlg').open)) xeLoad(); }, 30000); }
   try { if (k === 'cards') { $('qSidePanel').hidden = false; renderCards(); } if (k === 'hist') { $('qTabPanel').hidden = false; hSeg(HSEG.tab); } if (k === 'stats' || k === 'eq') { EQC = null; renderHist(); } } catch (e) { console.error(e); }   // 重畫出錯也要照樣打開頁面
@@ -14546,8 +14275,6 @@ function gateHide(after) {                            // 驗證完：先留著�
   $('qAdmBtn').hidden = !CANW();
   if (SPONLY) { const mb = document.querySelector('#mnList [data-k="bill"]'); if (mb) mb.hidden = !CANW(); }   // 🎟 審核註冊：只有擁有者和管理員看得到
   for (const host of [$('mnList'), $('mnRail')]) { const ub = host && host.querySelector('[data-k="uprofit"]'); if (ub) ub.hidden = !CANW(); }   // 💹 用戶盈利狀態：只有擁有者和管理員看得到
-  window.qWhaleFetch = (sym, a) => srvFetch(`/api/whale?sym=${encodeURIComponent(sym)}&a=${a || 0}`);   // 🐋 鯨魚大單改由伺服器收集
-  window.dispatchEvent(new Event('whaleready'));
 }
 $('qg_go').onclick = async () => {
   const url = ($('qg_url').value.normalize('NFKC').trim() || DEFAULT_SRV).replace(/\/+$/, '').replace(/^(https?):\/*/i, (m, p) => p.toLowerCase() + '://');

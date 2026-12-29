@@ -44,7 +44,7 @@ const DEF_REP = { cap: 100, btN: 50, days: 14, next: 0 };                   // �
 let ST = { cards: [], bt: { at: 0, coins: 0, trades: [] }, set: { ...DEF_SET }, trade: { ...DEF_TRADE }, google: { clientId: '' }, eq: { ...DEF_EQ }, rep: { ...DEF_REP }, reports: [], users: [], sessions: [], accts: {}, owner: '' };
 try {
   const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, ultLock: j.ultLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, aihub: j.aihub || null, aihubUser: j.aihubUser || {}, setupRmFrom: j.setupRmFrom || 0, pat: j.pat || null };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
+  ST = { cards: j.cards || [], bt: j.bt || ST.bt, set: { ...DEF_SET, ...(j.set || {}) }, trade: { ...DEF_TRADE, ...(j.trade || {}) }, google: { clientId: '', ...(j.google || {}) }, eq: { ...DEF_EQ, ...(j.eq || {}) }, rep: { ...DEF_REP, ...(j.rep || {}) }, reports: j.reports || [], users: j.users || [], sessions: j.sessions || [], aws: j.aws || {}, accts: j.accts || {}, owner: j.owner || '', bstat: j.bstat || null, hb: j.hb || '', ecoDay: j.ecoDay || '', ecoUntil: j.ecoUntil || 0, tool: j.tool || null, xent: j.xent || null, trials: j.trials || [], bill: j.bill || null, charts: j.charts || {}, chartLock: j.chartLock || { on: true, salt: '', hash: '' }, ultLock: j.ultLock || { on: true, salt: '', hash: '' }, alive: j.alive || 0, boots: j.boots || [], exit: j.exit || null, hb2: j.hb2 || null, lastErr: j.lastErr || null, cs: j.cs || null, srx: j.srx || null, gold: j.gold || null, goldLock: j.goldLock || { on: true, salt: '', hash: '' }, setupRmFrom: j.setupRmFrom || 0, pat: j.pat || null };   // cs＝💬 小Q 客服（問題與反饋、常見問題）
   if (j.ref) ST.ref = j.ref; if (j.notice) ST.notice = j.notice;   // 🎟 邀請碼制、📢 更新通知：重開也要讀回來
   // 舊版（只有一個帳號）：原本的 Bitunix 金鑰、自動交易、實盤紀錄、Discord 搬到擁有者（第一個管理員）的帳號底下
   if (!j.accts && (j.bx || j.lt || j.ltTrades || j.notify)) {
@@ -113,17 +113,7 @@ function dec(v) {
 function snapshot() {                                  // 要寫進檔案的內容：金鑰、Webhook 加密
   const accts = {};
   for (const [id, A] of Object.entries(ST.accts)) accts[id] = { ...A, bx: { ...A.bx, key: enc(A.bx.key), secret: enc(A.bx.secret) }, notify: { ...A.notify, webhook: enc(A.notify.webhook) } };
-  return JSON.stringify({ ...ST, accts, aihub: ST.aihub ? { ...ST.aihub, key: enc(ST.aihub.key) } : ST.aihub, aihubUser: aihubKeys(ST.aihubUser, enc) });   // 🤖 AI聚集地的金鑰也加密
-}
-function aihubKeys(U, f) {                             // 每個用戶 AI聚集地同步上來的金鑰（keys：{ 哪家 AI: { key, model } }）：只把 key 加密／解密，其他照舊
-  const o = {};
-  for (const [uid, d] of Object.entries(U || {})) {
-    if (!d || !d.keys || typeof d.keys !== 'object') { o[uid] = d; continue; }
-    const keys = {};
-    for (const [k, v] of Object.entries(d.keys)) { if (!v || typeof v !== 'object') { keys[k] = v; continue; } let key = ''; try { key = f(v.key); } catch (e) { log('AI聚集地金鑰解不開，已清除', uid, k); } keys[k] = { ...v, key }; }
-    o[uid] = { ...d, keys };
-  }
-  return o;
+  return JSON.stringify({ ...ST, accts });   // 🤖 AI聚集地的金鑰也加密
 }
 function save() {
   if (!dirty) return; dirty = false;
@@ -137,9 +127,7 @@ for (const [id, A] of Object.entries(ST.accts)) {
     try { o[k] = dec(o[k]); } catch (e) { o[k] = ''; log('金鑰解不開，已清除，請重新輸入', id, k); }
   }
 }
-if (ST.aihub && ST.aihub.key) { try { ST.aihub.key = dec(ST.aihub.key); } catch (e) { ST.aihub.key = ''; ST.aihub.on = false; log('AI 看單金鑰解不開，已清除，請重新輸入'); } }
-ST.aihubUser = aihubKeys(ST.aihubUser, dec);
-if (Object.keys(ST.accts).length || ST.aihub || Object.keys(ST.aihubUser).length) dirty = true;   // 開機後馬上用加密格式重存一次（舊的明文存檔會被換掉）
+if (Object.keys(ST.accts).length) dirty = true;   // 開機後馬上用加密格式重存一次（舊的明文存檔會被換掉）
 
 // ===== 🗂 每天自動備份（保留 7 天，金鑰一樣是加密的） =====
 const BACKUP_DIR = path.join(path.dirname(FILE), 'backups');
@@ -994,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-27a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1295,66 +1283,136 @@ function ctx(uid) {
 const allX = () => Object.keys(ST.accts).map(ctx);
 { if (!ST.owner && ST.users.some(u => u.uid === OWNER_UID)) ST.owner = OWNER_UID; const o = ST.users.find(u => u.uid === ownerUid()); if (o) o.role = 'admin'; }
 srxInit();   // 🔮 仙人指路初始化
-aihubInit(); // 🤖 AI聚集地（排程看單）初始化
-/* 🤖 AI聚集地・排程看單：伺服器端定時把擁有者持倉丟給 AI、把風險提醒發到 Discord（不用開網頁） */
-function aihubInit() {
-  if (!ST.aihub) ST.aihub = { on: false, provider: 'gemini', model: 'gemini-2.0-flash', url: '', key: '', everyH: 4, prompt: '', lastRun: 0, lastOut: '', lastErr: '' };
-  return ST.aihub;
+goldInit();  // 🥇 黃金策略初始化
+/* 🥇 黃金策略：只看幣安 XAUUSDT，30m 找結構＋5m 進場，只發訊號＋做勝率統計（不自動下單）。擁有者專用、鎖密碼
+   支撐壓力＝30m 收盤的 ZigZag 轉折（突破就消失）；1號K 實體收破 S/R＋2號K 反向收 → 進場框；
+   框＝1號K開盤↔2號K極值，止損＝框外緣，盈虧比 1.5；2號K 之後任一根碰框 → 5m 用「結構轉換(收盤)」或「實體吞沒」觸發。 */
+const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, busy: false, unlock: {} };
+function goldInit() {
+  if (!ST.gold) ST.gold = { on: true, pct: 15, swingL: 2, rr: 1.5, setups: [], trades: [] };
+  const g = ST.gold;
+  if (g.pct == null) g.pct = 15; if (g.swingL == null) g.swingL = 2; if (g.rr == null) g.rr = 1.5;
+  if (!Array.isArray(g.setups)) g.setups = []; if (!Array.isArray(g.trades)) g.trades = [];
+  return g;
 }
-function aihubPositions() {                             // 擁有者實盤持倉摘要（給 AI 看）
-  const X = ctx(ownerUid()), open = (X.A.ltTrades || []).filter(t => t.status === 'open');
-  let eq = 0; try { eq = bxEquity(X) || 0; } catch (e) {}
-  const srcName = t => t.src === 'tool' ? '特級咒具' : t.src === 'srx' ? '仙人指路' : '一般';
-  const head = `帳戶權益約 ${(+eq).toFixed(2)}U，目前 ${open.length} 筆持倉。`;
-  if (!open.length) return head + '（沒有持有中的單）';
-  const lines = open.map(t => {
-    const qty = t.qty0 || t.qty || 0, lev = t.lev || 0;
-    const margin = (t.entry > 0 && qty > 0 && lev > 0) ? t.entry * qty / lev : (t.m0 || 0);
-    const up = t.upnl || 0, roe = margin > 0 ? up / margin * 100 : 0, dir = t.dir > 0 ? '做多' : '做空';
-    return `・${t.sym} ${dir}（${srcName(t)}）進場 ${fpx(t.entry)} 現價 ${fpx(t.cur)} 浮動 ${roe >= 0 ? '+' : ''}${roe.toFixed(1)}%（${up >= 0 ? '+' : ''}${up.toFixed(2)}U）保證金 ${margin.toFixed(2)}U・${lev}x${t.pSl ? `、止損 ${fpx(t.pSl)}` : ''}`;
-  });
-  return head + '\n' + lines.join('\n');
+// ---- 純邏輯（跟 gold_core 單元測試過的完全一樣） ----
+function gldZigzag(cl, pct) {
+  const n = cl.length, piv = []; if (n < 2) return piv; const th = pct / 100;
+  let dir = 0, hiPx = cl[0], hiIdx = 0, loPx = cl[0], loIdx = 0;
+  for (let i = 1; i < n; i++) {
+    const c = cl[i]; if (c > hiPx) { hiPx = c; hiIdx = i; } if (c < loPx) { loPx = c; loIdx = i; }
+    if (dir >= 0 && c <= hiPx * (1 - th)) { piv.push({ idx: hiIdx, price: hiPx, kind: 'H' }); dir = -1; hiPx = c; hiIdx = i; loPx = c; loIdx = i; }
+    else if (dir <= 0 && c >= loPx * (1 + th)) { piv.push({ idx: loIdx, price: loPx, kind: 'L' }); dir = 1; hiPx = c; hiIdx = i; loPx = c; loIdx = i; }
+  }
+  return piv.filter(p => p.idx > 0);
 }
-async function aihubCall(A, system, prompt) {
-  const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 60000);
+function gldLevels(k30, pct) { return gldZigzag(k30.map(x => x.c), pct).map(p => ({ price: p.price, side: p.kind === 'H' ? 'res' : 'sup', idx: p.idx, t: k30[p.idx] ? k30[p.idx].t : 0 })); }
+function gldActiveLevels(k30, pct) { return gldLevels(k30, pct).filter(L => { for (let i = L.idx + 1; i < k30.length; i++) { if (L.side === 'res' ? k30[i].c > L.price : k30[i].c < L.price) return false; } return true; }); }
+function gldEngulf(prev, cur, dir) {
+  const pT = Math.max(prev.o, prev.c), pB = Math.min(prev.o, prev.c), cT = Math.max(cur.o, cur.c), cB = Math.min(cur.o, cur.c);
+  const covers = cT >= pT && cB <= pB && (cT - cB) > 0;
+  return dir === 'short' ? (cur.c < cur.o && covers) : (cur.c > cur.o && covers);
+}
+function gldLastSwing(k5, L, kind) {
+  for (let i = k5.length - 1 - L; i >= L; i--) {
+    let ok = true; for (let j = 1; j <= L && ok; j++) { if (kind === 'H') { if (!(k5[i].h >= k5[i - j].h && k5[i].h >= k5[i + j].h)) ok = false; } else { if (!(k5[i].l <= k5[i - j].l && k5[i].l <= k5[i + j].l)) ok = false; } }
+    if (ok) return { idx: i, price: kind === 'H' ? k5[i].h : k5[i].l };
+  }
+  return null;
+}
+function gldStruct(k5, dir, L) {
+  if (k5.length < L * 2 + 2) return false; const last = k5[k5.length - 1];
+  if (dir === 'short') { const s = gldLastSwing(k5.slice(0, -1), L, 'L'); return !!s && last.c < s.price; }
+  const s = gldLastSwing(k5.slice(0, -1), L, 'H'); return !!s && last.c > s.price;
+}
+function gldBox(oneK, twoK, dir) { return dir === 'short' ? { top: oneK.o, bot: twoK.h, sl: oneK.o } : { top: twoK.l, bot: oneK.o, sl: oneK.o }; }
+function gldTp(entry, sl, dir, rr) { const risk = Math.abs(entry - sl); return dir === 'short' ? entry - rr * risk : entry + rr * risk; }
+function gldFindSetup(k30, levels, i2) {
+  if (i2 < 1 || i2 >= k30.length) return null; const oneK = k30[i2 - 1], twoK = k30[i2];
+  for (const lv of levels) {
+    if (lv.side === 'sup') { if (oneK.c < lv.price && oneK.o >= lv.price && twoK.c < twoK.o) { const b = gldBox(oneK, twoK, 'short'); if (b.top > b.bot) return { dir: 'short', level: lv.price, oneT: oneK.t, twoT: twoK.t, ...b }; } }
+    else { if (oneK.c > lv.price && oneK.o <= lv.price && twoK.c > twoK.o) { const b = gldBox(oneK, twoK, 'long'); if (b.top > b.bot) return { dir: 'long', level: lv.price, oneT: oneK.t, twoT: twoK.t, ...b }; } }
+  }
+  return null;
+}
+// ---- 資料（幣安 XAUUSDT 公開 API） ----
+const GLD_SYM = 'XAUUSDT';
+async function gldKlines(interval, limit) {
+  const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${GLD_SYM}&interval=${interval}&limit=${limit}`);
+  if (!r.ok) throw new Error(`klines ${interval} HTTP ${r.status}`);
+  const j = await r.json(); if (!Array.isArray(j)) throw new Error('klines 格式不對');
+  return j.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
+}
+async function gldPrice() { const r = await fetch(`https://fapi.binance.com/fapi/v1/ticker/price?symbol=${GLD_SYM}`); if (!r.ok) throw new Error(`price HTTP ${r.status}`); const j = await r.json(); return +j.price; }
+const gfmt = n => (Number.isFinite(+n) ? (+n).toFixed(2) : '—');
+// ---- 處理 ----
+async function goldPoll() {
+  const g = goldInit(); if (!g.on || GOLD.busy) return; GOLD.busy = true;
   try {
-    if (A.provider === 'compat') {
-      const url = (A.url || '').trim(); if (!/^https:\/\//i.test(url)) throw new Error('請填正確的 API 網址（https://…/chat/completions）');
-      const r = await fetch(url, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + A.key }, body: JSON.stringify({ model: A.model || 'gpt-4o-mini', max_tokens: 1000, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] }) });
-      let j = null; try { j = await r.json(); } catch (e) {}
-      if (!r.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
-      return ((j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim() || '（AI 沒有回覆內容）';
+    GOLD.px = await gldPrice(); GOLD.pxAt = Date.now(); goldTrack(g);   // 每秒用即時價追 TP/SL
+    if (Date.now() - GOLD.lastK >= 15000) {                            // K 線每 15 秒抓一次（訊號只在收盤變）
+      GOLD.lastK = Date.now();
+      const k30 = await gldKlines('30m', 200), k5 = await gldKlines('5m', 200);
+      GOLD.k30 = k30; GOLD.k5 = k5; GOLD.dataOk = true;
+      const c30 = k30.slice(0, -1), c5 = k5.slice(0, -1);              // 幣安最後一根未收，去掉
+      GOLD.levels = gldActiveLevels(c30, g.pct);
+      const t30 = c30.length ? c30[c30.length - 1].t : 0;
+      if (t30 && t30 !== GOLD.last30) { GOLD.last30 = t30; gold30Closed(c30, g); }
+      const t5 = c5.length ? c5[c5.length - 1].t : 0;
+      if (t5 && t5 !== GOLD.last5) { GOLD.last5 = t5; gold5Closed(c5, g); }
     }
-    const model = A.model || 'gemini-2.0-flash';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': A.key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1200 } }) });
-    let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
-    const c = j && j.candidates && j.candidates[0];
-    return ((c && c.content && c.content.parts && c.content.parts.map(p => p.text || '').join('')) || '').trim() || '（AI 沒有回覆內容）';
-  } finally { clearTimeout(to); }
+    GOLD.lastErr = '';
+  } catch (e) { GOLD.lastErr = e.message || String(e); }
+  finally { GOLD.busy = false; GOLD.lastPoll = Date.now(); }
 }
-async function aihubRun(manual) {
-  const A = aihubInit(); if (!A.key) { A.lastErr = '還沒設定 AI 金鑰'; dirty = true; return A.lastErr; }
-  const pos = aihubPositions();
-  const system = `你是謹慎的加密貨幣合約風控顧問。使用者會給你他目前在 QEVRAX 的持倉。請用繁體中文、300 字以內，逐筆點出風險（槓桿高低、浮動盈虧、止損是否合理、是否過度集中在同方向或同幣），最後給一句整體提醒。你只做風險提醒，不是投資建議，不要叫他一定要加碼或平倉。${A.prompt ? '額外要求：' + A.prompt : ''}`;
-  const prompt = `${pos}\n\n（台北時間 ${tw(Date.now())}）請幫我看一下這些單。`;
-  try {
-    const out = await aihubCall(A, system, prompt);
-    A.lastOut = out; A.lastRun = Date.now(); A.lastErr = ''; dirty = true;
-    try { dcX(ctx(ownerUid()), '🤖 **AI 看單**\n' + out); } catch (e) {}
-    return out;
-  } catch (e) {
-    A.lastErr = e.message || String(e); A.lastRun = Date.now(); dirty = true;
-    if (manual) throw e;
-    return A.lastErr;
+function gold30Closed(c30, g) {
+  const last = c30.length - 1;
+  const su = gldFindSetup(c30, GOLD.levels, last);
+  if (su && !g.setups.some(s => s.dir === su.dir && s.twoT === su.twoT)) {
+    g.setups.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 100), dir: su.dir, level: su.level, top: su.top, bot: su.bot, sl: su.sl, oneT: su.oneT, twoT: su.twoT, at: Date.now(), armed: false });
+    if (g.setups.length > 20) g.setups = g.setups.slice(-20);
+    dirty = true; try { dcX(ctx(ownerUid()), goldSetupMsg(g.setups[g.setups.length - 1])); } catch (e) {}
+  }
+  const bar = c30[last];
+  for (const s of g.setups) if (!s.armed && bar.l <= s.top && bar.h >= s.bot) { s.armed = true; dirty = true; }
+}
+function gold5Closed(c5, g) {
+  if (c5.length < 5) return; const prev = c5[c5.length - 2], last = c5[c5.length - 1];
+  for (const s of g.setups.filter(x => x.armed && !x.done)) {
+    if (!(last.l <= s.top && last.h >= s.bot)) continue;              // 這根 5m 要碰到框
+    const eng = gldEngulf(prev, last, s.dir), str = gldStruct(c5, s.dir, g.swingL);
+    if (!eng && !str) continue;
+    const entry = last.c, sl = s.sl; if (!(s.dir === 'short' ? entry < sl : entry > sl)) continue;
+    const tr = { id: s.id, dir: s.dir, entry, sl, tp: gldTp(entry, sl, s.dir, g.rr), trig: eng ? '吞沒' : '結構轉換', at: Date.now(), status: 'open', level: s.level, top: s.top, bot: s.bot };
+    g.trades.unshift(tr); if (g.trades.length > 300) g.trades = g.trades.slice(0, 300);
+    s.done = true; dirty = true; try { dcX(ctx(ownerUid()), goldEntryMsg(tr)); } catch (e) {}
+  }
+  g.setups = g.setups.filter(s => !s.done);
+}
+function goldTrack(g) {
+  const px = GOLD.px; if (!px) return;
+  for (const t of g.trades) {
+    if (t.status !== 'open') continue; let hit = null;
+    if (t.dir === 'short') { if (px >= t.sl) hit = 'loss'; else if (px <= t.tp) hit = 'win'; }
+    else { if (px <= t.sl) hit = 'loss'; else if (px >= t.tp) hit = 'win'; }
+    if (hit) { t.status = hit; t.exitPx = px; t.exitAt = Date.now(); dirty = true; try { dcX(ctx(ownerUid()), goldCloseMsg(t)); } catch (e) {} }
   }
 }
-let AIHUB_BUSY = false;
-setInterval(() => {
-  const A = ST.aihub; if (!A || !A.on || !A.key || !(A.everyH > 0) || AIHUB_BUSY) return;
-  if (Date.now() - (A.lastRun || 0) < A.everyH * 3600e3) return;
-  AIHUB_BUSY = true; aihubRun(false).catch(() => {}).finally(() => { AIHUB_BUSY = false; });
-}, 120000);
+function goldStats(g) {
+  const cl = g.trades.filter(t => t.status !== 'open'), win = cl.filter(t => t.status === 'win').length, loss = cl.filter(t => t.status === 'loss').length, n = win + loss;
+  const byd = d => { const a = cl.filter(t => t.dir === d), w = a.filter(t => t.status === 'win').length; return { n: a.length, win: w, loss: a.length - w }; };
+  return { n, win, loss, wr: n ? Math.round(win / n * 100) : null, R: +(win * g.rr - loss).toFixed(2), open: g.trades.filter(t => t.status === 'open').length, short: byd('short'), long: byd('long') };
+}
+function goldSetupMsg(s) { return `🥇 **黃金策略｜新設定（${s.dir === 'short' ? '空' : '多'}）**\n收破 ${gfmt(s.level)}，進場框 ${gfmt(s.bot)}～${gfmt(s.top)}，止損 ${gfmt(s.sl)}。\n等價格回到框內、5m 出現結構轉換或吞沒就會通知進場。`; }
+function goldEntryMsg(t) { return `🥇 **黃金策略｜進場訊號（${t.dir === 'short' ? '做空' : '做多'}）**\n方式：${t.trig}\n進場 ${gfmt(t.entry)}　止損 ${gfmt(t.sl)}　止盈 ${gfmt(t.tp)}（1.5R）\n⚠️ 只是訊號提醒，沒有自動下單。`; }
+function goldCloseMsg(t) { return `🥇 黃金策略｜${t.status === 'win' ? '✅ 止盈 1.5R' : '❌ 止損'}（${t.dir === 'short' ? '空' : '多'}）進場 ${gfmt(t.entry)} → 出場 ${gfmt(t.exitPx)}`; }
+function goldView() {
+  const g = goldInit();
+  return { on: g.on, pct: g.pct, swingL: g.swingL, rr: g.rr, px: GOLD.px, pxAt: GOLD.pxAt, dataOk: GOLD.dataOk, lastErr: GOLD.lastErr, lastPoll: GOLD.lastPoll,
+    levels: GOLD.levels.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50), stats: goldStats(g),
+    k30: GOLD.k30.slice(-80).map(k => [k.t, k.o, k.h, k.l, k.c]) };
+}
+setInterval(() => { const g = ST.gold; if (!g || !g.on) return; if (Date.now() - GOLD.lastPoll < 1300) return; goldPoll().catch(() => {}); }, 1000);
 // 這個帳號實盤用的規則：成功線、出場方式跟大家一樣；浮虧失敗線、鎖利上調間距、最長持有用自己的設定
 const TT = X => ({ ...ST.trade, tp: X.A.lt.tp || ST.trade.tp, sl: X.A.lt.sl, step: X.A.lt.step, hold: X.A.lt.hold });
 const TS = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.spHold || L.hold, lev: L.spLev || L.lev, tpCut: L.spTpCut ?? ST.trade.tpCut }; };   // 🗡 特級交易自己的出場規則（tpCut：到 1:1 先平幾 %）
@@ -4671,170 +4729,6 @@ setTimeout(ecoFetch, 4000);                          // 重啟時：硬碟有 1 
 setInterval(ecoFetch, 60000);
 setInterval(ecoTick, 30000);
 
-/* ---------------- 🐋 鯨魚大單（伺服器用 WebSocket 收幣安逐筆成交，網頁只來讀結果） ----------------
-   幣安 2026/03 起合約 WebSocket 分成 /public、/market、/private，aggTrade 在 /market；舊的 /ws 網址連得上但收不到成交。
-   Node 20 沒有內建 WebSocket 用戶端，所以自己寫一個最小的（只做這裡需要的：連線、收文字訊息、回 pong、送訂閱）。 */
-const tls = require('tls'), net = require('net');
-const { EventEmitter } = require('events');
-class MiniWS extends EventEmitter {
-  constructor(url) {
-    super();
-    const u = new URL(url), sec = u.protocol === 'wss:', port = +u.port || (sec ? 443 : 80);
-    const key = crypto.randomBytes(16).toString('base64');
-    this.accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
-    this.open = false; this.closed = false; this.buf = Buffer.alloc(0); this.frag = null;
-    const s = this.sock = sec ? tls.connect({ host: u.hostname, port, servername: u.hostname }) : net.connect({ host: u.hostname, port });
-    s.setNoDelay(true);
-    s.setTimeout(20000, () => this.kill('連線逾時'));          // 只管握手階段，連上後改由外面的看門狗判斷
-    s.once(sec ? 'secureConnect' : 'connect', () => s.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\nUser-Agent: quant-server\r\n\r\n`));
-    s.on('data', d => { try { this.onData(d); } catch (e) { this.kill('解析失敗：' + e.message); } });
-    s.on('error', e => this.kill(e.message));
-    s.on('close', () => this.kill('連線中斷'));
-  }
-  onData(d) {
-    this.buf = this.buf.length ? Buffer.concat([this.buf, d]) : d;
-    if (!this.open) {
-      const i = this.buf.indexOf('\r\n\r\n');
-      if (i < 0) { if (this.buf.length > 16384) this.kill('握手失敗'); return; }
-      const head = this.buf.subarray(0, i).toString('latin1'); this.buf = this.buf.subarray(i + 4);
-      const st = head.match(/^HTTP\/1\.[01] (\d+)/);
-      if (!st || st[1] !== '101') return this.kill('握手失敗（' + (st ? 'HTTP ' + st[1] : head.slice(0, 40)) + '）');
-      const acc = head.match(/sec-websocket-accept:\s*(\S+)/i);
-      if (!acc || acc[1] !== this.accept) return this.kill('握手驗證失敗');
-      this.open = true; this.sock.setTimeout(0); this.emit('open');
-    }
-    while (!this.closed) {
-      const b = this.buf; if (b.length < 2) return;
-      const fin = b[0] & 0x80, op = b[0] & 0x0f, masked = b[1] & 0x80;
-      let len = b[1] & 0x7f, off = 2;
-      if (len === 126) { if (b.length < 4) return; len = b.readUInt16BE(2); off = 4; }
-      else if (len === 127) { if (b.length < 10) return; len = Number(b.readBigUInt64BE(2)); off = 10; }
-      if (len > 16 * 1024 * 1024) return this.kill('訊息太大');
-      let mk = null; if (masked) { if (b.length < off + 4) return; mk = b.subarray(off, off + 4); off += 4; }
-      if (b.length < off + len) return;
-      let p = b.subarray(off, off + len); this.buf = b.subarray(off + len);
-      if (mk) { p = Buffer.from(p); for (let j = 0; j < p.length; j++) p[j] ^= mk[j & 3]; }
-      if (op === 8) { this.frame(8, p.subarray(0, 2)); return this.kill('幣安關閉連線'); }
-      if (op === 9) { this.frame(10, p); continue; }        // 幣安每 3 分鐘 ping 一次，要回 pong
-      if (op === 10) continue;
-      if (op === 0) { if (!this.frag) continue; this.frag.push(Buffer.from(p)); if (fin) { const all = Buffer.concat(this.frag); this.frag = null; this.emit('message', all.toString('utf8')); } continue; }
-      if (op === 1 || op === 2) { if (fin) this.emit('message', p.toString('utf8')); else this.frag = [Buffer.from(p)]; }
-    }
-  }
-  frame(op, payload = Buffer.alloc(0)) {                // 用戶端送出的資料一定要加遮罩
-    if (!this.open || this.sock.destroyed) return;
-    const n = payload.length, mk = crypto.randomBytes(4);
-    let h;
-    if (n < 126) h = Buffer.from([0x80 | op, 0x80 | n]);
-    else if (n < 65536) { h = Buffer.alloc(4); h[0] = 0x80 | op; h[1] = 0x80 | 126; h.writeUInt16BE(n, 2); }
-    else { h = Buffer.alloc(10); h[0] = 0x80 | op; h[1] = 0x80 | 127; h.writeBigUInt64BE(BigInt(n), 2); }
-    const p = Buffer.from(payload); for (let j = 0; j < n; j++) p[j] ^= mk[j & 3];
-    this.sock.write(Buffer.concat([h, mk, p]));
-  }
-  send(text) { this.frame(1, Buffer.from(text, 'utf8')); }
-  kill(why) { if (this.closed) return; this.closed = true; this.open = false; try { this.sock.destroy(); } catch (e) {} this.emit('close', why); }
-}
-
-const WH_WS = (process.env.BINANCE_WS || 'wss://fstream.binance.com/market').replace(/\/+$/, '');
-const WH_BASE = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT', 'AVAXUSDT', 'LINKUSDT', 'SUIUSDT', 'LTCUSDT', 'TRXUSDT', 'HYPEUSDT'];   // 網站幣種選單上的幣，24 小時一直收
-const WH_KEEP = 60 * 60000, WH_MIN = 250000, WH_EXTRA = 10, WH_IDLE = 15 * 60000;
-const WH = { ws: null, open: false, connAt: 0, msgAt: 0, retry: 0, err: '', subs: new Set(), d: new Map(), want: new Map(), id: 1, downAt: 0, gaps: [], timer: null };
-function whData(sym) {
-  let d = WH.d.get(sym);
-  if (!d) { d = { since: WH.open ? Date.now() : 0, trades: [], bk: new Map(), lastId: 0, last: 0, ratio: [], ratioAt: 0, ratioBusy: false }; WH.d.set(sym, d); }
-  return d;
-}
-function whSyms() { return [...new Set([...WH_BASE, ...WH.want.keys()])]; }
-function whConnect() {
-  clearTimeout(WH.timer); WH.timer = null;
-  const syms = whSyms(); WH.subs = new Set(syms);
-  let ws;
-  try { ws = new MiniWS(`${WH_WS}/stream?streams=${syms.map(s => s.toLowerCase() + '@aggTrade').join('/')}`); }
-  catch (e) { WH.err = e.message; WH.retry++; WH.timer = setTimeout(whConnect, Math.min(60, 2 * WH.retry) * 1000); return; }
-  WH.ws = ws;
-  ws.on('open', () => {
-    const now = Date.now();
-    WH.open = true; WH.connAt = now; WH.msgAt = now; WH.retry = 0; WH.err = '';
-    if (WH.downAt) { WH.gaps.push([WH.downAt, now]); WH.downAt = 0; }
-    for (const s of syms) { const d = whData(s); if (!d.since) d.since = now; }
-    log('鯨魚大單：已連上幣安 WebSocket，', syms.length, '個幣');
-  });
-  ws.on('message', txt => {
-    WH.msgAt = Date.now();
-    let m; try { m = JSON.parse(txt); } catch (e) { return; }
-    const t = m && m.data;
-    if (!t || t.e !== 'aggTrade') return;
-    whIngest(String(t.s), t);
-  });
-  ws.on('close', why => {
-    if (WH.ws !== ws) return;
-    if (WH.open) { WH.downAt = Date.now(); log('鯨魚大單：WebSocket 斷線，', why); }
-    WH.ws = null; WH.open = false; WH.err = why; WH.retry++;
-    WH.timer = setTimeout(whConnect, Math.min(60, 2 * WH.retry) * 1000);   // 2、4、6…最多 60 秒後重連
-  });
-}
-function whIngest(sym, r) {
-  const d = WH.d.get(sym); if (!d) return;
-  const id = +r.a, t = +r.T, p = +r.p, q = +r.q, v = p * q, sell = !!r.m;
-  if (!(id > d.lastId) || !Number.isFinite(v)) return;
-  d.lastId = id; d.last = t;
-  const k = Math.floor(t / 60000) * 60000;
-  let b = d.bk.get(k); if (!b) { b = [0, 0]; d.bk.set(k, b); }
-  b[sell ? 1 : 0] += v;
-  if (v >= WH_MIN) d.trades.push({ id, t, p, q, v, sell });
-}
-function whSub(method, syms) {
-  if (!WH.open || !syms.length) return;
-  WH.ws.send(JSON.stringify({ method, params: syms.map(s => s.toLowerCase() + '@aggTrade'), id: WH.id++ }));
-  for (const s of syms) method === 'SUBSCRIBE' ? WH.subs.add(s) : WH.subs.delete(s);
-}
-function whPrune() {
-  const now = Date.now(), cut = now - WH_KEEP;
-  for (const d of WH.d.values()) {
-    if (d.trades.length && d.trades[0].t < cut) d.trades = d.trades.filter(x => x.t >= cut);
-    for (const k of d.bk.keys()) if (k < cut - 60000) d.bk.delete(k);
-  }
-  WH.gaps = WH.gaps.filter(g => g[1] >= cut);
-  const drop = [];                                       // 自己輸入的幣：15 分鐘沒人看就停止收集
-  for (const [s, at] of WH.want) if (now - at > WH_IDLE && !WH_BASE.includes(s)) { WH.want.delete(s); WH.d.delete(s); drop.push(s); }
-  whSub('UNSUBSCRIBE', drop.filter(s => WH.subs.has(s)));
-  if (WH.open && now - WH.msgAt > 90000) WH.ws.kill('90 秒沒有收到成交');      // 13 個主流幣同時 90 秒沒成交，代表連線卡住了
-  if (WH.open && now - WH.connAt > 23 * HOUR) WH.ws.kill('定期重連');           // 幣安 24 小時會強制斷線，提前自己重連
-}
-function whWant(sym) {
-  const now = Date.now();
-  if (WH_BASE.includes(sym)) return whData(sym);
-  if (!WH.want.has(sym) && WH.want.size >= WH_EXTRA) {   // 太多自己輸入的幣：把最久沒人看的那個停掉
-    const old = [...WH.want.entries()].sort((a, b) => a[1] - b[1])[0][0];
-    WH.want.delete(old); WH.d.delete(old); whSub('UNSUBSCRIBE', [old]);
-  }
-  WH.want.set(sym, now);
-  const d = whData(sym);
-  if (!WH.subs.has(sym)) whSub('SUBSCRIBE', [sym]);
-  return d;
-}
-async function whRatio(sym, d) {
-  if (d.ratioBusy || Date.now() - d.ratioAt < 60000) return;
-  d.ratioBusy = true;
-  try {
-    const rows = await getJSON(`${BF}/futures/data/topLongShortPositionRatio?symbol=${sym}&period=5m&limit=12`);
-    d.ratio = rows.map(r => ({ t: +r.timestamp, r: +r.longShortRatio, L: +r.longAccount, S: +r.shortAccount }));
-  } catch (e) {}
-  d.ratioAt = Date.now(); d.ratioBusy = false;
-}
-function whOut(sym, after) {
-  const d = whWant(sym); whRatio(sym, d);
-  const full = !(after > 0) || after > d.lastId;      // 第一次或幣安重新編號：整包重傳；之後只傳新的大單
-  return {
-    sym, live: WH.open, err: WH.open ? '' : WH.err, since: d.since, last: d.last, aid: d.lastId, full,
-    trades: full ? d.trades : d.trades.filter(x => x.id > after),
-    bk: [...d.bk.entries()].map(([k, b]) => [k, Math.round(b[0]), Math.round(b[1])]),
-    ratio: d.ratio, gaps: WH.gaps
-  };
-}
-setInterval(whPrune, 15000);
-setTimeout(whConnect, 2000);
-
 /* ---------------- 📈 BTC 急漲急跌統計：抓過去 N 天的 BTC 1 分鐘 K 線，算「W 分鐘內漲跌超過 X%」多久發生一次 ----------------
    一頁一頁抓、只留數字（13 萬根也只佔幾 MB）；同一波行情觸發後 30 分鐘內不重複算 */
 const BSTAT = { busy: false, msg: '', at: 0, v: null };
@@ -5655,12 +5549,6 @@ http.createServer(async (req, res) => {
         trades: V.A.ltTrades.filter(t => !SP_ONLY || t.src === 'tool').slice(0, 30).map(t => ({ sym: t.sym, dir: t.dir, lev: t.lev, et: t.et, exitAt: t.exitAt || 0, status: t.status, reason: t.reason || '', net: ltNet(t), upnl: t.upnl || 0, m0: t.m0 || 0 }))
       });
     }
-    if (req.method === 'GET' && u.pathname === '/api/whale') {          // 🐋 鯨魚大單：?sym=BTCUSDT&a=上次收到的最後一筆成交編號
-      const sym = String(u.searchParams.get('sym') || 'BTCUSDT').toUpperCase();
-      if (!/^[A-Z0-9]{2,30}USDT$/.test(sym)) return send(res, 400, { error: '幣種格式不對' });
-      if (!WH_BASE.includes(sym) && !WH.want.has(sym) && BN.meta && !BN.meta.ok.has(sym)) return send(res, 400, { error: `幣安沒有 ${sym} 永續合約` });
-      return send(res, 200, whOut(sym, +u.searchParams.get('a') || 0));
-    }
     if (req.method === 'GET' && u.pathname === '/api/state') {
       const out = {
         time: Date.now(), ver: VER, spOnly: SP_ONLY, notice: ST.notice || null, cv: CV, bv: BV * 2 + (X.A.lt.btcF ? 1 : 0), set: ST.set, trade: ST.trade, canWrite: !!ADMIN_KEY,
@@ -5685,7 +5573,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && u.pathname.startsWith('/api/')) {
       // 個人設定：每個帳號都能改「自己的」；其他（掃描條件、浮盈規則、回測、帳號管理、AWS）只有管理員能改
       // 個人（每個帳號）：自己的 API、Discord、交易設定、平倉；管理員（灰色）：帳號管理；其他全站設定只有擁有者能改
-      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx', '/api/aihub', '/api/pat'];
+      const PERSONAL = ['/api/me/delete', '/api/pk', '/api/widget/key', '/api/bind', '/api/bitunix', '/api/lt/config', '/api/lt/testOpen', '/api/lt/close', '/api/lt/closeAll', '/api/lt/adopt', '/api/notify', '/api/notify/test', '/api/me/password', '/api/tool', '/api/lt/withdraw', '/api/lt/audit', '/api/flow', '/api/sim', '/api/xent', '/api/bill', '/api/chartcfg', '/api/chartlock', '/api/ref/mybind', '/api/srx', '/api/pat'];
       const ADMIN = ['/api/users', '/api/users/delete', '/api/users/kick', '/api/check', '/api/trial', '/api/ref/admin', '/api/mail/test'];
       if (ADMIN.includes(u.pathname) && !admin) return send(res, 403, { error: '這個功能只有管理員可以用' });
       if (!PERSONAL.includes(u.pathname) && !ADMIN.includes(u.pathname) && !owner) return send(res, 403, { error: '這個設定只有擁有者可以改' });
@@ -5843,6 +5731,29 @@ http.createServer(async (req, res) => {
         if (op === 'set') { if (b.pw != null) { const pw = String(b.pw); if (pw.length < 4) return send(res, 400, { error: '密碼至少 4 個字' }); Object.assign(L, hashPw(pw)); } if (typeof b.on === 'boolean') L.on = b.on; dirty = true; return send(res, 200, { ok: true, on: L.on, hasPw: !!L.hash }); }
         return send(res, 400, { error: '不認得的操作' });
       }
+      if (u.pathname === '/api/gold') {                  // 🥇 黃金策略：只有擁有者＋密碼解鎖（全站閘門已擋非擁有者）
+        if (!owner) return send(res, 403, { error: '只有擁有者可以用' });
+        const g = goldInit(), L = ST.goldLock || (ST.goldLock = { on: true, salt: '', hash: '' }), op = String(b.op || 'status'), ip = ipOf(req), uk = me ? me.uid : 'o';
+        const unlocked = () => !L.on || !L.hash || !!GOLD.unlock[uk];
+        if (op === 'unlock') {
+          if (!L.on || !L.hash) return send(res, 200, { ok: true });
+          if (locked(ip)) return send(res, 429, { error: '錯太多次了，請稍後再試' });
+          if (!pwOk(L, String(b.pw || ''))) { failed(ip); return send(res, 401, { error: '密碼不對' }); }
+          GOLD.unlock[uk] = 1; return send(res, 200, { ok: true });
+        }
+        if (op === 'lockstatus') return send(res, 200, { on: !!L.on, hasPw: !!L.hash, unlocked: unlocked() });
+        if (op === 'setpw') { if (b.pw != null) { const pw = String(b.pw); if (pw.length < 4) return send(res, 400, { error: '密碼至少 4 個字' }); Object.assign(L, hashPw(pw)); } if (typeof b.on === 'boolean') L.on = b.on; dirty = true; return send(res, 200, { ok: true, on: L.on, hasPw: !!L.hash }); }
+        if (L.on && L.hash && !unlocked()) return send(res, 403, { error: '還沒解鎖黃金策略', locked: true, hasPw: !!L.hash });
+        if (op === 'status') return send(res, 200, goldView());
+        if (op === 'set') {
+          if (b.pct !== undefined) g.pct = Math.max(0.1, Math.min(15, +b.pct || 15));
+          if (b.swingL !== undefined) g.swingL = Math.max(1, Math.min(6, Math.round(+b.swingL || 2)));
+          if (b.on !== undefined) g.on = !!b.on;
+          dirty = true; return send(res, 200, goldView());
+        }
+        if (op === 'reset') { g.trades = []; g.setups = []; dirty = true; return send(res, 200, goldView()); }
+        return send(res, 400, { error: '不認得的操作' });
+      }
       if (u.pathname === '/api/srx') {                   // 🔮 仙人指路：解鎖、自己的資金/風控設定；擁有者設密碼、排除名單、掃描範圍
         const S = srxInit(), Xu = X, uid = X.uid, C = Xu.A.lt, op = String(b.op || 'get'), ip = ipOf(req), hasPw = !!(S.pass && S.pass.hash);   // ⚠️ 用這次請求的 X（模擬盤模式會是 uid~sim）：設定要寫到正確的帳號，不能寫到實盤
         if (op === 'unlock') {
@@ -5886,39 +5797,6 @@ http.createServer(async (req, res) => {
           dirty = true; return send(res, 200, { ok: true, admin: srxAdminView(S) });
         }
         if (op === 'reset') { S.unlock = {}; dirty = true; return send(res, 200, { ok: true }); }   // 讓所有人重新輸入密碼
-        return send(res, 400, { error: '不認得的操作' });
-      }
-      if (u.pathname === '/api/aihub') {                 // 🤖 AI聚集地
-        const aop = String(b.op || 'get');
-        // 🔄 跨裝置同步：每個使用者自己的聊天室＋金鑰（私人、別人看不到）。任何登入的使用者都能用
-        if (aop === 'pull' || aop === 'push') {
-          if (!me) return send(res, 403, { error: '請先登入才能跨裝置同步' });
-          ST.aihubUser = ST.aihubUser || {};
-          if (aop === 'pull') return send(res, 200, { data: ST.aihubUser[me.uid] || null });
-          let s = ''; try { s = JSON.stringify(b.data || null); } catch (e) { return send(res, 400, { error: '資料格式不對' }); }
-          if (!b.data || typeof b.data !== 'object') return send(res, 400, { error: '沒有資料' });
-          if (s.length > 2_000_000) return send(res, 413, { error: '聊天紀錄太大（超過 2MB），請清掉一些舊聊天室' });
-          ST.aihubUser[me.uid] = b.data; dirty = true; return send(res, 200, { ok: true });
-        }
-        // 以下是「排程看單通知」：只有擁有者可以用（看的是擁有者自己的持倉）
-        if (!owner) return send(res, 403, { error: '只有擁有者可以用' });
-        const A = aihubInit(), op = aop;
-        const view = () => ({ on: !!A.on, provider: A.provider, model: A.model, url: A.url, everyH: A.everyH, prompt: A.prompt, hasKey: !!A.key, lastRun: A.lastRun, lastOut: A.lastOut, lastErr: A.lastErr, positions: aihubPositions() });
-        if (op === 'get') return send(res, 200, view());
-        if (op === 'set') {
-          if (b.provider !== undefined) A.provider = b.provider === 'compat' ? 'compat' : 'gemini';
-          if (b.model !== undefined) A.model = String(b.model || '').slice(0, 80);
-          if (b.url !== undefined) A.url = String(b.url || '').slice(0, 300);
-          if (b.everyH !== undefined) A.everyH = Math.max(0, Math.min(72, Math.round(+b.everyH || 0)));
-          if (b.prompt !== undefined) A.prompt = String(b.prompt || '').slice(0, 1000);
-          if (b.on !== undefined) A.on = !!b.on;
-          if (A.on && !A.key) { A.on = false; dirty = true; return send(res, 400, { error: '要先設定 AI 金鑰才能開啟排程', view: view() }); }
-          dirty = true; return send(res, 200, { ok: true, view: view() });
-        }
-        if (op === 'setkey') { A.key = String(b.key || '').trim(); dirty = true; return send(res, 200, { ok: true, hasKey: !!A.key }); }
-        if (op === 'clearkey') { A.key = ''; A.on = false; dirty = true; return send(res, 200, { ok: true, hasKey: false }); }
-        if (op === 'test') { try { const out = await aihubCall(A, '你是測試助理。', '請只回覆「連線成功」四個字。'); return send(res, 200, { ok: true, out }); } catch (e) { return send(res, 400, { error: e.message }); } }
-        if (op === 'run') { const out = await aihubRun(false); return send(res, 200, { ok: true, out, lastErr: A.lastErr }); }
         return send(res, 400, { error: '不認得的操作' });
       }
       if (u.pathname === '/api/bill') {                  // 💳 自己的方案：查狀態、算價格、開付款單、自己認領、查付款
