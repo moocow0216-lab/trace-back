@@ -2322,7 +2322,9 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .gdtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .gdtile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
 .gdtile .k{font-size:11px;color:var(--muted)}.gdtile .v{font-size:19px;font-weight:700}.gdtile .v.g{color:var(--up)}.gdtile .v.r{color:var(--down)}
-.gdsvg{width:100%;height:400px;border:1px solid var(--line);border-radius:12px;background:#0a0c12;display:block}
+.gdchart{position:relative}.gdchart.big .gdsvg{height:78vh}.gdsvg *{pointer-events:none}.gdax,.gdtx{position:absolute;right:0;bottom:0;touch-action:none}.gdax{top:0;width:73px;cursor:ns-resize}.gdtx{left:0;right:73px;height:24px;cursor:ew-resize}
+.gdtb{position:absolute;left:8px;top:8px;display:flex;gap:4px}.gdtb button{min-width:30px;height:28px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(20,22,30,.8);color:#cbd5e1;font-size:12.5px;cursor:pointer}.gdtb button:hover{background:rgba(255,255,255,.12)}
+.gdsvg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;width:100%;height:400px;border:1px solid var(--line);border-radius:12px;background:#0a0c12;display:block}
 .gdsvg text{font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}.gdsvg .gdlb{paint-order:stroke;stroke:#0a0c12;stroke-width:3px;stroke-linejoin:round}
 .gdsec{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 12px}
 .gdsec h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
@@ -4849,7 +4851,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30f';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30g';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11280,7 +11282,7 @@ document.addEventListener('click', e => {               // 戰情室標語的「
 });
 window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron' && !$('ultLock')) ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 /* 🥇 黃金策略頁面（擁有者＋密碼；每 1.5 秒更新即時價、設定、持倉、勝率） */
-const GLD = { d: null, timer: 0 };
+const GLD = { d: null, timer: 0, hist: new Map(), histAt: 0, v: { n: 0, off: 0, y: null }, ptr: new Map() };   // hist：30m 歷史 K 線；v：畫面（n 幾根、off 右邊留幾根、y 手動拉的價格範圍）
 const gldF = n => Number.isFinite(+n) ? (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
 async function goldOpen() {
   GLD.edit = false; clearInterval(GLD.cd); GLD.cd = setInterval(() => { if (MN_PAGE !== 'gold') { clearInterval(GLD.cd); return; } const c = $('gdCd'); if (c) c.textContent = gldLeft(); }, 250);   // ⏱ K 棒倒數
@@ -11299,13 +11301,14 @@ function goldLockUI(host, setMode) {
 }
 async function goldTick() {
   if (MN_PAGE !== 'gold') return;
-  try { GLD.d = await srvFetch('/api/gold', { op: 'status' }); goldRender(); }
+  goldHist();
+  try { GLD.d = await srvFetch('/api/gold', { op: 'status' }); if (GLD.d.now) GLD.off = GLD.d.now - Date.now(); goldRender(); }
   catch (e) { if (e.message && /解鎖/.test(e.message)) return goldOpen(); if ($('mnpGold')) $('mnpGold').innerHTML = `<p class="tlsub">${esc(e.message)}</p>`; }
   clearTimeout(GLD.timer); if (MN_PAGE === 'gold') GLD.timer = setTimeout(goldTick, 1500);
 }
 function goldRender() {
   const d = GLD.d, host = $('mnpGold'); if (!d || !host) return;
-  if (GLD.edit && $('gdSvg') && $('gdPct')) { goldChart(d); return; }   // 正在調設定（還沒儲存）：只更新圖表，拉桿才不會被重畫蓋回去
+  if ((GLD.edit || GLD.ptr.size) && $('gdSvg') && $('gdPct')) { goldChart(d); return; }   // 正在調設定（還沒儲存）：只更新圖表，拉桿才不會被重畫蓋回去
   GLD.edit = false;
   const s = d.stats || {}, dz = x => x === 'short' ? '空' : '多';
   const fresh = d.pxAt && Date.now() - d.pxAt < 10000;
@@ -11324,7 +11327,7 @@ function goldRender() {
       ${tile('止盈', s.win ?? 0, 'g')}${tile('止損', s.loss ?? 0, 'r')}${tile('進行中', s.open ?? 0)}
       ${tile('累積 R', (s.R >= 0 ? '+' : '') + (s.R ?? 0), (s.R ?? 0) >= 0 ? 'g' : 'r')}
     </div>
-    <svg class="gdsvg" id="gdSvg" role="img" aria-label="黃金 30 分鐘 K 線圖：關鍵價位線、進場框、K 棒倒數"></svg>
+    <div id="gdSlot"></div>
     <div class="gdsec"><h3>⏳ 等待中的設定（${setups.length}）</h3>${setups.length ? setups.map(x => `<div class="gdrow"><span class="gdchip ${x.dir}">${dz(x.dir)}</span><span>收破 <b>${gldF(x.level)}</b></span><span class="gdmut">框 ${gldF(x.bot)}～${gldF(x.top)}</span><span class="gdmut">止損 ${gldF(x.sl)}</span><span class="gdchip ${x.armed ? 'open' : 'wait'}">${x.armed ? '已回框・等 5m 觸發' : '等價格回框'}</span><span class="gdmut">${srxAgo(x.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有等待中的設定。</p>'}</div>
     <div class="gdsec"><h3>🎯 進場訊號（進行中 ${open.length}）</h3>${open.length ? open.map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip open">進行中</span><span>進場 <b>${gldF(t.entry)}</b></span><span class="gdmut">止損 ${gldF(t.sl)}・止盈 ${gldF(t.tp)}</span><span>${live(t)}</span><span class="gdmut">${t.trig}・${srxAgo(t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有進行中的單。</p>'}</div>
     <div class="gdsec"><h3>📋 已結束（最近 ${Math.min(done.length, 30)}）</h3>${done.length ? done.slice(0, 30).map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip ${t.status}">${t.status === 'win' ? '✅ 止盈' : '❌ 止損'}</span><span>進場 ${gldF(t.entry)} → ${gldF(t.exitPx)}</span><span class="gdmut">${t.trig}・${srxAgo(t.exitAt || t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">還沒有結束的單。</p>'}</div>
@@ -11339,6 +11342,7 @@ function goldRender() {
       </div>
       ${d.pct > 4 ? '<p class="gdwarn">⚠️ 黃金 30 分鐘線很少有這麼大的擺動，門檻太高幾乎不會畫出關鍵價位線和進場框。建議調到 <b>1～3%</b>。</p>' : ''}
     </div>`;
+  $('gdSlot').replaceWith(goldBox());                  // 圖表是同一個元素一直沿用，重畫頁面時縮放、拖動不會被打斷
   goldChart(d);
   const msg = (ok, t) => { const m = $('gdMsg'); if (m) { m.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); m.textContent = t; } };
   $('gdSw').oninput = () => { GLD.edit = true; };
@@ -11352,58 +11356,121 @@ function gldLeft() {                                  // 這根 30 分鐘 K 還�
   const M = 1800000, s = Math.ceil((M - (Date.now() + (GLD.off || 0)) % M) / 1000);
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
+async function goldHist() {                          // 30m 歷史 K 線（約 20 天）直接跟幣安拿：往回拖、前日／前週高低都要用；讀不到就只畫伺服器給的 80 根
+  if (GLD.histBusy || Date.now() - GLD.histAt < (GLD.hist.size > 100 ? 300000 : 20000)) return;
+  GLD.histBusy = true; GLD.histAt = Date.now();
+  try {
+    const j = await (await fetch('https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=30m&limit=1000', { signal: AbortSignal.timeout(12000) })).json();
+    if (Array.isArray(j) && j.length) { GLD.hist = new Map(j.map(k => [+k[0], [+k[0], +k[1], +k[2], +k[3], +k[4]]])); if (GLD.d && MN_PAGE === 'gold') goldChart(GLD.d); }
+  } catch (e) {} finally { GLD.histBusy = false; }
+}
+function goldKeys(ks) {                                // 前日高低、今日開盤、前週高低（跟幣安／TradingView 一樣：每天台北 08:00 換日、週一 08:00 換週）
+  const DAY = 86400000, out = [], last = ks[ks.length - 1][0], d0 = Math.floor(last / DAY) * DAY, w0 = d0 - ((new Date(d0).getUTCDay() + 6) % 7) * DAY;
+  const rg = (a, b) => { const x = ks.filter(k => k[0] >= a && k[0] < b); return x.length && ks[0][0] <= a ? { hi: Math.max(...x.map(k => k[2])), lo: Math.min(...x.map(k => k[3])) } : null; };   // 資料不完整就不畫，免得價位是錯的
+  const D = rg(d0 - DAY, d0), W = rg(w0 - 7 * DAY, w0), o = ks.find(k => k[0] === d0);
+  if (W) out.push({ nm: '前週高', price: W.hi, t: w0 - 7 * DAY }, { nm: '前週低', price: W.lo, t: w0 - 7 * DAY });
+  if (D) out.push({ nm: '前日高', price: D.hi, t: d0 - DAY }, { nm: '前日低', price: D.lo, t: d0 - DAY });
+  if (o) out.push({ nm: '今日開盤', price: o[1], t: d0 });
+  return out;
+}
+const GLD_N = R => Math.max(30, Math.min(160, Math.floor(R / 6.5)));   // 一開始畫幾根（照寬度）
+function goldBox() {                                   // 圖表外框＋操作：滑鼠拖右邊價格軸＝拉高／壓扁、拖下面時間軸或滾輪＝拉寬／縮小、拖圖表＝移動、點兩下＝還原；手機：兩指縮放
+  if (GLD.box) return GLD.box;
+  const box = GLD.box = document.createElement('div'); box.className = 'gdchart';
+  box.innerHTML = `<svg class="gdsvg" id="gdSvg" role="img" aria-label="黃金 30 分鐘 K 線圖：關鍵價位線、進場框、K 棒倒數"></svg><div class="gdtx" title="左右拖：K 棒變寬／變窄"></div><div class="gdax" title="上下拖：K 棒拉高／壓扁，點兩下還原"></div>
+    <div class="gdtb"><button type="button" data-z="tall" title="K 棒拉高" aria-label="K 棒拉高">↕ 拉高</button><button type="button" data-z="flat" title="K 棒壓低" aria-label="K 棒壓低">壓低</button><button type="button" data-z="in" title="K 棒變寬" aria-label="K 棒變寬">＋</button><button type="button" data-z="out" title="K 棒變窄，看更多根" aria-label="K 棒變窄，看更多根">－</button><button type="button" data-z="reset" title="還原">還原</button><button type="button" data-z="big" title="圖表放大／縮回">⛶</button></div>`;
+  const svg = box.querySelector('svg'), ax = box.querySelector('.gdax'), tx = box.querySelector('.gdtx'), v = GLD.v, P = GLD.ptr; let raf = 0;
+  const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (GLD.d) goldChart(GLD.d); }); };
+  const zx = (f, fx = 1) => { const g = GLD.g; if (!g) return; const n = Math.max(12, Math.min(700, v.n * f)), at = v.off - (1 - fx) * v.n; v.off = fx === 1 && v.off > 0 ? v.off * n / v.n : at + (1 - fx) * n; v.n = n; draw(); };   // fx：以畫面的哪個位置為中心（0 左～1 右）
+  const zy = f => { const g = GLD.g; if (!g) return; const y = v.y || { lo: g.lo, hi: g.hi }, px = GLD.d && GLD.d.px, c = px > y.lo && px < y.hi ? px : (y.lo + y.hi) / 2; const w = (y.hi - y.lo) * f; if (w < .5 || w > 8000) return; v.y = { lo: c - (c - y.lo) * f, hi: c + (y.hi - c) * f }; draw(); };   // 以現價為中心拉，現價不會跑出畫面
+  const reset = () => { v.n = 0; v.y = null; if (GLD.d) goldChart(GLD.d); };
+  const down = m => e => { if (e.button) return; e.preventDefault(); P.set(e.pointerId, { m, x: e.clientX, y: e.clientY }); if (m === 'pan') svg.style.cursor = 'grabbing'; };
+  svg.addEventListener('pointerdown', down('pan')); ax.addEventListener('pointerdown', down('y')); tx.addEventListener('pointerdown', down('x'));
+  window.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId), g = GLD.g; if (!p || !g) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, two = [...P.values()].filter(q => q.m === 'pan');
+    if (p.m === 'y') zy(Math.exp(dy / 160));
+    else if (p.m === 'x') zx(Math.exp(-dx / 220));
+    else if (two.length === 2) { const o = two.find(q => q !== p), a = Math.hypot(p.x - o.x, p.y - o.y), b = Math.hypot(e.clientX - o.x, e.clientY - o.y); if (a > 10 && b > 10) zx(a / b, .5); }
+    else { v.off -= dx / g.cw; if (v.y) { const k = dy * (v.y.hi - v.y.lo) / g.ph; v.y = { lo: v.y.lo + k, hi: v.y.hi + k }; } draw(); }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  const up = e => { if (P.delete(e.pointerId)) svg.style.cursor = ''; };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  svg.addEventListener('wheel', e => { e.preventDefault(); const q = svg.getBoundingClientRect(), g = GLD.g; if (!g) return; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { v.off += e.deltaX / g.cw; draw(); } else zx(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400), Math.max(0, Math.min(1, (e.clientX - q.left) / g.R))); }, { passive: false });
+  ax.addEventListener('wheel', e => { e.preventDefault(); zy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400)); }, { passive: false });
+  ax.addEventListener('dblclick', () => { v.y = null; draw(); }); svg.addEventListener('dblclick', reset); tx.addEventListener('dblclick', reset);
+  box.querySelector('.gdtb').onclick = e => { const z = (e.target.closest('[data-z]') || { dataset: {} }).dataset.z; if (z === 'tall') zy(.75); else if (z === 'flat') zy(1 / .75); else if (z === 'in') zx(.75); else if (z === 'out') zx(1 / .75); else if (z === 'reset') reset(); else if (z === 'big') { box.classList.toggle('big'); draw(); } };
+  window.addEventListener('resize', () => { if (MN_PAGE === 'gold') draw(); });
+  return box;
+}
 function goldChart(d) {                                // 30m K 線＋關鍵價位線＋進場框＋現價標籤（下面一行是 K 棒倒數，跟 TradingView 一樣）
   const svg = $('gdSvg'); if (!svg) return;
-  if (d.now) GLD.off = d.now - Date.now();
-  const W = Math.max(300, svg.clientWidth || 900), H = Math.max(220, svg.clientHeight || 400), padR = 72, padB = 22, padT = 14, M = 1800000;
+  const W = Math.max(300, svg.clientWidth || 900), H = Math.max(220, svg.clientHeight || 400), padR = 72, padB = 22, padT = 46, M = 1800000, V = GLD.v;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const all = d.k30 || []; if (all.length < 2) { svg.innerHTML = '<text x="12" y="24" fill="#94a3b8" font-size="12">還沒有 30 分鐘 K 線資料</text>'; return; }
-  const ks = all.slice(-Math.max(30, Math.min(all.length, Math.floor((W - padR) / 8)))).map(k => k.slice());   // 手機比較窄：少畫幾根，K 棒才看得清楚
-  const n = ks.length, t0 = ks[0][0], tN = ks[n - 1][0];
+  const mp = new Map(GLD.hist); (d.k30 || []).forEach(k => mp.set(k[0], k));
+  const ks = [...mp.values()].sort((a, b) => a[0] - b[0]).map(k => k.slice()), n = ks.length;
+  if (n < 2) { svg.innerHTML = '<text x="12" y="60" fill="#94a3b8" font-size="12">還沒有 30 分鐘 K 線資料</text>'; return; }
+  const T0 = ks[0][0], tN = ks[n - 1][0], iN = (tN - T0) / M, R = W - padR, f1 = v => v.toFixed(1);
   if (d.px) { const L = ks[n - 1]; L[4] = d.px; L[2] = Math.max(L[2], d.px); L[3] = Math.min(L[3], d.px); }     // 最後一根跟著即時價動
-  const lines = (d.lines || (d.levels || []).map(l => ({ ...l, end: 0 }))).filter(l => !l.end || l.end >= t0);
+  if (!V.n) { V.n = GLD_N(R); V.off = Math.min(140, R * .42) / (R / V.n); }                                      // 右邊留白給價位標籤，不要蓋住最新的 K 棒
+  if (GLD.lastT && tN > GLD.lastT && V.off < 0) V.off -= (tN - GLD.lastT) / M;                                   // 正在看以前的 K 棒：有新的一根時畫面不要跑掉
+  GLD.lastT = tN;
+  V.off = Math.max(-iN + Math.min(V.n, iN) * .5, Math.min(V.n * .7, V.off));
+  const cw = R / V.n, right = iN + V.off, xi = i => R - (right - i) * cw, xt = t => xi((t - T0) / M), tL = T0 + (right - V.n) * M, tR = T0 + right * M;
+  const vis = ks.filter(k => k[0] >= tL - M && k[0] <= tR + M);
+  const lines = (d.lines || (d.levels || []).map(l => ({ ...l, end: 0 }))), keys = goldKeys(ks);
   // 進場框：進行中的單 → 等待中的設定 → 過去出現過的（淡色，只供參考）；同一個框只畫一次
   const seen = new Set(), boxes = [];
-  const add = (b, kind) => { const k = `${b.dir}|${(+b.top).toFixed(2)}|${(+b.bot).toFixed(2)}`; if (seen.has(k) || !(b.top > b.bot) || (b.end && b.end < t0)) return; seen.add(k); boxes.push({ ...b, kind }); };
+  const add = (b, kind) => { const k = `${b.dir}|${(+b.top).toFixed(2)}|${(+b.bot).toFixed(2)}`; if (seen.has(k) || !(b.top > b.bot)) return; seen.add(k); boxes.push({ ...b, kind }); };
   (d.trades || []).filter(t => t.status === 'open' && t.top).forEach(t => add(t, 'open'));
   (d.setups || []).forEach(s => add({ ...s, end: 0 }, 'wait'));
   (d.boxes || []).forEach(b => add(b, 'old'));
-  let lo = Math.min(...ks.map(k => k[3])), hi = Math.max(...ks.map(k => k[2]));
-  lines.filter(l => !l.end).forEach(l => { lo = Math.min(lo, l.price); hi = Math.max(hi, l.price); });
-  boxes.filter(b => b.kind !== 'old').forEach(b => { lo = Math.min(lo, b.bot); hi = Math.max(hi, b.top); });
-  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
-  const y = p => padT + (H - padT - padB) * (1 - (p - lo) / (hi - lo)), R = W - padR, cw = R / (n + 4);          // 右邊留 4 根的空間
-  const xt = t => Math.max(0, Math.min(R, ((t - t0) / M) * cw + cw / 2)), f1 = v => v.toFixed(1);
+  let lo, hi;
+  if (V.y) ({ lo, hi } = V.y);
+  else {                                               // 自動：K 棒塞滿畫面；關鍵價位、進場框離得不太遠就一起放進來（太遠的不放，不然 K 棒會被壓扁）
+    const src = vis.length ? vis : ks; lo = Math.min(...src.map(k => k[3])); hi = Math.max(...src.map(k => k[2]));
+    const room = (hi - lo) * .3, a = lo - room, b = hi + room, inc = p => { if (p >= a && p <= b) { lo = Math.min(lo, p); hi = Math.max(hi, p); } };
+    lines.filter(l => !l.end).forEach(l => inc(l.price)); keys.forEach(l => inc(l.price)); boxes.filter(x => x.kind !== 'old').forEach(x => { inc(x.top); inc(x.bot); });
+    const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  }
+  const ph = H - padT - padB, y = p => padT + ph * (1 - (p - lo) / (hi - lo)), inY = v => v > 4 && v < H - padB - 2;
+  GLD.g = { lo, hi, cw, R, ph };
   let g = `<defs><clipPath id="gdClip"><rect x="0" y="0" width="${R}" height="${H - padB}"/></clipPath></defs>`, tags = '';
   const D = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-  const step = Math.max(1, Math.ceil(100 / cw));
-  for (let i = Math.floor(step / 2); i < n; i += step) g += `<text x="${f1(xt(ks[i][0]))}" y="${H - 7}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${D.format(ks[i][0])}</text>`;
+  const step = [1, 2, 4, 8, 12, 16, 24, 48, 96, 144].find(q => q * cw >= 95) || 288;
+  for (let t = Math.ceil((tL + 288e5) / (step * M)) * step * M - 288e5; t < tR; t += step * M) { const x = xt(t); if (x > 40 && x < R - 40) g += `<text x="${f1(x)}" y="${H - 7}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${D.format(t)}</text>`; }
   g += '<g clip-path="url(#gdClip)">';
   boxes.slice().reverse().forEach(b => {
-    const old = b.kind === 'old', c = b.dir === 'short' ? '239,68,68' : '34,197,94', x1 = b.oneT ? Math.max(0, xt(b.oneT) - cw / 2) : 0, x2 = b.end ? xt(b.end) : R, yt = y(b.top), h = Math.max(2, y(b.bot) - yt);
+    const old = b.kind === 'old', c = b.dir === 'short' ? '239,68,68' : '34,197,94', a1 = b.oneT ? xt(b.oneT) - cw / 2 : 0, x1 = Math.max(-5, a1), x2 = Math.min(R + 5, b.end ? xt(b.end) : R + 5), yt = y(b.top), h = Math.max(2, y(b.bot) - yt);
+    if (x2 <= 0 || x1 >= R) return;
     const nm = `${old ? '過去的框' : 'Entry'} ${b.dir === 'short' ? '做空' : '做多'}${b.kind === 'open' ? '・已進場' : b.kind === 'wait' ? (b.armed ? '・等 5m 觸發' : '・等回框') : ''}`;
     g += `<rect x="${f1(x1)}" y="${f1(yt)}" width="${f1(Math.max(2, x2 - x1))}" height="${f1(h)}" fill="rgba(${c},${old ? .1 : .22})" stroke="rgb(${c})" stroke-opacity="${old ? .4 : 1}" stroke-width="${old ? 1 : 1.5}"${old ? ' stroke-dasharray="4 3"' : ''}/>`;
-    tags += `<text class="gdlb" x="${f1(x1 + 5 > R - (old ? 90 : 250) ? R - 6 : x1 + 5)}"${x1 + 5 > R - (old ? 90 : 250) ? ' text-anchor="end"' : ''} y="${f1(yt - 5 < 12 ? yt + h + 13 : yt - 5)}" fill="${b.dir === 'short' ? '#fca5a5' : '#86efac'}" font-size="11.5" font-weight="${old ? 400 : 700}" opacity="${old ? .7 : 1}">${nm}${old ? '' : ` ${gldF(b.bot)}～${gldF(b.top)}`}</text>`;
+    if (old && x2 - x1 < 30) return;
+    const lx = Math.max(0, x1) + 5, end = lx > R - (old ? 90 : 250);
+    tags += `<text class="gdlb" x="${f1(end ? R - 6 : lx)}"${end ? ' text-anchor="end"' : ''} y="${f1(yt - 5 < 12 ? yt + h + 13 : yt - 5)}" fill="${b.dir === 'short' ? '#fca5a5' : '#86efac'}" font-size="11.5" font-weight="${old ? 400 : 700}" opacity="${old ? .7 : 1}">${nm}${old ? '' : ` ${gldF(b.bot)}～${gldF(b.top)}`}</text>`;
   });
+  const lb = [];                                       // 線右邊的名稱標籤（太近就上下錯開）
   lines.forEach(l => {
-    const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = f1(y(l.price)), x1 = xt(l.t || t0), x2 = l.end ? xt(l.end) : R;
-    g += `<line x1="${f1(x1)}" y1="${yy}" x2="${f1(x2)}" y2="${yy}" stroke="${col}" stroke-width="${l.end ? 1 : 1.6}" opacity="${l.end ? .45 : 1}"${l.end ? ' stroke-dasharray="3 3"' : ''}/>`;
-    if (!l.end) tags += `<text class="gdlb" x="${f1(R - 6)}" y="${f1(y(l.price) + (res ? -5 : 14))}" text-anchor="end" fill="${col}" font-size="11.5" font-weight="700">${res ? '壓力' : '支撐'}</text>`;
+    const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = y(l.price), x1 = Math.max(-5, xt(l.t || T0)), x2 = l.end ? xt(l.end) : R;
+    if (x2 <= 0 || x1 >= R || !inY(yy)) return;
+    g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${f1(x2)}" y2="${f1(yy)}" stroke="${col}" stroke-width="${l.end ? 1 : 1.6}" opacity="${l.end ? .45 : 1}"${l.end ? ' stroke-dasharray="3 3"' : ''}/>`;
+    if (!l.end) lb.push({ yy, nm: `${res ? '壓力' : '支撐'} ${gldF(l.price)}`, col });
   });
-  ks.forEach((k, i) => { const col = k[4] >= k[1] ? '#22c55e' : '#ef4444', cx = xt(k[0]), a = y(k[1]), b = y(k[4]); g += `<line x1="${f1(cx)}" y1="${f1(y(k[2]))}" x2="${f1(cx)}" y2="${f1(y(k[3]))}" stroke="${col}" stroke-width="1"/><rect x="${f1(cx - cw * .33)}" y="${f1(Math.min(a, b))}" width="${f1(cw * .66)}" height="${f1(Math.max(1, Math.abs(a - b)))}" fill="${col}"/>`; });
+  keys.forEach(l => {
+    const yy = y(l.price), x1 = Math.max(-5, xt(l.t) - cw / 2); if (x1 >= R || !inY(yy)) return;
+    g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${R}" y2="${f1(yy)}" stroke="#94a3b8" stroke-width="1" opacity=".75"/>`; lb.push({ yy, nm: `${l.nm} ${gldF(l.price)}`, col: '#e2e8f0' });
+  });
+  vis.forEach(k => { const col = k[4] >= k[1] ? '#22c55e' : '#ef4444', cx = xt(k[0]), a = y(k[1]), b = y(k[4]), bw = Math.max(1, cw * .7); g += `<line x1="${f1(cx)}" y1="${f1(y(k[2]))}" x2="${f1(cx)}" y2="${f1(y(k[3]))}" stroke="${col}" stroke-width="1"/><rect x="${f1(cx - bw / 2)}" y="${f1(Math.min(a, b))}" width="${f1(bw)}" height="${f1(Math.max(1, Math.abs(a - b)))}" fill="${col}"/>`; });
+  const put = [];
+  lb.sort((a, b) => a.yy - b.yy).forEach(l => { let v = Math.max(l.yy, 10); if (put.length && v < put[put.length - 1] + 19) v = put[put.length - 1] + 19; put.push(v); const w = 14 + [...l.nm].reduce((a, c) => a + (c > '\u2e80' ? 11.5 : c === ',' || c === '.' || c === ' ' ? 3.8 : 6.8), 0); tags += `<rect x="${f1(R - w - 5)}" y="${f1(v - 9)}" width="${f1(w)}" height="18" rx="4" fill="#1b1f2b"/><text x="${f1(R - w / 2 - 5)}" y="${f1(v + 4)}" text-anchor="middle" fill="${l.col}" font-size="11.5" font-weight="600">${l.nm}</text>`; });
   g += tags + '</g>';
-  // 右邊價格軸：關鍵價位（太近就錯開）、最上層是現價＋倒數
-  const py = d.px ? Math.max(18, Math.min(H - padB - 18, y(d.px))) : -99, used = d.px ? [[py - 18, py + 18]] : [];
-  lines.filter(l => !l.end).map(l => ({ l, yy: y(l.price) })).sort((a, b) => Math.abs(a.yy - py) - Math.abs(b.yy - py)).forEach(({ l, yy }) => {
-    const hit = v => used.find(u => v + 8 > u[0] && v - 8 < u[1]), up = d.px ? l.price >= d.px : true; let v = yy, u, z = 0;
-    while ((u = hit(v)) && z++ < 20) v = up ? u[0] - 8.5 : u[1] + 8.5;
-    if (v < 8 || v > H - 8) return; used.push([v - 8, v + 8]);
-    const col = l.side === 'res' ? '#f87171' : '#4ade80';
-    g += `<rect x="${R + 1}" y="${f1(v - 8)}" width="${padR - 2}" height="16" rx="2" fill="#0a0c12" stroke="${col}"/><text x="${R + padR / 2}" y="${f1(v + 4)}" text-anchor="middle" fill="${col}" font-size="11">${gldF(l.price)}</text>`;
-  });
+  const raw = (hi - lo) / Math.max(3, ph / 55), e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(q => q * e10).find(q => q >= raw), py = d.px ? Math.max(18, Math.min(H - padB - 18, y(d.px))) : -99;
+  for (let p = Math.ceil(lo / st) * st; p < hi; p += st) { const v = y(p); if (inY(v) && Math.abs(v - py) > 24) g += `<text x="${R + padR / 2}" y="${f1(v + 4)}" text-anchor="middle" fill="#94a3b8" font-size="11">${gldF(p)}</text>`; }
   if (d.px) {
-    const L = ks[n - 1], up = L[4] >= L[1], bg = up ? '#16a34a' : '#dc2626', yy = f1(y(d.px));
-    g += `<line x1="0" y1="${yy}" x2="${R}" y2="${yy}" stroke="${up ? '#22c55e' : '#ef4444'}" stroke-width="1" stroke-dasharray="2 3"/><rect x="${R}" y="${f1(py - 17)}" width="${padR}" height="34" rx="2" fill="${bg}"/><text x="${R + padR / 2}" y="${f1(py - 3)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${gldF(d.px)}</text><text id="gdCd" x="${R + padR / 2}" y="${f1(py + 12)}" text-anchor="middle" fill="#fff" font-size="12">${gldLeft()}</text>`;
+    const L = ks[n - 1], up = L[4] >= L[1], bg = up ? '#16a34a' : '#dc2626', yy = y(d.px);
+    if (inY(yy)) g += `<line x1="0" y1="${f1(yy)}" x2="${R}" y2="${f1(yy)}" stroke="${up ? '#22c55e' : '#ef4444'}" stroke-width="1" stroke-dasharray="2 3"/>`;
+    g += `<rect x="${R}" y="${f1(py - 17)}" width="${padR}" height="34" rx="2" fill="${bg}"/><text x="${R + padR / 2}" y="${f1(py - 3)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${gldF(d.px)}</text><text id="gdCd" x="${R + padR / 2}" y="${f1(py + 12)}" text-anchor="middle" fill="#fff" font-size="12">${gldLeft()}</text>`;
   }
   svg.innerHTML = g;
 }
