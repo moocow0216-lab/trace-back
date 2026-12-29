@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30g';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1287,7 +1287,7 @@ goldInit();  // 🥇 黃金策略初始化
 /* 🥇 黃金策略：只看幣安 XAUUSDT，30m 找結構＋5m 進場，只發訊號＋做勝率統計（不自動下單）。擁有者專用、鎖密碼
    支撐壓力＝30m 收盤的 ZigZag 轉折（突破就消失）；1號K 實體收破 S/R＋2號K 同方向收（跌破後續跌、突破後續漲） → 進場框；
    框＝1號K開盤↔2號K極值，止損＝框外緣，盈虧比 1.5；2號K 之後任一根碰框 → 5m 用「結構轉換(收盤)」或「實體吞沒」觸發。 */
-const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, pages: 0, histDone: false, histErr: 0, busy: false, unlock: {} };
+const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, pages: 0, histDone: false, histErr: 0, filled: false, busy: false, unlock: {} };
 function goldInit() {
   if (!ST.gold) ST.gold = { on: true, pct: 1.5, swingL: 2, rr: 1.5, setups: [], trades: [] };
   const g = ST.gold;
@@ -1392,6 +1392,7 @@ async function goldPoll() {
       const c30 = GOLD.k30.slice(0, -1), c5 = k5.slice(0, -1);              // 幣安最後一根未收，去掉
       const t30 = c30.length ? c30[c30.length - 1].t : 0;
       if (GOLD.histDone && t30 && t30 !== GOLD.last30) { GOLD.last30 = t30; gold30Closed(c30, g); }
+      if (GOLD.histDone && !GOLD.filled) await goldFill(c30, g);
       const t5 = c5.length ? c5[c5.length - 1].t : 0;
       if (t5 && t5 !== GOLD.last5) { GOLD.last5 = t5; gold5Closed(c5, g); }
     }
@@ -1399,6 +1400,17 @@ async function goldPoll() {
     GOLD.lastErr = '';
   } catch (e) { GOLD.lastErr = e.message || String(e); }
   finally { GOLD.busy = false; GOLD.lastPoll = Date.now(); }
+}
+async function goldFill(c30, g) {                      // 開機後補一次：伺服器沒在跑（或舊版）時形成的進場框，還沒打穿止損、價格也還沒回來碰過的，照樣拿來等進場
+  const k5 = await gldKlines('5m', 1000); GOLD.filled = true; if (!k5.length) return;
+  for (const b of goldDraw(g, c30).boxes) {
+    const from = b.twoT + 1800000;
+    if (b.end || from < k5[0].t || g.setups.some(s => s.dir === b.dir && s.twoT === b.twoT) || g.trades.some(t => t.dir === b.dir && t.top === b.top && t.bot === b.bot)) continue;
+    if (k5.some(k => k.t >= from && k.l <= b.top && k.h >= b.bot)) continue;   // 已經回框過：進場時機過了，不補
+    const s = { id: 'g' + b.twoT.toString(36) + (b.dir === 'short' ? 's' : 'l'), dir: b.dir, level: b.level, top: b.top, bot: b.bot, sl: b.sl, oneT: b.oneT, twoT: b.twoT, at: from, armed: false };
+    g.setups.push(s); dirty = true; try { dcX(ctx(ownerUid()), goldSetupMsg(s)); } catch (e) {}
+  }
+  if (g.setups.length > 20) g.setups = g.setups.slice(-20);
 }
 function gold30Closed(c30, g) {
   const last = c30.length - 1;
