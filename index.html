@@ -4853,7 +4853,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30h';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30i';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11347,6 +11347,7 @@ function goldRender() {
         <span class="mnmsg" id="gdMsg" role="status"></span>
       </div>
       <p class="gdmut" style="font-size:12px;margin:10px 0 0">數字越小越敏感：支撐壓力線和進場訊號都會變多，雜訊也會變多。</p>
+      ${d.from ? `<p class="gdmut" style="font-size:12px;margin:4px 0 0">${d.histDone ? `支撐壓力從 ${new Date(d.from + 288e5).toISOString().slice(0, 10).replace(/-/g, '/')} 開始算到現在（幣安有的全部資料），目前還有效的有 <b>${d.nAct}</b> 條。很久以前的線離現價比較遠，切到「4 時」或「日」比較看得到。` : '正在讀取更早的歷史 K 線…'}</p>` : ''}
       ${d.pct > 4 ? '<p class="gdwarn">⚠️ 黃金 30 分鐘線很少有這麼大的擺動，門檻太高幾乎不會畫出關鍵價位線和進場框。建議調到 <b>1～3%</b>。</p>' : ''}
     </div>`;
   $('gdSlot').replaceWith(goldBox());                  // 圖表是同一個元素一直沿用，重畫頁面時縮放、拖動不會被打斷
@@ -11482,15 +11483,16 @@ function goldChart(d) {                                // K 線（週期 GLD.tf�
     const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = y(l.price), x1 = Math.max(-5, xb(l.t || T0)), x2 = l.end ? xb(l.end) : R;
     if (x2 <= 0 || x1 >= R || !inY(yy)) return;
     g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${f1(x2)}" y2="${f1(yy)}" stroke="${col}" stroke-width="${l.end ? 1 : 1.6}" opacity="${l.end ? .45 : 1}"${l.end ? ' stroke-dasharray="3 3"' : ''}/>`;
-    if (!l.end) lb.push({ yy, nm: `${res ? '壓力' : '支撐'} ${gldF(l.price)}`, col });
+    if (!l.end) lb.push({ yy, nm: `${res ? '壓力' : '支撐'} ${gldF(l.price)}`, col, sr: 1 });
   });
   keys.forEach(l => {
     const yy = y(l.price), x1 = Math.max(-5, xb(l.t) - cw / 2); if (x1 >= R || !inY(yy)) return;
     g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${R}" y2="${f1(yy)}" stroke="#94a3b8" stroke-width="1" opacity=".75"/>`; lb.push({ yy, nm: `${l.nm} ${gldF(l.price)}`, col: '#e2e8f0' });
   });
   vis.forEach(k => { const col = k[4] >= k[1] ? '#22c55e' : '#ef4444', cx = xt(k[0]), a = y(k[1]), b = y(k[4]), bw = Math.max(1, cw * .7); g += `<line x1="${f1(cx)}" y1="${f1(y(k[2]))}" x2="${f1(cx)}" y2="${f1(y(k[3]))}" stroke="${col}" stroke-width="1"/><rect x="${f1(cx - bw / 2)}" y="${f1(Math.min(a, b))}" width="${f1(bw)}" height="${f1(Math.max(1, Math.abs(a - b)))}" fill="${col}"/>`; });
+  const LS2 = lb.filter(l => l.sr).sort((a, b) => Math.abs(a.yy - y(d.px || 0)) - Math.abs(b.yy - y(d.px || 0))).slice(0, 8), lbs = lb.filter(l => !l.sr || LS2.includes(l));   // 支撐壓力很多時，只有離現價最近的 8 條寫名稱，其他只畫線
   const put = [];
-  lb.sort((a, b) => a.yy - b.yy).forEach(l => { let v = Math.max(l.yy, 10); if (put.length && v < put[put.length - 1] + 19) v = put[put.length - 1] + 19; put.push(v); const w = 14 + [...l.nm].reduce((a, c) => a + (c > '\u2e80' ? 11.5 : c === ',' || c === '.' || c === ' ' ? 3.8 : 6.8), 0); tags += `<rect x="${f1(R - w - 5)}" y="${f1(v - 9)}" width="${f1(w)}" height="18" rx="4" fill="#1b1f2b"/><text x="${f1(R - w / 2 - 5)}" y="${f1(v + 4)}" text-anchor="middle" fill="${l.col}" font-size="11.5" font-weight="600">${l.nm}</text>`; });
+  lbs.sort((a, b) => a.yy - b.yy).forEach(l => { let v = Math.max(l.yy, 10); if (put.length && v < put[put.length - 1] + 19) v = put[put.length - 1] + 19; put.push(v); const w = 14 + [...l.nm].reduce((a, c) => a + (c > '\u2e80' ? 11.5 : c === ',' || c === '.' || c === ' ' ? 3.8 : 6.8), 0); tags += `<rect x="${f1(R - w - 5)}" y="${f1(v - 9)}" width="${f1(w)}" height="18" rx="4" fill="#1b1f2b"/><text x="${f1(R - w / 2 - 5)}" y="${f1(v + 4)}" text-anchor="middle" fill="${l.col}" font-size="11.5" font-weight="600">${l.nm}</text>`; });
   g += tags + '</g>';
   const raw = (hi - lo) / Math.max(3, ph / 55), e10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(q => q * e10).find(q => q >= raw), py = d.px ? Math.max(18, Math.min(H - padB - 18, y(d.px))) : -99;
   for (let p = Math.ceil(lo / st) * st; p < hi; p += st) { const v = y(p); if (inY(v) && Math.abs(v - py) > 24) g += `<text x="${R + padR / 2}" y="${f1(v + 4)}" text-anchor="middle" fill="#94a3b8" font-size="11">${gldF(p)}</text>`; }

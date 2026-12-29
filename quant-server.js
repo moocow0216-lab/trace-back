@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30e';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30f';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1287,7 +1287,7 @@ goldInit();  // 🥇 黃金策略初始化
 /* 🥇 黃金策略：只看幣安 XAUUSDT，30m 找結構＋5m 進場，只發訊號＋做勝率統計（不自動下單）。擁有者專用、鎖密碼
    支撐壓力＝30m 收盤的 ZigZag 轉折（突破就消失）；1號K 實體收破 S/R＋2號K 同方向收（跌破後續跌、突破後續漲） → 進場框；
    框＝1號K開盤↔2號K極值，止損＝框外緣，盈虧比 1.5；2號K 之後任一根碰框 → 5m 用「結構轉換(收盤)」或「實體吞沒」觸發。 */
-const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, busy: false, unlock: {} };
+const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, pages: 0, histDone: false, histErr: 0, busy: false, unlock: {} };
 function goldInit() {
   if (!ST.gold) ST.gold = { on: true, pct: 1.5, swingL: 2, rr: 1.5, setups: [], trades: [] };
   const g = ST.gold;
@@ -1335,13 +1335,48 @@ function gldFindSetup(k30, levels, i2) {
   }
   return null;
 }
+// 從頭到尾只掃一次：邊走邊記「還沒被突破」的支撐壓力，資料上萬根也很快（結果跟 gldActiveLevels＋gldFindSetup 一根一根算的一樣）
+function gldScan(k, pct) {
+  const n = k.length, th = pct / 100, lines = [], boxes = []; let act = [];
+  if (n < 2) return { act, lines, boxes };
+  let dir = 0, hiPx = k[0].c, hiIdx = 0, loPx = k[0].c, loIdx = 0;
+  const pivot = (idx, price, side) => { if (idx > 0) { const L = { price, side, idx, t: k[idx].t, end: 0 }; lines.push(L); act.push(L); } };
+  const step = i => {
+    const c = k[i].c;
+    if (act.some(L => L.side === 'res' ? c > L.price : c < L.price)) act = act.filter(L => { const b = L.side === 'res' ? c > L.price : c < L.price; if (b) L.end = k[i].t; return !b; });
+    if (c > hiPx) { hiPx = c; hiIdx = i; } if (c < loPx) { loPx = c; loIdx = i; }
+    if (dir >= 0 && c <= hiPx * (1 - th)) { pivot(hiIdx, hiPx, 'res'); dir = -1; hiPx = loPx = c; hiIdx = loIdx = i; }
+    else if (dir <= 0 && c >= loPx * (1 + th)) { pivot(loIdx, loPx, 'sup'); dir = 1; hiPx = loPx = c; hiIdx = loIdx = i; }
+  };
+  for (let i = 2; i < n; i++) {                        // 這時 act＝第 i-2 根收盤時還有效的（1號K 突破之前）
+    const su = gldFindSetup(k, act, i); if (su) boxes.push({ ...su, end: 0, i });
+    step(i - 1);
+  }
+  step(n - 1);
+  return { act, lines, boxes };
+}
 // ---- 資料（幣安 XAUUSDT 公開 API） ----
 const GLD_SYM = 'XAUUSDT';
-async function gldKlines(interval, limit) {
-  const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${GLD_SYM}&interval=${interval}&limit=${limit}`);
+async function gldKlines(interval, limit, endTime) {
+  const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${GLD_SYM}&interval=${interval}&limit=${limit}${endTime ? `&endTime=${endTime}` : ''}`, { signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`klines ${interval} HTTP ${r.status}`);
   const j = await r.json(); if (!Array.isArray(j)) throw new Error('klines 格式不對');
   return j.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
+}
+const GLD_PAGE = 1500, GLD_PAGES = 40;                  // 歷史一次抓 1500 根（約 31 天），最多往回 40 次（約 3 年）；黃金合約上市以來的全部資料都會抓到
+async function gldOlder() {                            // 往回補一頁更早的 30m K 線；每次輪詢只補一頁，不會一口氣打爆幣安的限制
+  if (GOLD.histDone || !GOLD.k30.length) return;
+  try {
+    const first = GOLD.k30[0].t, old = (await gldKlines('30m', GLD_PAGE, first - 1)).filter(k => k.t < first);
+    GOLD.k30 = old.concat(GOLD.k30); GOLD.pages++; GOLD.histErr = 0;
+    if (old.length < GLD_PAGE || GOLD.pages >= GLD_PAGES) { GOLD.histDone = true; log(`黃金策略：歷史 K 線讀完，共 ${GOLD.k30.length} 根，從 ${new Date(GOLD.k30[0].t).toISOString().slice(0, 10)} 開始`); }
+  } catch (e) { if (++GOLD.histErr >= 20) { GOLD.histDone = true; log('黃金策略：更早的歷史讀不到，先用現有的', GOLD.k30.length, '根'); } }
+}
+function gldMerge(k) {                                 // 最新的 K 線接到歷史後面；中間有缺（例如斷線太久）就整個重抓
+  const a = GOLD.k30; if (!k.length) return;
+  if (!a.length || k[0].t > a[a.length - 1].t + 1800000) { GOLD.k30 = k; GOLD.pages = 0; GOLD.histDone = false; GOLD.histErr = 0; return; }
+  let i = a.length; while (i > 0 && a[i - 1].t >= k[0].t) i--;
+  GOLD.k30 = a.slice(0, i).concat(k);
 }
 async function gldPrice() { const r = await fetch(`https://fapi.binance.com/fapi/v1/ticker/price?symbol=${GLD_SYM}`); if (!r.ok) throw new Error(`price HTTP ${r.status}`); const j = await r.json(); return +j.price; }
 const gfmt = n => (Number.isFinite(+n) ? (+n).toFixed(2) : '—');
@@ -1353,21 +1388,21 @@ async function goldPoll() {
     if (Date.now() - GOLD.lastK >= 15000) {                            // K 線每 15 秒抓一次（訊號只在收盤變）
       GOLD.lastK = Date.now();
       const k30 = await gldKlines('30m', 200), k5 = await gldKlines('5m', 200);
-      GOLD.k30 = k30; GOLD.k5 = k5; GOLD.dataOk = true;
-      const c30 = k30.slice(0, -1), c5 = k5.slice(0, -1);              // 幣安最後一根未收，去掉
-      GOLD.levels = gldActiveLevels(c30, g.pct);
+      gldMerge(k30); GOLD.k5 = k5; GOLD.dataOk = true;
+      const c30 = GOLD.k30.slice(0, -1), c5 = k5.slice(0, -1);              // 幣安最後一根未收，去掉
       const t30 = c30.length ? c30[c30.length - 1].t : 0;
-      if (t30 && t30 !== GOLD.last30) { GOLD.last30 = t30; gold30Closed(c30, g); }
+      if (GOLD.histDone && t30 && t30 !== GOLD.last30) { GOLD.last30 = t30; gold30Closed(c30, g); }
       const t5 = c5.length ? c5[c5.length - 1].t : 0;
       if (t5 && t5 !== GOLD.last5) { GOLD.last5 = t5; gold5Closed(c5, g); }
     }
+    if (!GOLD.histDone) { await gldOlder(); if (GOLD.histDone) GOLD.lastK = 0; }   // 歷史讀完才開始判斷訊號
     GOLD.lastErr = '';
   } catch (e) { GOLD.lastErr = e.message || String(e); }
   finally { GOLD.busy = false; GOLD.lastPoll = Date.now(); }
 }
 function gold30Closed(c30, g) {
   const last = c30.length - 1;
-  const su = gldFindSetup(c30, gldActiveLevels(c30.slice(0, -2), g.pct), last);   // 要用「1號K 突破之前」還有效的支撐壓力去比；GOLD.levels 已經把剛被突破的那條拿掉，拿它比永遠找不到
+  const su = goldDraw(g, c30).boxes.find(x => x.i === last);   // 用「1號K 突破之前」還有效的全部支撐壓力去比
   if (su && !g.setups.some(s => s.dir === su.dir && s.twoT === su.twoT)) {
     g.setups.push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 100), dir: su.dir, level: su.level, top: su.top, bot: su.bot, sl: su.sl, oneT: su.oneT, twoT: su.twoT, at: Date.now(), armed: false });
     if (g.setups.length > 20) g.setups = g.setups.slice(-20);
@@ -1407,23 +1442,19 @@ function goldStats(g) {
 function goldSetupMsg(s) { return `🥇 **黃金策略｜新設定（${s.dir === 'short' ? '空' : '多'}）**\n收破 ${gfmt(s.level)}，進場框 ${gfmt(s.bot)}～${gfmt(s.top)}，止損 ${gfmt(s.sl)}。\n等價格回到框內、5m 出現結構轉換或吞沒就會通知進場。`; }
 function goldEntryMsg(t) { return `🥇 **黃金策略｜進場訊號（${t.dir === 'short' ? '做空' : '做多'}）**\n方式：${t.trig}\n進場 ${gfmt(t.entry)}　止損 ${gfmt(t.sl)}　止盈 ${gfmt(t.tp)}（1.5R）\n⚠️ 只是訊號提醒，沒有自動下單。`; }
 function goldCloseMsg(t) { return `🥇 黃金策略｜${t.status === 'win' ? '✅ 止盈 1.5R' : '❌ 止損'}（${t.dir === 'short' ? '空' : '多'}）進場 ${gfmt(t.entry)} → 出場 ${gfmt(t.exitPx)}`; }
-// 圖表用：關鍵價位線（含已經被突破的，end＝突破那根的時間）、過去出現過的進場框（end＝30m 收盤打穿止損那根）；30m 收盤或門檻改了才重算
-function goldDraw(g) {
-  const c = GOLD.k30.slice(0, -1), key = (c.length ? c[c.length - 1].t : 0) + '|' + c.length + '|' + g.pct;
+// 支撐壓力線（end＝被突破那根的時間，0＝還有效）、出現過的進場框（end＝30m 收盤打穿止損那根）；有新的 30m 收盤、歷史補進來、門檻改了才重算
+function goldDraw(g, c = GOLD.k30.slice(0, -1)) {
+  const key = `${c.length ? c[0].t : 0}|${c.length ? c[c.length - 1].t : 0}|${c.length}|${g.pct}`;
   if (GOLD.draw && GOLD.draw.key === key) return GOLD.draw;
-  const lines = gldLevels(c, g.pct).map(L => { const b = c.slice(L.idx + 1).find(k => L.side === 'res' ? k.c > L.price : k.c < L.price); return { price: L.price, side: L.side, t: L.t, end: b ? b.t : 0 }; });
-  const boxes = [];
-  for (let i = 2; i < c.length; i++) {
-    const w = c.slice(0, i + 1), su = gldFindSetup(w, gldActiveLevels(w.slice(0, -2), g.pct), i); if (!su) continue;
-    const x = c.slice(i + 1).find(k => su.dir === 'short' ? k.c > su.sl : k.c < su.sl);
-    boxes.push({ dir: su.dir, level: su.level, top: su.top, bot: su.bot, sl: su.sl, oneT: su.oneT, twoT: su.twoT, end: x ? x.t : 0 });
-  }
-  return (GOLD.draw = { key, lines, boxes });
+  const S = gldScan(c, g.pct), boxes = S.boxes.slice(-12);
+  for (const b of boxes) { const x = c.slice(b.i + 1).find(k => b.dir === 'short' ? k.c > b.sl : k.c < b.sl); if (x) b.end = x.t; }
+  GOLD.levels = S.act;
+  return (GOLD.draw = { key, act: S.act, broken: S.lines.filter(L => L.end).slice(-30), boxes });
 }
 function goldView() {
   const g = goldInit(), dr = goldDraw(g);
   return { on: g.on, pct: g.pct, swingL: g.swingL, rr: g.rr, px: GOLD.px, pxAt: GOLD.pxAt, dataOk: GOLD.dataOk, lastErr: GOLD.lastErr, lastPoll: GOLD.lastPoll,
-    levels: GOLD.levels.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50), stats: goldStats(g), now: Date.now(), lines: dr.lines.slice(-30), boxes: dr.boxes.slice(-12),
+    levels: dr.act.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50), stats: goldStats(g), now: Date.now(), lines: dr.broken.concat(dr.act).map(L => ({ price: L.price, side: L.side, t: L.t, end: L.end })), boxes: dr.boxes, nAct: dr.act.length, from: GOLD.k30.length ? GOLD.k30[0].t : 0, histDone: GOLD.histDone,
     k30: GOLD.k30.slice(-80).map(k => [k.t, k.o, k.h, k.l, k.c]) };
 }
 setInterval(() => { const g = ST.gold; if (!g || !g.on) return; if (Date.now() - GOLD.lastPoll < 1300) return; goldPoll().catch(() => {}); }, 1000);
