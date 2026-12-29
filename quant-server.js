@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30g';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30h';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1420,6 +1420,9 @@ function gold30Closed(c30, g) {
     if (g.setups.length > 20) g.setups = g.setups.slice(-20);
     dirty = true; try { dcX(ctx(ownerUid()), goldSetupMsg(g.setups[g.setups.length - 1])); } catch (e) {}
   }
+  const n0 = g.setups.length;                          // 2號K 之後任何一根 30m 收盤打穿止損 → 框失效（伺服器停機期間打穿的，重開後也會清掉）
+  g.setups = g.setups.filter(s => { for (let i = last; i >= 0 && c30[i].t > s.twoT; i--) if (s.dir === 'short' ? c30[i].c > s.sl : c30[i].c < s.sl) return false; return true; });
+  if (g.setups.length !== n0) dirty = true;
   const bar = c30[last];
   for (const s of g.setups) if (!s.armed && bar.t > s.twoT && bar.l <= s.top && bar.h >= s.bot) { s.armed = true; dirty = true; }
 }

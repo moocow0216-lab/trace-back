@@ -4855,7 +4855,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30k';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30l';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11317,7 +11317,7 @@ function goldCard(x, d) {                              // ⏳ 等待進場的框
   const up = x.dir === 'long', px = d.px, cur = x.armed ? 4 : 3, inBox = px >= x.bot && px <= x.top, gap = !px || inBox ? 0 : px > x.top ? px - x.top : x.bot - px, over = px && (up ? px < x.sl : px > x.sl);
   const step = (k, title, det) => { const s = k < cur ? 'done' : k === cur ? 'cur' : 'todo';
     return `<li class="fvst ${s}"><span class="fvdot" aria-hidden="true">${s === 'done' ? '✓' : k}</span><div><b>${title}</b>${det ? `<span>${det}</span>` : ''}</div><span class="sr">${s === 'done' ? '已完成' : s === 'cur' ? '進行中' : '還沒到'}</span></li>`; };
-  const far = over ? `現價已經${up ? '跌' : '漲'}過止損價` : inBox ? '現價就在框內' : `現價還要${up ? '跌' : '漲'} <b class="gdin">${gldF(gap)}</b>（${(gap / px * 100).toFixed(2)}%）才到框`;
+  const far = over ? `現價已經${up ? '跌' : '漲'}過止損價，這根 30 分收盤還在外面就失效` : inBox ? '現價就在框內' : `現價還要${up ? '跌' : '漲'} <b class="gdin">${gldF(gap)}</b>（${(gap / px * 100).toFixed(2)}%）才到框`;
   return `<article class="fvcard ${up ? 'up' : 'dn'}${GLD.hi === x.id ? ' gdhi' : ''}" aria-label="黃金 ${up ? '做多' : '做空'} 進場框 ${gldF(x.bot)} 到 ${gldF(x.top)}">
     <header class="fvch"><div><b class="tlsym">XAU</b><span class="fvdir">${up ? '做多' : '做空'}・30 分→5 分</span></div><div class="fvpx"><b>${gldF(px)}</b><span class="gdmut">現價</span></div></header>
     <div class="gdzone"><span>進場框</span><b>${gldF(x.bot)}～${gldF(x.top)}</b></div>
@@ -11328,7 +11328,7 @@ function goldCard(x, d) {                              // ⏳ 等待進場的框
       ${step(4, '5 分 K 結構轉換或吞沒就進場', `止損 <span class="qr">${gldF(x.sl)}</span>・止盈 ${d.rr || 1.5} 倍風險`)}
     </ol>
     <div class="fvnext"><span>下一步</span>${cur === 3 ? `等價格${up ? '跌' : '漲'}回 ${gldF(up ? x.top : x.bot)}` : `等 5 分 K 在框內轉${up ? '強' : '弱'}${px ? `・${far}` : ''}`}</div>
-    <footer class="fvcf"><span class="tlmut">${srxAgo(x.at)}形成</span><button type="button" class="btn tltv" data-gdsee="${esc(x.id)}">📈 在圖上看</button></footer></article>`;
+    <footer class="fvcf"><span class="tlmut">⚠ 30 分收盤${up ? '跌破' : '漲過'} ${gldF(x.sl)} 就失效・${srxAgo(x.at)}形成</span><button type="button" class="btn tltv" data-gdsee="${esc(x.id)}">📈 在圖上看</button></footer></article>`;
 }
 function goldSee(id) {                                 // 卡片「在圖上看」：切到 30 分、把這個框放進畫面並加亮
   const x = ((GLD.d || {}).setups || []).find(q => q.id === id), box = goldBox(); if (!x) return;
