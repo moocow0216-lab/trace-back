@@ -2322,7 +2322,7 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .gdtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .gdtile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
 .gdtile .k{font-size:11px;color:var(--muted)}.gdtile .v{font-size:19px;font-weight:700}.gdtile .v.g{color:var(--up)}.gdtile .v.r{color:var(--down)}
-.gdchart{position:relative}.gdchart.big .gdsvg{height:78vh}.gdsvg *{pointer-events:none}.gdax,.gdtx{position:absolute;right:0;bottom:0;touch-action:none}.gdax{top:0;width:73px;cursor:ns-resize}.gdtx{left:0;right:73px;height:24px;cursor:ew-resize}
+.gdchart.big .gdsvg{height:78vh}.gdsvg *{pointer-events:none}.gdax,.gdtx{position:absolute;right:0;bottom:0;touch-action:none}.gdax{top:0;width:73px;cursor:ns-resize}.gdtx{left:0;right:73px;height:24px;cursor:ew-resize}
 .gdtb{position:absolute;left:8px;top:8px;display:flex;gap:4px}.gdtb button{min-width:30px;height:28px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(20,22,30,.8);color:#cbd5e1;font-size:12.5px;cursor:pointer}.gdtb button:hover{background:rgba(255,255,255,.12)}
 .gdsvg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;width:100%;height:400px;border:1px solid var(--line);border-radius:12px;background:#0a0c12;display:block}
 .gdsvg text{font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}.gdsvg .gdlb{paint-order:stroke;stroke:#0a0c12;stroke-width:3px;stroke-linejoin:round}
@@ -2337,6 +2337,8 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .gdcfg{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 .gdcfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .gdcfg input[type=range]{width:160px}
+.gdsens{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}.gdsens>div{display:flex;flex-wrap:wrap;gap:6px}.gdsens .btn.on{border-color:#f5c451!important;color:#f5c451!important;font-weight:700}.gdsens small{opacity:.7}
+.gdtfs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}.gdtfs button{min-width:44px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:13px;cursor:pointer}.gdtfs button[aria-pressed=true]{border-color:#f5c451;color:#f5c451;font-weight:700}.gdtfs span{font-size:12px;color:var(--muted);margin-left:4px}.gdplot{position:relative}
 .gdcfg input[type=password],.gdcfg input[type=number]{padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.26);color:var(--text);font-size:13px;width:140px}
 .gdwarn{font-size:11.5px;color:#fcd34d;line-height:1.6}
 .gdlock{max-width:360px;margin:40px auto;text-align:center;display:flex;flex-direction:column;gap:12px}
@@ -4851,7 +4853,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30g';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30h';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11282,7 +11284,10 @@ document.addEventListener('click', e => {               // 戰情室標語的「
 });
 window.addEventListener('tzchange', () => { if (MN_PAGE === 'ultron' && !$('ultLock')) ultLoad(); });   // 🕒 改了網站時區：Ultron 頁的時間跟著換
 /* 🥇 黃金策略頁面（擁有者＋密碼；每 1.5 秒更新即時價、設定、持倉、勝率） */
-const GLD = { d: null, timer: 0, hist: new Map(), histAt: 0, v: { n: 0, off: 0, y: null }, ptr: new Map() };   // hist：30m 歷史 K 線；v：畫面（n 幾根、off 右邊留幾根、y 手動拉的價格範圍）
+const GLD = { d: null, timer: 0, tf: '30m', H: {}, v: { n: 0, off: 0, y: null }, ptr: new Map() };   // tf：圖表週期；H：每個週期的 K 線；v：畫面（n 幾根、off 右邊留幾根、y 手動拉的價格範圍）
+const GLD_TF = { '1m': ['1 分', 6e4], '5m': ['5 分', 3e5], '15m': ['15 分', 9e5], '30m': ['30 分', 18e5], '1h': ['1 時', 36e5], '4h': ['4 時', 144e5], '1d': ['日', 864e5] };   // 圖表可以切的週期（只影響看圖，策略固定用 30 分＋5 分）
+const GLD_SENS = [[0.3, '很敏感'], [0.5, '敏感'], [1, '標準'], [2, '只看大轉折']];
+{ const t = LS.get('gldTf', '30m'); if (GLD_TF[t]) GLD.tf = t; }
 const gldF = n => Number.isFinite(+n) ? (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
 async function goldOpen() {
   GLD.edit = false; clearInterval(GLD.cd); GLD.cd = setInterval(() => { if (MN_PAGE !== 'gold') { clearInterval(GLD.cd); return; } const c = $('gdCd'); if (c) c.textContent = gldLeft(); }, 250);   // ⏱ K 棒倒數
@@ -11301,7 +11306,7 @@ function goldLockUI(host, setMode) {
 }
 async function goldTick() {
   if (MN_PAGE !== 'gold') return;
-  goldHist();
+  goldHist(GLD.tf); if (GLD.tf !== '30m') goldHist('30m');   // 30 分的一定要有：前日／前週高低用它算
   try { GLD.d = await srvFetch('/api/gold', { op: 'status' }); if (GLD.d.now) GLD.off = GLD.d.now - Date.now(); goldRender(); }
   catch (e) { if (e.message && /解鎖/.test(e.message)) return goldOpen(); if ($('mnpGold')) $('mnpGold').innerHTML = `<p class="tlsub">${esc(e.message)}</p>`; }
   clearTimeout(GLD.timer); if (MN_PAGE === 'gold') GLD.timer = setTimeout(goldTick, 1500);
@@ -11333,13 +11338,15 @@ function goldRender() {
     <div class="gdsec"><h3>📋 已結束（最近 ${Math.min(done.length, 30)}）</h3>${done.length ? done.slice(0, 30).map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip ${t.status}">${t.status === 'win' ? '✅ 止盈' : '❌ 止損'}</span><span>進場 ${gldF(t.entry)} → ${gldF(t.exitPx)}</span><span class="gdmut">${t.trig}・${srxAgo(t.exitAt || t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">還沒有結束的單。</p>'}</div>
     <div class="gdsec"><h3>⚙️ 設定</h3>
       <div class="gdcfg">
-        <label>ZigZag 轉折門檻：<b id="gdPctV">${d.pct}%</b><input type="range" id="gdPct" min="0.1" max="15" step="0.1" value="${d.pct}"></label>
+        <div class="gdsens"><span>支撐壓力敏感度（點一下就套用）</span><div>${GLD_SENS.map(([v, t]) => `<button type="button" class="btn${Math.abs(d.pct - v) < .001 ? ' on' : ''}" data-sens="${v}" aria-pressed="${Math.abs(d.pct - v) < .001}">${t} <small>${v}%</small></button>`).join('')}</div></div>
+        <label>自己調：<b id="gdPctV">${d.pct}%</b><input type="range" id="gdPct" min="0.1" max="5" step="0.1" value="${d.pct}"></label>
         <label>5m 擺動強度<input type="number" id="gdSw" min="1" max="6" value="${d.swingL}"></label>
         <button class="btn" id="gdSave" type="button">儲存</button>
         <button class="btn" id="gdPwBtn" type="button">換密碼</button>
         <button class="btn" id="gdReset" type="button">清空訊號與統計</button>
         <span class="mnmsg" id="gdMsg" role="status"></span>
       </div>
+      <p class="gdmut" style="font-size:12px;margin:10px 0 0">數字越小越敏感：支撐壓力線和進場訊號都會變多，雜訊也會變多。</p>
       ${d.pct > 4 ? '<p class="gdwarn">⚠️ 黃金 30 分鐘線很少有這麼大的擺動，門檻太高幾乎不會畫出關鍵價位線和進場框。建議調到 <b>1～3%</b>。</p>' : ''}
     </div>`;
   $('gdSlot').replaceWith(goldBox());                  // 圖表是同一個元素一直沿用，重畫頁面時縮放、拖動不會被打斷
@@ -11347,24 +11354,38 @@ function goldRender() {
   const msg = (ok, t) => { const m = $('gdMsg'); if (m) { m.className = 'mnmsg ' + (ok ? 'ok' : 'bad'); m.textContent = t; } };
   $('gdSw').oninput = () => { GLD.edit = true; };
   $('gdPct').oninput = () => { GLD.edit = true; $('gdPctV').textContent = (+$('gdPct').value).toFixed(1) + '%'; };
+  host.querySelector('.gdsens').onclick = async e => { const b = e.target.closest('[data-sens]'); if (!b) return; try { GLD.d = await srvFetch('/api/gold', { op: 'set', pct: +b.dataset.sens }); GLD.edit = false; goldRender(); $('gdMsg').className = 'mnmsg ok'; $('gdMsg').textContent = `已套用 ${b.dataset.sens}%`; } catch (x) { msg(0, x.message); } };
   $('gdSave').onclick = async () => { try { GLD.d = await srvFetch('/api/gold', { op: 'set', pct: +$('gdPct').value, swingL: +$('gdSw').value }); GLD.edit = false; goldRender(); msg(1, '已儲存'); } catch (e) { msg(0, e.message); } };
   $('gdOn').onchange = async () => { try { GLD.d = await srvFetch('/api/gold', { op: 'set', on: $('gdOn').checked }); } catch (e) { msg(0, e.message); } };
   $('gdReset').onclick = async () => { if (!confirm('確定清空所有黃金策略的訊號和勝率統計嗎？')) return; try { GLD.d = await srvFetch('/api/gold', { op: 'reset' }); goldRender(); } catch (e) { msg(0, e.message); } };
   $('gdPwBtn').onclick = async () => { const pw = prompt('設定新的解鎖密碼（至少 4 個字）：'); if (pw == null) return; try { await srvFetch('/api/gold', { op: 'setpw', pw, on: true }); msg(1, '密碼已更新'); } catch (e) { msg(0, e.message); } };
 }
-function gldLeft() {                                  // 這根 30 分鐘 K 還剩多久收盤（用伺服器時間校正，電腦時鐘不準也沒關係）
-  const M = 1800000, s = Math.ceil((M - (Date.now() + (GLD.off || 0)) % M) / 1000);
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+function gldLeft() {                                  // 這根 K 還剩多久收盤（用伺服器時間校正，電腦時鐘不準也沒關係）
+  const M = GLD_TF[GLD.tf][1], s = Math.ceil((M - (Date.now() + (GLD.off || 0)) % M) / 1000), p = v => String(v).padStart(2, '0'), h = Math.floor(s / 3600);
+  return `${h ? p(h) + ':' : ''}${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
 }
-async function goldHist() {                          // 30m 歷史 K 線（約 20 天）直接跟幣安拿：往回拖、前日／前週高低都要用；讀不到就只畫伺服器給的 80 根
-  if (GLD.histBusy || Date.now() - GLD.histAt < (GLD.hist.size > 100 ? 300000 : 20000)) return;
-  GLD.histBusy = true; GLD.histAt = Date.now();
+async function goldHist(tf) {                        // K 線直接跟幣安拿：第一次 1000 根，之後每 10 秒只補最新幾根
+  const h = GLD.H[tf] || (GLD.H[tf] = { m: new Map(), at: 0, busy: false, err: '' }), M = GLD_TF[tf][1], now = Date.now() + (GLD.off || 0);
+  if (h.busy || Date.now() - h.at < (tf === GLD.tf ? 10000 : 300000)) return;
+  h.busy = true; h.at = Date.now();
+  const last = h.m.size ? Math.max(...h.m.keys()) : 0, miss = Math.ceil((now - last) / M) + 2, lim = h.m.size > 100 && miss < 1000 ? miss : 1000;
   try {
-    const j = await (await fetch('https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=30m&limit=1000', { signal: AbortSignal.timeout(12000) })).json();
-    if (Array.isArray(j) && j.length) { GLD.hist = new Map(j.map(k => [+k[0], [+k[0], +k[1], +k[2], +k[3], +k[4]]])); if (GLD.d && MN_PAGE === 'gold') goldChart(GLD.d); }
-  } catch (e) {} finally { GLD.histBusy = false; }
+    const q = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=${tf}&limit=${lim}`, { signal: AbortSignal.timeout(12000) }), j = await q.json();
+    if (!q.ok || !Array.isArray(j)) throw new Error('HTTP ' + q.status);
+    for (const k of j) h.m.set(+k[0], [+k[0], +k[1], +k[2], +k[3], +k[4]]);
+    h.err = ''; if (GLD.d && MN_PAGE === 'gold') goldChart(GLD.d);
+  } catch (e) { h.err = '讀不到幣安的 K 線，會自動重試'; if (GLD.d && MN_PAGE === 'gold') goldChart(GLD.d); } finally { h.busy = false; }
+}
+function goldBars(tf, d) {                             // 某個週期的 K 線（30 分的再蓋上伺服器給的）；現價已經進到新的一根就先補上
+  const m = new Map((GLD.H[tf] || { m: [] }).m), M = GLD_TF[tf][1]; if (tf === '30m') (d.k30 || []).forEach(k => m.set(k[0], k));
+  const ks = [...m.values()].sort((a, b) => a[0] - b[0]).map(k => k.slice()); if (!ks.length || !d.px) return ks;
+  const t = Math.floor((Date.now() + (GLD.off || 0)) / M) * M; let L = ks[ks.length - 1];
+  if (t === L[0] + M) ks.push(L = [t, L[4], L[4], L[4], L[4]]);
+  if (t <= L[0]) { L[4] = d.px; L[2] = Math.max(L[2], d.px); L[3] = Math.min(L[3], d.px); }
+  return ks;
 }
 function goldKeys(ks) {                                // 前日高低、今日開盤、前週高低（跟幣安／TradingView 一樣：每天台北 08:00 換日、週一 08:00 換週）
+  if (ks.length < 2) return [];
   const DAY = 86400000, out = [], last = ks[ks.length - 1][0], d0 = Math.floor(last / DAY) * DAY, w0 = d0 - ((new Date(d0).getUTCDay() + 6) % 7) * DAY;
   const rg = (a, b) => { const x = ks.filter(k => k[0] >= a && k[0] < b); return x.length && ks[0][0] <= a ? { hi: Math.max(...x.map(k => k[2])), lo: Math.min(...x.map(k => k[3])) } : null; };   // 資料不完整就不畫，免得價位是錯的
   const D = rg(d0 - DAY, d0), W = rg(w0 - 7 * DAY, w0), o = ks.find(k => k[0] === d0);
@@ -11377,8 +11398,8 @@ const GLD_N = R => Math.max(30, Math.min(160, Math.floor(R / 6.5)));   // 一開
 function goldBox() {                                   // 圖表外框＋操作：滑鼠拖右邊價格軸＝拉高／壓扁、拖下面時間軸或滾輪＝拉寬／縮小、拖圖表＝移動、點兩下＝還原；手機：兩指縮放
   if (GLD.box) return GLD.box;
   const box = GLD.box = document.createElement('div'); box.className = 'gdchart';
-  box.innerHTML = `<svg class="gdsvg" id="gdSvg" role="img" aria-label="黃金 30 分鐘 K 線圖：關鍵價位線、進場框、K 棒倒數"></svg><div class="gdtx" title="左右拖：K 棒變寬／變窄"></div><div class="gdax" title="上下拖：K 棒拉高／壓扁，點兩下還原"></div>
-    <div class="gdtb"><button type="button" data-z="tall" title="K 棒拉高" aria-label="K 棒拉高">↕ 拉高</button><button type="button" data-z="flat" title="K 棒壓低" aria-label="K 棒壓低">壓低</button><button type="button" data-z="in" title="K 棒變寬" aria-label="K 棒變寬">＋</button><button type="button" data-z="out" title="K 棒變窄，看更多根" aria-label="K 棒變窄，看更多根">－</button><button type="button" data-z="reset" title="還原">還原</button><button type="button" data-z="big" title="圖表放大／縮回">⛶</button></div>`;
+  box.innerHTML = `<div class="gdtfs" role="group" aria-label="圖表週期">${Object.entries(GLD_TF).map(([k, x]) => `<button type="button" data-tf="${k}" aria-pressed="${k === GLD.tf}">${x[0]}</button>`).join('')}<span>只換圖表，策略固定看 30 分＋5 分</span></div><div class="gdplot"><svg class="gdsvg" id="gdSvg" role="img" aria-label="黃金 K 線圖：關鍵價位線、進場框、K 棒倒數"></svg><div class="gdtx" title="左右拖：K 棒變寬／變窄"></div><div class="gdax" title="上下拖：K 棒拉高／壓扁，點兩下還原"></div>
+    <div class="gdtb"><button type="button" data-z="tall" title="K 棒拉高" aria-label="K 棒拉高">↕ 拉高</button><button type="button" data-z="flat" title="K 棒壓低" aria-label="K 棒壓低">壓低</button><button type="button" data-z="in" title="K 棒變寬" aria-label="K 棒變寬">＋</button><button type="button" data-z="out" title="K 棒變窄，看更多根" aria-label="K 棒變窄，看更多根">－</button><button type="button" data-z="reset" title="還原">還原</button><button type="button" data-z="big" title="圖表放大／縮回">⛶</button></div></div>`;
   const svg = box.querySelector('svg'), ax = box.querySelector('.gdax'), tx = box.querySelector('.gdtx'), v = GLD.v, P = GLD.ptr; let raf = 0;
   const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (GLD.d) goldChart(GLD.d); }); };
   const zx = (f, fx = 1) => { const g = GLD.g; if (!g) return; const n = Math.max(12, Math.min(700, v.n * f)), at = v.off - (1 - fx) * v.n; v.off = fx === 1 && v.off > 0 ? v.off * n / v.n : at + (1 - fx) * n; v.n = n; draw(); };   // fx：以畫面的哪個位置為中心（0 左～1 右）
@@ -11400,26 +11421,31 @@ function goldBox() {                                   // 圖表外框＋操作�
   svg.addEventListener('wheel', e => { e.preventDefault(); const q = svg.getBoundingClientRect(), g = GLD.g; if (!g) return; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { v.off += e.deltaX / g.cw; draw(); } else zx(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400), Math.max(0, Math.min(1, (e.clientX - q.left) / g.R))); }, { passive: false });
   ax.addEventListener('wheel', e => { e.preventDefault(); zy(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400)); }, { passive: false });
   ax.addEventListener('dblclick', () => { v.y = null; draw(); }); svg.addEventListener('dblclick', reset); tx.addEventListener('dblclick', reset);
+  box.querySelector('.gdtfs').onclick = e => {
+    const b = e.target.closest('[data-tf]'); if (!b || b.dataset.tf === GLD.tf) return;
+    GLD.tf = b.dataset.tf; LS.set('gldTf', GLD.tf); GLD.lastT = 0; v.n = 0; v.y = null; P.clear();
+    box.querySelectorAll('[data-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (GLD.H[GLD.tf]) GLD.H[GLD.tf].at = 0;
+    if (GLD.d) goldChart(GLD.d); goldHist(GLD.tf);
+  };
   box.querySelector('.gdtb').onclick = e => { const z = (e.target.closest('[data-z]') || { dataset: {} }).dataset.z; if (z === 'tall') zy(.75); else if (z === 'flat') zy(1 / .75); else if (z === 'in') zx(.75); else if (z === 'out') zx(1 / .75); else if (z === 'reset') reset(); else if (z === 'big') { box.classList.toggle('big'); draw(); } };
   window.addEventListener('resize', () => { if (MN_PAGE === 'gold') draw(); });
   return box;
 }
-function goldChart(d) {                                // 30m K 線＋關鍵價位線＋進場框＋現價標籤（下面一行是 K 棒倒數，跟 TradingView 一樣）
+function goldChart(d) {                                // K 線（週期 GLD.tf）＋關鍵價位線＋進場框＋現價標籤（下面一行是 K 棒倒數，跟 TradingView 一樣）
   const svg = $('gdSvg'); if (!svg) return;
-  const W = Math.max(300, svg.clientWidth || 900), H = Math.max(220, svg.clientHeight || 400), padR = 72, padB = 22, padT = 46, M = 1800000, V = GLD.v;
+  const W = Math.max(300, svg.clientWidth || 900), H = Math.max(220, svg.clientHeight || 400), padR = 72, padB = 22, padT = 46, M = GLD_TF[GLD.tf][1], V = GLD.v;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const mp = new Map(GLD.hist); (d.k30 || []).forEach(k => mp.set(k[0], k));
-  const ks = [...mp.values()].sort((a, b) => a[0] - b[0]).map(k => k.slice()), n = ks.length;
-  if (n < 2) { svg.innerHTML = '<text x="12" y="60" fill="#94a3b8" font-size="12">還沒有 30 分鐘 K 線資料</text>'; return; }
+  const ks = goldBars(GLD.tf, d), n = ks.length;
+  if (n < 2) { svg.innerHTML = `<text x="12" y="64" fill="#94a3b8" font-size="13">${(GLD.H[GLD.tf] || {}).err || '讀取 K 線中…'}</text>`; GLD.g = null; return; }
   const T0 = ks[0][0], tN = ks[n - 1][0], iN = (tN - T0) / M, R = W - padR, f1 = v => v.toFixed(1);
-  if (d.px) { const L = ks[n - 1]; L[4] = d.px; L[2] = Math.max(L[2], d.px); L[3] = Math.min(L[3], d.px); }     // 最後一根跟著即時價動
   if (!V.n) { V.n = GLD_N(R); V.off = Math.min(140, R * .42) / (R / V.n); }                                      // 右邊留白給價位標籤，不要蓋住最新的 K 棒
   if (GLD.lastT && tN > GLD.lastT && V.off < 0) V.off -= (tN - GLD.lastT) / M;                                   // 正在看以前的 K 棒：有新的一根時畫面不要跑掉
   GLD.lastT = tN;
   V.off = Math.max(-iN + Math.min(V.n, iN) * .5, Math.min(V.n * .7, V.off));
-  const cw = R / V.n, right = iN + V.off, xi = i => R - (right - i) * cw, xt = t => xi((t - T0) / M), tL = T0 + (right - V.n) * M, tR = T0 + right * M;
+  const cw = R / V.n, right = iN + V.off, xi = i => R - (right - i) * cw, xt = t => xi((t - T0) / M), xb = t => xi(Math.floor((t - T0) / M + 1e-9)), tL = T0 + (right - V.n) * M, tR = T0 + right * M;
   const vis = ks.filter(k => k[0] >= tL - M && k[0] <= tR + M);
-  const lines = (d.lines || (d.levels || []).map(l => ({ ...l, end: 0 }))), keys = goldKeys(ks);
+  const lines = (d.lines || (d.levels || []).map(l => ({ ...l, end: 0 }))), keys = goldKeys(GLD.tf === '30m' ? ks : goldBars('30m', d));
   // 進場框：進行中的單 → 等待中的設定 → 過去出現過的（淡色，只供參考）；同一個框只畫一次
   const seen = new Set(), boxes = [];
   const add = (b, kind) => { const k = `${b.dir}|${(+b.top).toFixed(2)}|${(+b.bot).toFixed(2)}`; if (seen.has(k) || !(b.top > b.bot)) return; seen.add(k); boxes.push({ ...b, kind }); };
@@ -11437,28 +11463,29 @@ function goldChart(d) {                                // 30m K 線＋關鍵價�
   const ph = H - padT - padB, y = p => padT + ph * (1 - (p - lo) / (hi - lo)), inY = v => v > 4 && v < H - padB - 2;
   GLD.g = { lo, hi, cw, R, ph };
   let g = `<defs><clipPath id="gdClip"><rect x="0" y="0" width="${R}" height="${H - padB}"/></clipPath></defs>`, tags = '';
-  const D = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-  const step = [1, 2, 4, 8, 12, 16, 24, 48, 96, 144].find(q => q * cw >= 95) || 288;
-  for (let t = Math.ceil((tL + 288e5) / (step * M)) * step * M - 288e5; t < tR; t += step * M) { const x = xt(t); if (x > 40 && x < R - 40) g += `<text x="${f1(x)}" y="${H - 7}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${D.format(t)}</text>`; }
+  const DAY = 864e5, SP = [3e5, 6e5, 9e5, 18e5, 36e5, 72e5, 144e5, 288e5, 432e5, DAY, 2 * DAY, 4 * DAY, 7 * DAY, 14 * DAY, 28 * DAY, 56 * DAY, 112 * DAY, 224 * DAY].find(q => q >= M && q / M * cw >= 95) || 448 * DAY, tz = M >= DAY ? 0 : 288e5;   // 時間軸：照台北時間取整
+  const D = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', ...(M >= DAY ? { year: '2-digit' } : {}), month: 'numeric', day: 'numeric', ...(SP < DAY ? { hour: '2-digit', minute: '2-digit', hour12: false } : {}) });
+  for (let t = Math.ceil((tL + tz) / SP) * SP - tz; t < tR; t += SP) { const x = xt(t); if (x > 40 && x < R - 40) g += `<text x="${f1(x)}" y="${H - 7}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${D.format(t)}</text>`; }
   g += '<g clip-path="url(#gdClip)">';
+  const lb = [];                                       // 右邊的名稱標籤（太近就上下錯開）
   boxes.slice().reverse().forEach(b => {
-    const old = b.kind === 'old', c = b.dir === 'short' ? '239,68,68' : '34,197,94', a1 = b.oneT ? xt(b.oneT) - cw / 2 : 0, x1 = Math.max(-5, a1), x2 = Math.min(R + 5, b.end ? xt(b.end) : R + 5), yt = y(b.top), h = Math.max(2, y(b.bot) - yt);
+    const old = b.kind === 'old', c = b.dir === 'short' ? '239,68,68' : '34,197,94', a1 = b.oneT ? xb(b.oneT) - cw / 2 : 0, x1 = Math.max(-5, a1), x2 = Math.min(R + 5, b.end ? xt(b.end) : R + 5), yt = y(b.top), h = Math.max(2, y(b.bot) - yt);
     if (x2 <= 0 || x1 >= R) return;
     const nm = `${old ? '過去的框' : 'Entry'} ${b.dir === 'short' ? '做空' : '做多'}${b.kind === 'open' ? '・已進場' : b.kind === 'wait' ? (b.armed ? '・等 5m 觸發' : '・等回框') : ''}`;
     g += `<rect x="${f1(x1)}" y="${f1(yt)}" width="${f1(Math.max(2, x2 - x1))}" height="${f1(h)}" fill="rgba(${c},${old ? .1 : .22})" stroke="rgb(${c})" stroke-opacity="${old ? .4 : 1}" stroke-width="${old ? 1 : 1.5}"${old ? ' stroke-dasharray="4 3"' : ''}/>`;
     if (old && x2 - x1 < 30) return;
     const lx = Math.max(0, x1) + 5, end = lx > R - (old ? 90 : 250);
+    if (end && !old) { if (inY(yt)) lb.push({ yy: yt, nm: `${nm} ${gldF(b.bot)}～${gldF(b.top)}`, col: b.dir === 'short' ? '#fca5a5' : '#86efac' }); return; }
     tags += `<text class="gdlb" x="${f1(end ? R - 6 : lx)}"${end ? ' text-anchor="end"' : ''} y="${f1(yt - 5 < 12 ? yt + h + 13 : yt - 5)}" fill="${b.dir === 'short' ? '#fca5a5' : '#86efac'}" font-size="11.5" font-weight="${old ? 400 : 700}" opacity="${old ? .7 : 1}">${nm}${old ? '' : ` ${gldF(b.bot)}～${gldF(b.top)}`}</text>`;
   });
-  const lb = [];                                       // 線右邊的名稱標籤（太近就上下錯開）
   lines.forEach(l => {
-    const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = y(l.price), x1 = Math.max(-5, xt(l.t || T0)), x2 = l.end ? xt(l.end) : R;
+    const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = y(l.price), x1 = Math.max(-5, xb(l.t || T0)), x2 = l.end ? xb(l.end) : R;
     if (x2 <= 0 || x1 >= R || !inY(yy)) return;
     g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${f1(x2)}" y2="${f1(yy)}" stroke="${col}" stroke-width="${l.end ? 1 : 1.6}" opacity="${l.end ? .45 : 1}"${l.end ? ' stroke-dasharray="3 3"' : ''}/>`;
     if (!l.end) lb.push({ yy, nm: `${res ? '壓力' : '支撐'} ${gldF(l.price)}`, col });
   });
   keys.forEach(l => {
-    const yy = y(l.price), x1 = Math.max(-5, xt(l.t) - cw / 2); if (x1 >= R || !inY(yy)) return;
+    const yy = y(l.price), x1 = Math.max(-5, xb(l.t) - cw / 2); if (x1 >= R || !inY(yy)) return;
     g += `<line x1="${f1(x1)}" y1="${f1(yy)}" x2="${R}" y2="${f1(yy)}" stroke="#94a3b8" stroke-width="1" opacity=".75"/>`; lb.push({ yy, nm: `${l.nm} ${gldF(l.price)}`, col: '#e2e8f0' });
   });
   vis.forEach(k => { const col = k[4] >= k[1] ? '#22c55e' : '#ef4444', cx = xt(k[0]), a = y(k[1]), b = y(k[4]), bw = Math.max(1, cw * .7); g += `<line x1="${f1(cx)}" y1="${f1(y(k[2]))}" x2="${f1(cx)}" y2="${f1(y(k[3]))}" stroke="${col}" stroke-width="1"/><rect x="${f1(cx - bw / 2)}" y="${f1(Math.min(a, b))}" width="${f1(bw)}" height="${f1(Math.max(1, Math.abs(a - b)))}" fill="${col}"/>`; });
