@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30i';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30j';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1381,42 +1381,75 @@ function gldMerge(k) {                                 // 最新的 K 線接到�
 async function gldPrice() { const r = await fetch(`https://fapi.binance.com/fapi/v1/ticker/price?symbol=${GLD_SYM}`); if (!r.ok) throw new Error(`price HTTP ${r.status}`); const j = await r.json(); return +j.price; }
 const gfmt = n => (Number.isFinite(+n) ? (+n).toFixed(2) : '—');
 // ---- 💵 美元強弱（只顯示、只記錄，不會擋訊號） ----
-// 定義：最近 4 小時的漲跌 ÷ 這個貨幣「平常 4 小時會動多少」（最近 120 根 1h）＝力道。美日力道 > 0.5 而且歐元力道 < −0.5＝美元強；反過來＝美元弱；
-// 其他都算不明（只有美日動，常常是日圓自己的事，例如日銀干預）。只用已收盤的 1h K 線。
-const USD = { at: 0, busy: false, err: '', src: '', st: '', jpy: null, eur: null };
-const USD_TH = .5, USD_H = 3600000;
-async function usdYahoo(sym) {
-  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1h&range=1mo`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } });
+// 力道 z＝最近 4 小時漲跌 ÷ 這個貨幣「平常 4 小時會動多少」（最近 120 根 1h）；美元強度 %＝z 換成常態分布的百分位：50%＝沒動、越高美元越強（歐元跌＝美元強，所以反過來算）。
+// 美日、歐元的強度都 ≥ 70%＝美元強；都 ≤ 30%＝美元弱；其他都算不明（只有美日動，常常是日圓自己的事，例如日銀干預）。
+// 價格：每分鐘用 Yahoo 外匯校正一次，中間每秒用幣安現貨（BTC/JPY ÷ BTC/USDT、EUR/USDT）補即時變動；Yahoo 拿不到就全部用幣安現貨。
+const USD = { at: 0, hAt: 0, busy: false, tick: false, err: '', src: '', st: '', jpy: null, eur: null, liveAt: 0, B: null, m: null, h: null };
+const USD_H = 3600000, USD_M5 = 300000;
+async function usdYahoo(sym, iv, range) {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=${iv}&range=${range}`, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } });
   if (!r.ok) throw new Error(`Yahoo HTTP ${r.status}`);
-  const x = (((await r.json()).chart || {}).result || [])[0], c = x && x.indicators.quote[0].close, m = new Map(); if (!c) throw new Error('Yahoo 格式不對');
-  x.timestamp.forEach((t, i) => { if (c[i] > 0) m.set(Math.floor(t * 1000 / USD_H) * USD_H, c[i]); });
-  return [...m].sort((a, b) => a[0] - b[0]);
+  const x = (((await r.json()).chart || {}).result || [])[0], c = x && x.indicators.quote[0].close, m = new Map(), M = iv === '1h' ? USD_H : USD_M5; if (!c || !x.timestamp) throw new Error('Yahoo 格式不對');
+  x.timestamp.forEach((t, i) => { if (c[i] > 0) m.set(Math.floor(t * 1000 / M) * M, c[i]); });
+  const k = [...m].sort((a, b) => a[0] - b[0]); if (k.length < 60) throw new Error('Yahoo K 線不夠');
+  return { k, px: +x.meta.regularMarketPrice || k[k.length - 1][1], t: (+x.meta.regularMarketTime || 0) * 1000 };
 }
-async function usdSpot(sym) {
-  const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=1h&limit=400`, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(`幣安現貨 HTTP ${r.status}`);
-  return (await r.json()).map(k => [+k[0], +k[4]]);
+async function usdSpot(iv) {
+  const g = async sym => { const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${iv}&limit=400`, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(`幣安現貨 HTTP ${r.status}`); return (await r.json()).map(k => [+k[0], +k[4]]); };
+  const [bj, bu, e] = await Promise.all([g('BTCJPY'), g('BTCUSDT'), g('EURUSDT')]), m = new Map(bu), j = bj.filter(k => m.has(k[0])).map(k => [k[0], k[1] / m.get(k[0])]), w = k => ({ k, px: k[k.length - 1][1], t: Date.now() });
+  return [w(j), w(e)];
 }
-async function usdBars() {                             // 先用 Yahoo 外匯；拿不到就用幣安現貨換算（BTC/JPY ÷ BTC/USDT、EUR/USDT）
-  try { const [jpy, eur] = await Promise.all([usdYahoo('JPY=X'), usdYahoo('EURUSD=X')]); if (jpy.length > 130 && eur.length > 130) return { src: 'Yahoo 外匯', jpy, eur }; } catch (e) { USD.err = e.message; }
-  const [bj, bu, eur] = await Promise.all([usdSpot('BTCJPY'), usdSpot('BTCUSDT'), usdSpot('EURUSDT')]), m = new Map(bu);
-  return { src: '幣安現貨換算', jpy: bj.filter(k => m.has(k[0])).map(k => [k[0], k[1] / m.get(k[0])]), eur };
+const usdWeekend = t => { const d = new Date(t), w = d.getUTCDay(), h = d.getUTCHours(); return w === 6 || (w === 5 && h >= 22) || (w === 0 && h < 22); };
+async function usdSync() {                             // 每分鐘：拿 5m K 線（算「4 小時前的價格」）和校正價；每 30 分鐘更新一次平常的波動
+  if (USD.busy || Date.now() - USD.at < 60000) return; USD.busy = true; USD.at = Date.now();
+  try {
+    const needH = !USD.h || Date.now() - USD.hAt > 1800000; let b, h, src = 'Yahoo 外匯';
+    try { [b, h] = await Promise.all([Promise.all([usdYahoo('JPY=X', '5m', '5d'), usdYahoo('EURUSD=X', '5m', '5d')]), needH ? Promise.all([usdYahoo('JPY=X', '1h', '1mo'), usdYahoo('EURUSD=X', '1h', '1mo')]) : null]); USD.err = ''; }
+    catch (e) {
+      USD.err = e.message; if (USD.B && USD.src === 'Yahoo 外匯' && Date.now() - USD.okAt < 600000) return;   // Yahoo 偶爾失敗：10 分鐘內先沿用，價格照樣每秒動
+      [b, h] = await Promise.all([usdSpot('5m'), needH ? usdSpot('1h') : null]); src = '幣安現貨換算';
+    }
+    if (h) { USD.h = h.map(x => x.k); USD.hAt = Date.now(); }
+    const same = src === USD.src; USD.src = src; USD.okAt = Date.now();
+    USD.B = b.map((x, i) => { const o = USD.B && USD.B[i], y = src === '幣安現貨換算' ? 0 : USD.m && Date.now() - USD.liveAt < 15000 ? Math.log(x.px / USD.m[i]) : null;   // Yahoo 和幣安之間的固定價差，慢慢校正才不會跳
+      return { ...x, base: y == null ? null : same && o && o.base != null ? o.base * .7 + y * .3 : y }; });
+  } catch (e) { USD.err = e.message || String(e); }
+  finally { USD.busy = false; }
 }
-function usdForce(bars, now) {                         // 回傳 { px 最新價, chg 4 小時漲跌 %, z 力道, t 最後一根收盤的 1h, line 最近 48 根 }
-  const a = bars.filter(k => k[0] + USD_H <= now), n = a.length; if (n < 125) return null;
+async function usdTick() {                             // 每秒：幣安現貨即時價 → 漲跌、強度
+  usdSync(); if (USD.tick) return; USD.tick = true;
+  try {
+    const r = await fetch('https://data-api.binance.vision/api/v3/ticker/bookTicker?symbols=%5B%22BTCJPY%22,%22BTCUSDT%22,%22EURUSDT%22%5D', { signal: AbortSignal.timeout(4000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const m = {}; for (const x of await r.json()) m[x.symbol] = (+x.bidPrice + +x.askPrice) / 2;
+    const v = [m.BTCJPY / m.BTCUSDT, m.EURUSDT]; if (!v.every(x => x > 0 && Number.isFinite(x))) throw new Error('報價不對');
+    USD.m = USD.m && Date.now() - USD.liveAt < 15000 ? USD.m.map((o, i) => o * Math.pow(v[i] / o, .2)) : v;   // 平滑約 5 秒，分數才不會亂跳
+    USD.liveAt = Date.now();
+    if (USD.B && USD.liveAt - USD.okAt < 30000) USD.B.forEach((b, i) => { if (b.base == null) b.base = Math.log(b.px / USD.m[i]); });   // 剛開機：校正價先到、即時價後到
+  } catch (e) {} finally { USD.tick = false; }
+  usdCalc(Date.now());
+}
+function usdOne(B, h, mid, now, inv) {                 // 一個貨幣：現價、4 小時漲跌 %、力道、美元強度 %
+  const live = mid && B.base != null, px = live ? mid * Math.exp(B.base) : B.px, a = h.filter(k => k[0] + USD_H <= now), n = a.length; if (n < 121) return null;
   let s = 0; for (let i = n - 120; i < n; i++) s += Math.log(a[i][1] / a[i - 1][1]) ** 2;
-  const sd = Math.sqrt(s / 120), mv = Math.log(a[n - 1][1] / a[n - 5][1]);
-  return { px: bars[bars.length - 1][1], chg: (Math.exp(mv) - 1) * 100, z: sd > 0 ? mv / (sd * 2) : 0, t: a[n - 1][0], line: bars.slice(-48).map(k => k[1]) };
+  let ref = null; for (let i = B.k.length - 1; i >= 0; i--) if (B.k[i][0] + USD_M5 <= now - 4 * USD_H) { ref = B.k[i][1]; break; }
+  if (!ref) return null;
+  const mv = Math.log(px / ref), sd = Math.sqrt(s / 120), z = sd > 0 ? mv / (sd * 2) : 0;
+  return { px, chg: (Math.exp(mv) - 1) * 100, z, s: Math.min(99, Math.max(1, Math.round(usdPct(inv ? -z : z)))), line: h.slice(-47).map(k => +k[1].toPrecision(6)).concat(+px.toPrecision(6)) };
 }
-function usdState(j, e, now) {
-  if (!j || !e) return ''; if (now - Math.min(j.t, e.t) > 4 * USD_H) return 'shut';   // 週末外匯休市
-  return j.z > USD_TH && e.z < -USD_TH ? 'strong' : j.z < -USD_TH && e.z > USD_TH ? 'weak' : 'mixed';
+function usdPct(z) {                                   // 常態分布百分位（0～100）
+  const t = 1 / (1 + .2316419 * Math.abs(z)), p = 1 - .3989422804 * Math.exp(-z * z / 2) * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return 100 * (z >= 0 ? p : 1 - p);
 }
-async function usdPoll() {
-  if (USD.busy || Date.now() - USD.at < 60000) return; USD.busy = true;
-  try { const b = await usdBars(), now = Date.now(), j = usdForce(b.jpy, now), e = usdForce(b.eur, now); if (!j || !e) throw new Error('K 線不夠'); USD.jpy = j; USD.eur = e; USD.src = b.src; USD.st = usdState(j, e, now); USD.okAt = now; USD.err = ''; }
-  catch (e) { USD.err = e.message || String(e); if (Date.now() - (USD.okAt || 0) > 2 * USD_H) USD.st = ''; }   // 斷線太久：不拿舊的當現在
-  finally { USD.busy = false; USD.at = Date.now(); }
+const usdState = (j, e) => j >= 70 && e >= 70 ? 'strong' : j <= 30 && e <= 30 ? 'weak' : 'mixed';
+function usdCalc(now) {
+  if (!USD.B || !USD.h) return;
+  if (now - USD.okAt > 2 * USD_H) { USD.st = ''; USD.jpy = USD.eur = null; return; }   // 斷線太久：不拿舊的當現在
+  const shut = USD.src === '幣安現貨換算' ? usdWeekend(now) : USD.B.some(b => now - b.t > USD_H + (now - USD.okAt)), fresh = !shut && USD.m && now - USD.liveAt < 15000;
+  const [j, e] = USD.B.map((b, i) => usdOne(b, USD.h[i], fresh ? USD.m[i] : 0, shut ? Math.min(b.t, now) : now, i === 1));
+  if (!j || !e) { USD.st = ''; return; }
+  USD.jpy = j; USD.eur = e; USD.st = shut ? 'shut' : usdState(j.s, e.s); USD.upAt = fresh ? USD.liveAt : USD.okAt;
 }
+const usdSign = v => (v >= 0 ? '+' : '') + (+v).toFixed(2) + '%';
 const usdSide = t => { const s = (t.usd || {}).st; return s === 'strong' ? (t.dir === 'short' ? 'with' : 'against') : s === 'weak' ? (t.dir === 'long' ? 'with' : 'against') : 'none'; };   // 美元強＋做空黃金＝順；美元強＋做多＝逆
 const USD_NM = { strong: '美元強', weak: '美元弱', mixed: '方向不明', shut: '外匯休市' };
 // ---- 處理 ----
@@ -1473,7 +1506,7 @@ function gold5Closed(c5, g) {
     const eng = gldEngulf(prev, last, s.dir), str = gldStruct(c5, s.dir, g.swingL);
     if (!eng && !str) continue;
     const entry = last.c, sl = s.sl; if (!(s.dir === 'short' ? entry < sl : entry > sl)) continue;
-    const tr = { id: s.id, dir: s.dir, entry, sl, tp: gldTp(entry, sl, s.dir, g.rr), trig: eng ? '吞沒' : '結構轉換', at: Date.now(), status: 'open', level: s.level, top: s.top, bot: s.bot, oneT: s.oneT, twoT: s.twoT, usd: USD.st ? { st: USD.st, j: +USD.jpy.z.toFixed(2), e: +USD.eur.z.toFixed(2) } : null };
+    const tr = { id: s.id, dir: s.dir, entry, sl, tp: gldTp(entry, sl, s.dir, g.rr), trig: eng ? '吞沒' : '結構轉換', at: Date.now(), status: 'open', level: s.level, top: s.top, bot: s.bot, oneT: s.oneT, twoT: s.twoT, usd: USD.st ? { st: USD.st, jc: +USD.jpy.chg.toFixed(2), js: USD.jpy.s, ec: +USD.eur.chg.toFixed(2), es: USD.eur.s } : null };
     g.trades.unshift(tr); if (g.trades.length > 300) g.trades = g.trades.slice(0, 300);
     s.done = true; dirty = true; try { dcX(ctx(ownerUid()), goldEntryMsg(tr)); } catch (e) {}
   }
@@ -1495,7 +1528,7 @@ function goldStats(g) {
     usd: Object.fromEntries(['with', 'against', 'none'].map(k => { const a = cl.filter(t => t.usd && usdSide(t) === k); return [k, { n: a.length, win: a.filter(t => t.status === 'win').length }]; })) };
 }
 function goldSetupMsg(s) { return `🥇 **黃金策略｜新設定（${s.dir === 'short' ? '空' : '多'}）**\n收破 ${gfmt(s.level)}，進場框 ${gfmt(s.bot)}～${gfmt(s.top)}，止損 ${gfmt(s.sl)}。\n等價格回到框內、5m 出現結構轉換或吞沒就會通知進場。`; }
-function goldEntryMsg(t) { return `🥇 **黃金策略｜進場訊號（${t.dir === 'short' ? '做空' : '做多'}）**\n方式：${t.trig}\n進場 ${gfmt(t.entry)}　止損 ${gfmt(t.sl)}　止盈 ${gfmt(t.tp)}（1.5R）${t.usd ? `\n💵 ${USD_NM[t.usd.st]}${{ with: '（順美元方向）', against: '（⚠️ 逆美元方向）', none: '' }[usdSide(t)]}` : ''}\n⚠️ 只是訊號提醒，沒有自動下單。`; }
+function goldEntryMsg(t) { return `🥇 **黃金策略｜進場訊號（${t.dir === 'short' ? '做空' : '做多'}）**\n方式：${t.trig}\n進場 ${gfmt(t.entry)}　止損 ${gfmt(t.sl)}　止盈 ${gfmt(t.tp)}（1.5R）${t.usd ? `${t.usd.js == null ? '' : `\n💴 美日 4 小時 ${usdSign(t.usd.jc)}・美元強度 ${t.usd.js}%\n💶 歐元 4 小時 ${usdSign(t.usd.ec)}・美元強度 ${t.usd.es}%`}\n💵 ${USD_NM[t.usd.st]}${{ with: '（順美元方向）', against: '（⚠️ 逆美元方向）', none: '' }[usdSide(t)]}` : ''}\n⚠️ 只是訊號提醒，沒有自動下單。`; }
 function goldCloseMsg(t) { return `🥇 黃金策略｜${t.status === 'win' ? '✅ 止盈 1.5R' : '❌ 止損'}（${t.dir === 'short' ? '空' : '多'}）進場 ${gfmt(t.entry)} → 出場 ${gfmt(t.exitPx)}`; }
 // 支撐壓力線（end＝被突破那根的時間，0＝還有效）、出現過的進場框（end＝30m 收盤打穿止損那根）；有新的 30m 收盤、歷史補進來、門檻改了才重算
 function goldDraw(g, c = GOLD.k30.slice(0, -1)) {
@@ -1509,10 +1542,10 @@ function goldDraw(g, c = GOLD.k30.slice(0, -1)) {
 function goldView() {
   const g = goldInit(), dr = goldDraw(g);
   return { on: g.on, pct: g.pct, swingL: g.swingL, rr: g.rr, px: GOLD.px, pxAt: GOLD.pxAt, dataOk: GOLD.dataOk, lastErr: GOLD.lastErr, lastPoll: GOLD.lastPoll,
-    levels: dr.act.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50).map(t => (t.usd ? { ...t, us: usdSide(t) } : t)), usd: { st: USD.st, src: USD.src, okAt: USD.okAt || 0, err: USD.err, jpy: USD.jpy, eur: USD.eur }, stats: goldStats(g), now: Date.now(), lines: dr.broken.concat(dr.act).map(L => ({ price: L.price, side: L.side, t: L.t, end: L.end })), boxes: dr.boxes, nAct: dr.act.length, from: GOLD.k30.length ? GOLD.k30[0].t : 0, histDone: GOLD.histDone,
+    levels: dr.act.slice(-14), setups: g.setups.slice(-12), trades: g.trades.slice(0, 50).map(t => (t.usd ? { ...t, us: usdSide(t) } : t)), usd: { st: USD.st, src: USD.src, okAt: USD.upAt || 0, err: USD.err, jpy: USD.jpy, eur: USD.eur }, stats: goldStats(g), now: Date.now(), lines: dr.broken.concat(dr.act).map(L => ({ price: L.price, side: L.side, t: L.t, end: L.end })), boxes: dr.boxes, nAct: dr.act.length, from: GOLD.k30.length ? GOLD.k30[0].t : 0, histDone: GOLD.histDone,
     k30: GOLD.k30.slice(-80).map(k => [k.t, k.o, k.h, k.l, k.c]) };
 }
-setInterval(() => { const g = ST.gold; if (!g || !g.on) return; usdPoll(); if (Date.now() - GOLD.lastPoll < 1300) return; goldPoll().catch(() => {}); }, 1000);
+setInterval(() => { const g = ST.gold; if (!g || !g.on) return; usdTick(); if (Date.now() - GOLD.lastPoll < 700) return; goldPoll().catch(() => {}); }, 1000);
 // 這個帳號實盤用的規則：成功線、出場方式跟大家一樣；浮虧失敗線、鎖利上調間距、最長持有用自己的設定
 const TT = X => ({ ...ST.trade, tp: X.A.lt.tp || ST.trade.tp, sl: X.A.lt.sl, step: X.A.lt.step, hold: X.A.lt.hold });
 const TS = X => { const L = X.A.lt; return { ...ST.trade, exit: 'lock', tp: L.spTp || L.tp, sl: L.spSl || L.sl, step: L.spStep ?? L.step, hold: L.spHold || L.hold, lev: L.spLev || L.lev, tpCut: L.spTpCut ?? ST.trade.tpCut }; };   // 🗡 特級交易自己的出場規則（tpCut：到 1:1 先平幾 %）
