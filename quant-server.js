@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30c';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30d';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1289,9 +1289,9 @@ goldInit();  // 🥇 黃金策略初始化
    框＝1號K開盤↔2號K極值，止損＝框外緣，盈虧比 1.5；2號K 之後任一根碰框 → 5m 用「結構轉換(收盤)」或「實體吞沒」觸發。 */
 const GOLD = { px: 0, pxAt: 0, k30: [], k5: [], levels: [], lastErr: '', lastPoll: 0, dataOk: false, last30: 0, last5: 0, lastK: 0, busy: false, unlock: {} };
 function goldInit() {
-  if (!ST.gold) ST.gold = { on: true, pct: 15, swingL: 2, rr: 1.5, setups: [], trades: [] };
+  if (!ST.gold) ST.gold = { on: true, pct: 1.5, swingL: 2, rr: 1.5, setups: [], trades: [] };
   const g = ST.gold;
-  if (g.pct == null) g.pct = 15; if (g.swingL == null) g.swingL = 2; if (g.rr == null) g.rr = 1.5;
+  if (g.pct == null) g.pct = 1.5; if (g.swingL == null) g.swingL = 2; if (g.rr == null) g.rr = 1.5;
   if (!Array.isArray(g.setups)) g.setups = []; if (!Array.isArray(g.trades)) g.trades = [];
   return g;
 }
@@ -5746,7 +5746,7 @@ http.createServer(async (req, res) => {
         if (L.on && L.hash && !unlocked()) return send(res, 403, { error: '還沒解鎖黃金策略', locked: true, hasPw: !!L.hash });
         if (op === 'status') return send(res, 200, goldView());
         if (op === 'set') {
-          if (b.pct !== undefined) g.pct = Math.max(0.1, Math.min(15, +b.pct || 15));
+          if (b.pct !== undefined) g.pct = Math.max(0.1, Math.min(15, +b.pct || 1.5));
           if (b.swingL !== undefined) g.swingL = Math.max(1, Math.min(6, Math.round(+b.swingL || 2)));
           if (b.on !== undefined) g.on = !!b.on;
           dirty = true; return send(res, 200, goldView());
