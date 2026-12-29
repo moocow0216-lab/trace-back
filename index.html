@@ -2327,6 +2327,9 @@ div.srxrow input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:
 .gdsvg{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;width:100%;height:400px;border:1px solid var(--line);border-radius:12px;background:#0a0c12;display:block}
 .gdsvg text{font-family:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}.gdsvg .gdlb{paint-order:stroke;stroke:#0a0c12;stroke-width:3px;stroke-linejoin:round}
 .gdsec{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 12px}
+.usdg{display:grid;grid-template-columns:minmax(150px,.7fr) 1fr 1fr;gap:12px}.usdv{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid #554d3a;background:rgba(255,255,255,.03)}.usdv b{font-size:20px}.usdv span{font-size:12.5px;color:var(--muted)}.usdv.r{border-color:#ef4444}.usdv.r b{color:#ef4444}.usdv.g{border-color:#22c55e}.usdv.g b{color:#22c55e}
+.usdfx{min-width:0;font-size:12.5px;font-variant-numeric:tabular-nums}.usdfx svg{display:block;width:100%;height:34px;margin:4px 0}.usdh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.usdbar{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0;overflow:hidden}.usdbar i{position:absolute;top:0;bottom:0}.usdbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#bdb5a3}
+.usdn{font-size:12px;margin:10px 0 6px}.usdr{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px}@media(max-width:760px){.usdg{grid-template-columns:1fr}}
 .gdzone{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px dashed var(--fc);background:rgba(255,255,255,.03);font-size:12px;color:var(--muted)}.gdzone b{font-size:14.5px;color:var(--fc);font-variant-numeric:tabular-nums}
 #gdWait .fvcard{padding:14px!important;gap:12px}#gdWait .fvcard.gdhi{box-shadow:0 0 0 2px var(--fc)!important}#gdWait .fvch{padding:0!important;margin:0;max-width:none;width:100%;flex-wrap:nowrap;align-items:flex-start;background:none!important;border:0!important;box-shadow:none!important}#gdWait .fvst .gdin{display:inline;font-size:inherit;color:#f5b642}#gdWait .fvdot{animation:none}#gdWait .fvpx span{font-size:12px}#gdWait .fvcf .btn{font-size:13px;padding:6px 12px}
 .gdsec h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
@@ -4855,7 +4858,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30m';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30n';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11313,6 +11316,22 @@ async function goldTick() {
   catch (e) { if (e.message && /解鎖/.test(e.message)) return goldOpen(); if ($('mnpGold')) $('mnpGold').innerHTML = `<p class="tlsub">${esc(e.message)}</p>`; }
   clearTimeout(GLD.timer); if (MN_PAGE === 'gold') GLD.timer = setTimeout(goldTick, 1500);
 }
+const USD_T = { strong: ['美元強', '對黃金偏空', 'r'], weak: ['美元弱', '對黃金偏多', 'g'], mixed: ['方向不明', '不拿來判斷', ''], shut: ['外匯休市', '週一開盤後恢復', ''] };
+function goldUsd(d) {                                  // 💵 美元強弱：美日＋歐元一起看
+  const u = d.usd; if (!u) return '<div class="gdsec"><h3>💵 美元強弱</h3><p class="gdmut" style="font-size:12.5px">雲端伺服器更新到 2026-12-30i 之後就會顯示。</p></div>';
+  if (!u.jpy || !u.eur) return `<div class="gdsec"><h3>💵 美元強弱</h3><p class="gdmut" style="font-size:12.5px">${u.err ? '匯率讀不到：' + esc(u.err) : '讀取匯率中…'}</p></div>`;
+  const [nm, sub, c] = USD_T[u.st] || ['—', '資料太舊，先不判斷', ''], S = (d.stats || {}).usd || {};
+  const word = z => Math.abs(z) <= .5 ? '沒什麼動' : (Math.abs(z) > 1.5 ? '大' : Math.abs(z) > 1 ? '明顯' : '小') + (z > 0 ? '漲' : '跌');
+  const line = L => { const lo = Math.min(...L), hi = Math.max(...L), k = hi - lo || 1; return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${L.map((v, i) => `${(i / (L.length - 1) * 120).toFixed(1)},${(28 - (v - lo) / k * 26).toFixed(1)}`).join(' ')}" fill="none" stroke="#e5c775" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`; };
+  const fx = (t, x, n, inv) => { const m = Math.max(-2, Math.min(2, x.z)) * (inv ? -1 : 1); return `<div class="usdfx"><div class="usdh"><b>${t}</b><b>${x.px.toFixed(n)}</b></div>${line(x.line)}
+      <div class="usdbar" role="img" aria-label="${t} ${word(x.z)}，力道 ${x.z.toFixed(1)}"><i style="left:${m < 0 ? 50 + m * 25 : 50}%;width:${Math.abs(m) * 25}%;background:${m > .5 ? '#ef4444' : m < -.5 ? '#22c55e' : '#807a6b'}"></i></div>
+      <div class="usdh gdmut"><span>4 小時 ${x.chg >= 0 ? '+' : ''}${x.chg.toFixed(2)}%</span><span>${word(x.z)}（力道 ${x.z.toFixed(1)}）</span></div></div>`; };
+  const rec = (k, t) => { const a = S[k] || { n: 0, win: 0 }; return `<span>${t} <b>${a.n}</b> 筆${a.n ? `・勝率 <b>${Math.round(a.win / a.n * 100)}%</b>` : ''}</span>`; };
+  return `<div class="gdsec" id="gdUsd"><h3>💵 美元強弱</h3><div class="usdg"><div class="usdv ${c}"><b>${nm}</b><span>${sub}</span></div>${fx('USD/JPY 美日', u.jpy, 3)}${fx('EUR/USD 歐元', u.eur, 5, 1)}</div>
+    <p class="gdmut usdn">橫條往右（紅）＝美元變強，往左（綠）＝美元變弱。美日漲、歐元同時跌才算美元強；只有一邊動就算不明。只供參考，不會擋掉訊號。</p>
+    <div class="usdr">${rec('with', '順美元')}${rec('against', '逆美元')}${rec('none', '不明')}<span class="gdmut">${esc(u.src)}・${srxAgo(u.okAt)}</span></div></div>`;
+}
+const gldUs = t => t.usd ? `<span class="gdmut">${{ with: '💵 順美元', against: '💵 逆美元', none: '💵 不明' }[t.us] || ''}</span>` : '';
 function goldCard(x, d) {                              // ⏳ 等待進場的框：跟特級咒具同一套卡片，看得出走到第幾步、離框多遠
   const up = x.dir === 'long', px = d.px, cur = x.armed ? 4 : 3, inBox = px >= x.bot && px <= x.top, gap = !px || inBox ? 0 : px > x.top ? px - x.top : x.bot - px, over = px && (up ? px < x.sl : px > x.sl);
   const step = (k, title, det) => { const s = k < cur ? 'done' : k === cur ? 'cur' : 'todo';
@@ -11364,9 +11383,10 @@ function goldRender() {
       ${tile('累積 R', (s.R >= 0 ? '+' : '') + (s.R ?? 0), (s.R ?? 0) >= 0 ? 'g' : 'r')}
     </div>
     <div id="gdSlot"></div>
+    ${goldUsd(d)}
     <div class="gdsec" id="gdWait"><h3>⏳ 等待進場的框（${setups.length}）</h3>${setups.length ? `<div class="fvgrid">${setups.map(x => goldCard(x, d)).join('')}</div>` : `<p class="gdmut" style="font-size:12.5px">${d.histDone === false ? '正在讀取歷史 K 線，讀完會把還有效的框放進來。' : '目前沒有等待中的框。'}</p>`}</div>
-    <div class="gdsec"><h3>🎯 進場訊號（進行中 ${open.length}）</h3>${open.length ? open.map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip open">進行中</span><span>進場 <b>${gldF(t.entry)}</b></span><span class="gdmut">止損 ${gldF(t.sl)}・止盈 ${gldF(t.tp)}</span><span>${live(t)}</span><span class="gdmut">${t.trig}・${srxAgo(t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有進行中的單。</p>'}</div>
-    <div class="gdsec"><h3>📋 已結束（最近 ${Math.min(done.length, 30)}）</h3>${done.length ? done.slice(0, 30).map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip ${t.status}">${t.status === 'win' ? '✅ 止盈' : '❌ 止損'}</span><span>進場 ${gldF(t.entry)} → ${gldF(t.exitPx)}</span><span class="gdmut">${t.trig}・${srxAgo(t.exitAt || t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">還沒有結束的單。</p>'}</div>
+    <div class="gdsec"><h3>🎯 進場訊號（進行中 ${open.length}）</h3>${open.length ? open.map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip open">進行中</span><span>進場 <b>${gldF(t.entry)}</b></span><span class="gdmut">止損 ${gldF(t.sl)}・止盈 ${gldF(t.tp)}</span><span>${live(t)}</span>${gldUs(t)}<span class="gdmut">${t.trig}・${srxAgo(t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">目前沒有進行中的單。</p>'}</div>
+    <div class="gdsec"><h3>📋 已結束（最近 ${Math.min(done.length, 30)}）</h3>${done.length ? done.slice(0, 30).map(t => `<div class="gdrow"><span class="gdchip ${t.dir}">${dz(t.dir)}</span><span class="gdchip ${t.status}">${t.status === 'win' ? '✅ 止盈' : '❌ 止損'}</span><span>進場 ${gldF(t.entry)} → ${gldF(t.exitPx)}</span>${gldUs(t)}<span class="gdmut">${t.trig}・${srxAgo(t.exitAt || t.at)}</span></div>`).join('') : '<p class="gdmut" style="font-size:12.5px">還沒有結束的單。</p>'}</div>
     <div class="gdsec"><h3>⚙️ 設定</h3>
       <div class="gdcfg">
         <div class="gdsens"><span>支撐壓力敏感度（點一下就套用）</span><div>${GLD_SENS.map(([v, t]) => `<button type="button" class="btn${Math.abs(d.pct - v) < .001 ? ' on' : ''}" data-sens="${v}" aria-pressed="${Math.abs(d.pct - v) < .001}">${t} <small>${v}%</small></button>`).join('')}</div></div>
