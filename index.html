@@ -4853,7 +4853,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30i';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30j';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11472,12 +11472,12 @@ function goldChart(d) {                                // K 線（週期 GLD.tf�
   boxes.slice().reverse().forEach(b => {
     const old = b.kind === 'old', c = b.dir === 'short' ? '239,68,68' : '34,197,94', a1 = b.oneT ? xb(b.oneT) - cw / 2 : 0, x1 = Math.max(-5, a1), x2 = Math.min(R + 5, b.end ? xt(b.end) : R + 5), yt = y(b.top), h = Math.max(2, y(b.bot) - yt);
     if (x2 <= 0 || x1 >= R) return;
-    const nm = `${old ? '過去的框' : 'Entry'} ${b.dir === 'short' ? '做空' : '做多'}${b.kind === 'open' ? '・已進場' : b.kind === 'wait' ? (b.armed ? '・等 5m 觸發' : '・等回框') : ''}`;
+    const nm = `Entry ${b.dir === 'short' ? '做空' : '做多'}${b.kind === 'open' ? '・已進場' : b.kind === 'wait' ? (b.armed ? '・等 5m 觸發' : '・等回框') : ''}`;
     g += `<rect x="${f1(x1)}" y="${f1(yt)}" width="${f1(Math.max(2, x2 - x1))}" height="${f1(h)}" fill="rgba(${c},${old ? .1 : .22})" stroke="rgb(${c})" stroke-opacity="${old ? .4 : 1}" stroke-width="${old ? 1 : 1.5}"${old ? ' stroke-dasharray="4 3"' : ''}/>`;
-    if (old && x2 - x1 < 30) return;
-    const lx = Math.max(0, x1) + 5, end = lx > R - (old ? 90 : 250);
-    if (end && !old) { if (inY(yt)) lb.push({ yy: yt, nm: `${nm} ${gldF(b.bot)}～${gldF(b.top)}`, col: b.dir === 'short' ? '#fca5a5' : '#86efac' }); return; }
-    tags += `<text class="gdlb" x="${f1(end ? R - 6 : lx)}"${end ? ' text-anchor="end"' : ''} y="${f1(yt - 5 < 12 ? yt + h + 13 : yt - 5)}" fill="${b.dir === 'short' ? '#fca5a5' : '#86efac'}" font-size="11.5" font-weight="${old ? 400 : 700}" opacity="${old ? .7 : 1}">${nm}${old ? '' : ` ${gldF(b.bot)}～${gldF(b.top)}`}</text>`;
+    if (old) return;                                   // 過去的框只畫框、不寫字
+    const lx = Math.max(0, x1) + 5, end = lx > R - 250;
+    if (end) { if (inY(yt)) lb.push({ yy: yt, nm: `${nm} ${gldF(b.bot)}～${gldF(b.top)}`, col: b.dir === 'short' ? '#fca5a5' : '#86efac' }); return; }
+    tags += `<text class="gdlb" x="${f1(end ? R - 6 : lx)}"${end ? ' text-anchor="end"' : ''} y="${f1(yt - 5 < 12 ? yt + h + 13 : yt - 5)}" fill="${b.dir === 'short' ? '#fca5a5' : '#86efac'}" font-size="11.5" font-weight="700">${nm} ${gldF(b.bot)}～${gldF(b.top)}</text>`;
   });
   lines.forEach(l => {
     const res = l.side === 'res', col = res ? '#f87171' : '#4ade80', yy = y(l.price), x1 = Math.max(-5, xb(l.t || T0)), x2 = l.end ? xb(l.end) : R;
