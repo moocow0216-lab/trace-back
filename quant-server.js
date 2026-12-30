@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30j';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-30k';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1381,7 +1381,7 @@ function gldMerge(k) {                                 // 最新的 K 線接到�
 async function gldPrice() { const r = await fetch(`https://fapi.binance.com/fapi/v1/ticker/price?symbol=${GLD_SYM}`); if (!r.ok) throw new Error(`price HTTP ${r.status}`); const j = await r.json(); return +j.price; }
 const gfmt = n => (Number.isFinite(+n) ? (+n).toFixed(2) : '—');
 // ---- 💵 美元強弱（只顯示、只記錄，不會擋訊號） ----
-// 力道 z＝最近 4 小時漲跌 ÷ 這個貨幣「平常 4 小時會動多少」（最近 120 根 1h）；美元強度 %＝z 換成常態分布的百分位：50%＝沒動、越高美元越強（歐元跌＝美元強，所以反過來算）。
+// 力道 z＝最近 4 小時漲跌（跟 4 小時前那一小時的中間價比）÷ 這個貨幣「平常 4 小時會動多少」（最近 120 根 1h）；美元強度 %＝z 換成常態分布的百分位：50%＝沒動、越高美元越強（歐元跌＝美元強，所以反過來算）。
 // 美日、歐元的強度都 ≥ 70%＝美元強；都 ≤ 30%＝美元弱；其他都算不明（只有美日動，常常是日圓自己的事，例如日銀干預）。
 // 價格：每分鐘用 Yahoo 外匯校正一次，中間每秒用幣安現貨（BTC/JPY ÷ BTC/USDT、EUR/USDT）補即時變動；Yahoo 拿不到就全部用幣安現貨。
 const USD = { at: 0, hAt: 0, busy: false, tick: false, err: '', src: '', st: '', jpy: null, eur: null, liveAt: 0, B: null, m: null, h: null };
@@ -1428,11 +1428,16 @@ async function usdTick() {                             // 每秒：幣安現貨�
   } catch (e) {} finally { USD.tick = false; }
   usdCalc(Date.now());
 }
+function usdRef(k, now) {                              // 4 小時前的基準價：前後各半小時（3.5～4.5 小時前）的中位數，那一刻剛好急漲急跌也不會影響；資料不夠（剛開盤）就用 4 小時前最後一根
+  const T = now - 4 * USD_H, w = []; let last = null;
+  for (const x of k) { const t = x[0] + USD_M5; if (t <= T) last = x[1]; if (Math.abs(t - T) <= USD_H / 2) w.push(x[1]); }
+  if (w.length < 6) return last;
+  w.sort((a, b) => a - b); const i = w.length >> 1; return w.length % 2 ? w[i] : (w[i - 1] + w[i]) / 2;
+}
 function usdOne(B, h, mid, now, inv) {                 // 一個貨幣：現價、4 小時漲跌 %、力道、美元強度 %
   const live = mid && B.base != null, px = live ? mid * Math.exp(B.base) : B.px, a = h.filter(k => k[0] + USD_H <= now), n = a.length; if (n < 121) return null;
   let s = 0; for (let i = n - 120; i < n; i++) s += Math.log(a[i][1] / a[i - 1][1]) ** 2;
-  let ref = null; for (let i = B.k.length - 1; i >= 0; i--) if (B.k[i][0] + USD_M5 <= now - 4 * USD_H) { ref = B.k[i][1]; break; }
-  if (!ref) return null;
+  const ref = usdRef(B.k, now); if (!ref) return null;
   const mv = Math.log(px / ref), sd = Math.sqrt(s / 120), z = sd > 0 ? mv / (sd * 2) : 0;
   return { px, chg: (Math.exp(mv) - 1) * 100, z, s: Math.min(99, Math.max(1, Math.round(usdPct(inv ? -z : z)))), line: h.slice(-47).map(k => +k[1].toPrecision(6)).concat(+px.toPrecision(6)) };
 }

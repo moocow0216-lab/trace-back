@@ -4859,7 +4859,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30p';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30q';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11331,7 +11331,7 @@ function goldUsd(d) {                                  // 💵 美元強弱：�
       <div class="usdbar" role="img" aria-label="${t} 美元強度 ${x.s}%"><i style="left:0;width:${x.s}%;background:${col}"></i></div>${line(x.line)}</div>`; };
   const rec = (k, t) => { const a = S[k] || { n: 0, win: 0 }; return `<span>${t} <b>${a.n}</b> 筆${a.n ? `・勝率 <b>${Math.round(a.win / a.n * 100)}%</b>` : ''}</span>`; };
   return `<div class="gdsec" id="gdUsd"><h3>💵 美元強弱</h3><div class="usdg"><div class="usdv ${c}"><b>${nm}</b><span>${sub}</span></div>${fx('USD/JPY 美日', u.jpy, 3)}${fx('EUR/USD 歐元', u.eur, 5)}</div>
-    <p class="gdmut usdn">美元強度：50%＝美元沒動，越高越強（歐元跌＝美元強，分數會變高）。兩個都 70% 以上＝美元強，都 30% 以下＝美元弱。只供參考，不會擋掉訊號。</p>
+    <p class="gdmut usdn">美元強度：跟 4 小時前那一小時的中間價比，看這次動得比平常大多少。50%＝美元沒動，越高越強（歐元跌＝美元強，分數會變高）。兩個都 70% 以上＝美元強，都 30% 以下＝美元弱。只供參考，不會擋掉訊號。</p>
     <div class="usdr">${rec('with', '順美元')}${rec('against', '逆美元')}${rec('none', '不明')}<span class="gdmut">${esc(u.src)}・${u.st === 'shut' ? '休市' : sec < 90 ? sec + ' 秒前' : srxAgo(u.okAt)}</span></div></div>`;
 }
 const gldUs = t => { const u = t.usd; if (!u) return ''; const p = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';   // 進場當下的美日、歐元
