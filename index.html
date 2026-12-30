@@ -4859,7 +4859,7 @@ if (SPONLY) { const b = $('qMyTrade') && $('qMyTrade').querySelector('b'); if (b
 const BF = 'https://fapi.binance.com', BS = 'https://api.binance.com', OKX = 'https://www.okx.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOUR_MS = 3600000;
-const WEB_VER = '2026-12-30o';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
+const WEB_VER = '2026-12-30p';   // 🛡 網頁版本號：每次改網頁就往後加。GitHub 上有自動檢查（.github/workflows/guard-old.yml），上傳的檔案版本號比較舊（或沒有）就自動還原，避免舊檔把新功能蓋掉
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -11324,7 +11324,9 @@ function goldUsd(d) {                                  // 💵 美元強弱：�
   if (!u.jpy || !u.eur) return box(u.err ? '匯率讀不到：' + esc(u.err) : '讀取匯率中…');
   const [nm, sub, c] = USD_T[u.st] || ['—', '資料太舊，先不判斷', ''], S = (d.stats || {}).usd || {}, sec = Math.max(0, Math.round((d.now - u.okAt) / 1000));
   const line = L => { const lo = Math.min(...L), hi = Math.max(...L), k = hi - lo || 1; return `<svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${L.map((v, i) => `${(i / (L.length - 1) * 120).toFixed(1)},${(28 - (v - lo) / k * 26).toFixed(1)}`).join(' ')}" fill="none" stroke="#e5c775" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`; };
-  const fx = (t, x, n) => { const col = x.s >= 70 ? '#ef4444' : x.s <= 30 ? '#22c55e' : '#b8ad94'; return `<div class="usdfx"><div class="usdh"><b>${t}</b><b>${x.px.toFixed(n)}</b></div>
+  const fx = (t, x, n) => { const col = x.s >= 70 ? '#ef4444' : x.s <= 30 ? '#22c55e' : '#b8ad94';
+    const up = x.chg >= 0, tl = up ? '▲ 上漲強勢' : '▼ 下跌強勢', tc = up ? '#22c55e' : '#ef4444';
+    return `<div class="usdfx"><div class="usdh"><b>${t}　<span style="color:${tc};font-size:11.5px;font-weight:600">${tl}</span></b><b>${x.px.toFixed(n)}</b></div>
       <div class="usdh usdbig"><span>4 小時 <b class="${x.chg >= 0 ? 'qg' : 'qr'}">${x.chg >= 0 ? '▲ +' : '▼ '}${x.chg.toFixed(2)}%</b></span><span>美元強度 <b style="color:${col}">${x.s}%</b></span></div>
       <div class="usdbar" role="img" aria-label="${t} 美元強度 ${x.s}%"><i style="left:0;width:${x.s}%;background:${col}"></i></div>${line(x.line)}</div>`; };
   const rec = (k, t) => { const a = S[k] || { n: 0, win: 0 }; return `<span>${t} <b>${a.n}</b> 筆${a.n ? `・勝率 <b>${Math.round(a.win / a.n * 100)}%</b>` : ''}</span>`; };
