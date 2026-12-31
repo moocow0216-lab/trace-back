@@ -47,62 +47,14 @@
   },
   {
    "date": "2026-12-30",
-   "net": 53200000.0,
+   "net": 53200000.0
+  },
+  {
+   "date": "2026-12-31",
+   "net": 0.0,
    "cum": 49334000000.0
   }
  ],
- "funds": {
-  "date": "2026-12-30",
-  "rows": [
-   {
-    "ticker": "IBIT",
-    "net": -8700000.0
-   },
-   {
-    "ticker": "FBTC",
-    "net": 56700000.0
-   },
-   {
-    "ticker": "BITB",
-    "net": 0.0
-   },
-   {
-    "ticker": "TBIT",
-    "net": 0.0
-   },
-   {
-    "ticker": "BTCO",
-    "net": 0.0
-   },
-   {
-    "ticker": "EZBC",
-    "net": 0.0
-   },
-   {
-    "ticker": "BRRR",
-    "net": 0.0
-   },
-   {
-    "ticker": "HODL",
-    "net": 0.0
-   },
-   {
-    "ticker": "BTCW",
-    "net": 0.0
-   },
-   {
-    "ticker": "MSBT",
-    "net": 2200000.0
-   },
-   {
-    "ticker": "GBTC",
-    "net": 0.0
-   },
-   {
-    "ticker": "BTC",
-    "net": 3000000.0
-   }
-  ]
- },
- "updated": "2026-12-31T06:32:01+00:00"
+ "funds": null,
+ "updated": "2026-12-31T17:15:46+00:00"
 }
