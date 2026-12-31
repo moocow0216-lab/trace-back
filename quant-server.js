@@ -982,7 +982,7 @@ setInterval(() => { if (!SP_ONLY && !REP.busy && Date.now() >= (ST.rep.next || 0
    新註冊的帳號一開始全部是空的；訊號、回測、掃描條件、浮盈／鎖利規則大家共用 */
 const RT = new Map();
 const OWNER_UID = '852639358';
-const VER = '2026-12-30k';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
+const VER = '2026-12-31a';                         // 內建的擁有者帳號：永遠是管理員，不能被降級或刪除（密碼不寫在程式裡，repo 是公開的）
 function ownerUid() {                                  // 擁有者＝這台伺服器的主人（AWS 提醒、用管理金鑰登入都算他的）；轉讓後存在 ST.owner
   if (ST.owner && ST.users.some(u => u.uid === ST.owner)) return ST.owner;
   if (ST.users.some(u => u.uid === OWNER_UID)) return OWNER_UID;
@@ -1903,6 +1903,7 @@ setInterval(ecoDayTick, 60000); setTimeout(ecoDayTick, 90000);
 const toolOkUid = uid => { if (SP_ONLY) return true; uid = String(uid).replace(/~sim$/, ''); return uid === ownerUid() || ST.tool.grants.includes(uid); };   // 模擬盤跟本人一樣   // 🗡 有特級咒具權限
 /* 🚫 Bitunix 不開放 API 下單的幣（錯誤 710002：This trading pair does not currently support trading via OpenAPI，例如 SOXL 這類美股代幣）
    第一次下單被拒就記到硬碟，7 天內真實帳號和模擬盤都不再下單（模擬盤也略過，績效才跟真實帳號對得上）；7 天後再試一次，看 Bitunix 有沒有開放 */
+const POS_GONE_RE = /找不到這筆持倉|找不到要平的持倉|position\s+not\s+exist|\b30004\b/i;   // 倉位已經不在（Bitunix 回 30004 Position not exist）：交易所的止損先觸發、或手動平掉了 → 去確認、結案，不要一直重試
 const API_NO_RE = /710002|not\s+currently\s+support\s+trading\s+via\s+open\s*api/i, API_NO_FILE = path.join(DATA_DIR, 'api-no.json');
 let API_NO = {}; try { API_NO = JSON.parse(fs.readFileSync(API_NO_FILE, 'utf8')) || {}; } catch (e) {}
 const apiNo = s => API_NO[s] > 0 && Date.now() - API_NO[s] < 7 * 24 * HOUR;
@@ -2315,7 +2316,7 @@ async function ltManageX(X) {
             if (r === 'full') { t.pendReason = 'win'; dcX(X, `🎯 **🔮 仙人指路止盈** ${mdEsc(t.sym)} 到 ${R}R（剩餘數量太小，直接全平）`); }
             else dcX(X, `🎯 **🔮 仙人指路分批止盈** ${mdEsc(t.sym)}（${t.lev}x）：到 ${R}R（${fpx(srxTpPx(t, N))}）出 ${Math.round(f * 100)}%，下一批 ${nx[0]}R（${fpx(srxTpPx(t, N + 1))}）出 ${Math.round(nx[1] * 100)}%`);
           } catch (e) {
-            if (/找不到這筆持倉/.test(e.message)) { if (now - (t.goneTry || 0) > 30000) { t.goneTry = now; ltGone(X, t).catch(() => {}); } }   // 倉位已經不在：不是止盈失敗，去交易所確認、結案，不發警告
+            if (POS_GONE_RE.test(e.message)) { if (now - (t.goneTry || 0) > 30000) { t.goneTry = now; ltGone(X, t).catch(() => {}); } }   // 倉位已經不在：不是止盈失敗，去交易所確認、結案，不發警告
             else if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 分批止盈沒成功（${mdEsc(e.message)}），會再試`); }
           }
           t.closing = false; continue;
@@ -2349,7 +2350,7 @@ async function ltManageX(X) {
               touchLT(X);
               if (r === 'full') { t.pendReason = 'win'; dcX(X, `🎯 **止盈** ${mdEsc(t.sym)} 到 1:1（剩餘數量太小，直接全平）`); }
               else dcX(X, `🎯 **部分止盈** ${mdEsc(t.sym)}（${t.lev}x）：到 1:1 先平 ${cut}%，剩下 ${100 - cut}% 讓套保線跟，跑回鎖利線或到期才全平`);
-            } catch (e) { t.tpDone = false; if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 部分止盈沒成功（${mdEsc(e.message)}），會再試`); } }
+            } catch (e) { t.tpDone = false; if (POS_GONE_RE.test(e.message)) { if (now - (t.goneTry || 0) > 30000) { t.goneTry = now; ltGone(X, t).catch(() => {}); } } else if (!t.tpErrAt || now - t.tpErrAt > 5 * 60000) { t.tpErrAt = now; dcX(X, `⚠️ ${mdEsc(t.sym)} 部分止盈沒成功（${mdEsc(e.message)}），會再試`); } }
             t.closing = false; continue;
           }
           // cut === 0：完全不固定止盈，剩下全部交給套保線跟（不設 why，讓它繼續）
@@ -2372,7 +2373,7 @@ async function ltManageX(X) {
     t.closing = true;
     try { await ltClosePos(X, t.positionId, 1, why); }
     catch (e) {
-      if (/找不到這筆持倉/.test(e.message)) {            // 倉位已經不在（通常是交易所的止損先觸發了）：不是出不了場，直接去交易所確認、結案，不發警告
+      if (POS_GONE_RE.test(e.message)) {                // 倉位已經不在（通常是交易所的止損先觸發了）：不是出不了場，直接去交易所確認、結案，不發警告
         t.closeNext = now + 15000; t.goneAt = t.goneAt || now;
         const done = await ltGone(X, t).catch(() => false);
         if (!done && now - t.goneAt > 10 * 60000 && (!t.closeMsgAt || now - t.closeMsgAt > 30 * 60000)) { t.closeMsgAt = now; dcX(X, `⚠️ **${mdEsc(t.sym)}**：交易所已經找不到這筆持倉，但平倉紀錄還查不到，系統會繼續確認（不用處理，有問題再到 App 看一下）`); }
