@@ -59,10 +59,26 @@
   "date": "2026-12-31",
   "rows": [
    {
+    "ticker": "BITB",
+    "net": 0.0
+   },
+   {
+    "ticker": "TBIT",
+    "net": 0.0
+   },
+   {
     "ticker": "MSBT",
+    "net": 0.0
+   },
+   {
+    "ticker": "GBTC",
+    "net": 0.0
+   },
+   {
+    "ticker": "BTC",
     "net": 0.0
    }
   ]
  },
- "updated": "2026-12-31T23:39:31+00:00"
+ "updated": "2027-01-01T07:00:57+00:00"
 }
